@@ -209,4 +209,35 @@ public sealed class CatalogueTests
         (file, _) = RoboticsData.Build(game, RoboticsMod.Catalogue(), key => key == "uwe");
         Assert.Contains(file.Records, r => r.StringId == "95579-Newwworld.mod" && r.Filenames.ContainsKey("icon"));
     }
+
+    [Fact]
+    public void Every_package_has_a_use_ours_switch()
+    {
+        var switches = typeof(RoboticsSettings).GetProperties().Select(p => p.Name).ToHashSet();
+        Assert.All(RoboticsMod.Catalogue(), p => Assert.Contains(RoboticsSettings.UseOursKey(p.Key), switches));
+    }
+
+    [Fact]
+    public void Without_Age_of_Ashtron_its_research_unlocks_our_limbs_and_limb_bench()
+    {
+        var db = Loaded(Game(), _ => false);
+        var ash = RoboticsMod.Catalogue().Single(p => p.Key == "ash");
+        var research = db.Find(RoboticsData.IdOf(ash.Records.Single(r => r.Name == "Adamantium Robotics").Id))!;
+
+        Assert.Equal(8, research.ReferenceCount("enable robotics"));
+        Assert.Equal(RoboticsData.IdOf(ash.Records.Single(r => r.Name == "Adamantium Limb Bench").Id),
+            Assert.Single(research.GetReferences("enable buildings")).TargetStringId);
+    }
+
+    [Fact]
+    public void Without_Bionic_Arm_its_limbs_are_sold_crafted_and_found_as_ours()
+    {
+        var db = Loaded(Game(), _ => false);
+        var limbs = RoboticsMod.Catalogue().Single(p => p.Key == "bionic").Records.Where(r => r.Type == "LimbReplacement")
+            .Select(r => RoboticsData.IdOf(r.Id)).ToList();
+
+        Assert.Equal(10, limbs.Count);
+        foreach (var (record, list) in new[] { ("95829-__december17.mod", "robotics"), ("96529-crafting.mod", "robotics crafts"), ("44877-rebirth.mod", "robotics") })
+            Assert.All(limbs, id => Assert.Contains(db.Find(record)!.GetReferences(list), r => r.TargetStringId == id));
+    }
 }

@@ -29,6 +29,18 @@ public sealed class RoboticsSettings
     public bool UseOursUwe { get; set; }
 
     /// <summary>
+    /// Use this package's Age of Ashtron limbs (ASH-W and ASH-X series), research and limb bench over the installed original's.
+    /// </summary>
+    [Setting("Use ours over Age of Ashtron", Hint = UseOursHint)]
+    public bool UseOursAsh { get; set; }
+
+    /// <summary>
+    /// Use this package's Bionic Arm limbs and research over the installed original's.
+    /// </summary>
+    [Setting("Use ours over Bionic Arm", Hint = UseOursHint)]
+    public bool UseOursBionic { get; set; }
+
+    /// <summary>
     /// The mod version whose What's new window the player closed ("" for none). Never shown in the menu.
     /// </summary>
     [Setting("What's new seen at", VisibleWhen = nameof(HideSeenVersion))]

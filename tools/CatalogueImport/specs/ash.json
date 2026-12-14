@@ -1,0 +1,27 @@
+{
+  "name": "Age of Ashtron",
+  "mod": "1753113694/Age of Ashtron.mod",
+  "key": "ash",
+  "firstId": 2000,
+  "include": [
+    "1536653-Age of Ashtron.mod",
+    "1536655-Age of Ashtron.mod",
+    "1536656-Age of Ashtron.mod",
+    "1536657-Age of Ashtron.mod",
+    "1536666-Age of Ashtron.mod",
+    "1536667-Age of Ashtron.mod",
+    "1536668-Age of Ashtron.mod",
+    "1536669-Age of Ashtron.mod",
+    "1536646-Age of Ashtron.mod",
+    "1536647-Age of Ashtron.mod",
+    "1536670-Age of Ashtron.mod",
+    "1536648-Age of Ashtron.mod",
+    "1536671-Age of Ashtron.mod",
+    "1536675-Age of Ashtron.mod",
+    "1536654-Age of Ashtron.mod",
+    "1536658-Age of Ashtron.mod",
+    "1536673-Age of Ashtron.mod",
+    "1536674-Age of Ashtron.mod"
+  ],
+  "workshop": "1753113694"
+}
