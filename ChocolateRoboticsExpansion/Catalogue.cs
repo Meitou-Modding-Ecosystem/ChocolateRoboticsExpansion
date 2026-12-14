@@ -27,6 +27,12 @@ public sealed class CataloguePackage
     public string Workshop { get; set; } = "";
 
     /// <summary>
+    /// The source's data file name (such as <c>Universal Wasteland Expansion.mod</c>): while it is loaded, the package's changes to the game's
+    /// own values (its new looks or stats for a game record) are left to it.
+    /// </summary>
+    public string? SourceFile { get; set; }
+
+    /// <summary>
     /// The first of this package's record numbers (each package has a block of them, so ids never move when another package is added).
     /// </summary>
     public int FirstId { get; set; }

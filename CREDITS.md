@@ -7,6 +7,7 @@ authors' work.
 | Package | Mod | Authors | Workshop |
 | --- | --- | --- | --- |
 | `vre` | Vanilla Robotics Expansion | Anrhaa, Marrawder, Bobby, Lolulile | [3801026894](https://steamcommunity.com/sharedfiles/filedetails/?id=3801026894) |
+| `uwe` | Universal Wasteland Expansion (with content from Hive Prosthetics and HTD Crab Raider) | TreadLightly77 | [2142406806](https://steamcommunity.com/sharedfiles/filedetails/?id=2142406806) |
 
 Vanilla Robotics Expansion credits Hive Cybernetics ([2457830380](https://steamcommunity.com/sharedfiles/filedetails/?id=2457830380)) for
 meshes used as references and Scout_boots ([1908015871](https://steamcommunity.com/sharedfiles/filedetails/?id=1908015871)) for inspiration.

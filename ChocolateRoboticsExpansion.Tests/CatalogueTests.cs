@@ -117,7 +117,9 @@ public sealed class CatalogueTests
         var originals = Vre.Records.Select(r => Rec(r.Match[0], Enum.Parse<FcsRecordType>(r.Type), r.Name)).ToArray();
         var (file, outcomes) = RoboticsData.Build(Game(originals), RoboticsMod.Catalogue(), _ => false);
 
-        Assert.Empty(file.Records);
+        var ours = Vre.Records.Select(v => RoboticsData.IdOf(v.Id)).ToHashSet();
+        Assert.DoesNotContain(file.Records, r => ours.Contains(r.StringId));
+        Assert.DoesNotContain(file.Records, r => r.References.Values.SelectMany(l => l).Any(l => ours.Contains(l.TargetStringId)));
         var vre = Assert.Single(outcomes, o => o.Key == "vre");
         Assert.Equal((0, Vre.Records.Count, 0), (vre.Added, vre.Reused, vre.Edits));
     }
@@ -163,5 +165,48 @@ public sealed class CatalogueTests
         Assert.False(RoboticsSettings.UseOurs(saved, "uwe"));
         Assert.Null(RoboticsSettings.ReadSaved("other.mod", [folder]));
         Assert.NotNull(typeof(RoboticsSettings).GetProperty(RoboticsSettings.UseOursKey("vre")));
+    }
+
+    static CataloguePackage Uwe => RoboticsMod.Catalogue().Single(p => p.Key == "uwe");
+
+    /// <summary>
+    /// An item record of <paramref name="type"/> as another mod defines it (a copy the package matches).
+    /// </summary>
+    static FcsRecord Theirs(string id, FcsRecordType type = FcsRecordType.LimbReplacement) => Rec(id, type, "theirs " + id);
+
+    [Fact]
+    public void Without_UWE_installed_its_crab_and_hive_limbs_are_ours_and_the_vanilla_limbs_get_its_icons()
+    {
+        var db = Loaded(Game(), _ => false);
+
+        foreach (var record in Uwe.Records) Assert.Equal(record.Name, db.Find(RoboticsData.IdOf(record.Id))?.Name);
+        Assert.Contains("cre_uwe_Stealth_Leg_(left).png", db.Find("95579-Newwworld.mod")!.GetPath("icon"), StringComparison.Ordinal);
+        Assert.Equal(5, db.Find("65824-rebirth.mod")!.ReferenceCount("robotics"));
+    }
+
+    [Fact]
+    public void A_crab_limb_from_any_mod_that_carries_it_is_used_over_ours()
+    {
+        var db = Game(Theirs("5065748-Universal Wasteland Expansion.mod"));
+        var (file, outcomes) = RoboticsData.Build(db, RoboticsMod.Catalogue(), _ => false);
+
+        var uwe = Assert.Single(outcomes, o => o.Key == "uwe");
+        Assert.Equal(1, uwe.Reused);
+        Assert.DoesNotContain(file.Records, r => r.Name == "Crab Arm (right)");
+        db.Apply(file, RoboticsData.FileName);
+        Assert.DoesNotContain(db.Find("65824-rebirth.mod")!.GetReferences("robotics"),
+            r => r.TargetStringId == "5065748-Universal Wasteland Expansion.mod");
+    }
+
+    [Fact]
+    public void With_UWE_loaded_its_vanilla_limb_changes_are_left_to_it_unless_ours_is_chosen()
+    {
+        var game = Game();
+        game.Apply(new FcsFile(), "Universal Wasteland Expansion.mod");
+        var (file, _) = RoboticsData.Build(game, RoboticsMod.Catalogue(), _ => false);
+        Assert.DoesNotContain(file.Records, r => r.StringId == "95579-Newwworld.mod");
+
+        (file, _) = RoboticsData.Build(game, RoboticsMod.Catalogue(), key => key == "uwe");
+        Assert.Contains(file.Records, r => r.StringId == "95579-Newwworld.mod" && r.Filenames.ContainsKey("icon"));
     }
 }
