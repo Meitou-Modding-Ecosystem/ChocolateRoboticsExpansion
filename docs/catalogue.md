@@ -9,6 +9,8 @@ phase (`RoboticsMod.EditData`, `RoboticsData.Build`); the shipped `ChocolateRobo
 | --- | --- | --- | --- |
 | `vre` | Vanilla Robotics Expansion | 3801026894 | 0-999 (the source's own numbers) |
 | `uwe` | Universal Wasteland Expansion: Hive prosthetics, crab limbs and their research, its icons and stats for the game's limbs | 2142406806 | 1000-1999 |
+| `ash` | Age of Ashtron: ASH-W and ASH-X limbs, Adamantium Robotics research and limb bench | 1753113694 | 2000-2999 |
+| `bionic` | Bionic Arm: FSA, HH FSA and BR arms and legs with their research | 3728710776 | 3000-3999 (the source's own numbers) |
 
 A record's string id is `<number>-ChocolateRoboticsExpansion.mod`. Numbers never change once released: saves hold them. A new package gets the
 next free block of 1000 (`firstId`).
@@ -47,3 +49,5 @@ folder.
 `vre` skips the source's records 26 to 28: unfinished drafts that nothing sells or researches, two naming models the mod does not ship.
 
 `uwe` keeps the Hive Prosthetics limbs, the five crab limbs with their three materials and the Crab Limb Technology research, and its changes to the 20 vanilla limbs. Its other cybernetics are stumps for its races, which stay with UWE.
+
+`ash` keeps only the cybernetics: the race, its armour and its towns stay with Age of Ashtron, so its three vendor lists come along but only that mod's towns use them. FU (Crab Raiders) has no package: its only cybernetics are HTD's crab hands, which `uwe` matches.

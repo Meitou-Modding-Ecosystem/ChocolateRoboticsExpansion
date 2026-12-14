@@ -1,0 +1,1179 @@
+{
+  "key": "ash",
+  "name": "Age of Ashtron",
+  "workshop": "1753113694",
+  "sourceFile": "Age of Ashtron.mod",
+  "firstId": 2000,
+  "records": [
+    {
+      "id": 2000,
+      "match": [
+        "1536653-Age of Ashtron.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "ASH-W Series Arm (left)",
+      "bools": {
+        "auto icon image": false,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 50,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1.2,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 2.2,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 1,
+        "strength mult 1": 1.2,
+        "swimming mult": 0.8,
+        "swimming mult 1": 0.8,
+        "thievery mult": 0.8,
+        "thievery mult 1": 0.95,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 225,
+        "HP 1": 250,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 50,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 6,
+        "value": 15000,
+        "value 1": 60000
+      },
+      "strings": {
+        "description": "#ba0000ASH Series\n#dcace2The ASH series was considered a myth, as its durability and tensile strength surpassed any known limb technology. It is an alloy of unknown components, its design dates to the Old Empire, and few have survived until this day. It seems we have uncovered the legend..."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_white_left_arm125.png",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Leftarm_Male_04.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_leftarm_female__01.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@2014"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2001,
+      "match": [
+        "1536655-Age of Ashtron.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "ASH-W Series Arm (right)",
+      "bools": {
+        "auto icon image": false,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 50,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1.2,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 2.2,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 1,
+        "strength mult 1": 1.2,
+        "swimming mult": 0.8,
+        "swimming mult 1": 0.8,
+        "thievery mult": 0.8,
+        "thievery mult 1": 0.95,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 225,
+        "HP 1": 250,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 51,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 6,
+        "value": 15000,
+        "value 1": 60000
+      },
+      "strings": {
+        "description": "#ba0000ASH Series\n#dcace2The ASH series was considered a myth, as its durability and tensile strength surpassed any known limb technology. It is an alloy of unknown components, its design dates to the Old Empire, and few have survived until this day. It seems we have uncovered the legend..."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_white_right_arm125.png",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Rightarm_Male_04.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_rightarm_female__01.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@2014"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2002,
+      "match": [
+        "1536656-Age of Ashtron.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "ASH-W Series Leg (left)",
+      "bools": {
+        "auto icon image": false,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1.2,
+        "combat speed mult": 1,
+        "craft time hrs": 50,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 3,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 0.5,
+        "stealth mult 1": 0.9,
+        "strength mult": 1,
+        "strength mult 1": 1,
+        "swimming mult": 0.7,
+        "swimming mult 1": 0.7,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 25
+      },
+      "ints": {
+        "HP": 300,
+        "HP 1": 325,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 52,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 15000,
+        "value 1": 60000
+      },
+      "strings": {
+        "description": "#ba0000ASH Series\n#dcace2The ASH series was considered a myth, as its durability and tensile strength surpassed any known limb technology. It is an alloy of unknown components, its design dates to the Old Empire, and few have survived until this day. It seems we have uncovered the legend..."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_white_left_leg125.png",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Leftleg_Male_05.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_leftleg_female__01.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@2014"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2003,
+      "match": [
+        "1536657-Age of Ashtron.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "ASH-W Series Leg (right)",
+      "bools": {
+        "auto icon image": false,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1.2,
+        "combat speed mult": 1,
+        "craft time hrs": 50,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 3,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 0.5,
+        "stealth mult 1": 0.9,
+        "strength mult": 1,
+        "strength mult 1": 1,
+        "swimming mult": 0.7,
+        "swimming mult 1": 0.7,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 25
+      },
+      "ints": {
+        "HP": 300,
+        "HP 1": 325,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 53,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 15000,
+        "value 1": 60000
+      },
+      "strings": {
+        "description": "#ba0000ASH Series\n#dcace2The ASH series was considered a myth, as its durability and tensile strength surpassed any known limb technology. It is an alloy of unknown components, its design dates to the Old Empire, and few have survived until this day. It seems we have uncovered the legend..."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_white_right_leg125.png",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Rightleg_Male_04.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_rightleg_female__01.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@2014"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2004,
+      "match": [
+        "1536666-Age of Ashtron.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "ASH-X Series Arm (left)",
+      "bools": {
+        "auto icon image": false,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 50,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1.2,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 2.2,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 1,
+        "strength mult 1": 1.2,
+        "swimming mult": 0.8,
+        "swimming mult 1": 0.8,
+        "thievery mult": 0.8,
+        "thievery mult 1": 0.95,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 225,
+        "HP 1": 250,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 50,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 6,
+        "value": 15000,
+        "value 1": 60000
+      },
+      "strings": {
+        "description": "#ba0000ASH Series\n#dcace2The ASH series was considered a myth, as its durability and tensile strength surpassed any known limb technology. It is an alloy of unknown components, its design dates to the Old Empire, and few have survived until this day. It seems we have uncovered the legend..."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_left_arm125.png",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Leftarm_Male_04.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_leftarm_female__01.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@2015"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2005,
+      "match": [
+        "1536667-Age of Ashtron.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "ASH-X Series Arm (right)",
+      "bools": {
+        "auto icon image": false,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 50,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1.2,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 2.2,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 1,
+        "strength mult 1": 1.2,
+        "swimming mult": 0.8,
+        "swimming mult 1": 0.8,
+        "thievery mult": 0.8,
+        "thievery mult 1": 0.95,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 225,
+        "HP 1": 250,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 51,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 6,
+        "value": 15000,
+        "value 1": 60000
+      },
+      "strings": {
+        "description": "#ba0000ASH Series\n#dcace2The ASH series was considered a myth, as its durability and tensile strength surpassed any known limb technology. It is an alloy of unknown components, its design dates to the Old Empire, and few have survived until this day. It seems we have uncovered the legend..."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_right_arm125.png",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Rightarm_Male_04.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_rightarm_female__01.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@2015"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2006,
+      "match": [
+        "1536668-Age of Ashtron.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "ASH-X Series Leg (left)",
+      "bools": {
+        "auto icon image": false,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1.2,
+        "combat speed mult": 1,
+        "craft time hrs": 50,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 3,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1.2,
+        "strength mult": 1,
+        "strength mult 1": 1,
+        "swimming mult": 0.75,
+        "swimming mult 1": 0.8,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 25
+      },
+      "ints": {
+        "HP": 300,
+        "HP 1": 325,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 52,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 15000,
+        "value 1": 60000
+      },
+      "strings": {
+        "description": "#ba0000ASH Series\n#dcace2The ASH series was considered a myth, as its durability and tensile strength surpassed any known limb technology. It is an alloy of unknown components, its design dates to the Old Empire, and few have survived until this day. It seems we have uncovered the legend..."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_left_leg125.png",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Leftleg_Male_05.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_leftleg_female__01.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@2015"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2007,
+      "match": [
+        "1536669-Age of Ashtron.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "ASH-X Series Leg (right)",
+      "bools": {
+        "auto icon image": false,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1.2,
+        "combat speed mult": 1,
+        "craft time hrs": 50,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 3,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1.2,
+        "strength mult": 1,
+        "strength mult 1": 1,
+        "swimming mult": 0.75,
+        "swimming mult 1": 0.8,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 25
+      },
+      "ints": {
+        "HP": 300,
+        "HP 1": 325,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 53,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 15000,
+        "value 1": 60000
+      },
+      "strings": {
+        "description": "#ba0000ASH Series\n#dcace2The ASH series was considered a myth, as its durability and tensile strength surpassed any known limb technology. It is an alloy of unknown components, its design dates to the Old Empire, and few have survived until this day. It seems we have uncovered the legend..."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_right_leg125.png",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Rightleg_Male_04.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_rightleg_female__01.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@2015"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2008,
+      "match": [
+        "1536646-Age of Ashtron.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Thief's Arm (left)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 40,
+        "dexterity mult": 0.75,
+        "dexterity mult 1": 1.2,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 1.8,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 0.75,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 0.75,
+        "strength mult 1": 1,
+        "swimming mult": 0.6,
+        "swimming mult 1": 0.85,
+        "thievery mult": 0.9,
+        "thievery mult 1": 1.25,
+        "weight kg": 10
+      },
+      "ints": {
+        "HP": 50,
+        "HP 1": 150,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 50,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 4000,
+        "value 1": 28000
+      },
+      "strings": {
+        "description": "A heavily customised arm.  Somehow the components have almost no rust, and the mechanism is extremely smooth."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\data\\character\\meshes\\human\\ROBOT-ARM_RIGHT_Male.mesh",
+        "mesh female": ".\\data\\character\\meshes\\human\\ROBOT-ARM_RIGHT_Female.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "95580-Newwworld.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2009,
+      "match": [
+        "1536647-Age of Ashtron.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Steady Arm (right)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 40,
+        "dexterity mult": 0.75,
+        "dexterity mult 1": 1.2,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 2.2,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 0.75,
+        "ranged mult 1": 1.25,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 0.75,
+        "strength mult 1": 1,
+        "swimming mult": 0.6,
+        "swimming mult 1": 0.75,
+        "thievery mult": 0.75,
+        "thievery mult 1": 1,
+        "weight kg": 10
+      },
+      "ints": {
+        "HP": 50,
+        "HP 1": 150,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 51,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 4000,
+        "value 1": 28000
+      },
+      "strings": {
+        "description": "A well maintained piece of machinery, this arm has been carefully customised and upgraded by its previous owner.  The motor seems like a completely different unit and there's some kind of AI thralled into a feedback unit that provides adaptive stabilisation."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\data\\character\\meshes\\human\\Replacement Tough Arm-L.mesh",
+        "mesh female": ".\\data\\character\\meshes\\human\\Replacement Tough Arm-L.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96190-Newwworld.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2010,
+      "match": [
+        "1536670-Age of Ashtron.mod"
+      ],
+      "type": "Research",
+      "name": "Adamantium Robotics",
+      "bools": {
+        "blueprint only": true,
+        "is level upgrade": false
+      },
+      "floats": {
+        "production mult": 1,
+        "repeat mult": 1
+      },
+      "ints": {
+        "level": 6,
+        "money": 0,
+        "power capacity increase": 0,
+        "power increase": 0,
+        "repeats": 0,
+        "time": 24
+      },
+      "strings": {
+        "category": "Crafting",
+        "description": "Top tier high-tech robotics designed by Ashtron."
+      },
+      "refs": {
+        "cost": [
+          {
+            "to": "43392-changes_otto.mod",
+            "v0": 5
+          }
+        ],
+        "enable buildings": [
+          {
+            "to": "@2016"
+          }
+        ],
+        "enable robotics": [
+          {
+            "to": "@2000"
+          },
+          {
+            "to": "@2001"
+          },
+          {
+            "to": "@2002"
+          },
+          {
+            "to": "@2003"
+          },
+          {
+            "to": "@2004"
+          },
+          {
+            "to": "@2005"
+          },
+          {
+            "to": "@2006"
+          },
+          {
+            "to": "@2007"
+          }
+        ],
+        "requirements": [
+          {
+            "to": "1533524-rebirth.mod"
+          },
+          {
+            "to": "1533526-rebirth.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2011,
+      "match": [
+        "1536648-Age of Ashtron.mod"
+      ],
+      "type": "VendorList",
+      "name": "Robotics limb vendor (best) ash",
+      "floats": {
+        "money item prob": 0
+      },
+      "ints": {
+        "items count": 10,
+        "money item max": 0,
+        "money item min": 0
+      },
+      "refs": {
+        "robotics": [
+          {
+            "to": "95870-rebirth.mod",
+            "v0": 100
+          },
+          {
+            "to": "@2009",
+            "v0": 100
+          },
+          {
+            "to": "95871-rebirth.mod",
+            "v0": 100
+          },
+          {
+            "to": "@2008",
+            "v0": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": 2012,
+      "match": [
+        "1536671-Age of Ashtron.mod"
+      ],
+      "type": "VendorList",
+      "name": "Adamantium",
+      "floats": {
+        "money item prob": 0
+      },
+      "ints": {
+        "items count": 40,
+        "money item max": 0,
+        "money item min": 0
+      },
+      "refs": {
+        "blueprints": [
+          {
+            "to": "@2010",
+            "v0": 100
+          }
+        ],
+        "robotics": [
+          {
+            "to": "@2000",
+            "v0": 75
+          },
+          {
+            "to": "@2001",
+            "v0": 75
+          },
+          {
+            "to": "@2002",
+            "v0": 75
+          },
+          {
+            "to": "@2003",
+            "v0": 75
+          },
+          {
+            "to": "@2004",
+            "v0": 50
+          },
+          {
+            "to": "@2005",
+            "v0": 50
+          },
+          {
+            "to": "@2006",
+            "v0": 50
+          },
+          {
+            "to": "@2007",
+            "v0": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": 2013,
+      "match": [
+        "1536675-Age of Ashtron.mod"
+      ],
+      "type": "VendorList",
+      "name": "Adamantium ruin",
+      "floats": {
+        "money item prob": 0
+      },
+      "ints": {
+        "items count": 40,
+        "money item max": 0,
+        "money item min": 0
+      },
+      "refs": {
+        "blueprints": [
+          {
+            "to": "@2010",
+            "v0": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": 2014,
+      "match": [
+        "1536654-Age of Ashtron.mod"
+      ],
+      "type": "MaterialSpecsClothing",
+      "name": "Ashtron  white armour",
+      "floats": {
+        "paint factor 1": 1,
+        "paint factor 2": 1,
+        "specular mult": 1
+      },
+      "ints": {
+        "material type": 0
+      },
+      "files": {
+        "color map": "",
+        "normal map": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ultron_no_opacity_n.dds",
+        "texture map": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_diff2.dds"
+      }
+    },
+    {
+      "id": 2015,
+      "match": [
+        "1536658-Age of Ashtron.mod"
+      ],
+      "type": "MaterialSpecsClothing",
+      "name": "Ashtron series black",
+      "floats": {
+        "paint factor 1": 0,
+        "paint factor 2": 0,
+        "specular mult": 1
+      },
+      "ints": {
+        "material type": 0
+      },
+      "files": {
+        "color map": "",
+        "normal map": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ultron_no_opacity_n.dds",
+        "texture map": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ultro_diff1.dds"
+      }
+    },
+    {
+      "id": 2016,
+      "match": [
+        "1536673-Age of Ashtron.mod"
+      ],
+      "type": "Building",
+      "name": "Adamantium Limb Bench",
+      "bools": {
+        "allow animals": false,
+        "always locks": false,
+        "cavernous": false,
+        "ceiling placement": false,
+        "creates player town": true,
+        "destroyed navmesh": false,
+        "enforce ceiling": false,
+        "has inventory": false,
+        "has lock": false,
+        "interior terrain": false,
+        "is exterior furniture": false,
+        "is feature": false,
+        "is foliage": false,
+        "is gateway": false,
+        "is interior furniture": true,
+        "is node": false,
+        "is shelter": false,
+        "is sign": false,
+        "is wall gate": false,
+        "links together": false,
+        "match slope": true
+      },
+      "floats": {
+        "build speed mult": 1,
+        "build threshold": 0,
+        "building height": 25,
+        "door comes out": 0,
+        "door move dist": 30,
+        "door move speed": 1,
+        "hardness": 30,
+        "interior integrity": 100,
+        "link length": 0,
+        "max slope": 45,
+        "output rate": 1,
+        "scale": 0.5,
+        "sound x": 0,
+        "sound y": 0,
+        "sound z": 0,
+        "stackable bonus mult": 1,
+        "vertical position tolerance": 20
+      },
+      "ints": {
+        "build materials": 10,
+        "desirability": 0,
+        "door axis": 0,
+        "door navmesh axis": 0,
+        "door type": 0,
+        "exterior material": 4,
+        "interior ambience": 0,
+        "interior material": 4,
+        "itemtype limit": 4,
+        "link type": 0,
+        "lock level bonus": 0,
+        "max operators": -1,
+        "node type": 1,
+        "path mode": 2,
+        "power capacity": 0,
+        "power output": -10,
+        "select sound": 24,
+        "storage size height": 18,
+        "storage size width": 18
+      },
+      "strings": {
+        "Description": "Assemble replacement limbs, even adamantium ones!",
+        "building category": "CRAFTING",
+        "building group": "",
+        "inventory content name": "",
+        "sfx loop": ""
+      },
+      "files": {
+        "destroyed boundary": "",
+        "icon": ""
+      },
+      "refs": {
+        "construction": [
+          {
+            "to": "42164-gamedata.base",
+            "v0": 10
+          },
+          {
+            "to": "42159-gamedata.base",
+            "v0": 5
+          }
+        ],
+        "functionality": [
+          {
+            "to": "@2017"
+          }
+        ],
+        "parts": [
+          {
+            "to": "96366-Newwworld.mod",
+            "v1": 100
+          }
+        ],
+        "sounds": [
+          {
+            "to": "95417-sfx.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2017,
+      "match": [
+        "1536674-Age of Ashtron.mod"
+      ],
+      "type": "BuildingFunctionality",
+      "name": "robot limb smith adamantium",
+      "bools": {
+        "has progress bar when used": false,
+        "occupant selection": false,
+        "output per day": false,
+        "overrides ingredients": false,
+        "restrains movement": false
+      },
+      "floats": {
+        "hunger rate": 1,
+        "production mult": 1,
+        "use range": 20
+      },
+      "ints": {
+        "flags": 0,
+        "function": 10,
+        "max operators": 1,
+        "stat used": 6,
+        "tech level": 0,
+        "world resource mining": 0
+      },
+      "strings": {
+        "string": ""
+      },
+      "refs": {
+        "animation": [
+          {
+            "to": "43871-rebirth.mod"
+          }
+        ],
+        "consumes": [
+          {
+            "to": "583-gamedata.base",
+            "v0": 5,
+            "v1": 400
+          },
+          {
+            "to": "42164-gamedata.base",
+            "v0": 5,
+            "v1": 1000
+          }
+        ],
+        "robotics crafts": [
+          {
+            "to": "96134-Newwworld.mod"
+          },
+          {
+            "to": "96137-Newwworld.mod"
+          },
+          {
+            "to": "96136-Newwworld.mod"
+          },
+          {
+            "to": "96135-Newwworld.mod"
+          },
+          {
+            "to": "96022-Newwworld.mod"
+          },
+          {
+            "to": "96024-Newwworld.mod"
+          },
+          {
+            "to": "96186-Newwworld.mod"
+          },
+          {
+            "to": "96187-Newwworld.mod"
+          },
+          {
+            "to": "96188-Newwworld.mod"
+          },
+          {
+            "to": "96189-Newwworld.mod"
+          },
+          {
+            "to": "96020-Newwworld.mod"
+          },
+          {
+            "to": "96021-Newwworld.mod"
+          },
+          {
+            "to": "95747-Newwworld.mod"
+          },
+          {
+            "to": "95748-Newwworld.mod"
+          },
+          {
+            "to": "95872-rebirth.mod"
+          },
+          {
+            "to": "96022-rebirth.mod"
+          },
+          {
+            "to": "95871-rebirth.mod"
+          },
+          {
+            "to": "95579-Newwworld.mod"
+          },
+          {
+            "to": "95742-Newwworld.mod"
+          },
+          {
+            "to": "95870-rebirth.mod"
+          },
+          {
+            "to": "@2000"
+          },
+          {
+            "to": "@2001"
+          },
+          {
+            "to": "@2002"
+          },
+          {
+            "to": "@2003"
+          },
+          {
+            "to": "@2004"
+          },
+          {
+            "to": "@2005"
+          },
+          {
+            "to": "@2006"
+          },
+          {
+            "to": "@2007"
+          }
+        ]
+      }
+    }
+  ],
+  "edits": []
+}

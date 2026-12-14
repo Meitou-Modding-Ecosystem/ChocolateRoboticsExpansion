@@ -8,6 +8,8 @@ authors' work.
 | --- | --- | --- | --- |
 | `vre` | Vanilla Robotics Expansion | Anrhaa, Marrawder, Bobby, Lolulile | [3801026894](https://steamcommunity.com/sharedfiles/filedetails/?id=3801026894) |
 | `uwe` | Universal Wasteland Expansion (with content from Hive Prosthetics and HTD Crab Raider) | TreadLightly77 | [2142406806](https://steamcommunity.com/sharedfiles/filedetails/?id=2142406806) |
+| `ash` | Age of Ashtron | Zheyron | [1753113694](https://steamcommunity.com/sharedfiles/filedetails/?id=1753113694) |
+| `bionic` | Bionic Arm | HidariKiKi | [3728710776](https://steamcommunity.com/sharedfiles/filedetails/?id=3728710776) |
 
 Vanilla Robotics Expansion credits Hive Cybernetics ([2457830380](https://steamcommunity.com/sharedfiles/filedetails/?id=2457830380)) for
 meshes used as references and Scout_boots ([1908015871](https://steamcommunity.com/sharedfiles/filedetails/?id=1908015871)) for inspiration.
