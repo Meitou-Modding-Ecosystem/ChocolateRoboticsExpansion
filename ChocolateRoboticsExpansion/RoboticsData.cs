@@ -79,16 +79,23 @@ public static class RoboticsData
                 added++;
             }
 
-            // An edit's link to a record taken from another mod is left out: that mod places its own records.
+            // An edit's link to a record taken from another mod is left out: that mod places its own records. An edit's changed values (a
+            // source's new look or stats for a game record) apply only when the source is not loaded, or the player chose ours.
+            bool sourceLoaded = package.SourceFile is { } source
+                ? game.Files.Contains(source, StringComparer.OrdinalIgnoreCase)
+                : package.Records.Any(r => r.Match.Any(id => game.Find(id) is not null));
             int applied = 0;
             foreach (var edit in package.Edits)
             {
                 if (edit.Target is null || game.Find(edit.Target) is not { } target) continue;
 
                 var own = Own(edit, resolved);
-                if (own.Refs!.Count == 0) continue;
+                bool values = HasValues(edit) && (!sourceLoaded || ours);
+                if (own.Refs!.Count == 0 && !values) continue;
 
-                Merge(EditOf(edits, file, target), own, resolved);
+                var record = EditOf(edits, file, target);
+                if (values) SetValues(record, edit);
+                Merge(record, own, resolved);
                 applied++;
             }
 
@@ -107,13 +114,27 @@ public static class RoboticsData
     static FcsRecord ToRecord(CatalogueRecord from, string id, Dictionary<int, string> resolved, uint flags)
     {
         var record = new FcsRecord { StringId = id, Name = from.Name, Flags = flags, RecordType = Enum.Parse<FcsRecordType>(from.Type) };
+        SetValues(record, from);
+        Merge(record, new CatalogueRecord { Refs = from.Refs }, resolved);
+        return record;
+    }
+
+    /// <summary>
+    /// Whether a catalogue record carries any value (not only references).
+    /// </summary>
+    static bool HasValues(CatalogueRecord r) =>
+        r.Bools is { Count: > 0 } || r.Floats is { Count: > 0 } || r.Ints is { Count: > 0 } || r.Strings is { Count: > 0 } || r.Files is { Count: > 0 };
+
+    /// <summary>
+    /// Copies a catalogue record's values onto a data file's record.
+    /// </summary>
+    static void SetValues(FcsRecord record, CatalogueRecord from)
+    {
         foreach (var (key, value) in from.Bools ?? []) record.Bools[key] = value;
         foreach (var (key, value) in from.Floats ?? []) record.Floats[key] = value;
         foreach (var (key, value) in from.Ints ?? []) record.Ints[key] = value;
         foreach (var (key, value) in from.Strings ?? []) record.Strings[key] = value;
         foreach (var (key, value) in from.Files ?? []) record.Filenames[key] = value;
-        Merge(record, new CatalogueRecord { Refs = from.Refs }, resolved);
-        return record;
     }
 
     /// <summary>

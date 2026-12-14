@@ -22,6 +22,13 @@ public sealed class RoboticsSettings
     public bool UseOursVre { get; set; }
 
     /// <summary>
+    /// Use this package's Universal Wasteland Expansion limbs (Hive prosthetics, crab limbs) over the installed copies, from UWE or the mods it
+    /// took them from (Hive Prosthetics, HTD Crab Raider, FU Crab Raiders), and its vanilla-limb changes while UWE is installed.
+    /// </summary>
+    [Setting("Use ours over Universal Wasteland Expansion", Hint = UseOursHint)]
+    public bool UseOursUwe { get; set; }
+
+    /// <summary>
     /// The mod version whose What's new window the player closed ("" for none). Never shown in the menu.
     /// </summary>
     [Setting("What's new seen at", VisibleWhen = nameof(HideSeenVersion))]

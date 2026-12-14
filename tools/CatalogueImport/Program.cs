@@ -36,11 +36,19 @@ for (int k = 0; k < kept.Count; k++)
     numbers[kept[k]] = spec.KeepNumbers ? spec.FirstId + Number(kept[k]) : spec.FirstId + k;
 }
 
+// Other copies of a kept record (spec match) stand for it: the source's references to a copy become references to the kept record.
+foreach (var (id, copies) in spec.Match)
+{
+    if (!numbers.TryGetValue(id, out int n)) continue;
+
+    foreach (string copy in copies) numbers.TryAdd(copy, n);
+}
+
 string modFolder = Path.Combine(options.Repo, "ChocolateRoboticsExpansion");
 string itemsFolder = Path.Combine(modFolder, "items", spec.Key);
 if (Directory.Exists(itemsFolder)) Directory.Delete(itemsFolder, recursive: true);
 
-var package = new CataloguePackage { Key = spec.Key, Name = spec.Name, Workshop = spec.Workshop, FirstId = spec.FirstId };
+var package = new CataloguePackage { Key = spec.Key, Name = spec.Name, Workshop = spec.Workshop, SourceFile = Path.GetFileName(spec.Mod), FirstId = spec.FirstId };
 foreach (string id in kept)
 {
     var from = byId[id];
@@ -49,13 +57,21 @@ foreach (string id in kept)
     package.Records.Add(record);
 }
 
-// The file's changes to records it does not add, cut down to references to the records kept.
-foreach (var from in file.Records.Where(r => !numbers.ContainsKey(r.StringId) && vanilla.Contains(r.StringId)))
+// The file's changes to records it does not add, cut down to references to the records kept; for the game's records the spec lists in
+// fieldEdits, its changed values too.
+foreach (var from in file.Records.Where(r => !kept.Contains(r.StringId) && vanilla.Contains(r.StringId)))
 {
     var refs = Links(from, onlyKept: true);
-    if (refs.Count == 0) continue;
+    bool fields = spec.FieldEdits.Contains(from.StringId);
+    if (refs.Count == 0 && !fields) continue;
 
-    package.Edits.Add(new CatalogueRecord { Target = from.StringId, Type = from.RecordType.ToString(), Name = from.Name, Refs = refs });
+    var edit = fields ? Convert(from, 0) : new CatalogueRecord();
+    edit.Id = 0;
+    edit.Target = from.StringId;
+    edit.Type = from.RecordType.ToString();
+    edit.Name = from.Name;
+    edit.Refs = refs.Count > 0 ? refs : null;
+    package.Edits.Add(edit);
 }
 
 string output = Path.Combine(modFolder, "Catalogue", spec.Key + ".json");
@@ -89,7 +105,10 @@ SortedDictionary<string, List<CatalogueLink>> Links(FcsRecord from, bool onlyKep
         var links = new List<CatalogueLink>();
         foreach (var r in refs)
         {
-            if (numbers.TryGetValue(r.TargetStringId, out int n)) links.Add(new CatalogueLink("@" + n, r.Value0, r.Value1, r.Value2));
+            if (numbers.TryGetValue(r.TargetStringId, out int n))
+            {
+                if (!links.Any(l => l.To == "@" + n)) links.Add(new CatalogueLink("@" + n, r.Value0, r.Value1, r.Value2));
+            }
             else if (onlyKept) continue;
             else if (vanilla.Contains(r.TargetStringId)) links.Add(new CatalogueLink(r.TargetStringId, r.Value0, r.Value1, r.Value2));
             else Console.WriteLine($"  dropped {from.StringId} {list} -> {r.TargetStringId} (not kept, not the game's)");
@@ -176,6 +195,9 @@ sealed class Spec
 
     /// <summary>Source records left out.</summary>
     public List<string> Skip { get; set; } = [];
+
+    /// <summary>The game's records whose changed values the package carries too (not only their references).</summary>
+    public List<string> FieldEdits { get; set; } = [];
 
     /// <summary>Other mods' copies of a kept record, by its source string id.</summary>
     public Dictionary<string, List<string>> Match { get; set; } = [];
