@@ -537,3 +537,8 @@ macos-runtime/
 
 # Frameworks downloaded from meitou.lock.json
 deps/
+
+# The catalogue's models (docs/catalogue.md): other community authors' work, used with permission (CREDITS.md), committed because the import needs their mods.
+!/ChocolateRoboticsExpansion/items/**/*.mesh
+!/ChocolateRoboticsExpansion/items/**/*.png
+!/ChocolateRoboticsExpansion/items/**/*.dds

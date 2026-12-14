@@ -1,0 +1,42 @@
+# Catalogue
+
+Chocolate Robotics Expansion carries the cybernetics of several community mods in one package. Each source mod is a **package**:
+`ChocolateRoboticsExpansion/Catalogue/<key>.json` (its records and its changes to the game's records) and
+`ChocolateRoboticsExpansion/items/<key>/` (its models, renamed `cre_<key>_<file>`). The mod embeds the JSON and makes the records in the data
+phase (`RoboticsMod.EditData`, `RoboticsData.Build`); the shipped `ChocolateRoboticsExpansion.mod` is empty.
+
+| Key | Source | Workshop | Record numbers |
+| --- | --- | --- | --- |
+| `vre` | Vanilla Robotics Expansion | 3801026894 | 0-999 (the source's own numbers) |
+
+A record's string id is `<number>-ChocolateRoboticsExpansion.mod`. Numbers never change once released: saves hold them. A new package gets the
+next free block of 1000 (`firstId`).
+
+## Conflicts
+
+Each package record lists `match`: the string ids of the same record in the source mod and in other mods that copy it. While the data loads:
+
+- A record with a loaded match is not added; the loaded one is used in its place (references to it, vendor lists, research), so the other
+  mod's stats are what players get. A change to a vendor list or bench leaves out such records: their own mod places them.
+- A record with no loaded match is added as ours, so a partly installed or older source still gets the rest.
+- The player's **Use ours over &lt;source&gt;** switch (`RoboticsSettings.UseOurs<Key>`, Settings > Mods) adds ours even when a match is loaded, and
+  moves every vendor list, bench, research, character and squad reference from the other copy to ours. The other mod's records stay loaded,
+  so its saves keep working. The data phase has no settings object, so it reads the saved value from `meitou.user.json`; a change takes effect
+  at the next start.
+
+## Importing
+
+`tools/CatalogueImport` writes a package from an installed source mod as `tools/CatalogueImport/specs/<key>.json` says:
+
+```powershell
+dotnet run --project tools\CatalogueImport -- tools\CatalogueImport\specs\vre.json
+```
+
+It reads the Kenshi install and the Workshop folder (Steam's default paths; `--kenshi`, `--workshop` and `--repo` move them). A spec names the
+source data file (`mod`, below the Workshop content folder), the records to keep (`include`, in order; empty for every record the file adds),
+records to leave out (`skip`), extra `match` ids per record, `firstId`, and `keepNumbers` (number records by the source's own numbers). The tool
+copies every file a kept record names that the source mod ships, keeps paths to the game's own files, writes `@N` for references between kept
+records, and keeps the source's changes to the game's records cut down to references to kept records. It replaces the package's `items/<key>/`
+folder.
+
+`vre` skips the source's records 26 to 28: unfinished drafts that nothing sells or researches, two naming models the mod does not ship.
