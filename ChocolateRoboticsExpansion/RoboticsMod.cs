@@ -1,0 +1,48 @@
+using GutenStructure.WhatsNew;
+using Meitou.Modding;
+
+namespace ChocolateRoboticsExpansion;
+
+/// <summary>
+/// Chocolate Robotics Expansion: cybernetic limbs and exoskeleton modules from the community's robotics mods in one package (docs/catalogue.md).
+/// Its records are made in the data phase from the embedded catalogue, using another installed mod's copy of an item in place of its own
+/// unless the player chose otherwise, so the shipped ChocolateRoboticsExpansion.mod is empty.
+/// </summary>
+public sealed class RoboticsMod : IMod, IModDataPhase
+{
+    /// <summary>
+    /// The mod's manifest id.
+    /// </summary>
+    public const string Id = "chocolate.robotics";
+
+    /// <summary>
+    /// The player's settings.
+    /// </summary>
+    public RoboticsSettings Settings { get; } = new();
+
+    /// <summary>
+    /// The catalogue: every package embedded as <c>Catalogue/*.json</c>, in name order.
+    /// </summary>
+    public static IReadOnlyList<CataloguePackage> Catalogue()
+    {
+        var assembly = typeof(RoboticsMod).Assembly;
+        return [.. assembly.GetManifestResourceNames()
+            .Where(n => n.Contains(".Catalogue.", StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .Select(n =>
+            {
+                using var reader = new StreamReader(assembly.GetManifestResourceStream(n)!);
+                return CataloguePackage.Parse(reader.ReadToEnd());
+            })];
+    }
+
+    public void EditData(ModDataContext c)
+    {
+        var saved = RoboticsSettings.ReadSaved(Id, [Directory.GetCurrentDirectory(), AppContext.BaseDirectory]);
+        var (file, outcomes) = RoboticsData.Build(c.Data, Catalogue(), key => RoboticsSettings.UseOurs(saved, key));
+        foreach (var record in file.Records) c.Apply(record);
+        foreach (var o in outcomes) c.Log($"{o.Key}: {o.Added} added, {o.Reused} taken from an installed mod, {o.Edits} vendor/bench/research edits");
+    }
+
+    public void Initialize(ModContext c) => WhatsNewWindow.Add(c, c.AddSettings(Settings));
+}

@@ -1,0 +1,1529 @@
+{
+  "key": "vre",
+  "name": "Vanilla Robotics Expansion",
+  "workshop": "3801026894",
+  "records": [
+    {
+      "id": 10,
+      "match": [
+        "10-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "Armour",
+      "name": "KLR Exoskeleton legs",
+      "bools": {
+        "auto icon image": true,
+        "dont colorise": true,
+        "has collision": true,
+        "hide beard": false,
+        "hide hair": true,
+        "hide part b": false,
+        "hide part g": false,
+        "hide part r": false,
+        "is locked": false
+      },
+      "floats": {
+        "asassination mult": 1,
+        "athletics mult": 1,
+        "blunt def bonus": 0.05,
+        "boot height": 0,
+        "combat speed mult": 1,
+        "cut def bonus": 0,
+        "cut into stun": 0.1,
+        "damage output mult": 1,
+        "dexterity mult": 1,
+        "dodge mult": 0.9,
+        "fabrics amount": 0.1,
+        "fist injury mult": 1,
+        "hardness": 20,
+        "icon offset H": 0,
+        "icon offset V": -1.7,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 90,
+        "icon zoom": 1.4,
+        "pierce def mult": 1,
+        "ranged skill mult": 1,
+        "relative price mult": 2,
+        "stealth mult": 0.5,
+        "weather protection amount": 0,
+        "weight kg": 25
+      },
+      "ints": {
+        "class": 3,
+        "combat attk bonus": 5,
+        "combat def bonus": 5,
+        "combat skill bonus": 0,
+        "hide parts": 0,
+        "hide stump": 0,
+        "inventory footprint height": 2,
+        "inventory footprint width": 2,
+        "level bonus": -10,
+        "lock level": 20,
+        "material type": 3,
+        "perception bonus": 0,
+        "ranged bonus": 0,
+        "slot": 14,
+        "stigma": 0,
+        "unarmed bonus": 0,
+        "value": 30000,
+        "weather protection0": 0
+      },
+      "strings": {
+        "class name": "Heavy",
+        "description": "Not the fastest legs around, but a heavy duty KLR legs like this exoskeleton module will keep on running when any normal person would be limping, so the cannibals won't be able to catch up to you and get any more of your limbs."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_KLR_boots_M.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_KLR_boots_M.mesh",
+        "overlap mesh": "",
+        "overlap mesh female": "",
+        "physics file": "",
+        "vest colormap": "",
+        "vest colormap female": "",
+        "vest normalmap": "",
+        "vest normalmap female": "",
+        "vest texture": "",
+        "vest texture female": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96190-Newwworld.mod"
+          }
+        ],
+        "part coverage": [
+          {
+            "to": "31-gamedata.quack",
+            "v0": 40,
+            "v1": 100
+          },
+          {
+            "to": "30-gamedata.quack",
+            "v0": 40,
+            "v1": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "match": [
+        "11-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Industrial Lifter Leg (right)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 0.4,
+        "athletics mult 1": 1.1,
+        "combat speed mult": 1,
+        "craft time hrs": 20,
+        "dexterity mult": 0.6,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 2.25,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 0.1,
+        "stealth mult 1": 0.6,
+        "strength mult": 1,
+        "strength mult 1": 1.25,
+        "swimming mult": 0.75,
+        "swimming mult 1": 0.75,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 225,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 53,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 2500,
+        "value 1": 20000
+      },
+      "strings": {
+        "description": "Leg from an ancient logistics unit, it has exceptional strength.  \nThese units were used in the corporate factories and warehouses of the distant past.  Due to their inherent slowness they weren't adapted into combat units like their cousins, and remained behind in production roles before they were buried in the ash."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_muscular_leg_R_M.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_muscular_leg_R_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96023-Newwworld.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "match": [
+        "12-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Industrial Lifter Leg (left)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 0.4,
+        "athletics mult 1": 1.1,
+        "combat speed mult": 1,
+        "craft time hrs": 20,
+        "dexterity mult": 0.6,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 2.25,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 0.1,
+        "stealth mult 1": 0.6,
+        "strength mult": 1,
+        "strength mult 1": 1.25,
+        "swimming mult": 0.75,
+        "swimming mult 1": 0.75,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 225,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 52,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 2500,
+        "value 1": 20000
+      },
+      "strings": {
+        "description": "Leg from an ancient logistics unit, it has exceptional strength.  \nThese units were used in the corporate factories and warehouses of the distant past.  Due to their inherent slowness they weren't adapted into combat units like their cousins, and remained behind in production roles before they were buried in the ash."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_muscular_leg_L_M.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_muscular_leg_L_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96023-Newwworld.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "match": [
+        "13-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "Armour",
+      "name": "Stealth Exoboots",
+      "bools": {
+        "auto icon image": true,
+        "dont colorise": true,
+        "has collision": true,
+        "hide beard": false,
+        "hide hair": true,
+        "hide part b": false,
+        "hide part g": false,
+        "hide part r": false,
+        "is locked": false
+      },
+      "floats": {
+        "asassination mult": 1,
+        "athletics mult": 1.05,
+        "blunt def bonus": 0.05,
+        "boot height": 0,
+        "combat speed mult": 1,
+        "cut def bonus": 0,
+        "cut into stun": 0.1,
+        "damage output mult": 1,
+        "dexterity mult": 1,
+        "dodge mult": 1,
+        "fabrics amount": 0.1,
+        "fist injury mult": 1,
+        "hardness": 20,
+        "icon offset H": 0,
+        "icon offset V": -1.7,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 90,
+        "icon zoom": 1.4,
+        "pierce def mult": 1,
+        "ranged skill mult": 1,
+        "relative price mult": 2,
+        "stealth mult": 1.25,
+        "weather protection amount": 0,
+        "weight kg": 15
+      },
+      "ints": {
+        "class": 1,
+        "combat attk bonus": 0,
+        "combat def bonus": 0,
+        "combat skill bonus": 0,
+        "hide parts": 0,
+        "hide stump": 0,
+        "inventory footprint height": 2,
+        "inventory footprint width": 2,
+        "level bonus": -10,
+        "lock level": 20,
+        "material type": 0,
+        "perception bonus": 0,
+        "ranged bonus": 0,
+        "slot": 14,
+        "stigma": 0,
+        "unarmed bonus": 0,
+        "value": 20000,
+        "weather protection0": 0
+      },
+      "strings": {
+        "class name": "Light",
+        "description": "Reassembled old leg from one of the specialised assassination units from the war.  The rubberised footing has been renewed at some point in recent history, allowing for quiet movement instead of the usual CLANK sounds that most skeletons make when walking."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_Stealth_exoboots_M.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_Stealth_exoboots_F.mesh",
+        "overlap mesh": "",
+        "overlap mesh female": "",
+        "physics file": "",
+        "vest colormap": "",
+        "vest colormap female": "",
+        "vest normalmap": "",
+        "vest normalmap female": "",
+        "vest texture": "",
+        "vest texture female": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "95580-Newwworld.mod"
+          }
+        ],
+        "part coverage": [
+          {
+            "to": "31-gamedata.quack",
+            "v0": 10
+          },
+          {
+            "to": "30-gamedata.quack",
+            "v0": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "match": [
+        "14-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "Armour",
+      "name": "KLR Exoskeleton TOP BETA",
+      "bools": {
+        "auto icon image": true,
+        "dont colorise": false,
+        "has collision": true,
+        "hide beard": false,
+        "hide hair": true,
+        "hide part b": false,
+        "hide part g": false,
+        "hide part r": false,
+        "is locked": false
+      },
+      "floats": {
+        "asassination mult": 0.7,
+        "athletics mult": 1,
+        "blunt def bonus": 0.1,
+        "boot height": 0,
+        "combat speed mult": 0.98,
+        "cut def bonus": 0,
+        "cut into stun": 0.2,
+        "damage output mult": 1,
+        "dexterity mult": 1.1,
+        "dodge mult": 0.7,
+        "fabrics amount": 0.2,
+        "fist injury mult": 0,
+        "hardness": 20,
+        "icon offset H": 0.05,
+        "icon offset V": -12.2,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 90,
+        "icon zoom": 2.15,
+        "pierce def mult": 1,
+        "ranged skill mult": 0.75,
+        "relative price mult": 2,
+        "stealth mult": 1,
+        "weather protection amount": 0,
+        "weight kg": 12
+      },
+      "ints": {
+        "class": 3,
+        "combat attk bonus": 10,
+        "combat def bonus": 10,
+        "combat skill bonus": 5,
+        "hide parts": 0,
+        "hide stump": 0,
+        "inventory footprint height": 2,
+        "inventory footprint width": 2,
+        "level bonus": 10,
+        "lock level": 20,
+        "material type": 3,
+        "perception bonus": 0,
+        "ranged bonus": 0,
+        "slot": 14,
+        "stigma": 0,
+        "unarmed bonus": 5,
+        "value": 35000,
+        "weather protection0": 0
+      },
+      "strings": {
+        "class name": "Heavy",
+        "description": "The KLR series was legendary for it's simple durability. Designed for the original service bots working alone in remote hostile environments, fancy features and luxuries were ditched in favor of simplicity."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_KLRexoskeletonTop.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_KLRexoskeletonTop_F.mesh",
+        "overlap mesh": "",
+        "overlap mesh female": "",
+        "physics file": "",
+        "vest colormap": "",
+        "vest colormap female": "",
+        "vest normalmap": "",
+        "vest normalmap female": "",
+        "vest texture": "",
+        "vest texture female": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96190-Newwworld.mod"
+          }
+        ],
+        "part coverage": [
+          {
+            "to": "28-gamedata.quack",
+            "v0": 40
+          },
+          {
+            "to": "100-gamedata.quack",
+            "v0": 40
+          },
+          {
+            "to": "29-gamedata.quack",
+            "v0": 40
+          },
+          {
+            "to": "101-gamedata.quack",
+            "v0": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "match": [
+        "15-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "Armour",
+      "name": "KLR Exohands",
+      "bools": {
+        "auto icon image": true,
+        "dont colorise": false,
+        "has collision": true,
+        "hide beard": false,
+        "hide hair": true,
+        "hide part b": false,
+        "hide part g": false,
+        "hide part r": false,
+        "is locked": false
+      },
+      "floats": {
+        "asassination mult": 0.7,
+        "athletics mult": 1,
+        "blunt def bonus": 0.1,
+        "boot height": 0,
+        "combat speed mult": 0.98,
+        "cut def bonus": 0,
+        "cut into stun": 0.2,
+        "damage output mult": 1,
+        "dexterity mult": 1.1,
+        "dodge mult": 0.7,
+        "fabrics amount": 0.2,
+        "fist injury mult": 0,
+        "hardness": 20,
+        "icon offset H": 0.05,
+        "icon offset V": -12.2,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 90,
+        "icon zoom": 2.15,
+        "pierce def mult": 1,
+        "ranged skill mult": 0.75,
+        "relative price mult": 2,
+        "stealth mult": 1,
+        "weather protection amount": 0,
+        "weight kg": 12
+      },
+      "ints": {
+        "class": 3,
+        "combat attk bonus": 0,
+        "combat def bonus": 0,
+        "combat skill bonus": 0,
+        "hide parts": 0,
+        "hide stump": 0,
+        "inventory footprint height": 2,
+        "inventory footprint width": 2,
+        "level bonus": 10,
+        "lock level": 20,
+        "material type": 3,
+        "perception bonus": 0,
+        "ranged bonus": 0,
+        "slot": 14,
+        "stigma": 0,
+        "unarmed bonus": 5,
+        "value": 35000,
+        "weather protection0": 0
+      },
+      "strings": {
+        "class name": "Heavy",
+        "description": "The KLR series was legendary for it's simple durability. Designed for the original service bots working alone in remote hostile environments, fancy features and luxuries were ditched in favor of simplicity."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_KLR_hands_M.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_KLR_hands_F.mesh",
+        "overlap mesh": "",
+        "overlap mesh female": "",
+        "physics file": "",
+        "vest colormap": "",
+        "vest colormap female": "",
+        "vest normalmap": "",
+        "vest normalmap female": "",
+        "vest texture": "",
+        "vest texture female": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96190-Newwworld.mod"
+          }
+        ],
+        "part coverage": [
+          {
+            "to": "28-gamedata.quack",
+            "v0": 40
+          },
+          {
+            "to": "29-gamedata.quack",
+            "v0": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "match": [
+        "17-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Humanlike KLR Arm (right)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 25,
+        "dexterity mult": 0.75,
+        "dexterity mult 1": 1.1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 1.5,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 0.5,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 0.75,
+        "strength mult 1": 1.25,
+        "swimming mult": 0.75,
+        "swimming mult 1": 0.75,
+        "thievery mult": 0.1,
+        "thievery mult 1": 0.75,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 125,
+        "HP 1": 275,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 51,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 5,
+        "value": 5000,
+        "value 1": 35000
+      },
+      "strings": {
+        "description": "The KLR series was legendary for it's simple durability. Designed for the original service bots working alone in remote hostile environments, fancy features and luxuries were ditched in favor of simplicity."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_New_Tough_Arm-R.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_New_Tough_Arm-R-F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96190-Newwworld.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "match": [
+        "16-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "Armour",
+      "name": "Scout Exoboots",
+      "bools": {
+        "auto icon image": true,
+        "dont colorise": true,
+        "has collision": true,
+        "hide beard": false,
+        "hide hair": false,
+        "is locked": false
+      },
+      "floats": {
+        "asassination mult": 0.2,
+        "athletics mult": 1.4,
+        "blunt def bonus": 0.1,
+        "boot height": 1,
+        "combat speed mult": 1,
+        "cut def bonus": 0.1,
+        "cut into stun": 0,
+        "damage output mult": 1,
+        "dexterity mult": 1,
+        "dodge mult": 1.1,
+        "fabrics amount": 0.2,
+        "fist injury mult": 1,
+        "hardness": 20,
+        "icon offset H": 0,
+        "icon offset V": -1.7,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 90,
+        "icon zoom": 1.4,
+        "pierce def mult": 0,
+        "ranged skill mult": 1,
+        "relative price mult": 2,
+        "stealth mult": 0.25,
+        "weather protection amount": 0,
+        "weight kg": 10
+      },
+      "ints": {
+        "class": 2,
+        "combat attk bonus": -1,
+        "combat def bonus": 1,
+        "hide parts": 0,
+        "hide stump": 0,
+        "inventory footprint height": 2,
+        "inventory footprint width": 2,
+        "level bonus": 0,
+        "lock level": 20,
+        "material type": 3,
+        "perception bonus": 0,
+        "slot": 14,
+        "stigma": 0,
+        "unarmed bonus": 0,
+        "value": 20000,
+        "weather protection0": 0
+      },
+      "strings": {
+        "class name": "Medium",
+        "description": "Reassembled leg of a rebel scout unit.\nThe design has been kept lightweight at the cost of durability, but is capable of impressive speed."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_Scout_exobootsM.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_Scout_exobootsF.mesh",
+        "overlap mesh": "",
+        "overlap mesh female": "",
+        "physics file": "",
+        "vest colormap": "",
+        "vest colormap female": "",
+        "vest normalmap": "",
+        "vest normalmap female": "",
+        "vest texture": "",
+        "vest texture female": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96019-Newwworld.mod"
+          }
+        ],
+        "part coverage": [
+          {
+            "to": "31-gamedata.quack",
+            "v0": 20
+          },
+          {
+            "to": "30-gamedata.quack",
+            "v0": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "match": [
+        "18-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Humanlike KLR Arm (left)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 25,
+        "dexterity mult": 0.75,
+        "dexterity mult 1": 1.1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 1.5,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 0.5,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 0.75,
+        "strength mult 1": 1.25,
+        "swimming mult": 0.75,
+        "swimming mult 1": 0.75,
+        "thievery mult": 0.1,
+        "thievery mult 1": 0.75,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 125,
+        "HP 1": 275,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 50,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 5,
+        "value": 5000,
+        "value 1": 35000
+      },
+      "strings": {
+        "description": "The KLR series was legendary for it's simple durability. Designed for the original service bots working alone in remote hostile environments, fancy features and luxuries were ditched in favor of simplicity."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_New_Tough_Arm-L.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_New_Tough_Arm-L-F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96190-Newwworld.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "match": [
+        "19-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "Research",
+      "name": "Robotic Expansion",
+      "bools": {
+        "blueprint only": false,
+        "is level upgrade": false
+      },
+      "floats": {
+        "production mult": 1,
+        "repeat mult": 1
+      },
+      "ints": {
+        "level": 5,
+        "money": 0,
+        "power capacity increase": 0,
+        "power increase": 0,
+        "repeats": 0,
+        "time": 1
+      },
+      "strings": {
+        "category": "Crafting",
+        "description": "Advanced tech parts like what the skeletons have."
+      },
+      "refs": {
+        "cost": [
+          {
+            "to": "43392-changes_otto.mod",
+            "v0": 1
+          }
+        ],
+        "enable armour": [
+          {
+            "to": "@15"
+          },
+          {
+            "to": "@10"
+          },
+          {
+            "to": "@14"
+          },
+          {
+            "to": "@16"
+          },
+          {
+            "to": "@13"
+          },
+          {
+            "to": "@20"
+          },
+          {
+            "to": "@24"
+          },
+          {
+            "to": "@25"
+          }
+        ],
+        "enable robotics": [
+          {
+            "to": "@18"
+          },
+          {
+            "to": "@17"
+          },
+          {
+            "to": "@12"
+          },
+          {
+            "to": "@11"
+          },
+          {
+            "to": "@21"
+          },
+          {
+            "to": "@22"
+          }
+        ],
+        "requirements": [
+          {
+            "to": "1533519-rebirth.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "match": [
+        "20-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "Armour",
+      "name": "KLR full Exoskeleton BETA",
+      "bools": {
+        "auto icon image": true,
+        "dont colorise": false,
+        "has collision": true,
+        "hide beard": false,
+        "hide hair": true,
+        "hide part b": false,
+        "hide part g": false,
+        "hide part r": false,
+        "is locked": false
+      },
+      "floats": {
+        "asassination mult": 0.7,
+        "athletics mult": 1,
+        "blunt def bonus": 0.1,
+        "boot height": 0,
+        "combat speed mult": 0.98,
+        "cut def bonus": 0,
+        "cut into stun": 0.2,
+        "damage output mult": 1,
+        "dexterity mult": 1.1,
+        "dodge mult": 0.7,
+        "fabrics amount": 0.2,
+        "fist injury mult": 0,
+        "hardness": 20,
+        "icon offset H": 0.05,
+        "icon offset V": -12.2,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 90,
+        "icon zoom": 2.15,
+        "pierce def mult": 1,
+        "ranged skill mult": 0.75,
+        "relative price mult": 2,
+        "stealth mult": 1,
+        "weather protection amount": 0,
+        "weight kg": 37
+      },
+      "ints": {
+        "class": 2,
+        "combat attk bonus": 20,
+        "combat def bonus": 20,
+        "combat skill bonus": 10,
+        "hide parts": 0,
+        "hide stump": 0,
+        "inventory footprint height": 2,
+        "inventory footprint width": 4,
+        "level bonus": 10,
+        "lock level": 20,
+        "material type": 3,
+        "perception bonus": 0,
+        "ranged bonus": 0,
+        "slot": 8,
+        "stigma": 0,
+        "unarmed bonus": 5,
+        "value": 65000,
+        "weather protection0": 0
+      },
+      "strings": {
+        "class name": "Medium",
+        "description": "The KLR series was legendary for it's simple durability. Designed for the original service bots working alone in remote hostile environments, fancy features and luxuries were ditched in favor of simplicity."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_KLRexoskeleton.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_KLRexoskeleton_F.mesh",
+        "overlap mesh": "",
+        "overlap mesh female": "",
+        "physics file": "",
+        "vest colormap": "",
+        "vest colormap female": "",
+        "vest normalmap": "",
+        "vest normalmap female": "",
+        "vest texture": "",
+        "vest texture female": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96190-Newwworld.mod"
+          }
+        ],
+        "part coverage": [
+          {
+            "to": "28-gamedata.quack",
+            "v0": 40
+          },
+          {
+            "to": "100-gamedata.quack",
+            "v0": 40
+          },
+          {
+            "to": "29-gamedata.quack",
+            "v0": 40
+          },
+          {
+            "to": "101-gamedata.quack",
+            "v0": 30
+          },
+          {
+            "to": "30-gamedata.quack",
+            "v0": 40
+          },
+          {
+            "to": "31-gamedata.quack",
+            "v0": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "match": [
+        "21-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Industrial Lifter Hive Leg (left)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 0.4,
+        "athletics mult 1": 1.1,
+        "combat speed mult": 1,
+        "craft time hrs": 20,
+        "dexterity mult": 0.6,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 2.25,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 0.1,
+        "stealth mult 1": 0.6,
+        "strength mult": 1,
+        "strength mult 1": 1.25,
+        "swimming mult": 0.75,
+        "swimming mult 1": 0.75,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 225,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 52,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 2500,
+        "value 1": 20000
+      },
+      "strings": {
+        "description": "Leg from an ancient logistics unit, it has exceptional strength.  \nThese units were used in the corporate factories and warehouses of the distant past.  Due to their inherent slowness they weren't adapted into combat units like their cousins, and remained behind in production roles before they were buried in the ash."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_Hiver_muscular_leg_L_M.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_Hiver_muscular_leg_L_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96023-Newwworld.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "match": [
+        "22-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Industrial Lifter Hive Leg (right)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 0.4,
+        "athletics mult 1": 1.1,
+        "combat speed mult": 1,
+        "craft time hrs": 20,
+        "dexterity mult": 0.6,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 2.25,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 0.1,
+        "stealth mult 1": 0.6,
+        "strength mult": 1,
+        "strength mult 1": 1.25,
+        "swimming mult": 0.75,
+        "swimming mult 1": 0.75,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 225,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 53,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 2500,
+        "value 1": 20000
+      },
+      "strings": {
+        "description": "Leg from an ancient logistics unit, it has exceptional strength.  \nThese units were used in the corporate factories and warehouses of the distant past.  Due to their inherent slowness they weren't adapted into combat units like their cousins, and remained behind in production roles before they were buried in the ash."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_Hiver_muscular_leg_R_M.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_Hiver_muscular_leg_R_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96023-Newwworld.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 23,
+      "match": [
+        "23-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "VendorList",
+      "name": "Hive expanded robotics",
+      "floats": {
+        "money item prob": 0
+      },
+      "ints": {
+        "items count": 2,
+        "money item max": 0,
+        "money item min": 0
+      },
+      "refs": {
+        "robotics": [
+          {
+            "to": "@21",
+            "v0": 100
+          },
+          {
+            "to": "@22",
+            "v0": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "match": [
+        "24-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "Armour",
+      "name": "Steady Exohands",
+      "bools": {
+        "auto icon image": true,
+        "dont colorise": false,
+        "has collision": true,
+        "hide beard": false,
+        "hide hair": true,
+        "hide part b": false,
+        "hide part g": false,
+        "hide part r": false,
+        "is locked": false
+      },
+      "floats": {
+        "asassination mult": 0.7,
+        "athletics mult": 1,
+        "blunt def bonus": 0.1,
+        "boot height": 0,
+        "combat speed mult": 1,
+        "cut def bonus": 0,
+        "cut into stun": 0.2,
+        "damage output mult": 1,
+        "dexterity mult": 1.2,
+        "dodge mult": 0.7,
+        "fabrics amount": 0.2,
+        "fist injury mult": 0,
+        "hardness": 20,
+        "icon offset H": 0.05,
+        "icon offset V": -12.2,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 90,
+        "icon zoom": 2.15,
+        "pierce def mult": 1,
+        "ranged skill mult": 1.25,
+        "relative price mult": 2,
+        "stealth mult": 1,
+        "weather protection amount": 0,
+        "weight kg": 12
+      },
+      "ints": {
+        "class": 3,
+        "combat attk bonus": 0,
+        "combat def bonus": 0,
+        "combat skill bonus": 0,
+        "hide parts": 0,
+        "hide stump": 0,
+        "inventory footprint height": 2,
+        "inventory footprint width": 2,
+        "level bonus": 10,
+        "lock level": 20,
+        "material type": 3,
+        "perception bonus": 0,
+        "ranged bonus": 0,
+        "slot": 14,
+        "stigma": 0,
+        "unarmed bonus": 5,
+        "value": 35000,
+        "weather protection0": 0
+      },
+      "strings": {
+        "class name": "Heavy",
+        "description": "A well maintained piece of machinery, these arms has been carefully customised and upgraded by its previous owner.  The motor seems like a completely different unit and there's some kind of AI thralled into a feedback unit that provides adaptive stabilisation."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_KLR_hands_M.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_KLR_hands_F.mesh",
+        "overlap mesh": "",
+        "overlap mesh female": "",
+        "physics file": "",
+        "vest colormap": "",
+        "vest colormap female": "",
+        "vest normalmap": "",
+        "vest normalmap female": "",
+        "vest texture": "",
+        "vest texture female": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96190-Newwworld.mod"
+          }
+        ],
+        "part coverage": [
+          {
+            "to": "28-gamedata.quack",
+            "v0": 40
+          },
+          {
+            "to": "29-gamedata.quack",
+            "v0": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "match": [
+        "25-Vanilla_robotics_expansion.mod"
+      ],
+      "type": "Armour",
+      "name": "Robotic eye",
+      "bools": {
+        "auto icon image": true,
+        "dont colorise": true,
+        "has collision": true,
+        "hide beard": false,
+        "hide hair": false,
+        "hide part b": false,
+        "hide part g": false,
+        "hide part r": false,
+        "is locked": false
+      },
+      "floats": {
+        "asassination mult": 1,
+        "athletics mult": 1,
+        "blunt def bonus": 0,
+        "boot height": 0,
+        "combat speed mult": 1,
+        "cut def bonus": 0,
+        "cut into stun": 0.5,
+        "damage output mult": 1,
+        "dexterity mult": 1,
+        "dodge mult": 1,
+        "fabrics amount": 0.2,
+        "fist injury mult": 1,
+        "hardness": 20,
+        "icon offset H": 0,
+        "icon offset V": -18.25,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 90,
+        "icon zoom": 0.5,
+        "pierce def mult": 0.2,
+        "ranged skill mult": 1.5,
+        "relative price mult": 5,
+        "stealth mult": 1,
+        "weather protection amount": 1,
+        "weight kg": 5
+      },
+      "ints": {
+        "class": 0,
+        "combat attk bonus": 0,
+        "combat def bonus": 0,
+        "combat skill bonus": 0,
+        "hide parts": 0,
+        "hide stump": 0,
+        "inventory footprint height": 2,
+        "inventory footprint width": 2,
+        "level bonus": 0,
+        "lock level": 20,
+        "material type": 1,
+        "perception bonus": 10,
+        "ranged bonus": 0,
+        "slot": 14,
+        "stigma": 0,
+        "unarmed bonus": 0,
+        "value": 40000,
+        "weather protection0": 1,
+        "weather protection1": 0,
+        "weather protection2": 0
+      },
+      "strings": {
+        "class name": "Light",
+        "description": "Some kind of electrical glass eye like the ones the Skeletons have."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_Treye_M.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\vre\\cre_vre_Treye_F.mesh",
+        "overlap mesh": "",
+        "overlap mesh female": "",
+        "physics file": "",
+        "vest colormap": "",
+        "vest colormap female": "",
+        "vest normalmap": "",
+        "vest normalmap female": "",
+        "vest texture": "",
+        "vest texture female": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "96023-Newwworld.mod"
+          }
+        ]
+      }
+    }
+  ],
+  "edits": [
+    {
+      "target": "95772-rebirth.mod",
+      "match": [],
+      "type": "VendorList",
+      "name": "robot limbs mid",
+      "refs": {
+        "clothing": [
+          {
+            "to": "@16",
+            "v0": 100
+          },
+          {
+            "to": "@13",
+            "v0": 100
+          },
+          {
+            "to": "@15",
+            "v0": 50
+          },
+          {
+            "to": "@10",
+            "v0": 22
+          },
+          {
+            "to": "@14",
+            "v0": 22
+          },
+          {
+            "to": "@20",
+            "v0": 11
+          }
+        ]
+      }
+    },
+    {
+      "target": "95829-__december17.mod",
+      "match": [],
+      "type": "VendorList",
+      "name": "Robotics limb vendor (best)",
+      "refs": {
+        "clothing": [
+          {
+            "to": "@15",
+            "v0": 100
+          },
+          {
+            "to": "@10",
+            "v0": 100
+          },
+          {
+            "to": "@14",
+            "v0": 100
+          },
+          {
+            "to": "@20",
+            "v0": 100
+          },
+          {
+            "to": "@16",
+            "v0": 100
+          },
+          {
+            "to": "@13",
+            "v0": 100
+          }
+        ],
+        "robotics": [
+          {
+            "to": "@18",
+            "v0": 100
+          },
+          {
+            "to": "@17",
+            "v0": 100
+          },
+          {
+            "to": "@12",
+            "v0": 100
+          },
+          {
+            "to": "@11",
+            "v0": 100
+          },
+          {
+            "to": "@21",
+            "v0": 100
+          },
+          {
+            "to": "@22",
+            "v0": 100
+          }
+        ]
+      }
+    },
+    {
+      "target": "96264-__Southern hive.mod",
+      "match": [],
+      "type": "SquadTemplate",
+      "name": "hive trader robotics",
+      "refs": {
+        "vendors": [
+          {
+            "to": "@23",
+            "v0": 10
+          }
+        ]
+      }
+    },
+    {
+      "target": "96529-crafting.mod",
+      "match": [],
+      "type": "BuildingFunctionality",
+      "name": "robot limb smith",
+      "refs": {
+        "armour crafts": [
+          {
+            "to": "@15"
+          },
+          {
+            "to": "@10"
+          },
+          {
+            "to": "@14"
+          },
+          {
+            "to": "@20"
+          },
+          {
+            "to": "@16"
+          },
+          {
+            "to": "@13"
+          },
+          {
+            "to": "@24"
+          },
+          {
+            "to": "@25"
+          }
+        ],
+        "robotics crafts": [
+          {
+            "to": "@12"
+          },
+          {
+            "to": "@11"
+          },
+          {
+            "to": "@18"
+          },
+          {
+            "to": "@17"
+          },
+          {
+            "to": "@21"
+          },
+          {
+            "to": "@22"
+          }
+        ]
+      }
+    }
+  ]
+}

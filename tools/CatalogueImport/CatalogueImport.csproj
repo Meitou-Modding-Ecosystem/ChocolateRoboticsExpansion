@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Writes a catalogue package (ChocolateRoboticsExpansion/Catalogue/<key>.json) and copies its models into ChocolateRoboticsExpansion/items/<key>/
+    from an installed source mod, as a spec in specs/ says (docs/catalogue.md "Importing"). Run by hand on a machine with the source mod; CI only
+    builds it.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>CatalogueImport</RootNamespace>
+    <MeitouEngineDir Condition="'$(MeitouEngineDir)' == ''">$(MSBuildThisFileDirectory)../../engine/</MeitouEngineDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MeitouEngineDir)src/Meitou.Data/Meitou.Data.csproj" />
+    <Compile Include="../../ChocolateRoboticsExpansion/Catalogue.cs" Link="Catalogue.cs" />
+  </ItemGroup>
+
+</Project>

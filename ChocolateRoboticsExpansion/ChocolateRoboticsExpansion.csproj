@@ -1,13 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    The template's mod: rename the folder, this file, the assembly and the namespace to your mod's name (README "Use this template").
+    Chocolate Robotics Expansion (docs/catalogue.md): the community's cybernetics in one package. Its records come from Catalogue/*.json in the
+    data phase; its models in items/ are copied by Play and the release.
     Built against the game's assemblies, never copied: the game loads them.
   -->
 
   <PropertyGroup>
-    <AssemblyName>ExampleMod</AssemblyName>
-    <RootNamespace>ExampleMod</RootNamespace>
+    <AssemblyName>ChocolateRoboticsExpansion</AssemblyName>
+    <RootNamespace>ChocolateRoboticsExpansion</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +20,8 @@
 
   <ItemGroup>
     <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The catalogue (docs/catalogue.md), read by the data phase. -->
+    <EmbeddedResource Include="Catalogue/*.json" LogicalName="ChocolateRoboticsExpansion.Catalogue.%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

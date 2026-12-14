@@ -1,0 +1,12 @@
+# Credits
+
+The models and item data in `ChocolateRoboticsExpansion/items/` and `ChocolateRoboticsExpansion/Catalogue/` come from these mods, used with
+their authors' permission given in the modding community's Discord. They are not covered by this repository's GPL licence; they remain their
+authors' work.
+
+| Package | Mod | Authors | Workshop |
+| --- | --- | --- | --- |
+| `vre` | Vanilla Robotics Expansion | Anrhaa, Marrawder, Bobby, Lolulile | [3801026894](https://steamcommunity.com/sharedfiles/filedetails/?id=3801026894) |
+
+Vanilla Robotics Expansion credits Hive Cybernetics ([2457830380](https://steamcommunity.com/sharedfiles/filedetails/?id=2457830380)) for
+meshes used as references and Scout_boots ([1908015871](https://steamcommunity.com/sharedfiles/filedetails/?id=1908015871)) for inspiration.

@@ -8,7 +8,7 @@
     <IsTestProject>true</IsTestProject>
     <!-- The What's new window's shared tests (GutenStructure docs/whats-new.md). -->
     <MeitouWhatsNewTests>true</MeitouWhatsNewTests>
-    <RootNamespace>ExampleMod.Tests</RootNamespace>
+    <RootNamespace>ChocolateRoboticsExpansion.Tests</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="$(MeitouEngineDir)src/Meitou.Game/Meitou.Game.csproj" />
-    <ProjectReference Include="../ExampleMod/ExampleMod.csproj" />
+    <ProjectReference Include="../ChocolateRoboticsExpansion/ChocolateRoboticsExpansion.csproj" />
   </ItemGroup>
 
 </Project>

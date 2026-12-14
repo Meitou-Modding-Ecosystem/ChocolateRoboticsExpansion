@@ -72,5 +72,8 @@ A `needs-release` label means the merged change only reaches players after promo
 
 ## This repo
 
-This is the template. A repo created from it keeps this file and replaces this section with its own notes: the mod's folder and slug,
-the frameworks it locks, its docs.
+- Mod folder `ChocolateRoboticsExpansion`, id `chocolate.robotics`, slug `chocolate-robotics-expansion`. No frameworks.
+- Its records come from `ChocolateRoboticsExpansion/Catalogue/*.json` in the data phase, written by `tools/CatalogueImport` from the installed
+  source mods ([docs/catalogue.md](docs/catalogue.md)). Re-run the import rather than editing a package's JSON by hand, and never renumber a
+  released record (saves hold the ids).
+- Models and item data are other authors' work used with permission: list every new source in [CREDITS.md](CREDITS.md).
