@@ -74,6 +74,24 @@ foreach (var from in file.Records.Where(r => !kept.Contains(r.StringId) && vanil
     package.Edits.Add(edit);
 }
 
+// The spec's own placements, which the source does not make (a shop for items only the source's own towns sell).
+foreach (var add in spec.AddEdits)
+{
+    if (add.Target is null || !vanilla.Contains(add.Target)) throw new InvalidDataException($"addEdits: {add.Target} is not one of the game's records.");
+
+    foreach (var links in add.Refs!.Values)
+    {
+        for (int k = 0; k < links.Count; k++)
+        {
+            if (!numbers.TryGetValue(links[k].To, out int n)) throw new InvalidDataException($"addEdits: {links[k].To} is not kept.");
+
+            links[k] = links[k] with { To = "@" + n };
+        }
+    }
+
+    package.Edits.Add(add);
+}
+
 string output = Path.Combine(modFolder, "Catalogue", spec.Key + ".json");
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 File.WriteAllText(output, package.ToJson() + "\n");
@@ -198,6 +216,9 @@ sealed class Spec
 
     /// <summary>The game's records whose changed values the package carries too (not only their references).</summary>
     public List<string> FieldEdits { get; set; } = [];
+
+    /// <summary>References to add to the game's records beyond the source's own changes, naming kept records by their source string ids.</summary>
+    public List<CatalogueRecord> AddEdits { get; set; } = [];
 
     /// <summary>Other mods' copies of a kept record, by its source string id.</summary>
     public Dictionary<string, List<string>> Match { get; set; } = [];
