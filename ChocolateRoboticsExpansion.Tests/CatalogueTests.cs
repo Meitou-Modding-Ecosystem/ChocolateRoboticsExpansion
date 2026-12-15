@@ -240,4 +240,23 @@ public sealed class CatalogueTests
         foreach (var (record, list) in new[] { ("95829-__december17.mod", "robotics"), ("96529-crafting.mod", "robotics crafts"), ("44877-rebirth.mod", "robotics") })
             Assert.All(limbs, id => Assert.Contains(db.Find(record)!.GetReferences(list), r => r.TargetStringId == id));
     }
+
+    [Fact]
+    public void The_best_robotics_vendors_sell_the_ASH_limbs_and_their_blueprint_only_without_Age_of_Ashtron()
+    {
+        var ash = RoboticsMod.Catalogue().Single(p => p.Key == "ash");
+        var limbs = ash.Records.Where(r => r.Name.StartsWith("ASH-", StringComparison.Ordinal)).ToList();
+        var research = ash.Records.Single(r => r.Name == "Adamantium Robotics");
+        Assert.Equal(8, limbs.Count);
+
+        var vendor = Loaded(Game(), _ => false).Find("95829-__december17.mod")!;
+        foreach (var limb in limbs)
+            Assert.Equal(20, Assert.Single(vendor.GetReferences("robotics"), r => r.TargetStringId == RoboticsData.IdOf(limb.Id)).Values.Value0);
+        Assert.Equal(RoboticsData.IdOf(research.Id), Assert.Single(vendor.GetReferences("blueprints")).TargetStringId);
+
+        var originals = ash.Records.Select(r => Rec(r.Match[0], Enum.Parse<FcsRecordType>(r.Type), r.Name)).ToArray();
+        vendor = Loaded(Game(originals), _ => false).Find("95829-__december17.mod")!;
+        Assert.Empty(vendor.GetReferences("blueprints"));
+        Assert.DoesNotContain(vendor.GetReferences("robotics"), r => limbs.Any(l => r.TargetStringId == RoboticsData.IdOf(l.Id) || r.TargetStringId == l.Match[0]));
+    }
 }
