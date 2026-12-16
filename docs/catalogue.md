@@ -2,7 +2,8 @@
 
 Chocolate Robotics Expansion carries the cybernetics of several community mods in one package. Each source mod is a **package**:
 `ChocolateRoboticsExpansion/Catalogue/<key>.json` (its records and its changes to the game's records) and
-`ChocolateRoboticsExpansion/items/<key>/` (its models, renamed `cre_<key>_<file>`). The mod embeds the JSON and makes the records in the data
+`ChocolateRoboticsExpansion/items/<key>/` (its models, renamed `cre_<key>_<file>`). Icons of every package go in `items/icons/`, the one folder of
+a mod's `items` the game looks for them in (by bare name). The mod embeds the JSON and makes the records in the data
 phase (`RoboticsMod.EditData`, `RoboticsData.Build`); the shipped `ChocolateRoboticsExpansion.mod` is empty.
 
 | Key | Source | Workshop | Record numbers |
@@ -11,6 +12,8 @@ phase (`RoboticsMod.EditData`, `RoboticsData.Build`); the shipped `ChocolateRobo
 | `uwe` | Universal Wasteland Expansion: Hive prosthetics, crab limbs and their research, its icons and stats for the game's limbs | 2142406806 | 1000-1999 |
 | `ash` | Age of Ashtron: ASH-W and ASH-X limbs, Adamantium Robotics research and limb bench | 1753113694 | 2000-2999 |
 | `bionic` | Bionic Arm: FSA, HH FSA and BR arms and legs with their research | 3728710776 | 3000-3999 (the source's own numbers) |
+
+Numbers 4000-4999 are the mod's own records ([exoskeletons](exoskeletons.md)).
 
 A record's string id is `<number>-ChocolateRoboticsExpansion.mod`. Numbers never change once released: saves hold them. A new package gets the
 next free block of 1000 (`firstId`).
@@ -44,7 +47,7 @@ records to leave out (`skip`), extra `match` ids per record (references to those
 game's records whose changed values to carry as well as their references (`fieldEdits`), references to add to the game's records that the source does not (`addEdits`), `firstId`, and `keepNumbers` (number records by the source's own numbers). The tool
 copies every file a kept record names that the source mod ships, keeps paths to the game's own files, writes `@N` for references between kept
 records, and keeps the source's changes to the game's records cut down to references to kept records. It replaces the package's `items/<key>/`
-folder.
+folder and its icons.
 
 `vre` skips the source's records 26 to 28: unfinished drafts that nothing sells or researches, two naming models the mod does not ship.
 

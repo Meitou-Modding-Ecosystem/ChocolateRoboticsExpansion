@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.4.0",
+    "lines": [
+      "Exoskeletons do real work: a worn one adds 20% carry weight, and 2 strength for each level of quality (Prototype +2 up to Masterwork +12). Switch: Working exoskeletons.",
+      "New optional setting, Exoskeletons need power cores: your suits run on Exosuit Power Cores, found in old tech ruins and sold by mechanical and robotics shops for around 8,000 cats. One lasts 5 days, longer in better suits.",
+      "The Robotic eye goes in the neck slot, and Exohands and Exoboots have slots of their own, so the belt is free for an exoskeleton or a lantern. Any of them already worn stays on the belt until you move it.",
+      "Fixed: the Hive, crab and ASH limbs and the game's own limbs showed no icon when Universal Wasteland Expansion or Age of Ashtron was not installed.",
+      "Needs Meitou 0.27.0 or newer."
+    ]
+  },
+  {
     "version": "0.3.1",
     "lines": [
       "The best robotics shops now sell the ASH-W and ASH-X limbs and the Adamantium Robotics blueprint when Age of Ashtron is not installed."

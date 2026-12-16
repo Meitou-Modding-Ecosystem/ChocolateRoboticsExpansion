@@ -1,5 +1,6 @@
 using GutenStructure.WhatsNew;
 using Meitou.Modding;
+using Meitou.Simulation;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -40,9 +41,15 @@ public sealed class RoboticsMod : IMod, IModDataPhase
     {
         var saved = RoboticsSettings.ReadSaved(Id, [Directory.GetCurrentDirectory(), AppContext.BaseDirectory]);
         var (file, outcomes) = RoboticsData.Build(c.Data, Catalogue(), key => RoboticsSettings.UseOurs(saved, key));
+        UpgradeData.AddTo(file, c.Data, RoboticsSettings.PowerCoresOn(saved));
         foreach (var record in file.Records) c.Apply(record);
         foreach (var o in outcomes) c.Log($"{o.Key}: {o.Added} added, {o.Reused} taken from an installed mod, {o.Edits} vendor/bench/research edits");
     }
 
-    public void Initialize(ModContext c) => WhatsNewWindow.Add(c, c.AddSettings(Settings));
+    public void Initialize(ModContext c)
+    {
+        WhatsNewWindow.Add(c, c.AddSettings(Settings));
+        EquipmentSlots.Add(c);
+        c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
+    }
 }

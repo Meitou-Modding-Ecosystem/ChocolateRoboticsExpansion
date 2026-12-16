@@ -1,0 +1,46 @@
+# Exoskeletons, power cores and slots
+
+The mod's own additions to the packaged items ([catalogue](catalogue.md)). Records: `UpgradeData` (numbers 4000-4999), added in the data phase after
+the catalogue's.
+
+## Working exoskeletons
+
+Setting **Working exoskeletons** (on by default), `ExoskeletonSystem`. A worn KLR Exoskeleton legs, TOP BETA or full Exoskeleton BETA (this
+package's or the original mod's) gives its wearer:
+
+- +20% carrying capacity;
+- +2 strength per level of quality: Prototype 2, Shoddy 4, Standard 6, High 8, Specialist 10, Masterwork 12.
+
+It works for everyone who wears one. Two suits do not add up: the better one counts. Each character is looked at every 60 ticks, so putting one on or
+taking it off shows within a few seconds. The bonuses are engine modifiers (key `chocolate.robotics.exoskeleton`) and are never saved.
+
+## Power cores
+
+Setting **Exoskeletons need power cores** (off by default). The player's suits then work only while the wearer carries a charged Exosuit Power Core
+(inventory or backpack).
+
+- A full core lasts 5 game days in a suit up to Standard, 6 in High, 7 in Specialist, 8 in Masterwork. The emptiest charged core is used first, and
+  only while a suit is worn.
+- An empty core stays in the inventory, worth nothing, until it is thrown away. When the last one runs out, a message says whose suit stopped.
+- Other people's suits need no core.
+- 8,000 cats before a shop's markup (the record's `value` makes up for the game's price factor for plain items); a partly used core is worth its
+  share.
+- Where: `UpgradeData.Stock`, weights in the game's own vendor lists (ancient labs, libraries, hi-tech junk, armouries; construction goods and the
+  two better robotics lists). They are made while the game data loads, so a change of the setting reaches ruins and shops at the next start.
+- The core's record always exists, so a save that holds one loads with the setting off.
+
+The model is in `ChocolateRoboticsExpansion/items/core/`, the icon in `items/icons/`. The mesh and textures were made with `tools/StructureImport`
+([structures](structures.md) "Item models", size 0.35, textures 512); the icon with `tools/make-core-icon.py`.
+
+## Slots
+
+`EquipmentSlots`, under the character window's information box:
+
+| Item | Section | FCS `slot` |
+| --- | --- | --- |
+| Robotic eye | `cre_neck`, or the neck slot of another mod | 11 |
+| KLR Exohands, Steady Exohands | `cre_exohands` | 8141 |
+| Stealth Exoboots, Scout Exoboots | `cre_exoboots` | 8142 |
+
+The change applies to the original mod's copy of these items too. The neck slot is left to Extra Inventory Sections, The Wasteland Remembers and any
+mod that took it first. Section names and slot numbers never change once released: saves hold the sections.

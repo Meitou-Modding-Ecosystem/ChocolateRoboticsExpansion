@@ -16,6 +16,21 @@ public sealed class RoboticsSettings
         + " sold in their place. Takes effect after restarting the game.";
 
     /// <summary>
+    /// Worn exoskeletons raise carrying capacity and strength (docs/exoskeletons.md).
+    /// </summary>
+    [Setting("Working exoskeletons", Hint = "A worn exoskeleton adds 20% carry weight, and 2 strength for each level of quality (Prototype +2 up to"
+        + " Masterwork +12).")]
+    public bool WorkingExoskeletons { get; set; } = true;
+
+    /// <summary>
+    /// The player's exoskeletons run on power cores, which are then found and sold (docs/exoskeletons.md "Power cores").
+    /// </summary>
+    [Setting("Exoskeletons need power cores", Hint = "Your exoskeletons work only while their wearer carries a charged Exosuit Power Core. One lasts 5"
+        + " days, and a day longer for each grade above Standard. Found in old tech ruins and sold by mechanical and robotics shops; restart the"
+        + " game after changing this for ruins and shops to follow.")]
+    public bool PowerCores { get; set; }
+
+    /// <summary>
     /// Use this package's Vanilla Robotics Expansion items over the installed original's.
     /// </summary>
     [Setting("Use ours over Vanilla Robotics Expansion", Hint = UseOursHint)]
@@ -62,6 +77,12 @@ public sealed class RoboticsSettings
     /// </summary>
     public static bool UseOurs(IReadOnlyDictionary<string, string>? saved, string package) =>
         saved is not null && saved.TryGetValue(UseOursKey(package), out string? text) && bool.TryParse(text, out bool on) && on;
+
+    /// <summary>
+    /// Whether the player turned power cores on, from the saved settings as <see cref="UseOurs"/> reads them.
+    /// </summary>
+    public static bool PowerCoresOn(IReadOnlyDictionary<string, string>? saved) =>
+        saved is not null && saved.TryGetValue(nameof(PowerCores), out string? text) && bool.TryParse(text, out bool on) && on;
 
     /// <summary>
     /// The mod's saved settings from <c>meitou.user.json</c> (<c>modSettings</c>, mod id to key to text), looked for in <paramref name="folders"/>
