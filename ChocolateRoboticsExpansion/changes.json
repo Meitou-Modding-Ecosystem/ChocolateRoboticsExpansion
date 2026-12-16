@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.6.0",
+    "lines": [
+      "New building: the Surgical Table, under Interior after the new research Surgical Table (needs Beds). For now it is a good bed that nobody sleeps on unless you send them there; surgery on it comes next."
+    ]
+  },
+  {
     "version": "0.5.0",
     "lines": [
       "Limb chips: right-click a chip to install it in a robotic limb. A limb holds two, never two of the same, and a chip cannot be taken out again.",
