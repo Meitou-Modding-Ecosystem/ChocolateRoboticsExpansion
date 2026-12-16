@@ -29,6 +29,11 @@ public sealed class ChipInstall : IUiExtension
     static readonly string[] SlotNames = ["Left arm", "Right arm", "Left leg", "Right leg"];
 
     /// <summary>
+    /// Where a limb is that nobody wears.
+    /// </summary>
+    const string Carried = "Carried";
+
+    /// <summary>
     /// Asks the player when a chip could go into more than one limb.
     /// </summary>
     readonly LimbChoice _choice = new();
@@ -43,7 +48,7 @@ public sealed class ChipInstall : IUiExtension
     /// <summary>
     /// Adds the right clicks and the texts.
     /// </summary>
-    public static void Add(ModContext c)
+    public static ChipInstall Add(ModContext c)
     {
         LimbChips.Learn(c.Data);
         var install = new ChipInstall();
@@ -51,6 +56,7 @@ public sealed class ChipInstall : IUiExtension
         foreach (var chip in ChipData.Plain) c.AddItemUse(RoboticsData.IdOf(chip.Number), use => install.Use(use, chip.Code));
         c.AddItemUse(ChipData.SkillChip, install.UseSkillChip);
         c.AddUi(install);
+        return install;
     }
 
     public void Register(UiRegistration registration)
@@ -93,8 +99,21 @@ public sealed class ChipInstall : IUiExtension
         else if (limbs.Count == 1 || cold.Faction != use.World.Player.Faction)
             Install(use.World, use.Inventory, use.Item, limbs[0].Limb, code);
         else
-            _choice.Ask(use, code, limbs);
+            _choice.Ask($"Install {LimbChips.NameOf(code)} in:", [.. limbs.Select(l => l.Line)], (world, row) => Chosen(world, use, code, limbs[row].Limb));
         return true;
+    }
+
+    /// <summary>
+    /// Installs the chip in the limb the player picked, unless one of them has moved while the window was open.
+    /// </summary>
+    static void Chosen(World world, ItemUse use, string code, ItemInstance limb)
+    {
+        if (!world.Characters.TryResolveNext(use.User, out int slot) || world.Characters.Cold(slot) is not { Inventory: { } inventory } cold) return;
+
+        if (inventory.All().Contains(use.Item) && Targets(cold.Medical, inventory, code).Exists(t => t.Limb == limb))
+            Install(world, inventory, use.Item, limb, code);
+        else
+            world.Post($"{cold.Name} can no longer install the {LimbChips.NameOf(code)} chip there");
     }
 
     /// <summary>
@@ -114,12 +133,24 @@ public sealed class ChipInstall : IUiExtension
     /// </summary>
     public static List<(ItemInstance Limb, string Line)> Targets(MedicalState? medical, Inventory inventory, string code)
     {
+        var limbs = Limbs(medical, inventory);
+        bool known = LimbChips.IsSkill(code) && limbs.Exists(l => l.Where != Carried && LimbChips.Of(l.Limb).Contains(code));
+        return
+        [
+            .. limbs.Where(l => LimbChips.Fits(l.Limb, code) && !(known && l.Where != Carried)).Select(l => (l.Limb, Line(l.Where, l.Limb)))
+                .DistinctBy(l => l.Item2).Take(LimbChoice.MostRows),
+        ];
+    }
+
+    /// <summary>
+    /// The items fitted as limbs, right arm first, then everything carried, each with where it is.
+    /// </summary>
+    public static List<(ItemInstance Limb, string Where)> Limbs(MedicalState? medical, Inventory inventory)
+    {
         var fitted = SlotOrder.Select(slot => (Slot: slot, Part: medical?.LimbPart(slot)))
             .Where(l => l.Part is { Limb: LimbState.Replaced, ReplacementItem: not null })
-            .Select(l => (Limb: l.Part!.ReplacementItem!, Line: Line(SlotNames[l.Slot], l.Part.ReplacementItem!))).ToList();
-        bool known = LimbChips.IsSkill(code) && fitted.Exists(l => LimbChips.Of(l.Limb).Contains(code));
-        var carried = inventory.All().Where(item => !fitted.Exists(l => l.Limb == item)).Select(item => (Limb: item, Line: Line("Carried", item)));
-        return [.. (known ? [] : fitted).Concat(carried).Where(l => LimbChips.Fits(l.Limb, code)).DistinctBy(l => l.Line).Take(LimbChoice.MostRows)];
+            .Select(l => (Limb: l.Part!.ReplacementItem!, Where: SlotNames[l.Slot])).ToList();
+        return [.. fitted, .. inventory.All().Where(item => !fitted.Exists(l => l.Limb == item)).Select(item => (item, Carried))];
     }
 
     /// <summary>

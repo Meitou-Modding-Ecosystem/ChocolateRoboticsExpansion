@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.9.0",
+    "lines": [
+      "New building: the Limb Workbench, after the new research Limb Workbench (needs Skeleton Arms). Select people and right-click it to take chips out of the limbs they wear or carry.",
+      "A chip can break on the way out: 60% without Robotics skill, 1% less for each point, never under 2%."
+    ]
+  },
+  {
     "version": "0.8.0",
     "lines": [
       "Limb chips: when more than one robotic limb could take a chip, a window asks which one. It lists fitted and carried limbs with the chips they have."

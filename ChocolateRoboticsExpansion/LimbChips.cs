@@ -151,6 +151,16 @@ public static class LimbChips
     }
 
     /// <summary>
+    /// Whether <paramref name="item"/> is a robotic limb.
+    /// </summary>
+    public static bool IsLimb(ItemInstance item) => s_slots.ContainsKey(item.Record);
+
+    /// <summary>
+    /// Takes a chip off a limb.
+    /// </summary>
+    public static void Remove(ItemInstance limb, string code) => limb.SetTag(RoboticsMod.Id, string.Join(Separator, Of(limb).Where(c => c != code)));
+
+    /// <summary>
     /// Puts a chip on a limb it <see cref="Fits"/>; false, the limb unchanged, when it does not.
     /// </summary>
     public static bool Install(ItemInstance limb, string code)
