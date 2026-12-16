@@ -62,7 +62,7 @@ public sealed class SurgicalTable : IBedFilter
         table.Ints["select sound"] = 1;
         table.Floats["building height"] = 19;
         table.Floats["output rate"] = 8;
-        table.Floats["scale"] = 1.1f;
+        table.Floats["scale"] = 0.99f;
         table.Bools["is interior furniture"] = true;
         table.References["functionality"] = [new FcsReference(Sleeping, 0, 0, 0)];
         // The game's Bed has a node on each side, and which end a sleeper's head is at goes with the side it came from. Only the one that puts it on
