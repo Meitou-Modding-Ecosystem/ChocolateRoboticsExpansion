@@ -78,21 +78,24 @@ public sealed class PowerCoreFurnaceTests
         Assert.Equal(on, Loaded(on).Find(RoboticsData.IdOf(4027)) is not null);
 
     [Fact]
-    public void An_empty_core_takes_eight_hours_and_half_the_fuel()
+    public void An_empty_core_takes_eight_hours_and_two_fuel()
     {
         var furnace = Furnace(PowerCoreFurnace.FuelCapacity);
         var core = NewCore(0);
         Assert.InRange(Run(furnace, core), 479, 481);
         Assert.Equal(UpgradeData.FullCharge, core.Charges);
-        Assert.Equal(PowerCoreFurnace.FuelCapacity / 2f, Fuel(furnace), 2);
+        Assert.Equal(PowerCoreFurnace.FuelCapacity - 2, Fuel(furnace), 2);
     }
 
     [Fact]
-    public void A_half_full_core_takes_half()
+    public void A_partly_charged_core_goes_on_from_its_charge()
     {
         var furnace = Furnace(PowerCoreFurnace.FuelCapacity);
-        Assert.InRange(Run(furnace, NewCore(50)), 239, 241);
-        Assert.Equal(PowerCoreFurnace.FuelCapacity * 0.75f, Fuel(furnace), 2);
+        var core = NewCore(50);
+        Assert.True(PowerCoreFurnace.Charge(furnace, core, 2));
+        Assert.Equal(75, core.Charges, 3);
+        Assert.InRange(Run(furnace, core), 119, 121);
+        Assert.Equal(PowerCoreFurnace.FuelCapacity - 1, Fuel(furnace), 2);
     }
 
     [Fact]
@@ -101,7 +104,7 @@ public sealed class PowerCoreFurnaceTests
         var furnace = Furnace(1);
         var core = NewCore(0);
         Run(furnace, core);
-        Assert.Equal(20, core.Charges, 1);
+        Assert.Equal(50, core.Charges, 1);
         Assert.Equal(0, Fuel(furnace), 3);
         Assert.False(PowerCoreFurnace.Charge(furnace, core, 1));
     }

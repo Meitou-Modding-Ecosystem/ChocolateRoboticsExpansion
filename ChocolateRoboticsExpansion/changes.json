@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.9.1",
+    "lines": [
+      "The Power Core Furnace burns 2 fuel for a full charge instead of 5, so a full load charges five cores. A partly drained core charges on from what it has, for its share of the time and fuel."
+    ]
+  },
+  {
     "version": "0.9.0",
     "lines": [
       "New building: the Limb Workbench, after the new research Limb Workbench (needs Skeleton Arms). Select people and right-click it to take chips out of the limbs they wear or carry.",

@@ -44,9 +44,9 @@ public sealed class PowerCoreFurnace : ISnapshotSource
     public const double HoursToFull = 8;
 
     /// <summary>
-    /// The share of a full load of fuel that charging an empty core burns.
+    /// The fuel that charging an empty core burns.
     /// </summary>
-    public const float FuelShare = 0.5f;
+    public const int FuelPerCore = 2;
 
     /// <summary>
     /// The fuel it holds, as much as the game's generators.
@@ -106,7 +106,7 @@ public sealed class PowerCoreFurnace : ISnapshotSource
         string part = BuildingData.AddPart(file, "Power Core Furnace", Part, Material, Assets);
         var furnace = BuildingData.New(Id, "Power Core Furnace", part, Construction);
         furnace.Strings["building category"] = "POWER";
-        furnace.Strings["Description"] = "Burns fuel to charge a power core. An empty core takes 8 hours and half of the fuel it holds. Right-click it to"
+        furnace.Strings["Description"] = "Burns fuel to charge a power core. An empty core takes 8 hours and 2 fuel, a partly drained one less. Right-click it to"
             + " put a core in or take it out.";
         furnace.Ints["build materials"] = 13;
         furnace.Ints["select sound"] = 4;
@@ -197,12 +197,11 @@ public sealed class PowerCoreFurnace : ISnapshotSource
     public static bool Charge(Machine furnace, ItemInstance core, double hours)
     {
         var fuel = furnace.Inputs[0];
-        float perCore = fuel.Recipe.Capacity * FuelShare;
         float share = MathF.Min((float)(hours / HoursToFull), 1 - core.Charges / UpgradeData.FullCharge);
-        share = MathF.Min(share, FuelIn(furnace) / perCore);
+        share = MathF.Min(share, FuelIn(furnace) / FuelPerCore);
         if (share <= 0) return false;
 
-        float burnt = share * perCore;
+        float burnt = share * FuelPerCore;
         while (fuel.Level < burnt && fuel.Count > 0)
         {
             fuel.Count--;
