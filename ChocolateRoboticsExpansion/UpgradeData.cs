@@ -83,6 +83,7 @@ public static class UpgradeData
         float priceMult = PriceConstants.FromDatabase(game).TradePriceMult;
         AddPowerCore(file, priceMult);
         ChipData.AddTo(file, game, priceMult);
+        SurgicalTable.AddTo(file);
         if (powerCores)
         {
             foreach (var (list, weight) in Stock)

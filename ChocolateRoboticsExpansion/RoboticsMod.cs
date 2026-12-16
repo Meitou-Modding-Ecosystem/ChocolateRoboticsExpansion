@@ -58,6 +58,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
             glow.Show([]); // none of the last world's hands
             return new LimbChipSystem(Settings, glow);
         }, SystemAnchor.End);
+        c.AddSystem("surgical-table", _ => new SurgicalTable(), SystemAnchor.End);
         c.AddFrame(frame =>
         {
             if (!frame.Paused) glow.Draw(c, frame.Seconds);
