@@ -210,9 +210,10 @@ public sealed class ExoskeletonTests
     [Fact]
     public void The_neck_slot_is_left_to_a_mod_that_has_one()
     {
-        Assert.True(EquipmentSlots.NeedsNeck(["gamedata.base", "Other.mod"], null));
-        Assert.False(EquipmentSlots.NeedsNeck(["gamedata.base"], "nue.neck"));
-        Assert.False(EquipmentSlots.NeedsNeck(["LivingWasteland.mod"], null));
-        Assert.False(EquipmentSlots.NeedsNeck([@"C:\mods\ExtraInventorySections\ExtraInventorySections.mod"], null));
+        Assert.True(EquipmentSlots.NeedsNeck(["gamedata.base", "Other.mod"], ["Other"], null));
+        Assert.False(EquipmentSlots.NeedsNeck(["gamedata.base"], [], "nue.neck"));
+        Assert.False(EquipmentSlots.NeedsNeck(["LivingWasteland.mod"], ["LivingWastelandMeitou"], null));
+        Assert.True(EquipmentSlots.NeedsNeck(["LivingWasteland.mod"], ["Other"], null)); // its code was refused: only its data is there
+        Assert.False(EquipmentSlots.NeedsNeck([@"C:\mods\ExtraInventorySections\ExtraInventorySections.mod"], [], null));
     }
 }

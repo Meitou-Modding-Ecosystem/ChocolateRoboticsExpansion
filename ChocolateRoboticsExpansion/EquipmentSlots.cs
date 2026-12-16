@@ -29,10 +29,16 @@ public static class EquipmentSlots
     const int Top = 236;
 
     /// <summary>
-    /// The data files of mods that add a section for the neck slot themselves, whatever the load order: Extra Inventory Sections (which does not
-    /// start when the slot is taken) and The Wasteland Remembers.
+    /// The data file of Extra Inventory Sections, which adds a section for the neck slot itself, whatever the load order, and does not start when
+    /// the slot is taken.
     /// </summary>
-    static readonly string[] NeckOwners = ["ExtraInventorySections.mod", "LivingWasteland.mod"];
+    const string ExtraSections = "ExtraInventorySections.mod";
+
+    /// <summary>
+    /// The assembly of The Wasteland Remembers, which adds a section for the neck slot too. Its data file says nothing: the game loads that even
+    /// when it refuses the code, as for a Meitou newer than the mod allows, and then nobody adds the slot.
+    /// </summary>
+    const string WastelandRemembers = "LivingWastelandMeitou";
 
     /// <summary>
     /// Adds the hands and boots slots, and a neck slot unless another mod has one (the eye then goes in that one).
@@ -41,12 +47,19 @@ public static class EquipmentSlots
     {
         c.AddEquipmentSlot(new ModSlot("cre_exohands", Hands, 2, 2, 298, Top) { Label = "EXOHANDS" });
         c.AddEquipmentSlot(new ModSlot("cre_exoboots", Boots, 2, 2, 434, Top) { Label = "EXOBOOTS" });
-        if (NeedsNeck(c.Data.Files, ModSlots.SectionOf(Neck))) c.AddEquipmentSlot(new ModSlot("cre_neck", Neck, 2, 2, 366, Top) { Label = "NECK" });
+        if (NeedsNeck(c.Data.Files, CodeLoaded(), ModSlots.SectionOf(Neck))) c.AddEquipmentSlot(new ModSlot("cre_neck", Neck, 2, 2, 366, Top) { Label = "NECK" });
     }
 
     /// <summary>
-    /// Whether the neck slot is this mod's to add: no section has it yet (<paramref name="taken"/>) and no loaded file's mod will claim it.
+    /// Whether the neck slot is this mod's to add: no section has it yet (<paramref name="taken"/>) and no mod among the data <paramref name="files"/> and the
+    /// loaded <paramref name="assemblies"/> will claim it.
     /// </summary>
-    public static bool NeedsNeck(IEnumerable<string> files, string? taken) =>
-        taken is null && !files.Any(f => NeckOwners.Contains(Path.GetFileName(f.Replace('\\', '/')), StringComparer.OrdinalIgnoreCase));
+    public static bool NeedsNeck(IEnumerable<string> files, IEnumerable<string?> assemblies, string? taken) =>
+        taken is null && !assemblies.Contains(WastelandRemembers, StringComparer.OrdinalIgnoreCase)
+        && !files.Any(f => string.Equals(Path.GetFileName(f.Replace('\\', '/')), ExtraSections, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// The names of the loaded assemblies. The game loads every code mod's before it starts the first mod, and none of a mod it refuses by version.
+    /// </summary>
+    static IEnumerable<string?> CodeLoaded() => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetName().Name);
 }
