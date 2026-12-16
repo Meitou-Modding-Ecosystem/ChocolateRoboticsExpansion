@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.8.0",
+    "lines": [
+      "Limb chips: when more than one robotic limb could take a chip, a window asks which one. It lists fitted and carried limbs with the chips they have."
+    ]
+  },
+  {
     "version": "0.7.0",
     "lines": [
       "New building: the Power Core Furnace, under Power after the new research Power Core Furnace (needs Fuel Generator Theory). It burns fuel to charge an empty power core: 8 hours and half of the fuel it holds. Right-click it to put a core in or take it out.",
