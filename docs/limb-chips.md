@@ -1,0 +1,47 @@
+# Limb chips
+
+Chips that go into robotic limbs, this package's, the game's or another mod's. Code: `ChipData` (records 4010-4014), `LimbChips` (what a limb
+holds), `LimbChipSystem` (what chips do), `ChipInstall` (right-click, names, tooltips), `ShockGlow` (the Shock Palm's glow).
+
+| Chip | Limbs | What it does | Price | Power core |
+| --- | --- | --- | --- | --- |
+| Shock Palm | arms | each adds 15 stun to every unarmed hit; the hand glows blue | 12,000 | yes |
+| Overclock | arms | each adds 15% attack speed, past the game's own limit | 12,000 | yes |
+| Reinforced Frame | any | that limb has 25% more health | 8,000 | no |
+| Skill Chip: (skill) | any | +20 to one skill; the same skill in two limbs counts once | 40,000 | no |
+
+Prices are before a shop's markup. A limb holds two chips, never two of the same. A chip cannot be taken out.
+
+## Installing
+
+Right-click a chip in the inventory. It goes into the first limb that can take it: fitted right arm, left arm, right leg, left leg, then a limb
+carried in the inventory. A skill that a fitted limb already has goes only into a carried limb. A message names the limb, or says why no limb can
+take the chip. The limb's tooltip lists its chips.
+
+## Where chips come from
+
+- Loot of ancient labs, libraries, hi-tech junk and armouries, and the two better robotics vendor lists (`ChipData.Stock`). Skill Chips are the
+  rarest and only the best robotics shops sell them.
+- Limbs with chips already in them: 8% of the limbs found as loot, 3% of those in shops; a quarter of these have a second chip. A quarter of the
+  chips are skill chips. Any limb can have them, a cheap one too.
+- The research Limb Upgrade Chips (tech level 5, 2 AI Cores, 18 hours, after Skeleton Arms) lets the limb benches make the three plain chips.
+  Skill Chips cannot be made yet.
+
+## Skill Chips
+
+There is one Skill Chip record. The skill is a mark on the item, drawn when the item is made from every skill of the game and every skill that a mod
+registers (`ModSkills`), so a new mod's skills get chips without a change here. A Skill Chip without a skill (given by a debug menu) draws one at
+the first right-click and is installed at the second.
+
+## Power
+
+With the setting **Exoskeletons and chips need power cores** on, each Shock Palm and Overclock of a player's character drains a carried
+[power core](exoskeletons.md#power-cores) at a suit's rate: 5 days on a full core for a limb up to Standard, a day more for each grade above it.
+Without a charged core they do nothing. Other people's chips need no core.
+
+## Saves
+
+The codes of a limb's chips are the item's mod tag (`shock`, `overclock`, `frame`, `s:<skill>`, `m:<mod skill id>`, joined by `|`). Never rename a
+released code or record. The skill bonus is an engine modifier (key `chocolate.robotics.chips`), worked out again every 60 ticks and not saved.
+
+The icons and the glow's dot are made with `tools/make-chip-icons.py`; the glow's particle system is `items/particles/cre_shock_palm.pu`.

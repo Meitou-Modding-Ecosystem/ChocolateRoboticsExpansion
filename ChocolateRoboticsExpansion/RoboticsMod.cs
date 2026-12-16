@@ -50,6 +50,13 @@ public sealed class RoboticsMod : IMod, IModDataPhase
     {
         WhatsNewWindow.Add(c, c.AddSettings(Settings));
         EquipmentSlots.Add(c);
+        ChipInstall.Add(c);
+        var glow = new ShockGlow();
         c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
+        c.AddSystem("limb-chips", _ => new LimbChipSystem(Settings, glow), SystemAnchor.End);
+        c.AddFrame(frame =>
+        {
+            if (!frame.Paused) glow.Draw(c, frame.Seconds);
+        });
     }
 }

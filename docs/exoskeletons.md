@@ -16,7 +16,7 @@ taking it off shows within a few seconds. The bonuses are engine modifiers (key 
 
 ## Power cores
 
-Setting **Exoskeletons need power cores** (off by default). The player's suits then work only while the wearer carries a charged Exosuit Power Core
+Setting **Exoskeletons and chips need power cores** (off by default; for chips see [limb chips](limb-chips.md#power)). The player's suits then work only while the wearer carries a charged Exosuit Power Core
 (inventory or backpack).
 
 - A full core lasts 5 game days in a suit up to Standard, 6 in High, 7 in Specialist, 8 in Masterwork. The emptiest charged core is used first, and

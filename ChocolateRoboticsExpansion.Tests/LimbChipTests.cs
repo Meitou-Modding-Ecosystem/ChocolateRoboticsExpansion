@@ -1,0 +1,313 @@
+using System.Numerics;
+using Meitou.Data;
+using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay.Bodies;
+using Meitou.Data.Gameplay.Economy;
+using Meitou.Data.World;
+using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Combat;
+using Meitou.Simulation.Items;
+using Meitou.Simulation.Movement;
+
+namespace ChocolateRoboticsExpansion.Tests;
+
+/// <summary>
+/// Limb chips (docs/limb-chips.md), on synthetic data and worlds.
+/// </summary>
+public sealed class LimbChipTests
+{
+    const string LeftArm = "left-arm.mod", RightArm = "right-arm.mod", LeftLeg = "left-leg.mod";
+
+    /// <summary>
+    /// The game's skill chip for Katanas.
+    /// </summary>
+    const string Katanas = "s:katana";
+
+    static FcsRecord Rec(string id, FcsRecordType type, string name) => new() { StringId = id, Flags = 0x10, Name = name, RecordType = type };
+
+    static FcsRecord LimbRecord(string id, int slot)
+    {
+        var record = Rec(id, FcsRecordType.LimbReplacement, id);
+        record.Ints["slot"] = LimbReplacement.FirstSlot + slot;
+        record.Floats["HP"] = 100;
+        return record;
+    }
+
+    /// <summary>
+    /// Three limbs, the vendor lists and the game's limb bench, with the mod's whole data phase applied.
+    /// </summary>
+    static GameDatabase Loaded()
+    {
+        var file = new FcsFile();
+        file.Records.AddRange([LimbRecord(LeftArm, 0), LimbRecord(RightArm, 1), LimbRecord(LeftLeg, 2)]);
+        foreach (string list in ChipData.Stock.Select(s => s.List)) file.Records.Add(Rec(list, FcsRecordType.VendorList, list));
+        file.Records.Add(Rec(ChipData.Benches[0], FcsRecordType.BuildingFunctionality, "robot limb smith"));
+        var db = new GameDatabase();
+        db.Apply(file, "test.mod");
+        var (ours, _) = RoboticsData.Build(db, RoboticsMod.Catalogue(), _ => false);
+        UpgradeData.AddTo(ours, db, powerCores: false);
+        Assert.Equal(ours.Records.Count, ours.Records.Select(r => r.StringId).Distinct().Count());
+        db.Apply(ours, RoboticsData.FileName);
+        return db;
+    }
+
+    public LimbChipTests() => LimbChips.Learn(Loaded());
+
+    static ItemInstance Limb(string record, params string[] chips)
+    {
+        var limb = new ItemInstance { Record = record, Name = record, Type = FcsRecordType.LimbReplacement, Level = 40 };
+        foreach (string chip in chips) Assert.True(LimbChips.Install(limb, chip));
+        return limb;
+    }
+
+    static ItemInstance Chip(string code) =>
+        new() { Record = RoboticsData.IdOf(ChipData.Plain.Single(c => c.Code == code).Number), Type = FcsRecordType.Item };
+
+    /// <summary>
+    /// A world with the system and one unarmed character with <paramref name="limbs"/> fitted.
+    /// </summary>
+    sealed class Scene : IDisposable
+    {
+        public Scene(RoboticsSettings settings, params ItemInstance[] limbs)
+        {
+            System = new LimbChipSystem(settings, Glow);
+            var ground = new OpenGroundWalkability((_, _) => WorldWater.Height + 100);
+            World = new World(new WorldSettings { Seed = 5, Threads = 1, PublishSnapshots = false }, ground,
+                [new MovementSystem(new PathService(ground, true)), System]);
+            World.Player.Faction = 0;
+            Medical = new MedicalState([Part(BodyPartType.Arm, BodySide.Left), Part(BodyPartType.Arm, BodySide.Right), Part(BodyPartType.Leg, BodySide.Left)]);
+            var db = Loaded();
+            foreach (var limb in limbs) Assert.True(Medical.FitReplacement(LimbReplacement.From(db.Find(limb.Record)!), limb));
+            Cold = new CharacterCold
+            {
+                Name = "Beep",
+                IsPlayer = true,
+                Race = new RaceData { StringId = "17-gamedata.base", Name = "Greenlander" },
+                Medical = Medical,
+                Stats = new CharacterStats(),
+                Inventory = new Inventory(),
+                Fighter = new Fighter(null),
+            };
+            Who = World.Characters.Spawn(new CharacterHot { Position = new Vector3(1000, 0, 1000) }, Cold, World.Tick);
+        }
+
+        public ShockGlow Glow { get; } = new();
+
+        public LimbChipSystem System { get; }
+
+        public World World { get; }
+
+        public MedicalState Medical { get; }
+
+        public CharacterCold Cold { get; }
+
+        public CharacterId Who { get; }
+
+        public void Run()
+        {
+            for (int k = 0; k < 2 * LimbChipSystem.Interval; k++) World.RunTick();
+        }
+
+        /// <summary>
+        /// The points the skill chips give in <paramref name="stat"/>.
+        /// </summary>
+        public float Points(StatsEnumerated stat) => World.Modifiers.ForCharacter(Who).All
+            .Where(m => m.Key == LimbChipSystem.Key && m.Target == ModifierTarget.Of(stat) && m.Op == ModifierOp.Add).Sum(m => m.Amount);
+
+        /// <summary>
+        /// The stun a blow of the character lands with, from none.
+        /// </summary>
+        public float Stun(CombatHitSource source = CombatHitSource.Melee)
+        {
+            var hit = new PendingHit { Source = source, Attacker = Who, Packet = new DamagePacket(0, 10, 0, 0, 1, 0) };
+            System.HitLanding(World, ref hit);
+            Assert.Equal(10, hit.Packet.Blunt);
+            return hit.Packet.Stun;
+        }
+
+        public float Rate(CombatSpeedKind kind) => System.Rate(World, new CombatSpeedAsk(World.Tick, Who, kind, 1));
+
+        public float Max(int part) => System.Max(World, new PartMaxAsk(World.Tick, Who, part, "", 100));
+
+        public void Dispose() => World.Dispose();
+
+        static HealthPart Part(BodyPartType type, BodySide side) =>
+            new(new BodyPartTemplate { StringId = $"{type}-{side}", Type = type, CollapsePart = side == BodySide.Left ? 4 : 2 }, 10, 100) { Flesh = 100 };
+    }
+
+    [Fact]
+    public void A_limb_takes_two_different_chips_and_the_arms_chips_fit_no_leg()
+    {
+        var arm = Limb(LeftArm, LimbChips.ShockPalm);
+        Assert.False(LimbChips.Install(arm, LimbChips.ShockPalm));
+        Assert.True(LimbChips.Install(arm, Katanas));
+        Assert.False(LimbChips.Install(arm, LimbChips.Frame));
+        Assert.Equal([LimbChips.ShockPalm, Katanas], LimbChips.Of(arm));
+        Assert.Equal([LimbChips.ShockPalm, Katanas], LimbChips.Of(arm.Copy()));
+
+        var leg = Limb(LeftLeg);
+        Assert.False(LimbChips.Install(leg, LimbChips.ShockPalm));
+        Assert.False(LimbChips.Install(leg, LimbChips.Overclock));
+        Assert.True(LimbChips.Install(leg, LimbChips.Frame));
+        Assert.False(LimbChips.Fits(new ItemInstance { Record = "sword" }, LimbChips.Frame));
+    }
+
+    [Fact]
+    public void There_is_a_named_chip_for_every_skill()
+    {
+        var chips = LimbChips.SkillChips();
+        Assert.Equal(StatsInfo.RecordStats.Count, chips.Distinct().Count());
+        Assert.All(StatsInfo.RecordStats, stat => Assert.Single(chips, c => LimbChips.SkillOf(c) == ModifierTarget.Of(stat)));
+        Assert.Equal(chips.Count, chips.Select(LimbChips.NameOf).Distinct().Count());
+        Assert.DoesNotContain("Unknown skill", chips.Select(LimbChips.NameOf));
+        Assert.Null(LimbChips.SkillOf("m:gone.skill"));
+    }
+
+    [Fact]
+    public void Shock_palms_stun_with_fists_and_light_the_arm()
+    {
+        using var scene = new Scene(new RoboticsSettings(), Limb(LeftArm, LimbChips.ShockPalm), Limb(RightArm));
+        scene.Run();
+        Assert.Equal(LimbChipSystem.ShockStun, scene.Stun());
+        Assert.Equal(0, scene.Stun(CombatHitSource.Projectile));
+        Assert.Equal([(scene.Who, 0)], scene.Glow.Arms);
+
+        Assert.NotNull(scene.Medical.RemoveReplacement(0));
+        scene.Run();
+        Assert.Equal(0, scene.Stun());
+        Assert.Empty(scene.Glow.Arms);
+    }
+
+    [Fact]
+    public void Overclocks_speed_attacks_alone_and_a_frame_strengthens_its_own_limb()
+    {
+        using var scene = new Scene(new RoboticsSettings(), Limb(LeftArm, LimbChips.Overclock), Limb(RightArm, LimbChips.Overclock, LimbChips.Frame));
+        scene.Run();
+        Assert.Equal(1 + 2 * LimbChipSystem.OverclockSpeed, scene.Rate(CombatSpeedKind.Attack), 4);
+        Assert.Equal(1, scene.Rate(CombatSpeedKind.Block));
+        Assert.Equal(100, scene.Max(0));
+        Assert.Equal(125, scene.Max(1));
+    }
+
+    [Fact]
+    public void A_skill_chip_adds_twenty_points_once_and_takes_them_back()
+    {
+        using var scene = new Scene(new RoboticsSettings(), Limb(LeftArm, Katanas), Limb(RightArm, Katanas, "m:gone.skill"));
+        scene.Run();
+        Assert.Equal(LimbChipSystem.SkillPoints, scene.Points(StatsEnumerated.Katanas));
+        scene.Medical.RemoveReplacement(0);
+        scene.Run();
+        Assert.Equal(LimbChipSystem.SkillPoints, scene.Points(StatsEnumerated.Katanas));
+        scene.Medical.RemoveReplacement(1);
+        scene.Run();
+        Assert.Equal(0, scene.Points(StatsEnumerated.Katanas));
+    }
+
+    [Fact]
+    public void With_power_cores_on_shock_and_overclock_each_drain_and_the_others_do_not()
+    {
+        using var scene = new Scene(new RoboticsSettings { PowerCores = true }, Limb(LeftArm, LimbChips.ShockPalm, LimbChips.Overclock),
+            Limb(LeftLeg, LimbChips.Frame, Katanas));
+        scene.Run();
+        Assert.Equal(0, scene.Stun());
+        Assert.Equal(1, scene.Rate(CombatSpeedKind.Attack));
+        Assert.Equal(125, scene.Max(2));
+        Assert.Equal(LimbChipSystem.SkillPoints, scene.Points(StatsEnumerated.Katanas));
+
+        var core = new ItemInstance
+        {
+            Record = RoboticsData.IdOf(UpgradeData.PowerCore), Type = FcsRecordType.Item, Charges = UpgradeData.FullCharge, MaxCharges = UpgradeData.FullCharge,
+        };
+        scene.Cold.Inventory!.Items.Add(core);
+        scene.Run();
+        Assert.Equal(LimbChipSystem.ShockStun, scene.Stun());
+        Assert.True(scene.Rate(CombatSpeedKind.Attack) > 1);
+        double look = LimbChipSystem.Interval * scene.World.TickSeconds / World.SecondsPerGameHour * UpgradeData.FullCharge / (ExoskeletonSystem.BaseDays * 24);
+        Assert.Equal(UpgradeData.FullCharge - 2 * 2 * look, core.Charges, 3);
+    }
+
+    [Fact]
+    public void A_right_click_installs_the_chip_in_a_fitted_limb_first_then_a_carried_one()
+    {
+        var fitted = Limb(LeftArm);
+        using var scene = new Scene(new RoboticsSettings(), fitted);
+        var bag = scene.Cold.Inventory!;
+        var spare = Limb(RightArm);
+        var chips = new[] { Chip(LimbChips.ShockPalm), Chip(LimbChips.ShockPalm), Chip(LimbChips.ShockPalm) };
+        bag.Items.Add(spare);
+        bag.Items.AddRange(chips);
+        foreach (var chip in chips) Assert.True(ChipInstall.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm));
+
+        Assert.Equal([LimbChips.ShockPalm], LimbChips.Of(fitted));
+        Assert.Equal([LimbChips.ShockPalm], LimbChips.Of(spare));
+        Assert.Equal([spare, chips[2]], bag.Items); // the third fits nowhere and is kept
+    }
+
+    [Fact]
+    public void A_skill_chip_nobody_rolled_is_read_by_the_first_click_and_installed_by_the_second()
+    {
+        var fitted = Limb(LeftArm);
+        using var scene = new Scene(new RoboticsSettings(), fitted);
+        var bag = scene.Cold.Inventory!;
+        var chip = new ItemInstance { Record = ChipData.SkillChip, Type = FcsRecordType.Item };
+        bag.Items.Add(chip);
+        Assert.True(ChipInstall.UseSkillChip(new ItemUse(scene.World, scene.Who, chip, bag)));
+        string skill = Assert.Single(LimbChips.Of(chip));
+        Assert.Empty(LimbChips.Of(fitted));
+        Assert.True(ChipInstall.UseSkillChip(new ItemUse(scene.World, scene.Who, chip, bag)));
+        Assert.Equal([skill], LimbChips.Of(fitted));
+        Assert.Empty(bag.Items);
+        Assert.Equal($"{LimbChips.NameOf(skill)} +20", Assert.Single(ChipInstall.Lines(fitted.TagOf(RoboticsMod.Id))).Value);
+    }
+
+    [Fact]
+    public void Some_found_limbs_have_chips_more_than_sold_ones_and_every_skill_chip_has_a_skill()
+    {
+        using var scene = new Scene(new RoboticsSettings());
+        (int One, int Two) Count(ItemCreatedKind kind, string record)
+        {
+            var limbs = Enumerable.Range(0, 4000).Select(_ => Limb(record)).ToList();
+            foreach (var limb in limbs) scene.System.Created(scene.World, new ItemCreated(scene.World.Tick, kind, limb, CharacterId.None, -1));
+            return (limbs.Count(l => LimbChips.Of(l).Length > 0), limbs.Count(l => LimbChips.Of(l).Length > 1));
+        }
+
+        var loot = Count(ItemCreatedKind.Loot, RightArm);
+        Assert.InRange(loot.One, 240, 400);
+        Assert.InRange(loot.Two, 40, 130);
+        Assert.InRange(Count(ItemCreatedKind.ShopStock, LeftLeg).One, 70, 170);
+        Assert.Equal((0, 0), Count(ItemCreatedKind.Crafted, RightArm));
+
+        var chips = Enumerable.Range(0, 1000).Select(_ => new ItemInstance { Record = ChipData.SkillChip }).ToList();
+        foreach (var chip in chips) scene.System.Created(scene.World, new ItemCreated(scene.World.Tick, ItemCreatedKind.Loot, chip, CharacterId.None, -1));
+        Assert.Equal(LimbChips.SkillChips().Order(), chips.Select(c => Assert.Single(LimbChips.Of(c))).Distinct().Order());
+    }
+
+    [Fact]
+    public void Chips_are_stocked_researched_and_made_at_the_limb_benches()
+    {
+        var db = Loaded();
+        float mult = PriceConstants.FromDatabase(db).TradePriceMult;
+        string[] plain = [.. ChipData.Plain.Select(c => RoboticsData.IdOf(c.Number))];
+        foreach (var (list, weight, skill) in ChipData.Stock)
+        {
+            var items = db.Find(list)!.GetReferences("items");
+            foreach (string chip in plain) Assert.Equal(weight, items.FirstOrDefault(r => r.TargetStringId == chip).Values.Value0);
+            Assert.Equal(skill, items.FirstOrDefault(r => r.TargetStringId == ChipData.SkillChip).Values.Value0);
+        }
+
+        foreach (string bench in ChipData.Benches.Take(2))
+            Assert.Equal(plain, db.Find(bench)!.GetReferences("item crafts").Select(r => r.TargetStringId));
+        Assert.NotEmpty(db.Find(ChipData.Benches[1])!.GetReferences("robotics crafts"));
+        Assert.Equal(plain, db.Find(RoboticsData.IdOf(ChipData.Research))!.GetReferences("enable item").Select(r => r.TargetStringId));
+        Assert.InRange((int)(db.Find(ChipData.SkillChip)!.GetInt("value") * mult), ChipData.SkillPrice, ChipData.SkillPrice + 1);
+
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "ChocolateRoboticsExpansion", "items"))) dir = dir.Parent;
+        foreach (string chip in plain.Append(ChipData.SkillChip))
+        {
+            string icon = db.Find(chip)!.GetPath("icon");
+            Assert.True(File.Exists(Path.Combine(dir!.FullName, icon[@".\mods\".Length..].Replace('\\', Path.DirectorySeparatorChar))), icon);
+        }
+    }
+}

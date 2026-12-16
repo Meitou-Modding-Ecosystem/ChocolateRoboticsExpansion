@@ -176,7 +176,7 @@ public sealed class ExoskeletonTests
 
         var off = Loaded(powerCores: false);
         Assert.NotNull(off.Find(core));
-        foreach (var (list, _) in UpgradeData.Stock) Assert.Empty(off.Find(list)!.GetReferences("items"));
+        foreach (var (list, _) in UpgradeData.Stock) Assert.DoesNotContain(off.Find(list)!.GetReferences("items"), r => r.TargetStringId == core);
         Assert.True(RoboticsSettings.PowerCoresOn(new Dictionary<string, string> { [nameof(RoboticsSettings.PowerCores)] = "True" }));
         Assert.False(RoboticsSettings.PowerCoresOn(null));
     }

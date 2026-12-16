@@ -80,7 +80,9 @@ public static class UpgradeData
             foreach (string id in IdsOf(item))
                 if (Change(file, game, id) is { } record) record.Ints["slot"] = slot;
 
-        AddPowerCore(file, PriceConstants.FromDatabase(game).TradePriceMult);
+        float priceMult = PriceConstants.FromDatabase(game).TradePriceMult;
+        AddPowerCore(file, priceMult);
+        ChipData.AddTo(file, game, priceMult);
         if (powerCores)
         {
             foreach (var (list, weight) in Stock)
@@ -109,8 +111,8 @@ public static class UpgradeData
         file.Records.Add(material);
 
         var core = New(PowerCore, FcsRecordType.Item, "Exosuit Power Core");
-        core.Strings["description"] = "An old-world power cell that still holds a charge. A worn exoskeleton draws on the cores its wearer carries."
-            + " Once it is empty it is dead weight.";
+        core.Strings["description"] = "An old-world power cell that still holds a charge. Worn exoskeletons and some limb chips draw on the cores their"
+            + " wearer carries. Once it is empty it is dead weight.";
         core.Filenames["mesh"] = core.Filenames["ground mesh"] = Assets + "cre_core_power_core.mesh";
         core.Filenames["physics file"] = @".\data\items\meshes\Item_Generic.xml";
         core.Filenames["icon"] = @".\mods\ChocolateRoboticsExpansion\items\icons\cre_core_power_core.png";
@@ -128,22 +130,27 @@ public static class UpgradeData
         core.Ints["item function"] = 0;
         core.Ints["slot"] = 7; // none
         core.Ints["stackable"] = 1;
-        core.Ints["value"] = (int)MathF.Ceiling(PowerCorePrice / (priceMult > 0 ? priceMult : 1));
+        core.Ints["value"] = ValueFor(PowerCorePrice, priceMult);
         core.References["material"] = [new FcsReference(RoboticsData.IdOf(PowerCoreMaterial), 0, 0, 0)];
         file.Records.Add(core);
     }
 
     /// <summary>
+    /// The <c>value</c> that makes a plain item cost <paramref name="price"/> under the game's factor <paramref name="priceMult"/>.
+    /// </summary>
+    internal static int ValueFor(int price, float priceMult) => (int)MathF.Ceiling(price / (priceMult > 0 ? priceMult : 1));
+
+    /// <summary>
     /// A new record of the mod.
     /// </summary>
-    static FcsRecord New(int number, FcsRecordType type, string name) =>
+    internal static FcsRecord New(int number, FcsRecordType type, string name) =>
         new() { StringId = RoboticsData.IdOf(number), Flags = 0x10, RecordType = type, Name = name };
 
     /// <summary>
     /// The record of <paramref name="file"/> that adds or changes <paramref name="id"/>, made for a loaded record the file does not touch yet;
     /// null when there is no such record.
     /// </summary>
-    static FcsRecord? Change(FcsFile file, GameDatabase game, string id)
+    internal static FcsRecord? Change(FcsFile file, GameDatabase game, string id)
     {
         if (file.Records.Find(r => r.StringId == id) is { } present) return present;
         if (game.Find(id) is not { } loaded) return null;

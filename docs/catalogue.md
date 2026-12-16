@@ -13,7 +13,7 @@ phase (`RoboticsMod.EditData`, `RoboticsData.Build`); the shipped `ChocolateRobo
 | `ash` | Age of Ashtron: ASH-W and ASH-X limbs, Adamantium Robotics research and limb bench | 1753113694 | 2000-2999 |
 | `bionic` | Bionic Arm: FSA, HH FSA and BR arms and legs with their research | 3728710776 | 3000-3999 (the source's own numbers) |
 
-Numbers 4000-4999 are the mod's own records ([exoskeletons](exoskeletons.md)).
+Numbers 4000-4999 are the mod's own records ([exoskeletons](exoskeletons.md), [limb chips](limb-chips.md)).
 
 A record's string id is `<number>-ChocolateRoboticsExpansion.mod`. Numbers never change once released: saves hold them. A new package gets the
 next free block of 1000 (`firstId`).
