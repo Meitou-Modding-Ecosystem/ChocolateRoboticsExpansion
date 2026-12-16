@@ -12,5 +12,5 @@
 
 The model is in `ChocolateRoboticsExpansion/items/surgery/`. `tools/fit-surgery-bed.py` fits the source model to the game's Bed: the bed itself as
 long and as high, 1.1 times as wide, the tool table past the head, so the whole is a quarter longer. Then `tools/StructureImport`
-([structures](structures.md), textures 1024, `collisionTriangles` 600) made the mesh, textures and collision. The record scales it by 1.1, as the
-Bed's does.
+([structures](structures.md), textures 1024, `collisionTriangles` 600) made the mesh, textures and collision. The record scales it by 0.99,
+a tenth less than the Bed's 1.1, so that a patient lies on the mattress and not in it.
