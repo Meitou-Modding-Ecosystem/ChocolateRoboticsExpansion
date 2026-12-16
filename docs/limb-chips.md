@@ -1,17 +1,32 @@
 # Limb chips
 
 Chips that go into robotic limbs, this package's, the game's or another mod's. Code: `ChipData` (records 4010-4014), `LimbChips` (what a limb
-holds), `LimbChipSystem` (what chips do), `ChipInstall` (right-click, names, tooltips), `LimbChoice` (the "which limb?"
+holds), `ChipGrades` (the grades), `LimbChipSystem` (what chips do), `ChipInstall` (right-click, names, tooltips), `LimbChoice` (the "which limb?"
 window), `ShockGlow` (the Shock Palm's glow).
+
+A Standard chip:
 
 | Chip | Limbs | What it does | Price | Power core |
 | --- | --- | --- | --- | --- |
 | Shock Palm | arms | each adds 15 stun to every unarmed hit; the hand glows blue | 12,000 | yes |
 | Overclock | arms | each adds 15% attack speed, past the game's own limit | 12,000 | yes |
 | Reinforced Frame | any | that limb has 25% more health | 8,000 | no |
-| Skill Chip: (skill) | any | +20 to one skill; the same skill in two limbs counts once | 40,000 | no |
+| Skill Chip: (skill) | any | +20 to one skill; of the same skill in two limbs only the better counts | 40,000 | no |
 
-Prices are before a shop's markup. A limb holds two chips, never two of the same. A [limb bench](limb-bench.md) takes one out again.
+Prices are before a shop's markup. A limb holds two chips, never two of the same kind, whatever their grades. A [limb bench](limb-bench.md) takes one out again.
+
+## Grades
+
+| Grade | Shock Palm | Overclock | Reinforced Frame | Skill Chip | Price | Found or sold | Made from Robotics |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shoddy | 10 | 10% | 15% | +15 | x0.5 | 30% | 0 |
+| Standard | 15 | 15% | 25% | +20 | x1 | 40% | 20 |
+| High | 20 | 20% | 35% | +25 | x1.75 | 18% | 50 |
+| Specialist | 25 | 25% | 45% | +30 | x3 | 9% | 75 |
+| Masterwork | 30 | 30% | 55% | +35 | x5 | 3% | 95 |
+
+A chip is graded when it is found, sold, made or already in a found limb. Shops pay and ask by grade (`ITradePriceFilter`). A name shows the grade
+unless it is Standard.
 
 ## Installing
 
@@ -46,7 +61,8 @@ Without a charged core they do nothing. Other people's chips need no core.
 
 ## Saves
 
-The codes of a limb's chips are the item's mod tag (`shock`, `overclock`, `frame`, `s:<skill>`, `m:<mod skill id>`, joined by `|`). Never rename a
+The codes of a limb's chips are the item's mod tag (`shock`, `overclock`, `frame`, `s:<skill>`, `m:<mod skill id>`, joined by `|`), each followed by `#` and the grade's number (1 Shoddy to 5 Masterwork) unless it is Standard, so
+chips saved before 0.11.0 are Standard. A loose plain chip has a tag only when it is not Standard. Never rename a
 released code or record. The game saves the tags of carried items but not of fitted limbs, so `FittedChips` saves those by the wearer's lasting id
 and puts them back the first time the wearer is seen after a load. The skill bonus is an engine modifier (key `chocolate.robotics.chips`), worked out again every 60 ticks and not saved.
 

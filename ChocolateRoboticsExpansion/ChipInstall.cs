@@ -53,7 +53,7 @@ public sealed class ChipInstall : IUiExtension
         LimbChips.Learn(c.Data);
         var install = new ChipInstall();
         install._choice.Add(c);
-        foreach (var chip in ChipData.Plain) c.AddItemUse(RoboticsData.IdOf(chip.Number), use => install.Use(use, chip.Code));
+        foreach (var chip in ChipData.Plain) c.AddItemUse(RoboticsData.IdOf(chip.Number), use => install.Use(use, LimbChips.CodeOf(use.Item) ?? chip.Code));
         c.AddItemUse(ChipData.SkillChip, install.UseSkillChip);
         c.AddUi(install);
         return install;
@@ -63,14 +63,25 @@ public sealed class ChipInstall : IUiExtension
     {
         registration.AddText(text => text.Kind == ShownTextKind.Record && text.Key == ChipData.SkillChip && text.Field == ShownText.RecordName
             && LimbChips.Read(text.TagOf(RoboticsMod.Id)) is [var skill] ? $"{text.Text}: {LimbChips.NameOf(skill)}" : null);
-        registration.AddItemTooltipLines(item => item.Record == ChipData.SkillChip || item.Tags.Length == 0 ? [] : Lines(item.TagOf(RoboticsMod.Id)));
+        registration.AddText(text => text.Kind == ShownTextKind.Record && text.Field == ShownText.RecordName && LimbChips.PlainOf(text.Key) is not null
+            && LimbChips.CodeOf(text.Key, text.TagOf(RoboticsMod.Id)) is { } code && ChipGrades.Of(code) != ChipGrades.Standard
+            ? $"{text.Text} ({ChipGrades.NameOf(ChipGrades.Of(code))})" : null);
+        registration.AddItemTooltipLines(item => item.Record == ChipData.SkillChip || LimbChips.PlainOf(item.Record) is not null
+            ? ChipLines(LimbChips.CodeOf(item.Record, item.TagOf(RoboticsMod.Id)))
+            : item.Tags.Length == 0 ? [] : Lines(item.TagOf(RoboticsMod.Id)));
     }
 
     /// <summary>
     /// A limb's tooltip lines: one for each chip.
     /// </summary>
     public static IEnumerable<UiItemTooltipLine> Lines(string mark) => LimbChips.Read(mark)
-        .Select(code => new UiItemTooltipLine("-Chip", LimbChips.NameOf(code) + (LimbChips.IsSkill(code) ? $" +{LimbChipSystem.SkillPoints}" : "")));
+        .Select(code => new UiItemTooltipLine("-Chip", $"{LimbChips.NameOf(code)} {ChipGrades.EffectOf(code)}"));
+
+    /// <summary>
+    /// A loose chip's tooltip lines: its grade and what it does; none for a Skill Chip without a skill.
+    /// </summary>
+    public static IEnumerable<UiItemTooltipLine> ChipLines(string? code) => code is null ? [] :
+        [new UiItemTooltipLine("-Grade", ChipGrades.NameOf(ChipGrades.Of(code))), new UiItemTooltipLine("-Effect", ChipGrades.EffectOf(code))];
 
     /// <summary>
     /// Installs the clicked Skill Chip. One whose skill nobody rolled (a debug gift) is read by its first click instead.
@@ -146,7 +157,7 @@ public sealed class ChipInstall : IUiExtension
     /// </summary>
     internal static bool Takes(List<(ItemInstance Limb, string Where)> limbs, ItemInstance limb, string code, string? without = null) =>
         LimbChips.Fits(limb, code, without) && !(LimbChips.IsSkill(code) && limbs.Exists(l => l.Limb == limb && l.Where != Carried)
-            && limbs.Exists(l => l.Where != Carried && LimbChips.Of(l.Limb).Contains(code)));
+            && limbs.Exists(l => l.Where != Carried && LimbChips.Has(LimbChips.Of(l.Limb).Where(c => l.Limb != limb || c != without), code)));
 
     /// <summary>
     /// The items fitted as limbs, right arm first, then everything carried, each with where it is.

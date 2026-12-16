@@ -9,6 +9,7 @@ using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Trading;
 
 namespace ChocolateRoboticsExpansion.Tests;
 
@@ -170,7 +171,7 @@ public sealed class LimbChipTests
     {
         using var scene = new Scene(new RoboticsSettings(), Limb(LeftArm, LimbChips.ShockPalm), Limb(RightArm));
         scene.Run();
-        Assert.Equal(LimbChipSystem.ShockStun, scene.Stun());
+        Assert.Equal(15, scene.Stun());
         Assert.Equal(0, scene.Stun(CombatHitSource.Projectile));
         Assert.Equal([(scene.Who, 0)], scene.Glow.Arms);
 
@@ -185,7 +186,7 @@ public sealed class LimbChipTests
     {
         using var scene = new Scene(new RoboticsSettings(), Limb(LeftArm, LimbChips.Overclock), Limb(RightArm, LimbChips.Overclock, LimbChips.Frame));
         scene.Run();
-        Assert.Equal(1 + 2 * LimbChipSystem.OverclockSpeed, scene.Rate(CombatSpeedKind.Attack), 4);
+        Assert.Equal(1 + 2 * 0.15f, scene.Rate(CombatSpeedKind.Attack), 4);
         Assert.Equal(1, scene.Rate(CombatSpeedKind.Block));
         Assert.Equal(100, scene.Max(0));
         Assert.Equal(125, scene.Max(1));
@@ -196,10 +197,10 @@ public sealed class LimbChipTests
     {
         using var scene = new Scene(new RoboticsSettings(), Limb(LeftArm, Katanas), Limb(RightArm, Katanas, "m:gone.skill"));
         scene.Run();
-        Assert.Equal(LimbChipSystem.SkillPoints, scene.Points(StatsEnumerated.Katanas));
+        Assert.Equal(20, scene.Points(StatsEnumerated.Katanas));
         scene.Medical.RemoveReplacement(0);
         scene.Run();
-        Assert.Equal(LimbChipSystem.SkillPoints, scene.Points(StatsEnumerated.Katanas));
+        Assert.Equal(20, scene.Points(StatsEnumerated.Katanas));
         scene.Medical.RemoveReplacement(1);
         scene.Run();
         Assert.Equal(0, scene.Points(StatsEnumerated.Katanas));
@@ -214,7 +215,7 @@ public sealed class LimbChipTests
         Assert.Equal(0, scene.Stun());
         Assert.Equal(1, scene.Rate(CombatSpeedKind.Attack));
         Assert.Equal(125, scene.Max(2));
-        Assert.Equal(LimbChipSystem.SkillPoints, scene.Points(StatsEnumerated.Katanas));
+        Assert.Equal(20, scene.Points(StatsEnumerated.Katanas));
 
         var core = new ItemInstance
         {
@@ -222,7 +223,7 @@ public sealed class LimbChipTests
         };
         scene.Cold.Inventory!.Items.Add(core);
         scene.Run();
-        Assert.Equal(LimbChipSystem.ShockStun, scene.Stun());
+        Assert.Equal(15, scene.Stun());
         Assert.True(scene.Rate(CombatSpeedKind.Attack) > 1);
         double look = LimbChipSystem.Interval * scene.World.TickSeconds / World.SecondsPerGameHour * UpgradeData.FullCharge / (ExoskeletonSystem.BaseDays * 24);
         Assert.Equal(UpgradeData.FullCharge - 2 * 2 * look, core.Charges, 3);
@@ -359,7 +360,7 @@ public sealed class LimbChipTests
 
         var chips = Enumerable.Range(0, 1000).Select(_ => new ItemInstance { Record = ChipData.SkillChip }).ToList();
         foreach (var chip in chips) scene.System.Created(scene.World, new ItemCreated(scene.World.Tick, ItemCreatedKind.Loot, chip, CharacterId.None, -1));
-        Assert.Equal(LimbChips.SkillChips().Order(), chips.Select(c => Assert.Single(LimbChips.Of(c))).Distinct().Order());
+        Assert.Equal(LimbChips.SkillChips().Order(), chips.Select(c => ChipGrades.KindOf(Assert.Single(LimbChips.Of(c)))).Distinct().Order());
     }
 
     [Fact]
@@ -388,5 +389,72 @@ public sealed class LimbChipTests
             string icon = db.Find(chip)!.GetPath("icon");
             Assert.True(File.Exists(Path.Combine(dir!.FullName, icon[@".\mods\".Length..].Replace('\\', Path.DirectorySeparatorChar))), icon);
         }
+    }
+
+    [Theory]
+    [InlineData(1, 10, 0.10f, 0.15f, 15, 0.5f)]
+    [InlineData(2, 15, 0.15f, 0.25f, 20, 1f)]
+    [InlineData(3, 20, 0.20f, 0.35f, 25, 1.75f)]
+    [InlineData(4, 25, 0.25f, 0.45f, 30, 3f)]
+    [InlineData(5, 30, 0.30f, 0.55f, 35, 5f)]
+    public void A_better_grade_does_more_and_costs_more(int grade, float stun, float speed, float health, int points, float price)
+    {
+        string Graded(string kind) => ChipGrades.Code(kind, grade);
+        Assert.Equal(grade, ChipGrades.Of(Graded(LimbChips.Frame)));
+        Assert.Equal(LimbChips.Frame, ChipGrades.KindOf(Graded(LimbChips.Frame)));
+
+        using var scene = new Scene(new RoboticsSettings(), Limb(LeftArm, Graded(LimbChips.ShockPalm), Graded(LimbChips.Overclock)),
+            Limb(RightArm, Graded(LimbChips.Frame), Graded(Katanas)));
+        scene.Run();
+        Assert.Equal(stun, scene.Stun(), 3);
+        Assert.Equal(1 + speed, scene.Rate(CombatSpeedKind.Attack), 4);
+        Assert.Equal(100 * (1 + health), scene.Max(1), 2);
+        Assert.Equal(points, scene.Points(StatsEnumerated.Katanas));
+
+        var chip = Chip(LimbChips.Frame);
+        LimbChips.MarkChip(chip, Graded(LimbChips.Frame));
+        Assert.Equal(Graded(LimbChips.Frame), LimbChips.CodeOf(chip));
+        Assert.Equal((long)(8000 * price), scene.System.Price(scene.World, new TradeDeal(0, chip.Record, 1, false, scene.Who, -1) { Item = chip }, 8000));
+    }
+
+    [Fact]
+    public void One_kind_goes_into_a_limb_once_whatever_the_grade_but_may_be_swapped_for_a_better_one()
+    {
+        var arm = Limb(LeftArm, "frame#1");
+        Assert.False(LimbChips.Fits(arm, "frame#5"));
+        Assert.True(LimbChips.Fits(arm, "frame#5", without: "frame#1"));
+        Assert.Equal("Reinforced Frame (Masterwork)", LimbChips.NameOf("frame#5"));
+        Assert.Equal("Reinforced Frame", LimbChips.NameOf("frame"));
+    }
+
+    [Fact]
+    public void Of_two_grades_of_one_skill_the_better_counts()
+    {
+        using var scene = new Scene(new RoboticsSettings(), Limb(LeftArm, Katanas + "#1"), Limb(RightArm, Katanas + "#5"));
+        scene.Run();
+        Assert.Equal(35, scene.Points(StatsEnumerated.Katanas));
+    }
+
+    [Fact]
+    public void Found_chips_roll_their_grade_and_made_ones_follow_the_makers_skill()
+    {
+        using var scene = new Scene(new RoboticsSettings());
+        int[] Grades(ItemCreatedKind kind, int count)
+        {
+            var chips = Enumerable.Range(0, count).Select(_ => Chip(LimbChips.Frame)).ToList();
+            foreach (var chip in chips) scene.System.Created(scene.World, new ItemCreated(scene.World.Tick, kind, chip, scene.Who, -1));
+            return [.. chips.Select(c => ChipGrades.Of(LimbChips.CodeOf(c)!))];
+        }
+
+        var found = Grades(ItemCreatedKind.Loot, 4000).CountBy(g => g).ToDictionary();
+        Assert.InRange(found[1], 1050, 1350);
+        Assert.InRange(found[2], 1450, 1750);
+        Assert.InRange(found[3], 600, 840);
+        Assert.InRange(found[4], 280, 440);
+        Assert.InRange(found[5], 80, 160);
+
+        foreach (var (skill, grade) in new[] { (0, 1), (19, 1), (20, 2), (50, 3), (75, 4), (95, 5), (120, 5) }) Assert.Equal(grade, ChipGrades.Made(skill));
+        scene.Cold.Stats![StatsEnumerated.Robotics] = 80;
+        Assert.Equal([4], Grades(ItemCreatedKind.Crafted, 1));
     }
 }
