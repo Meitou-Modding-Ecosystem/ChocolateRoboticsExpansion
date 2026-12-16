@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.7.0",
+    "lines": [
+      "New building: the Power Core Furnace, under Power after the new research Power Core Furnace (needs Fuel Generator Theory). It burns fuel to charge an empty power core: 8 hours and half of the fuel it holds. Right-click it to put a core in or take it out.",
+      "The furnace needs the setting Exoskeletons need power cores to be on."
+    ]
+  },
+  {
     "version": "0.6.0",
     "lines": [
       "New building: the Surgical Table, under Interior after the new research Surgical Table (needs Beds). For now it is a good bed that nobody sleeps on unless you send them there; surgery on it comes next."

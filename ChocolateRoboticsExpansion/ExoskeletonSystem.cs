@@ -128,7 +128,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
 
     /// <summary>
     /// Takes <paramref name="hours"/> game hours of a suit of <paramref name="grade"/> from the cores carried, the emptiest charged one first; false
-    /// when none holds a charge. An empty core stays in the inventory for the player to throw away.
+    /// when none holds a charge. An empty core stays in the inventory for the player to charge or throw away.
     /// </summary>
     public static bool Drain(Inventory inventory, int grade, double hours)
     {

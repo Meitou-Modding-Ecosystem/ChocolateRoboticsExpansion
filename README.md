@@ -8,6 +8,7 @@ permission ([CREDITS.md](CREDITS.md)).
 - What it adds of its own (working exoskeletons, power cores, equipment slots): [docs/exoskeletons.md](docs/exoskeletons.md).
 - The chips that go into robotic limbs: [docs/limb-chips.md](docs/limb-chips.md).
 - The surgical table: [docs/surgery.md](docs/surgery.md).
+- The power core furnace: [docs/power-core-furnace.md](docs/power-core-furnace.md).
 - Build and run locally with Visual Studio, VS Code or the terminal (this repo's engine or the installed launcher, deployed to the game): [docs/play.md](docs/play.md).
 - Setting up the repos on your machine: [docs/local-development.md](docs/local-development.md).
 - Instructing agents on a change that spans repos: [docs/agents-across-repos.md](docs/agents-across-repos.md).
