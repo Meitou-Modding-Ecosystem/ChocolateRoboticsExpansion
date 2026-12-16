@@ -65,14 +65,14 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
             && LimbChips.CodeOf(text.Key, text.TagOf(RoboticsMod.Id)) is { } code ? ShownName(chip, code) : null);
         registration.AddItemTooltipLines(item => ChipData.TryFind(item.Record, out _)
             ? ChipLines(LimbChips.CodeOf(item.Record, item.TagOf(RoboticsMod.Id)))
-            : item.Tags.Length == 0 ? [] : Lines(item.TagOf(RoboticsMod.Id)));
+            : item.Tags.Length == 0 ? [] : Lines(item.Record, item.TagOf(RoboticsMod.Id)));
     }
 
     /// <summary>
     /// A limb's tooltip lines: one for each chip.
     /// </summary>
-    public static IEnumerable<UiItemTooltipLine> Lines(string mark) => LimbChips.Read(mark)
-        .Select(code => new UiItemTooltipLine("-Chip", $"{LimbChips.NameOf(code)} {ChipGrades.EffectOf(code)}"));
+    public static IEnumerable<UiItemTooltipLine> Lines(string record, string mark) => LimbChips.Read(mark)
+        .Select(code => new UiItemTooltipLine("-Chip", $"{LimbChips.NameOf(code)} {ChipGrades.EffectOf(code, LimbChips.IsArm(record))}"));
 
     /// <summary>
     /// A loose chip's name: a Skill Chip's with its skill; a chip of 0.11.0 with the grade its record does not have.

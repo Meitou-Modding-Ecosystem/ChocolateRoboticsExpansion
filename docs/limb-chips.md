@@ -1,7 +1,8 @@
 # Limb chips
 
 Chips that go into robotic limbs, this package's, the game's or another mod's. Code: `ChipData` (records 4010-4014 and 4034-4049), `LimbChips` (what a limb
-holds), `ChipGrades` (the grades), `LimbChipSystem` (what chips do), `ChipInstall` (right-click, names, tooltips), `ChipWork`
+holds), `ChipGrades` (the grades), `LimbChipSystem` (what chips do), `ChipInstall` (right-click, names, tooltips), `FastDodges`
+(the dodges of leg Overclocks), `ChipWork`
 (the work of installing), `LimbChoice` (the "which limb?" window), `ShockGlow` (the Shock Palm's glow).
 
 A Standard chip:
@@ -9,7 +10,7 @@ A Standard chip:
 | Chip | Limbs | What it does | Power core |
 | --- | --- | --- | --- |
 | Shock Palm | arms | each adds 15 stun to every unarmed hit; the hand glows blue | yes |
-| Overclock | arms | each adds 15% attack speed, past the game's own limit | yes |
+| Overclock | any | each adds 15%: in an arm to attack speed, past the game's own limit, in a leg to [dodge](#dodges) speed | yes |
 | Reinforced Frame | any | that limb has 25% more health | no |
 | Skill Chip: (skill) | any | +20 to one skill; of the same skill in two limbs only the better counts | no |
 
@@ -29,6 +30,15 @@ stacks other items. A limb holds two chips, never two of the same kind, whatever
 Prices are in cats before a shop's markup, the same for every kind of chip. Each kind has one record for each grade, with its own picture. Vendor
 lists and benches name only the Standard ones; `LimbChipSystem.Created` turns each new item into a graded one (`LimbChips.Become`) when it is found,
 sold or made. A found limb's chips are graded too.
+
+## Dodges
+
+A dodge always plays at the same speed in the game, and mods are not asked about it. So `FastDodges` adds copies of every dodge technique in the data
+phase, other mods' too, 10% to 60% faster in steps of 5, with ids `cre-dodge<percent>-<dodge>`. They are disabled, so nobody picks one by itself;
+`LimbChipSystem.Defence` swaps a dodge for the copy that fits the leg chips. Against a slow blow it takes the fastest copy that still evades it: a
+dodge that is over before the blow lands would not. A fighter who dodges faster strikes back sooner.
+
+Kenshi's rules say who dodges: people who fight unarmed, or whose right arm is out, and anyone who breaks out of a stumble. Armed fighters block.
 
 ## Installing
 

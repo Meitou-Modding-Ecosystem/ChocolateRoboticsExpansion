@@ -22,7 +22,7 @@ public static class LimbChips
     public const string ShockPalm = "shock";
 
     /// <summary>
-    /// Faster attacks; arms only.
+    /// Faster attacks in an arm, faster dodges in a leg.
     /// </summary>
     public const string Overclock = "overclock";
 
@@ -141,7 +141,17 @@ public static class LimbChips
     /// <summary>
     /// Whether the chip fits arms alone.
     /// </summary>
-    static bool ArmsOnly(string code) => ChipGrades.KindOf(code) is ShockPalm or Overclock;
+    static bool ArmsOnly(string code) => ChipGrades.KindOf(code) == ShockPalm;
+
+    /// <summary>
+    /// Whether limb slot <paramref name="slot"/> is an arm's.
+    /// </summary>
+    public static bool IsArm(int slot) => slot is 0 or 1;
+
+    /// <summary>
+    /// Whether the limb with record <paramref name="record"/> is an arm; null when it is no robotic limb.
+    /// </summary>
+    public static bool? IsArm(string record) => s_slots.TryGetValue(record, out int slot) ? IsArm(slot) : null;
 
     /// <summary>
     /// The codes in a mark.
@@ -155,14 +165,14 @@ public static class LimbChips
 
     /// <summary>
     /// Whether <paramref name="limb"/> is a robotic limb that can take the chip: room for one more, none of its kind whatever
-    /// the grade, and an arm for the arms' chips.
+    /// the grade, and an arm for an arm's chip.
     /// </summary>
     /// <param name="limb">The limb.</param>
     /// <param name="code">The chip.</param>
     /// <param name="without">A chip of the limb that comes out first; null for none.</param>
     public static bool Fits(ItemInstance limb, string code, string? without = null)
     {
-        if (!s_slots.TryGetValue(limb.Record, out int slot) || (ArmsOnly(code) && slot > 1)) return false;
+        if (!s_slots.TryGetValue(limb.Record, out int slot) || (ArmsOnly(code) && !IsArm(slot))) return false;
 
         string[] chips = [.. Of(limb).Where(c => c != without)];
         return chips.Length < PerLimb && !Has(chips, code);

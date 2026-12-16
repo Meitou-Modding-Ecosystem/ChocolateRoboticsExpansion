@@ -83,7 +83,7 @@ public static class ChipGrades
     public static float Stun(string code) => 5 + 5 * Of(code);
 
     /// <summary>
-    /// The share of attack speed an Overclock adds.
+    /// The share of attack speed, or in a leg of dodge speed, an Overclock adds.
     /// </summary>
     public static float Speed(string code) => 0.05f + 0.05f * Of(code);
 
@@ -100,10 +100,12 @@ public static class ChipGrades
     /// <summary>
     /// What the chip does, in a few words.
     /// </summary>
-    public static string EffectOf(string code) => KindOf(code) switch
+    /// <param name="code">The chip.</param>
+    /// <param name="inArm">Whether it is in an arm rather than a leg; null for a loose one.</param>
+    public static string EffectOf(string code, bool? inArm = null) => KindOf(code) switch
     {
         LimbChips.ShockPalm => string.Create(CultureInfo.InvariantCulture, $"+{Stun(code):0} stun"),
-        LimbChips.Overclock => string.Create(CultureInfo.InvariantCulture, $"+{Speed(code) * 100:0}% attack speed"),
+        LimbChips.Overclock => string.Create(CultureInfo.InvariantCulture, $"+{Speed(code) * 100:0}% {inArm switch { true => "attack speed", false => "dodge speed", _ => "attack (arm) or dodge (leg) speed" }}"),
         LimbChips.Frame => string.Create(CultureInfo.InvariantCulture, $"+{Health(code) * 100:0}% limb health"),
         _ => string.Create(CultureInfo.InvariantCulture, $"+{Points(code)}"),
     };
