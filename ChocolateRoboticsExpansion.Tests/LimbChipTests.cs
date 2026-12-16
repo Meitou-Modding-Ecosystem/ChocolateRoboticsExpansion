@@ -76,7 +76,7 @@ public sealed class LimbChipTests
             System = new LimbChipSystem(settings, Glow);
             var ground = new OpenGroundWalkability((_, _) => WorldWater.Height + 100);
             World = new World(new WorldSettings { Seed = 5, Threads = 1, PublishSnapshots = false }, ground,
-                [new MovementSystem(new PathService(ground, true)), System]);
+                [new MovementSystem(new PathService(ground, true)), System, Work]);
             World.Player.Faction = 0;
             Medical = new MedicalState([Part(BodyPartType.Arm, BodySide.Left), Part(BodyPartType.Arm, BodySide.Right), Part(BodyPartType.Leg, BodySide.Left)]);
             var db = Loaded();
@@ -98,6 +98,8 @@ public sealed class LimbChipTests
 
         public LimbChipSystem System { get; }
 
+        public ChipWork Work { get; } = new();
+
         public World World { get; }
 
         public MedicalState Medical { get; }
@@ -105,6 +107,14 @@ public sealed class LimbChipTests
         public CharacterCold Cold { get; }
 
         public CharacterId Who { get; }
+
+        /// <summary>
+        /// Runs the world for <paramref name="seconds"/>.
+        /// </summary>
+        public void Wait(double seconds)
+        {
+            for (double left = seconds; left > 0; left -= World.TickSeconds) World.RunTick();
+        }
 
         public void Run()
         {
@@ -264,8 +274,12 @@ public sealed class LimbChipTests
         var bag = scene.Cold.Inventory!;
         var chips = new[] { Chip(LimbChips.ShockPalm), Chip(LimbChips.ShockPalm) };
         bag.Items.AddRange(chips);
-        var install = new ChipInstall();
-        foreach (var chip in chips) Assert.True(install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm));
+        var install = new ChipInstall(scene.Work);
+        foreach (var chip in chips)
+        {
+            Assert.True(install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm));
+            scene.Wait(ChipWork.Seconds + 1);
+        }
 
         Assert.Equal([LimbChips.ShockPalm], LimbChips.Of(fitted));
         Assert.Equal([chips[1]], bag.Items); // the second fits nowhere and is kept
@@ -282,7 +296,7 @@ public sealed class LimbChipTests
         var spare = Limb(RightArm);
         var chip = Chip(LimbChips.ShockPalm);
         bag.Items.AddRange([spare, Limb(RightArm), chip]);
-        var install = new ChipInstall();
+        var install = new ChipInstall(scene.Work);
         Assert.True(install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm));
 
         var question = install.Choice.Open!;
@@ -290,6 +304,7 @@ public sealed class LimbChipTests
         Assert.Contains(chip, bag.Items);
 
         install.Choice.Inputs(scene.World, [new ChooseLimbCommand(question.Number - 1, 0) { Tick = 0 }, new ChooseLimbCommand(question.Number, 1) { Tick = 0 }]);
+        scene.Wait(ChipWork.Seconds + 1);
         Assert.Equal([LimbChips.Overclock, LimbChips.ShockPalm], LimbChips.Of(left));
         Assert.Empty(LimbChips.Of(right));
         Assert.DoesNotContain(chip, bag.Items);
@@ -305,10 +320,11 @@ public sealed class LimbChipTests
         var bag = scene.Cold.Inventory!;
         var chip = Chip(LimbChips.ShockPalm);
         bag.Items.Add(chip);
-        var install = new ChipInstall();
+        var install = new ChipInstall(scene.Work);
         install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm);
         scene.Medical.RemoveReplacement(1);
         install.Choice.Inputs(scene.World, [new ChooseLimbCommand(install.Choice.Open!.Number, 0) { Tick = 0 }]);
+        scene.Wait(ChipWork.Seconds + 1);
         Assert.Contains(chip, bag.Items);
         Assert.Empty(LimbChips.Of(right));
 
@@ -316,7 +332,82 @@ public sealed class LimbChipTests
         install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm);
         bag.Items.Remove(chip);
         install.Choice.Inputs(scene.World, [new ChooseLimbCommand(install.Choice.Open!.Number, 0) { Tick = 0 }]);
+        scene.Wait(ChipWork.Seconds + 1);
         Assert.Empty(LimbChips.Of(left));
+    }
+
+    [Fact]
+    public void Installing_takes_ten_seconds_of_first_aid_and_repairs_the_limb()
+    {
+        var arm = Limb(LeftArm);
+        using var scene = new Scene(new RoboticsSettings(), arm);
+        var bag = scene.Cold.Inventory!;
+        var chip = Chip(LimbChips.Frame);
+        bag.Items.Add(chip);
+        scene.Run();
+        var part = scene.Medical.LimbPart(0)!;
+        (part.Wear, part.Flesh, part.Stun) = (5, 10, 3);
+        float whole = part.MaxHp + 5;
+        new ChipInstall(scene.Work).Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.Frame);
+
+        scene.Wait(ChipWork.Seconds - 1);
+        Assert.Empty(LimbChips.Of(arm));
+        Assert.Contains(chip, bag.Items);
+        Assert.Equal("medic", scene.Cold.ModClip?.Name);
+        Assert.InRange(scene.Cold.ModTaskBar!.Value.Progress, 0.8f, 0.95f);
+
+        scene.Wait(1.5);
+        Assert.Equal([LimbChips.Frame], LimbChips.Of(arm));
+        Assert.Empty(bag.Items);
+        Assert.Null(scene.Cold.ModTaskBar);
+        Assert.Empty(scene.Cold.OrderQueue);
+        Assert.Equal(whole, part.MaxHp, 2);
+        Assert.Equal(part.MaxHp, part.Flesh, 2);
+        Assert.Equal((0, 0), (part.Wear, part.Stun));
+    }
+
+    [Fact]
+    public void Another_order_calls_the_work_off_and_the_chip_is_kept()
+    {
+        var arm = Limb(LeftArm);
+        using var scene = new Scene(new RoboticsSettings(), arm);
+        var bag = scene.Cold.Inventory!;
+        var chip = Chip(LimbChips.Frame);
+        bag.Items.Add(chip);
+        var install = new ChipInstall(scene.Work);
+        install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.Frame);
+        scene.Wait(ChipWork.Seconds / 2);
+        scene.Cold.OrderQueue.Clear(); // as any new order does
+        scene.Wait(ChipWork.Seconds);
+        Assert.Empty(LimbChips.Of(arm));
+        Assert.Contains(chip, bag.Items);
+        Assert.Null(scene.Cold.ModTaskBar);
+
+        install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.Frame); // starts from nothing
+        scene.Wait(ChipWork.Seconds - 1);
+        Assert.Empty(LimbChips.Of(arm));
+        scene.Wait(1.5);
+        Assert.Equal([LimbChips.Frame], LimbChips.Of(arm));
+    }
+
+    [Fact]
+    public void Two_chips_are_installed_one_after_the_other_and_a_carried_limb_is_repaired()
+    {
+        var arm = Limb(LeftArm);
+        using var scene = new Scene(new RoboticsSettings());
+        var bag = scene.Cold.Inventory!;
+        (arm.LimbDamage, arm.LimbWear, arm.LimbStun) = (20, 10, 5);
+        scene.Cold.SquadId = 0; // only a squad member takes the next order of its queue
+        var chips = new[] { Chip(LimbChips.Frame), Chip(LimbChips.Overclock) };
+        bag.Items.AddRange([arm, .. chips]);
+        var install = new ChipInstall(scene.Work);
+        foreach (var chip in chips) install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.CodeOf(chip)!);
+
+        scene.Wait(ChipWork.Seconds + 1);
+        Assert.Equal([LimbChips.Frame], LimbChips.Of(arm));
+        Assert.Equal((0, 0, 0), (arm.LimbDamage, arm.LimbWear, arm.LimbStun));
+        scene.Wait(ChipWork.Seconds + 2);
+        Assert.Equal([LimbChips.Frame, LimbChips.Overclock], LimbChips.Of(arm));
     }
 
     [Fact]
@@ -331,11 +422,12 @@ public sealed class LimbChipTests
         var bag = scene.Cold.Inventory!;
         var chip = new ItemInstance { Record = ChipData.SkillChip, Type = FcsRecordType.Item };
         bag.Items.Add(chip);
-        var install = new ChipInstall();
+        var install = new ChipInstall(scene.Work);
         Assert.True(install.UseChip(new ItemUse(scene.World, scene.Who, chip, bag)));
         string skill = Assert.Single(LimbChips.Of(chip));
         Assert.Empty(LimbChips.Of(fitted));
         Assert.True(install.UseChip(new ItemUse(scene.World, scene.Who, chip, bag)));
+        scene.Wait(ChipWork.Seconds + 1);
         Assert.Equal([skill], LimbChips.Of(fitted));
         Assert.Empty(bag.Items);
         Assert.Equal($"{LimbChips.NameOf(skill)} +20", Assert.Single(ChipInstall.Lines(fitted.TagOf(RoboticsMod.Id))).Value);

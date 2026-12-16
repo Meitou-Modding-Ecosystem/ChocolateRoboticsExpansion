@@ -10,6 +10,8 @@
   units.
 - A click on an empty slot lists the chips that fit and that the selected people near the bench carry. A click on a chip offers to take it out or
   swap it. The rules of [limb chips](limb-chips.md) hold: never two of the same in one limb, and a skill counts once on worn limbs.
+- The limb's owner puts a chip in with the [10 seconds of work](limb-chips.md#installing) of a right click; the slot reads "Installing..." until then.
+  In a swap the old chip stays in until the new one is ready. Taking a chip out is instant.
 - A chip that comes out, also in a swap, may break: 60% without skill, 1% less for each point of Robotics, never under 2%. The best Robotics among
   the selected people near the bench counts, after injuries and hunger. Whole, the chip goes to whoever has the limb, a Skill Chip with its skill.
   With no room for it nothing happens. The limb is never harmed.
