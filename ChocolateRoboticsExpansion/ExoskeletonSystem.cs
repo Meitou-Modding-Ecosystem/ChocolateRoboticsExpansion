@@ -103,7 +103,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         {
             _working.Remove(who);
             modifiers.RemoveAll(Key);
-            if (suited) world.PostAbout(cold, $"{cold.Name}'s exoskeleton is out of power");
+            if (suited) world.Post($"{cold.Name}'s exoskeleton is out of power");
             return;
         }
 
