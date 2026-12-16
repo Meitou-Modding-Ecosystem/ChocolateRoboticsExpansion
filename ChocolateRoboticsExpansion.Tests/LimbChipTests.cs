@@ -228,6 +228,33 @@ public sealed class LimbChipTests
     }
 
     [Fact]
+    public void A_save_brings_back_the_chips_of_fitted_limbs_even_one_installed_since_the_last_look()
+    {
+        var first = Limb(LeftArm, LimbChips.ShockPalm);
+        var second = Limb(RightArm);
+        using var scene = new Scene(new RoboticsSettings(), first, second);
+        scene.Run();
+        LimbChips.Install(second, LimbChips.Overclock);
+        using var save = new MemoryStream();
+        scene.System.Write(save);
+
+        // The game loads the limbs without their tags.
+        first.SetTag(RoboticsMod.Id, "");
+        second.SetTag(RoboticsMod.Id, "");
+        save.Position = 0;
+        var fitted = new FittedChips();
+        fitted.Read(save);
+        fitted.Look(scene.World, scene.Who, scene.Cold, scene.Medical);
+        Assert.Equal([LimbChips.ShockPalm], LimbChips.Of(first));
+        Assert.Equal([LimbChips.Overclock], LimbChips.Of(second));
+
+        // Only once: a limb without chips fitted later stays without.
+        first.SetTag(RoboticsMod.Id, "");
+        fitted.Look(scene.World, scene.Who, scene.Cold, scene.Medical);
+        Assert.Empty(LimbChips.Of(first));
+    }
+
+    [Fact]
     public void A_right_click_installs_the_chip_in_a_fitted_limb_first_then_a_carried_one()
     {
         var fitted = Limb(LeftArm);

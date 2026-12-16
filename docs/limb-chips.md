@@ -42,6 +42,7 @@ Without a charged core they do nothing. Other people's chips need no core.
 ## Saves
 
 The codes of a limb's chips are the item's mod tag (`shock`, `overclock`, `frame`, `s:<skill>`, `m:<mod skill id>`, joined by `|`). Never rename a
-released code or record. The skill bonus is an engine modifier (key `chocolate.robotics.chips`), worked out again every 60 ticks and not saved.
+released code or record. The game saves the tags of carried items but not of fitted limbs, so `FittedChips` saves those by the wearer's lasting id
+and puts them back the first time the wearer is seen after a load. The skill bonus is an engine modifier (key `chocolate.robotics.chips`), worked out again every 60 ticks and not saved.
 
 The icons and the glow's dot are made with `tools/make-chip-icons.py`; the glow's particle system is `items/particles/cre_shock_palm.pu`.

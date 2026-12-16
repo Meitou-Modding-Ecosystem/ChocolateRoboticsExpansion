@@ -1,4 +1,5 @@
 using Meitou.Data.Fcs;
+using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
@@ -8,11 +9,11 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// What the chips of fitted limbs do (docs/limb-chips.md), and the chips some found and sold limbs already carry. One per world. The chips are marks
-/// on the limbs themselves, so nothing else is saved: what each character gets is worked out again every <see cref="Interval"/> ticks, in a serial
+/// on the limbs themselves, and <see cref="FittedChips"/> saves those of fitted limbs: what each character gets is worked out again every <see cref="Interval"/> ticks, in a serial
 /// step, and only read by the combat and body hooks.
 /// </summary>
 public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
-    : ITickSystem, ICombatHitFilter, ICombatSpeedFilter, IPartMaxFilter, IItemCreatedObserver
+    : ITickSystem, ICombatHitFilter, ICombatSpeedFilter, IPartMaxFilter, IItemCreatedObserver, IModSaveData
 {
     /// <summary>
     /// The key of the skill chips' modifiers.
@@ -110,8 +111,23 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
     /// </summary>
     (long Tick, ulong Count) _made = (-1, 0);
 
+    /// <summary>
+    /// The chips of fitted limbs, for the save.
+    /// </summary>
+    readonly FittedChips _fitted = new();
+
+    /// <summary>
+    /// The world, once it has run.
+    /// </summary>
+    World? _world;
+
+    public void Write(Stream stream) => _fitted.Write(stream, _world);
+
+    public void Read(Stream stream) => _fitted.Read(stream);
+
     public void SlowWorld(World world)
     {
+        _world = world;
         var table = world.Characters;
         for (int slot = (int)(world.Tick % Interval); slot < table.HighWater; slot += Interval)
         {
@@ -121,6 +137,7 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
         if (world.Tick % Interval != 0) return;
 
         foreach (var gone in _chipped.Keys.Where(id => !table.TryResolveNext(id, out _)).ToList()) _chipped.Remove(gone);
+        _fitted.Forget(world);
         glow.Show([.. _chipped.SelectMany(c => c.Value.Shock.Select(arm => (c.Key, arm)))]);
     }
 
@@ -129,6 +146,7 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
     /// </summary>
     void Look(World world, CharacterId who, CharacterCold cold, MedicalState medical)
     {
+        _fitted.Look(world, who, cold, medical);
         var before = _chipped.GetValueOrDefault(who);
         var now = medical.HasProsthetics ? Fitted(world, cold, medical) : null;
         if (before is null && now is null) return;

@@ -53,7 +53,11 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         ChipInstall.Add(c);
         var glow = new ShockGlow();
         c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
-        c.AddSystem("limb-chips", _ => new LimbChipSystem(Settings, glow), SystemAnchor.End);
+        c.AddSystem("limb-chips", _ =>
+        {
+            glow.Show([]); // none of the last world's hands
+            return new LimbChipSystem(Settings, glow);
+        }, SystemAnchor.End);
         c.AddFrame(frame =>
         {
             if (!frame.Paused) glow.Draw(c, frame.Seconds);
