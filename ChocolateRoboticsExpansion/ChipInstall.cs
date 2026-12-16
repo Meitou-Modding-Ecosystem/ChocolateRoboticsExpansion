@@ -54,20 +54,16 @@ public sealed class ChipInstall : IUiExtension
         LimbChips.Learn(c.Data);
         var install = new ChipInstall();
         install._choice.Add(c);
-        foreach (var chip in ChipData.Plain) c.AddItemUse(RoboticsData.IdOf(chip.Number), use => install.Use(use, LimbChips.CodeOf(use.Item) ?? chip.Code));
-        c.AddItemUse(ChipData.SkillChip, install.UseSkillChip);
+        foreach (var chip in ChipData.Items) c.AddItemUse(chip.Id, install.UseChip);
         c.AddUi(install);
         return install;
     }
 
     public void Register(UiRegistration registration)
     {
-        registration.AddText(text => text.Kind == ShownTextKind.Record && text.Key == ChipData.SkillChip && text.Field == ShownText.RecordName
-            && LimbChips.Read(text.TagOf(RoboticsMod.Id)) is [var skill] ? $"{text.Text}: {LimbChips.NameOf(skill)}" : null);
-        registration.AddText(text => text.Kind == ShownTextKind.Record && text.Field == ShownText.RecordName && LimbChips.PlainOf(text.Key) is not null
-            && LimbChips.CodeOf(text.Key, text.TagOf(RoboticsMod.Id)) is { } code && ChipGrades.Of(code) != ChipGrades.Standard
-            ? $"{text.Text} ({ChipGrades.NameOf(ChipGrades.Of(code))})" : null);
-        registration.AddItemTooltipLines(item => item.Record == ChipData.SkillChip || LimbChips.PlainOf(item.Record) is not null
+        registration.AddText(text => text.Kind == ShownTextKind.Record && text.Field == ShownText.RecordName && ChipData.TryFind(text.Key, out var chip)
+            && LimbChips.CodeOf(text.Key, text.TagOf(RoboticsMod.Id)) is { } code ? ShownName(chip, code) : null);
+        registration.AddItemTooltipLines(item => ChipData.TryFind(item.Record, out _)
             ? ChipLines(LimbChips.CodeOf(item.Record, item.TagOf(RoboticsMod.Id)))
             : item.Tags.Length == 0 ? [] : Lines(item.TagOf(RoboticsMod.Id)));
     }
@@ -79,26 +75,25 @@ public sealed class ChipInstall : IUiExtension
         .Select(code => new UiItemTooltipLine("-Chip", $"{LimbChips.NameOf(code)} {ChipGrades.EffectOf(code)}"));
 
     /// <summary>
-    /// The grade's name, with its price against a Standard chip's when that differs.
+    /// A loose chip's name: a Skill Chip's with its skill; a chip of 0.11.0 with the grade its record does not have.
     /// </summary>
-    static string GradeLine(string code) => ChipGrades.NameOf(ChipGrades.Of(code))
-        + (ChipGrades.Of(code) == ChipGrades.Standard ? "" : string.Create(CultureInfo.InvariantCulture, $" (trades at x{ChipGrades.PriceOf(code)})"));
+    static string? ShownName((string? Code, int Grade, string Name) chip, string code) => chip.Code is null ? $"Skill Chip: {LimbChips.NameOf(code)}"
+        : ChipGrades.Of(code) != chip.Grade ? ChipGrades.Titled(chip.Name, ChipGrades.Of(code)) : null;
 
     /// <summary>
-    /// A loose chip's tooltip lines: its grade and what it does; none for a Skill Chip without a skill. The game's own Value line outside a trade
-    /// window is a Standard chip's, so the grade's line says what it is worth against that.
+    /// A loose chip's tooltip lines: its grade and what it does; none for a Skill Chip without a skill.
     /// </summary>
     public static IEnumerable<UiItemTooltipLine> ChipLines(string? code) => code is null ? [] :
-        [new UiItemTooltipLine("-Grade", GradeLine(code)), new UiItemTooltipLine("-Effect", ChipGrades.EffectOf(code))];
+        [new UiItemTooltipLine("-Grade", ChipGrades.NameOf(ChipGrades.Of(code))), new UiItemTooltipLine("-Effect", ChipGrades.EffectOf(code))];
 
     /// <summary>
-    /// Installs the clicked Skill Chip. One whose skill nobody rolled (a debug gift) is read by its first click instead.
+    /// Installs the clicked chip. A Skill Chip whose skill nobody rolled (a debug gift) is read by its first click instead.
     /// </summary>
-    public bool UseSkillChip(ItemUse use)
+    public bool UseChip(ItemUse use)
     {
-        if (LimbChips.Of(use.Item) is [var skill]) return Use(use, skill);
+        if (LimbChips.CodeOf(use.Item) is { } code) return Use(use, code);
 
-        skill = LimbChips.SkillBy(Rng.Hash(use.World.Seed, (ulong)use.World.Tick, Purpose));
+        string skill = LimbChips.SkillBy(Rng.Hash(use.World.Seed, (ulong)use.World.Tick, Purpose));
         use.Item.SetTag(RoboticsMod.Id, skill);
         use.World.Post($"This Skill Chip teaches {LimbChips.NameOf(skill)}");
         return true;

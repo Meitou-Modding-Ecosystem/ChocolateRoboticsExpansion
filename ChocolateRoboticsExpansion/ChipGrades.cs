@@ -21,10 +21,10 @@ public static class ChipGrades
     const char Mark = '#';
 
     /// <summary>
-    /// For each grade from Shoddy up: how often a found or sold chip has it, in percent, its price against a Standard chip's, and the Robotics skill
+    /// For each grade from Shoddy up: how often a found or sold chip has it, in percent, its price before a shop's markup, and the Robotics skill
     /// that makes it at a bench.
     /// </summary>
-    static readonly (int Percent, float Price, float Skill)[] Table = [(30, 0.5f, 0), (40, 1, 20), (18, 1.75f, 50), (9, 3, 75), (3, 5, 95)];
+    static readonly (int Percent, int Price, float Skill)[] Table = [(30, 600, 0), (40, 1600, 20), (18, 2500, 50), (9, 4500, 75), (3, 11000, 95)];
 
     /// <summary>
     /// The code without its grade: what kind of chip it is.
@@ -48,9 +48,14 @@ public static class ChipGrades
     public static string NameOf(int grade) => ArmourTooltip.GradeNames[grade];
 
     /// <summary>
-    /// The price of a chip against a Standard one's.
+    /// <paramref name="name"/> with the grade, unless that is Standard.
     /// </summary>
-    public static float PriceOf(string code) => Table[Of(code) - Shoddy].Price;
+    public static string Titled(string name, int grade) => grade == Standard ? name : $"{name} ({NameOf(grade)})";
+
+    /// <summary>
+    /// The price of a chip of <paramref name="grade"/>, whatever its kind, before a shop's markup.
+    /// </summary>
+    public static int PriceOf(int grade) => Table[grade - Shoddy].Price;
 
     /// <summary>
     /// The grade of a found or sold chip, for a <paramref name="roll"/> from 0 up to 1.

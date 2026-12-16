@@ -1,4 +1,6 @@
 using System.Collections.Frozen;
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Bodies;
@@ -43,6 +45,11 @@ public static class LimbChips
     /// Between two codes of one mark.
     /// </summary>
     const char Separator = '|';
+
+    /// <summary>
+    /// Starts a loose chip's own number in its mark. Items with different marks never share a stack, not even in a backpack that stacks others.
+    /// </summary>
+    const char Serial = '~';
 
     /// <summary>
     /// The most chips one limb takes.
@@ -109,7 +116,7 @@ public static class LimbChips
     /// What the chip is called, with its grade unless that is Standard: a skill chip by its skill alone.
     /// </summary>
     public static string NameOf(string code) =>
-        KindName(ChipGrades.KindOf(code)) + (ChipGrades.Of(code) is not ChipGrades.Standard and var grade ? $" ({ChipGrades.NameOf(grade)})" : "");
+        ChipGrades.Titled(KindName(ChipGrades.KindOf(code)), ChipGrades.Of(code));
 
     /// <summary>
     /// What a kind of chip is called.
@@ -139,7 +146,7 @@ public static class LimbChips
     /// <summary>
     /// The codes in a mark.
     /// </summary>
-    public static string[] Read(string mark) => mark.Split(Separator, StringSplitOptions.RemoveEmptyEntries);
+    public static string[] Read(string mark) => [.. mark.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Where(c => c[0] != Serial)];
 
     /// <summary>
     /// The chips of <paramref name="item"/>: a limb's, or a Skill Chip's own skill.
@@ -172,28 +179,49 @@ public static class LimbChips
     public static string? CodeOf(ItemInstance item) => CodeOf(item.Record, item.Tags.Length == 0 ? "" : item.TagOf(RoboticsMod.Id));
 
     /// <summary>
-    /// The code of a chip item by its record and mark. A plain chip is marked only when it is not Standard.
+    /// The code of a chip item by its record and mark. Chips of 0.11.0 have the Standard record and their grade in the mark.
     /// </summary>
     public static string? CodeOf(string record, string mark)
     {
-        string? marked = Read(mark).FirstOrDefault();
-        if (record == ChipData.SkillChip) return marked;
+        if (!ChipData.TryFind(record, out var chip)) return null;
 
-        string? kind = PlainOf(record);
-        return kind is not null && marked is not null && ChipGrades.KindOf(marked) == kind ? marked : kind;
+        string? marked = Read(mark).FirstOrDefault();
+        string? kind = chip.Code ?? (marked is null ? null : ChipGrades.KindOf(marked));
+        if (kind is null) return null;
+
+        bool byMark = chip.Grade == ChipGrades.Standard && marked is not null && ChipGrades.KindOf(marked) == kind;
+        return ChipGrades.Code(kind, byMark ? ChipGrades.Of(marked!) : chip.Grade);
     }
 
     /// <summary>
-    /// The kind of plain chip an item record is; null for any other record.
+    /// Makes a new chip item, of whatever kind and grade, the one with <paramref name="code"/>, which nothing stacks with. Only for an item that is
+    /// not in the world yet: one made here, or one the game asks the mods about as it makes it.
     /// </summary>
-    public static string? PlainOf(string record) =>
-        ChipData.Plain.Where(c => RoboticsData.IdOf(c.Number) == record).Select(c => c.Code).FirstOrDefault();
+    /// <param name="chip">The item; all chip records are alike but for their names, icons and prices.</param>
+    /// <param name="code">The chip it becomes.</param>
+    /// <param name="serial">A number of its own.</param>
+    public static void Become(ItemInstance chip, string code, ulong serial)
+    {
+        if (ChipData.RecordOf(code) is not { } record || !ChipData.TryFind(record, out var found)) return;
+
+        SetRecord(chip, record);
+        SetName(chip, found.Name);
+        string own = Serial + serial.ToString("x", CultureInfo.InvariantCulture);
+        chip.SetTag(RoboticsMod.Id, IsSkill(code) ? ChipGrades.KindOf(code) + Separator + own : own);
+    }
 
     /// <summary>
-    /// Gives a chip item its code.
+    /// The setter of <see cref="ItemInstance.Record"/>, which C# lets only an object initializer call. The engine's hook for new items hands over a
+    /// finished item and has no way to put another in its place.
     /// </summary>
-    public static void MarkChip(ItemInstance chip, string code) =>
-        chip.SetTag(RoboticsMod.Id, IsSkill(code) || ChipGrades.Of(code) != ChipGrades.Standard ? code : "");
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_" + nameof(ItemInstance.Record))]
+    static extern void SetRecord(ItemInstance item, string record);
+
+    /// <summary>
+    /// The setter of <see cref="ItemInstance.Name"/>, as <see cref="SetRecord"/>.
+    /// </summary>
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_" + nameof(ItemInstance.Name))]
+    static extern void SetName(ItemInstance item, string name);
 
     /// <summary>
     /// Whether <paramref name="item"/> is a robotic limb.

@@ -1,6 +1,7 @@
 using System.Numerics;
 using Meitou.Data;
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Data.Gameplay.Economy;
 using Meitou.Data.World;
@@ -9,7 +10,6 @@ using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
-using Meitou.Simulation.Trading;
 
 namespace ChocolateRoboticsExpansion.Tests;
 
@@ -332,10 +332,10 @@ public sealed class LimbChipTests
         var chip = new ItemInstance { Record = ChipData.SkillChip, Type = FcsRecordType.Item };
         bag.Items.Add(chip);
         var install = new ChipInstall();
-        Assert.True(install.UseSkillChip(new ItemUse(scene.World, scene.Who, chip, bag)));
+        Assert.True(install.UseChip(new ItemUse(scene.World, scene.Who, chip, bag)));
         string skill = Assert.Single(LimbChips.Of(chip));
         Assert.Empty(LimbChips.Of(fitted));
-        Assert.True(install.UseSkillChip(new ItemUse(scene.World, scene.Who, chip, bag)));
+        Assert.True(install.UseChip(new ItemUse(scene.World, scene.Who, chip, bag)));
         Assert.Equal([skill], LimbChips.Of(fitted));
         Assert.Empty(bag.Items);
         Assert.Equal($"{LimbChips.NameOf(skill)} +20", Assert.Single(ChipInstall.Lines(fitted.TagOf(RoboticsMod.Id))).Value);
@@ -367,7 +367,6 @@ public sealed class LimbChipTests
     public void Chips_are_stocked_researched_and_made_at_the_limb_benches()
     {
         var db = Loaded();
-        float mult = PriceConstants.FromDatabase(db).TradePriceMult;
         string[] plain = [.. ChipData.Plain.Select(c => RoboticsData.IdOf(c.Number))];
         foreach (var (list, weight, skill) in ChipData.Stock)
         {
@@ -380,11 +379,11 @@ public sealed class LimbChipTests
             Assert.Equal(plain, db.Find(bench)!.GetReferences("item crafts").Select(r => r.TargetStringId));
         Assert.NotEmpty(db.Find(ChipData.Benches[1])!.GetReferences("robotics crafts"));
         Assert.Equal(plain, db.Find(RoboticsData.IdOf(ChipData.Research))!.GetReferences("enable item").Select(r => r.TargetStringId));
-        Assert.InRange((int)(db.Find(ChipData.SkillChip)!.GetInt("value") * mult), ChipData.SkillPrice, ChipData.SkillPrice + 1);
 
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "ChocolateRoboticsExpansion", "items"))) dir = dir.Parent;
-        foreach (string chip in plain.Append(ChipData.SkillChip))
+        Assert.Equal(20, ChipData.Items.Count);
+        foreach (string chip in ChipData.Items.Select(c => c.Id))
         {
             string icon = db.Find(chip)!.GetPath("icon");
             Assert.True(File.Exists(Path.Combine(dir!.FullName, icon[@".\mods\".Length..].Replace('\\', Path.DirectorySeparatorChar))), icon);
@@ -392,12 +391,12 @@ public sealed class LimbChipTests
     }
 
     [Theory]
-    [InlineData(1, 10, 0.10f, 0.15f, 15, 0.5f)]
-    [InlineData(2, 15, 0.15f, 0.25f, 20, 1f)]
-    [InlineData(3, 20, 0.20f, 0.35f, 25, 1.75f)]
-    [InlineData(4, 25, 0.25f, 0.45f, 30, 3f)]
-    [InlineData(5, 30, 0.30f, 0.55f, 35, 5f)]
-    public void A_better_grade_does_more_and_costs_more(int grade, float stun, float speed, float health, int points, float price)
+    [InlineData(1, 10, 0.10f, 0.15f, 15, 600)]
+    [InlineData(2, 15, 0.15f, 0.25f, 20, 1600)]
+    [InlineData(3, 20, 0.20f, 0.35f, 25, 2500)]
+    [InlineData(4, 25, 0.25f, 0.45f, 30, 4500)]
+    [InlineData(5, 30, 0.30f, 0.55f, 35, 11000)]
+    public void Each_grade_has_its_own_numbers_and_price(int grade, float stun, float speed, float health, int points, int price)
     {
         string Graded(string kind) => ChipGrades.Code(kind, grade);
         Assert.Equal(grade, ChipGrades.Of(Graded(LimbChips.Frame)));
@@ -411,10 +410,16 @@ public sealed class LimbChipTests
         Assert.Equal(100 * (1 + health), scene.Max(1), 2);
         Assert.Equal(points, scene.Points(StatsEnumerated.Katanas));
 
-        var chip = Chip(LimbChips.Frame);
-        LimbChips.MarkChip(chip, Graded(LimbChips.Frame));
-        Assert.Equal(Graded(LimbChips.Frame), LimbChips.CodeOf(chip));
-        Assert.Equal((long)(8000 * price), scene.System.Price(scene.World, new TradeDeal(0, chip.Record, 1, false, scene.Who, -1) { Item = chip }, 8000));
+        foreach (string kind in new[] { LimbChips.ShockPalm, LimbChips.Overclock, LimbChips.Frame, Katanas })
+        {
+            var chip = Chip(LimbChips.Frame);
+            LimbChips.Become(chip, Graded(kind), 1);
+            Assert.Equal(Graded(kind), LimbChips.CodeOf(chip));
+            var db = Loaded();
+            var record = db.Find(chip.Record)!;
+            Assert.Equal(record.Name, chip.Name);
+            Assert.InRange((int)(record.GetInt("value") * PriceConstants.FromDatabase(db).TradePriceMult), price, price + 1);
+        }
     }
 
     [Fact]
@@ -425,7 +430,7 @@ public sealed class LimbChipTests
         Assert.True(LimbChips.Fits(arm, "frame#5", without: "frame#1"));
         Assert.Equal("Reinforced Frame (Masterwork)", LimbChips.NameOf("frame#5"));
         Assert.Equal("Reinforced Frame", LimbChips.NameOf("frame"));
-        Assert.Equal(["Masterwork (trades at x5)", "+55% limb health"], ChipInstall.ChipLines("frame#5").Select(l => l.Value));
+        Assert.Equal(["Masterwork", "+55% limb health"], ChipInstall.ChipLines("frame#5").Select(l => l.Value));
         Assert.Equal(["Standard", "+25% limb health"], ChipInstall.ChipLines("frame").Select(l => l.Value));
     }
 
@@ -458,5 +463,32 @@ public sealed class LimbChipTests
         foreach (var (skill, grade) in new[] { (0, 1), (19, 1), (20, 2), (50, 3), (75, 4), (95, 5), (120, 5) }) Assert.Equal(grade, ChipGrades.Made(skill));
         scene.Cold.Stats![StatsEnumerated.Robotics] = 80;
         Assert.Equal([4], Grades(ItemCreatedKind.Crafted, 1));
+    }
+
+    [Fact]
+    public void Chips_take_four_cells_and_never_stack_even_in_a_backpack_that_stacks_others()
+    {
+        using var scene = new Scene(new RoboticsSettings());
+        var factory = new ItemFactory(Loaded(), GameConstants.Default);
+        var bag = new Inventory(8, 8) { StackBonusMult = 5 };
+        for (int k = 0; k < 8; k++)
+        {
+            var chip = factory.Create(RoboticsData.IdOf(4012))!;
+            Assert.Equal((2, 2), (chip.Width, chip.Height));
+            scene.System.Created(scene.World, new ItemCreated(scene.World.Tick, ItemCreatedKind.Loot, chip, scene.Who, -1));
+            Assert.True(bag.Add(chip));
+        }
+
+        Assert.Equal(8, bag.Items.Count);
+        Assert.All(bag.Items, i => Assert.Equal(1, i.Quantity));
+    }
+
+    [Fact]
+    public void Chips_of_the_first_graded_version_keep_their_grade()
+    {
+        Assert.Equal("frame#5", LimbChips.CodeOf(RoboticsData.IdOf(4012), "frame#5"));
+        Assert.Equal("frame", LimbChips.CodeOf(RoboticsData.IdOf(4012), ""));
+        Assert.Equal("s:katana#4", LimbChips.CodeOf(ChipData.SkillChip, "s:katana#4"));
+        Assert.Null(LimbChips.CodeOf(ChipData.SkillChip, ""));
     }
 }
