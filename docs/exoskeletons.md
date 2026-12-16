@@ -21,7 +21,7 @@ Setting **Exoskeletons and chips need power cores** (off by default; for chips s
 
 - A full core lasts 5 game days in a suit up to Standard, 6 in High, 7 in Specialist, 8 in Masterwork. The emptiest charged core is used first, and
   only while a suit is worn.
-- An empty core stays in the inventory, worth nothing, until it is thrown away. When the last one runs out, a message says whose suit stopped.
+- An empty core stays in the inventory, worth nothing, until a [furnace](power-core-furnace.md) charges it or it is thrown away. When the last one runs out, a message says whose suit stopped.
 - Other people's suits need no core.
 - 8,000 cats before a shop's markup (the record's `value` makes up for the game's price factor for plain items); a partly used core is worth its
   share.

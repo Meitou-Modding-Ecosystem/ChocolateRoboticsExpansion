@@ -49,71 +49,22 @@ public sealed class SurgicalTable : IBedFilter
         [("580-gamedata.base", 2), ("584-gamedata.base", 4), ("42159-gamedata.base", 2)]; // Building Material, Fabrics, Iron Plates
 
     /// <summary>
-    /// The building's whole numbers, the game's Bed's but for the build materials.
-    /// </summary>
-    static readonly (string Name, int Value)[] Ints =
-    [
-        ("build materials", 8), ("desirability", 0), ("door axis", 0), ("door navmesh axis", 0), ("door type", 0), ("exterior material", 2),
-        ("interior ambience", 0), ("interior material", 3), ("itemtype limit", 4), ("link type", 0), ("lock level bonus", 0), ("max operators", -1),
-        ("node type", 1), ("path mode", 2), ("power capacity", 0), ("power output", 0), ("select sound", 1), ("storage size height", 18),
-        ("storage size width", 18),
-    ];
-
-    /// <summary>
-    /// The building's other numbers, the game's Bed's but for the height.
-    /// </summary>
-    static readonly (string Name, float Value)[] Floats =
-    [
-        ("build speed mult", 1), ("build threshold", 0), ("building height", 19), ("door comes out", 0), ("door move dist", 30), ("door move speed", 1),
-        ("hardness", 30), ("interior integrity", 100), ("link length", 0), ("max slope", 25), ("output rate", 8), ("scale", 1.1f),
-        ("stackable bonus mult", 1), ("vertical position tolerance", 20),
-    ];
-
-    /// <summary>
-    /// The building's switches that are off, as on the game's Bed.
-    /// </summary>
-    static readonly string[] Off =
-    [
-        "allow animals", "always locks", "cavernous", "ceiling placement", "destroyed navmesh", "enforce ceiling", "has inventory", "has lock",
-        "interior terrain", "is exterior furniture", "is feature", "is foliage", "is gateway", "is node", "is shelter", "is sign", "is wall gate",
-        "links together", "match slope",
-    ];
-
-    /// <summary>
     /// Adds the table and the research that unlocks it to <paramref name="file"/>.
     /// </summary>
     internal static void AddTo(FcsFile file)
     {
-        var material = UpgradeData.New(Material, FcsRecordType.MaterialSpec, "Surgical Table");
-        material.Filenames["texture map"] = Assets + "_d.dds";
-        material.Filenames["normal map"] = Assets + "_n.dds";
-        material.Filenames["metalness map"] = Assets + "_m.dds";
-        material.Ints["material type"] = 0;
-        material.Floats["scaffolding tex scale"] = 4;
-        material.Floats["specular mult"] = material.Floats["tile X"] = material.Floats["tile Y"] = 1;
-        file.Records.Add(material);
-
-        var part = UpgradeData.New(Part, FcsRecordType.BuildingPart, "Surgical Table");
-        part.Filenames["phs or mesh"] = Assets + ".mesh";
-        part.Filenames["xml collision"] = Assets + "_col.xml";
-        part.Ints["material match chance"] = 100;
-        part.Ints["rotation axis"] = 1;
-        part.Floats["density"] = 1;
-        part.Bools["above ground"] = part.Bools["affects footprint"] = true;
-        part.References["material"] = [new FcsReference(material.StringId, 0, 0, 0)];
-        file.Records.Add(part);
-
-        var table = new FcsRecord { StringId = Id, Flags = 0x10, RecordType = FcsRecordType.Building, Name = "Surgical Table" };
+        string part = BuildingData.AddPart(file, "Surgical Table", Part, Material, Assets);
+        var table = BuildingData.New(Id, "Surgical Table", part, Construction);
         table.Strings["building category"] = "INTERIOR";
         table.Strings["Description"] = "A bed with a surgeon's tools at its head. Limbs are taken off and prosthetics fitted here. Nobody sleeps on it"
             + " unless told to.";
-        foreach (var (name, value) in Ints) table.Ints[name] = value;
-        foreach (var (name, value) in Floats) table.Floats[name] = value;
-        foreach (string name in Off) table.Bools[name] = false;
-        table.Bools["creates player town"] = table.Bools["is interior furniture"] = true;
+        table.Ints["build materials"] = 8;
+        table.Ints["select sound"] = 1;
+        table.Floats["building height"] = 19;
+        table.Floats["output rate"] = 8;
+        table.Floats["scale"] = 1.1f;
+        table.Bools["is interior furniture"] = true;
         table.References["functionality"] = [new FcsReference(Sleeping, 0, 0, 0)];
-        table.References["parts"] = [new FcsReference(part.StringId, 0, 100, 0)];
-        table.References["construction"] = [.. Construction.Select(c => new FcsReference(c.Item, c.Count, 0, 0))];
         // The game's Bed has a node on each side, and which end a sleeper's head is at goes with the side it came from. Only the one that puts it on
         // the pillow here.
         table.Instances.Add(new FcsInstance
@@ -123,18 +74,8 @@ public sealed class SurgicalTable : IBedFilter
         });
         file.Records.Add(table);
 
-        var research = UpgradeData.New(Research, FcsRecordType.Research, "Surgical Table");
-        research.Strings["category"] = "Medical";
-        research.Strings["description"] = "A table for elective surgery: taking limbs off and fitting prosthetics.";
-        research.Bools["blueprint only"] = research.Bools["is level upgrade"] = false;
-        research.Floats["production mult"] = research.Floats["repeat mult"] = 1;
-        research.Ints["level"] = 3;
-        research.Ints["time"] = 8;
-        foreach (string name in (string[])["money", "repeats", "power increase", "power capacity increase"]) research.Ints[name] = 0;
-        research.References["cost"] = [new FcsReference("43951-rebirth.mod", 2, 0, 0)];
-        research.References["requirements"] = [new FcsReference(Beds, 0, 0, 0)];
-        research.References["enable buildings"] = [new FcsReference(Id, 0, 0, 0)];
-        file.Records.Add(research);
+        file.Records.Add(BuildingData.NewResearch(Research, "Surgical Table", "Medical",
+            "A table for elective surgery: taking limbs off and fitting prosthetics.", level: 3, time: 8, books: 2, after: Beds, unlocks: Id));
     }
 
     /// <summary>

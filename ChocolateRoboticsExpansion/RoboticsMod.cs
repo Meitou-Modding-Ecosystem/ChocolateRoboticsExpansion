@@ -51,6 +51,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         WhatsNewWindow.Add(c, c.AddSettings(Settings));
         EquipmentSlots.Add(c);
         ChipInstall.Add(c);
+        FurnaceControls.Add(c);
         var glow = new ShockGlow();
         c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
         c.AddSystem("limb-chips", _ =>
@@ -59,6 +60,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
             return new LimbChipSystem(Settings, glow);
         }, SystemAnchor.End);
         c.AddSystem("surgical-table", _ => new SurgicalTable(), SystemAnchor.End);
+        c.AddSystem("power-core-furnace", _ => new PowerCoreFurnace(), SystemAnchor.End);
         c.AddFrame(frame =>
         {
             if (!frame.Paused) glow.Draw(c, frame.Seconds);

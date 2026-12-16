@@ -84,6 +84,7 @@ public static class UpgradeData
         AddPowerCore(file, priceMult);
         ChipData.AddTo(file, game, priceMult);
         SurgicalTable.AddTo(file);
+        PowerCoreFurnace.AddTo(file, powerCores);
         if (powerCores)
         {
             foreach (var (list, weight) in Stock)
@@ -113,7 +114,7 @@ public static class UpgradeData
 
         var core = New(PowerCore, FcsRecordType.Item, "Exosuit Power Core");
         core.Strings["description"] = "An old-world power cell that still holds a charge. Worn exoskeletons and some limb chips draw on the cores their"
-            + " wearer carries. Once it is empty it is dead weight.";
+            + " wearer carries. Once it is empty it is dead weight until a Power Core Furnace charges it.";
         core.Filenames["mesh"] = core.Filenames["ground mesh"] = Assets + "cre_core_power_core.mesh";
         core.Filenames["physics file"] = @".\data\items\meshes\Item_Generic.xml";
         core.Filenames["icon"] = @".\mods\ChocolateRoboticsExpansion\items\icons\cre_core_power_core.png";
