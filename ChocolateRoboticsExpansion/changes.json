@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.8.0",
+    "lines": [
+      "Elective surgery: send someone to lie on a Surgical Table, select a medic and right-click the patient to amputate a limb or fit a prosthetic in its place.",
+      "The medic's Medic skill (Robotics on a robot) decides the risk, the blood lost and how long the patient is weak afterwards. A botched operation takes the limb, bleeds badly and leaves the prosthetic unfitted.",
+      "The patient recovers twice as fast in a bed."
+    ]
+  },
+  {
     "version": "0.7.0",
     "lines": [
       "New building: the Power Core Furnace, under Power after the new research Power Core Furnace (needs Fuel Generator Theory). It burns fuel to charge an empty power core: 8 hours and half of the fuel it holds. Right-click it to put a core in or take it out.",

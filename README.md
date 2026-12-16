@@ -7,7 +7,7 @@ permission ([CREDITS.md](CREDITS.md)).
 - What it carries and how it stays out of the way of the same mods when they are installed too: [docs/catalogue.md](docs/catalogue.md).
 - What it adds of its own (working exoskeletons, power cores, equipment slots): [docs/exoskeletons.md](docs/exoskeletons.md).
 - The chips that go into robotic limbs: [docs/limb-chips.md](docs/limb-chips.md).
-- The surgical table: [docs/surgery.md](docs/surgery.md).
+- The surgical table and elective surgery: [docs/surgery.md](docs/surgery.md).
 - The power core furnace: [docs/power-core-furnace.md](docs/power-core-furnace.md).
 - Build and run locally with Visual Studio, VS Code or the terminal (this repo's engine or the installed launcher, deployed to the game): [docs/play.md](docs/play.md).
 - Setting up the repos on your machine: [docs/local-development.md](docs/local-development.md).
@@ -19,8 +19,12 @@ permission ([CREDITS.md](CREDITS.md)).
 
 ## Numbers
 
-The mod claims no task types or dialogue codes ([mod number blocks](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md));
-`NumbersTests` checks this section.
+Block 5400-5499 ([mod number blocks](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md)); `NumbersTests` checks this
+section.
+
+| Number | Pool | Use |
+| --- | --- | --- |
+| 5400 | Task type | Operating on a patient (`SurgerySystem.Row`) |
 
 ## Layout
 
