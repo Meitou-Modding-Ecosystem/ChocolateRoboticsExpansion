@@ -1,7 +1,8 @@
 # Limb chips
 
 Chips that go into robotic limbs, this package's, the game's or another mod's. Code: `ChipData` (records 4010-4014), `LimbChips` (what a limb
-holds), `LimbChipSystem` (what chips do), `ChipInstall` (right-click, names, tooltips), `ShockGlow` (the Shock Palm's glow).
+holds), `LimbChipSystem` (what chips do), `ChipInstall` (right-click, names, tooltips), `LimbChoice` (the "which limb?"
+window), `ShockGlow` (the Shock Palm's glow).
 
 | Chip | Limbs | What it does | Price | Power core |
 | --- | --- | --- | --- | --- |
@@ -14,9 +15,13 @@ Prices are before a shop's markup. A limb holds two chips, never two of the same
 
 ## Installing
 
-Right-click a chip in the inventory. It goes into the first limb that can take it: fitted right arm, left arm, right leg, left leg, then a limb
-carried in the inventory. A skill that a fitted limb already has goes only into a carried limb. A message names the limb, or says why no limb can
-take the chip. The limb's tooltip lists its chips.
+Right-click a chip in the inventory. With one robotic limb that can take it, the chip goes in at once. With more, a window (`LimbChoice`) lists them,
+each with its place and its chips: fitted right arm, left arm, right leg, left leg, then limbs carried in the inventory, ten at most and carried
+limbs that read the same only once. A click on a limb installs the chip; closing the window keeps it. A skill that a fitted limb already has goes
+only into a carried limb. A message names the limb, or says why no limb can take the chip. The limb's tooltip lists its chips.
+
+In co-op the window opens on the host's screen, also for a chip that a guest of the same faction clicked; a guest's chip with a faction of its own
+goes into the first limb of the list.
 
 ## Where chips come from
 

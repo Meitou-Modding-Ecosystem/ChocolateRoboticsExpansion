@@ -23,6 +23,21 @@ public sealed class ChipInstall : IUiExtension
     /// </summary>
     static readonly int[] SlotOrder = [1, 0, 3, 2];
 
+    /// <summary>
+    /// The limb slots' names.
+    /// </summary>
+    static readonly string[] SlotNames = ["Left arm", "Right arm", "Left leg", "Right leg"];
+
+    /// <summary>
+    /// Asks the player when a chip could go into more than one limb.
+    /// </summary>
+    readonly LimbChoice _choice = new();
+
+    /// <summary>
+    /// The question waiting for an answer.
+    /// </summary>
+    public LimbChoice Choice => _choice;
+
     public string Id => RoboticsMod.Id;
 
     /// <summary>
@@ -31,9 +46,11 @@ public sealed class ChipInstall : IUiExtension
     public static void Add(ModContext c)
     {
         LimbChips.Learn(c.Data);
-        foreach (var chip in ChipData.Plain) c.AddItemUse(RoboticsData.IdOf(chip.Number), use => Use(use, chip.Code));
-        c.AddItemUse(ChipData.SkillChip, UseSkillChip);
-        c.AddUi(new ChipInstall());
+        var install = new ChipInstall();
+        install._choice.Add(c);
+        foreach (var chip in ChipData.Plain) c.AddItemUse(RoboticsData.IdOf(chip.Number), use => install.Use(use, chip.Code));
+        c.AddItemUse(ChipData.SkillChip, install.UseSkillChip);
+        c.AddUi(install);
     }
 
     public void Register(UiRegistration registration)
@@ -52,7 +69,7 @@ public sealed class ChipInstall : IUiExtension
     /// <summary>
     /// Installs the clicked Skill Chip. One whose skill nobody rolled (a debug gift) is read by its first click instead.
     /// </summary>
-    public static bool UseSkillChip(ItemUse use)
+    public bool UseSkillChip(ItemUse use)
     {
         if (LimbChips.Of(use.Item) is [var skill]) return Use(use, skill);
 
@@ -63,37 +80,51 @@ public sealed class ChipInstall : IUiExtension
     }
 
     /// <summary>
-    /// Installs the clicked chip in the first limb that can take it, and uses it up. The click is always used, so a chip that fits nowhere stays
-    /// where it is.
+    /// Installs the clicked chip in the limb that can take it, and uses it up; with more than one such limb the player is asked which. The click is
+    /// always used, so a chip that fits nowhere stays where it is. A co-op player of another faction has no window here: theirs goes into the first.
     /// </summary>
-    public static bool Use(ItemUse use, string code)
+    public bool Use(ItemUse use, string code)
     {
         if (!use.World.Characters.TryResolveNext(use.User, out int slot) || use.World.Characters.Cold(slot) is not { } cold) return true;
 
-        string name = LimbChips.NameOf(code);
-        if (Target(cold.Medical, use.Inventory, code) is not { } limb)
-        {
-            use.World.Post($"{cold.Name} has no robotic limb that can take the {name} chip");
-            return true;
-        }
-
-        if (!use.Inventory.RemoveOne(use.Item)) return true;
-
-        LimbChips.Install(limb, code);
-        use.World.Post($"{name} chip installed in {limb.ShownName()}");
+        var limbs = Targets(cold.Medical, use.Inventory, code);
+        if (limbs.Count == 0)
+            use.World.Post($"{cold.Name} has no robotic limb that can take the {LimbChips.NameOf(code)} chip");
+        else if (limbs.Count == 1 || cold.Faction != use.World.Player.Faction)
+            Install(use.World, use.Inventory, use.Item, limbs[0].Limb, code);
+        else
+            _choice.Ask(use, code, limbs);
         return true;
     }
 
     /// <summary>
-    /// The limb a chip goes in: a fitted one, else one carried. A skill a fitted limb already has would not add up, so its chip goes only in a
-    /// carried limb.
+    /// Moves the chip from the inventory into the limb.
     /// </summary>
-    public static ItemInstance? Target(MedicalState? medical, Inventory inventory, string code)
+    public static void Install(World world, Inventory inventory, ItemInstance chip, ItemInstance limb, string code)
     {
-        var fitted = SlotOrder.Select(slot => medical?.LimbPart(slot)).Where(part => part?.Limb == LimbState.Replaced)
-            .Select(part => part!.ReplacementItem).OfType<ItemInstance>().ToList();
-        bool known = LimbChips.IsSkill(code) && fitted.Exists(limb => LimbChips.Of(limb).Contains(code));
-        return (known ? null : fitted.Find(limb => LimbChips.Fits(limb, code)))
-            ?? inventory.All().FirstOrDefault(item => !fitted.Contains(item) && LimbChips.Fits(item, code));
+        if (!inventory.RemoveOne(chip)) return;
+
+        LimbChips.Install(limb, code);
+        world.Post($"{LimbChips.NameOf(code)} chip installed in {limb.ShownName()}");
     }
+
+    /// <summary>
+    /// The limbs a chip could go in, with the line that names each: the fitted ones, then those carried, limbs that read the same only once. A
+    /// skill a fitted limb already has would not add up, so its chip goes only in a carried limb.
+    /// </summary>
+    public static List<(ItemInstance Limb, string Line)> Targets(MedicalState? medical, Inventory inventory, string code)
+    {
+        var fitted = SlotOrder.Select(slot => (Slot: slot, Part: medical?.LimbPart(slot)))
+            .Where(l => l.Part is { Limb: LimbState.Replaced, ReplacementItem: not null })
+            .Select(l => (Limb: l.Part!.ReplacementItem!, Line: Line(SlotNames[l.Slot], l.Part.ReplacementItem!))).ToList();
+        bool known = LimbChips.IsSkill(code) && fitted.Exists(l => LimbChips.Of(l.Limb).Contains(code));
+        var carried = inventory.All().Where(item => !fitted.Exists(l => l.Limb == item)).Select(item => (Limb: item, Line: Line("Carried", item)));
+        return [.. (known ? [] : fitted).Concat(carried).Where(l => LimbChips.Fits(l.Limb, code)).DistinctBy(l => l.Line).Take(LimbChoice.MostRows)];
+    }
+
+    /// <summary>
+    /// How the window names a limb: where it is, what it is and the chip it has.
+    /// </summary>
+    static string Line(string where, ItemInstance limb) =>
+        $"{where}: {limb.ShownName()} ({(LimbChips.Of(limb) is { Length: > 0 } chips ? string.Join(", ", chips.Select(LimbChips.NameOf)) : "no chips")})";
 }

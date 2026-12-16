@@ -255,21 +255,71 @@ public sealed class LimbChipTests
     }
 
     [Fact]
-    public void A_right_click_installs_the_chip_in_a_fitted_limb_first_then_a_carried_one()
+    public void A_right_click_installs_the_chip_in_the_only_limb_that_takes_it()
     {
         var fitted = Limb(LeftArm);
-        using var scene = new Scene(new RoboticsSettings(), fitted);
+        using var scene = new Scene(new RoboticsSettings(), fitted, Limb(LeftLeg));
         var bag = scene.Cold.Inventory!;
-        var spare = Limb(RightArm);
-        var chips = new[] { Chip(LimbChips.ShockPalm), Chip(LimbChips.ShockPalm), Chip(LimbChips.ShockPalm) };
-        bag.Items.Add(spare);
+        var chips = new[] { Chip(LimbChips.ShockPalm), Chip(LimbChips.ShockPalm) };
         bag.Items.AddRange(chips);
-        foreach (var chip in chips) Assert.True(ChipInstall.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm));
+        var install = new ChipInstall();
+        foreach (var chip in chips) Assert.True(install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm));
 
         Assert.Equal([LimbChips.ShockPalm], LimbChips.Of(fitted));
-        Assert.Equal([LimbChips.ShockPalm], LimbChips.Of(spare));
-        Assert.Equal([spare, chips[2]], bag.Items); // the third fits nowhere and is kept
+        Assert.Equal([chips[1]], bag.Items); // the second fits nowhere and is kept
+        Assert.Null(install.Choice.Open);
     }
+
+    [Fact]
+    public void With_more_limbs_the_player_is_asked_and_the_chosen_one_gets_the_chip()
+    {
+        var left = Limb(LeftArm, LimbChips.Overclock);
+        var right = Limb(RightArm);
+        using var scene = new Scene(new RoboticsSettings(), left, right, Limb(LeftLeg));
+        var bag = scene.Cold.Inventory!;
+        var spare = Limb(RightArm);
+        var chip = Chip(LimbChips.ShockPalm);
+        bag.Items.AddRange([spare, Limb(RightArm), chip]);
+        var install = new ChipInstall();
+        Assert.True(install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm));
+
+        var question = install.Choice.Open!;
+        Assert.Equal([$"Right arm: {RightArm} (no chips)", $"Left arm: {LeftArm} (Overclock)", $"Carried: {RightArm} (no chips)"], question.Lines);
+        Assert.Contains(chip, bag.Items);
+
+        install.Choice.Inputs(scene.World, [new ChooseLimbCommand(question.Number - 1, 0) { Tick = 0 }, new ChooseLimbCommand(question.Number, 1) { Tick = 0 }]);
+        Assert.Equal([LimbChips.Overclock, LimbChips.ShockPalm], LimbChips.Of(left));
+        Assert.Empty(LimbChips.Of(right));
+        Assert.DoesNotContain(chip, bag.Items);
+        Assert.Null(install.Choice.Open);
+    }
+
+    [Fact]
+    public void A_chip_or_limb_gone_before_the_answer_changes_nothing()
+    {
+        var left = Limb(LeftArm);
+        var right = Limb(RightArm);
+        using var scene = new Scene(new RoboticsSettings(), left, right);
+        var bag = scene.Cold.Inventory!;
+        var chip = Chip(LimbChips.ShockPalm);
+        bag.Items.Add(chip);
+        var install = new ChipInstall();
+        install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm);
+        scene.Medical.RemoveReplacement(1);
+        install.Choice.Inputs(scene.World, [new ChooseLimbCommand(install.Choice.Open!.Number, 0) { Tick = 0 }]);
+        Assert.Contains(chip, bag.Items);
+        Assert.Empty(LimbChips.Of(right));
+
+        bag.Items.Add(Limb(RightArm));
+        install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm);
+        bag.Items.Remove(chip);
+        install.Choice.Inputs(scene.World, [new ChooseLimbCommand(install.Choice.Open!.Number, 0) { Tick = 0 }]);
+        Assert.Empty(LimbChips.Of(left));
+    }
+
+    [Fact]
+    public void The_window_has_a_button_for_each_limb() =>
+        Assert.Equal(4, LimbChoice.Layout(4).Widgets.Count(w => w.Type == "Button"));
 
     [Fact]
     public void A_skill_chip_nobody_rolled_is_read_by_the_first_click_and_installed_by_the_second()
@@ -279,10 +329,11 @@ public sealed class LimbChipTests
         var bag = scene.Cold.Inventory!;
         var chip = new ItemInstance { Record = ChipData.SkillChip, Type = FcsRecordType.Item };
         bag.Items.Add(chip);
-        Assert.True(ChipInstall.UseSkillChip(new ItemUse(scene.World, scene.Who, chip, bag)));
+        var install = new ChipInstall();
+        Assert.True(install.UseSkillChip(new ItemUse(scene.World, scene.Who, chip, bag)));
         string skill = Assert.Single(LimbChips.Of(chip));
         Assert.Empty(LimbChips.Of(fitted));
-        Assert.True(ChipInstall.UseSkillChip(new ItemUse(scene.World, scene.Who, chip, bag)));
+        Assert.True(install.UseSkillChip(new ItemUse(scene.World, scene.Who, chip, bag)));
         Assert.Equal([skill], LimbChips.Of(fitted));
         Assert.Empty(bag.Items);
         Assert.Equal($"{LimbChips.NameOf(skill)} +20", Assert.Single(ChipInstall.Lines(fitted.TagOf(RoboticsMod.Id))).Value);

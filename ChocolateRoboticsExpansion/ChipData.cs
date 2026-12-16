@@ -126,7 +126,7 @@ public static class ChipData
     static FcsRecord Item(string id, string name, int price, string icon, string description, float priceMult)
     {
         var chip = new FcsRecord { StringId = id, Flags = 0x10, RecordType = FcsRecordType.Item, Name = name };
-        chip.Strings["description"] = description + " Right-click to install it in a fitted limb, or else in one you carry. It cannot be taken out again.";
+        chip.Strings["description"] = description + " Right-click to install it in a fitted or carried limb. It cannot be taken out again.";
         chip.Filenames["mesh"] = chip.Filenames["ground mesh"] = @".\data\items\meshes\Item_CPU_Unit.mesh";
         chip.Filenames["physics file"] = @".\data\items\meshes\Item_Generic.xml";
         chip.Filenames["icon"] = $@".\mods\ChocolateRoboticsExpansion\items\icons\{icon}.png";
