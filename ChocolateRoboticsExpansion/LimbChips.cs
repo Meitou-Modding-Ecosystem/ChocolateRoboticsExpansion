@@ -142,13 +142,23 @@ public static class LimbChips
     /// <summary>
     /// Whether <paramref name="limb"/> is a robotic limb that can take the chip: room for one more, none like it, and an arm for the arms' chips.
     /// </summary>
-    public static bool Fits(ItemInstance limb, string code)
+    /// <param name="limb">The limb.</param>
+    /// <param name="code">The chip.</param>
+    /// <param name="without">A chip of the limb that comes out first; null for none.</param>
+    public static bool Fits(ItemInstance limb, string code, string? without = null)
     {
         if (!s_slots.TryGetValue(limb.Record, out int slot) || (ArmsOnly(code) && slot > 1)) return false;
 
         string[] chips = Of(limb);
-        return chips.Length < PerLimb && !chips.Contains(code);
+        return !chips.Contains(code) && chips.Count(c => c != without) < PerLimb;
     }
+
+    /// <summary>
+    /// The code of the chip that <paramref name="item"/> is; null for anything else, and for a Skill Chip without a skill.
+    /// </summary>
+    public static string? CodeOf(ItemInstance item) => item.Record == ChipData.SkillChip
+        ? Of(item).FirstOrDefault()
+        : ChipData.Plain.Where(c => RoboticsData.IdOf(c.Number) == item.Record).Select(c => c.Code).FirstOrDefault();
 
     /// <summary>
     /// Whether <paramref name="item"/> is a robotic limb.

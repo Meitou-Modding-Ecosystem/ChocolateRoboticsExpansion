@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.10.0",
+    "lines": [
+      "Limb benches customize limbs: select people, right-click the bench and choose Customize Limbs. The window shows the limbs they wear and carry, each with its two chip slots. Click a slot to put a chip in, take it out or swap it.",
+      "A chip that comes out can break: 60% without Robotics skill, 1% less for each point, never under 2%. The limb is never harmed."
+    ]
+  },
+  {
     "version": "0.9.2",
     "lines": [
       "The neck slot no longer goes missing when The Wasteland Remembers is enabled but the game refuses to run it, as on a Meitou newer than it allows."
@@ -9,13 +16,6 @@
     "version": "0.9.1",
     "lines": [
       "The Power Core Furnace burns 2 fuel for a full charge instead of 5, so a full load charges five cores. A partly drained core charges on from what it has, for its share of the time and fuel."
-    ]
-  },
-  {
-    "version": "0.9.0",
-    "lines": [
-      "New building: the Limb Workbench, after the new research Limb Workbench (needs Skeleton Arms). Select people and right-click it to take chips out of the limbs they wear or carry.",
-      "A chip can break on the way out: 60% without Robotics skill, 1% less for each point, never under 2%."
     ]
   },
   {

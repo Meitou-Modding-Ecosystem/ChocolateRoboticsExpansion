@@ -11,8 +11,8 @@ namespace ChocolateRoboticsExpansion;
 public sealed record ChooseLimbCommand(long Question, int Row) : SimCommand;
 
 /// <summary>
-/// The window that asks the player to pick a line: which limb a chip goes into (docs/limb-chips.md "Installing"), which chip comes out
-/// (docs/limb-workbench.md). The simulation asks, the window shows it, and the answer comes back as a <see cref="ChooseLimbCommand"/>. Only the last
+/// The window that asks the player to pick a line: which limb a chip goes into (docs/limb-chips.md "Installing"), what happens to a
+/// slot at the limb bench (docs/limb-bench.md). The simulation asks, the window shows it, and the answer comes back as a <see cref="ChooseLimbCommand"/>. Only the last
 /// question can be answered.
 /// </summary>
 public sealed class LimbChoice : ITickSystem
