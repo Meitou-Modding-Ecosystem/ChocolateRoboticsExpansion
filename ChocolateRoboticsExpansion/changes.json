@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.14.0",
+    "lines": [
+      "Overclock chips also go into robotic legs, where they speed up dodges as much as they speed up attacks in an arm: 10% for Shoddy to 30% for Masterwork, both legs added together."
+    ]
+  },
+  {
     "version": "0.13.0",
     "lines": [
       "Installing a chip takes 10 seconds of work with the first aid animation, by right-click and at a limb bench. If the work is interrupted, the chip stays in the inventory.",

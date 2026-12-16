@@ -44,7 +44,7 @@ public static class ChipData
         (4010, LimbChips.ShockPalm, "Shock Palm Chip", "cre_chip_shock",
             "For a robotic arm. Unarmed hits stun their target. With the power core setting on, it draws on the cores its wearer carries."),
         (4011, LimbChips.Overclock, "Overclock Chip", "cre_chip_overclock",
-            "For a robotic arm. Attacks are faster. With the power core setting on, it draws on the cores its wearer carries."),
+            "For any robotic limb. In an arm it speeds up attacks, in a leg dodges. With the power core setting on, it draws on the cores its wearer carries."),
         (4012, LimbChips.Frame, "Reinforced Frame Chip", "cre_chip_frame", "For any robotic limb. The limb can take more damage."),
     ];
 

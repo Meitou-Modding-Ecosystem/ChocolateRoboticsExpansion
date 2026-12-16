@@ -14,7 +14,7 @@ namespace ChocolateRoboticsExpansion;
 /// is worked out again every <see cref="Interval"/> ticks, in a serial step, and only read by the combat and body hooks.
 /// </summary>
 public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
-    : ITickSystem, ICombatHitFilter, ICombatSpeedFilter, IPartMaxFilter, IItemCreatedObserver, IModSaveData
+    : ITickSystem, ICombatHitFilter, ICombatSpeedFilter, ICombatDefenceFilter, IPartMaxFilter, IItemCreatedObserver, IModSaveData
 {
     /// <summary>
     /// The key of the skill chips' modifiers.
@@ -67,9 +67,14 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
         public float Stun { get; set; }
 
         /// <summary>
-        /// The share of attack speed the working Overclocks add together.
+        /// The share of attack speed the working Overclocks in arms add together.
         /// </summary>
         public float Speed { get; set; }
+
+        /// <summary>
+        /// The share of dodge speed the working Overclocks in legs add together.
+        /// </summary>
+        public float Dodge { get; set; }
 
         /// <summary>
         /// The body parts, by index, with a Reinforced Frame, and the share of health it adds.
@@ -103,6 +108,11 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
     readonly FittedChips _fitted = new();
 
     /// <summary>
+    /// The faster dodges, once the world has run with its fights.
+    /// </summary>
+    FastDodges? _dodges;
+
+    /// <summary>
     /// The world, once it has run.
     /// </summary>
     World? _world;
@@ -114,6 +124,7 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
     public void SlowWorld(World world)
     {
         _world = world;
+        if (_dodges is null && world.SystemOf<CombatSystem>() is { } fights) _dodges = new FastDodges(fights);
         var table = world.Characters;
         for (int slot = (int)(world.Tick % Interval); slot < table.HighWater; slot += Interval)
         {
@@ -181,16 +192,17 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
     /// <summary>
     /// Adds what one working chip does.
     /// </summary>
-    static void Count(Chipped all, string code, int part, int arm)
+    static void Count(Chipped all, string code, int part, int slot)
     {
         switch (ChipGrades.KindOf(code))
         {
             case LimbChips.ShockPalm:
-                all.Shock.Add(arm);
+                all.Shock.Add(slot);
                 all.Stun += ChipGrades.Stun(code);
                 break;
             case LimbChips.Overclock:
-                all.Speed += ChipGrades.Speed(code);
+                if (LimbChips.IsArm(slot)) all.Speed += ChipGrades.Speed(code);
+                else all.Dodge += ChipGrades.Speed(code);
                 break;
             case LimbChips.Frame:
                 all.Frames[part] = ChipGrades.Health(code);
@@ -213,6 +225,10 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
 
     public float Rate(World world, in CombatSpeedAsk ask) =>
         ask.Kind == CombatSpeedKind.Attack && _chipped.TryGetValue(ask.Character, out var chips) ? ask.Rate * (1 + chips.Speed) : ask.Rate;
+
+    public int Defence(World world, in DefenceChoiceAsk ask) =>
+        _dodges is { } dodges && _chipped.TryGetValue(ask.Defender, out var chips) && chips.Dodge > 0 ? dodges.Faster(world, ask, chips.Dodge)
+            : ask.Technique;
 
     public float Max(World world, in PartMaxAsk ask) =>
         _chipped.TryGetValue(ask.Character, out var chips) && chips.Frames.TryGetValue(ask.Part, out float health) ? ask.Max * (1 + health) : ask.Max;

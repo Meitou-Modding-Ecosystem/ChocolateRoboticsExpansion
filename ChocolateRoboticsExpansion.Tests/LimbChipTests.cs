@@ -3,6 +3,7 @@ using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay;
 using Meitou.Data.Gameplay.Bodies;
+using Meitou.Data.Gameplay.Combat;
 using Meitou.Data.Gameplay.Economy;
 using Meitou.Data.World;
 using Meitou.Simulation;
@@ -19,7 +20,12 @@ namespace ChocolateRoboticsExpansion.Tests;
 [Collection("limb records")] // both teach LimbChips their own limbs
 public sealed class LimbChipTests
 {
-    const string LeftArm = "left-arm.mod", RightArm = "right-arm.mod", LeftLeg = "left-leg.mod";
+    const string LeftArm = "left-arm.mod", RightArm = "right-arm.mod", LeftLeg = "left-leg.mod", RightLeg = "right-leg.mod";
+
+    /// <summary>
+    /// A dodge and a block of the loaded game.
+    /// </summary>
+    const string Dodge = "1-dodge.mod", Block = "2-block.mod";
 
     /// <summary>
     /// The game's skill chip for Katanas.
@@ -42,7 +48,14 @@ public sealed class LimbChipTests
     static GameDatabase Loaded()
     {
         var file = new FcsFile();
-        file.Records.AddRange([LimbRecord(LeftArm, 0), LimbRecord(RightArm, 1), LimbRecord(LeftLeg, 2)]);
+        file.Records.AddRange([LimbRecord(LeftArm, 0), LimbRecord(RightArm, 1), LimbRecord(LeftLeg, 2), LimbRecord(RightLeg, 3)]);
+        var dodge = Rec(Dodge, FcsRecordType.CombatTechnique, "Dodge back");
+        dodge.Bools["is dodge"] = dodge.Bools["unarmed"] = true;
+        dodge.Floats["anim speed mult"] = 1.1f;
+        dodge.Strings["anim name"] = "dodgeback";
+        var block = Rec(Block, FcsRecordType.CombatTechnique, "Block");
+        block.Bools["is block"] = true;
+        file.Records.AddRange([dodge, block]);
         foreach (string list in ChipData.Stock.Select(s => s.List)) file.Records.Add(Rec(list, FcsRecordType.VendorList, list));
         file.Records.Add(Rec(ChipData.Benches[0], FcsRecordType.BuildingFunctionality, "robot limb smith"));
         var db = new GameDatabase();
@@ -75,11 +88,14 @@ public sealed class LimbChipTests
         {
             System = new LimbChipSystem(settings, Glow);
             var ground = new OpenGroundWalkability((_, _) => WorldWater.Height + 100);
-            World = new World(new WorldSettings { Seed = 5, Threads = 1, PublishSnapshots = false }, ground,
-                [new MovementSystem(new PathService(ground, true)), System, Work]);
-            World.Player.Faction = 0;
-            Medical = new MedicalState([Part(BodyPartType.Arm, BodySide.Left), Part(BodyPartType.Arm, BodySide.Right), Part(BodyPartType.Leg, BodySide.Left)]);
             var db = Loaded();
+            Combat = new CombatSystem(db.OfType(FcsRecordType.CombatTechnique).Select(CombatTechnique.From), CombatConstants.BaseGame, GameConstants.Default,
+                BodyOptions.Default, new AnimationLengths());
+            World = new World(new WorldSettings { Seed = 5, Threads = 1, PublishSnapshots = false }, ground,
+                [new MovementSystem(new PathService(ground, true)), System, Work, Combat]);
+            World.Player.Faction = 0;
+            Medical = new MedicalState([Part(BodyPartType.Arm, BodySide.Left), Part(BodyPartType.Arm, BodySide.Right), Part(BodyPartType.Leg, BodySide.Left),
+                Part(BodyPartType.Leg, BodySide.Right)]);
             foreach (var limb in limbs) Assert.True(Medical.FitReplacement(LimbReplacement.From(db.Find(limb.Record)!), limb));
             Cold = new CharacterCold
             {
@@ -97,6 +113,8 @@ public sealed class LimbChipTests
         public ShockGlow Glow { get; } = new();
 
         public LimbChipSystem System { get; }
+
+        public CombatSystem Combat { get; }
 
         public ChipWork Work { get; } = new();
 
@@ -128,6 +146,15 @@ public sealed class LimbChipTests
             .Where(m => m.Key == LimbChipSystem.Key && m.Target == ModifierTarget.Of(stat) && m.Op == ModifierOp.Add).Sum(m => m.Amount);
 
         /// <summary>
+        /// The speed of the technique the character defends with when the game picked <paramref name="technique"/>.
+        /// </summary>
+        public float Defence(string technique)
+        {
+            int at = Combat.Techniques.ToList().FindIndex(t => t.StringId == technique);
+            return Combat.Techniques[System.Defence(World, new DefenceChoiceAsk(World.Tick, Who, CharacterId.None, 1, 1, 0, false, 0, 50, at))].AnimSpeedMult;
+        }
+
+        /// <summary>
         /// The stun a blow of the character lands with, from none.
         /// </summary>
         public float Stun(CombatHitSource source = CombatHitSource.Melee)
@@ -149,7 +176,7 @@ public sealed class LimbChipTests
     }
 
     [Fact]
-    public void A_limb_takes_two_different_chips_and_the_arms_chips_fit_no_leg()
+    public void A_limb_takes_two_different_chips_and_a_Shock_Palm_fits_no_leg()
     {
         var arm = Limb(LeftArm, LimbChips.ShockPalm);
         Assert.False(LimbChips.Install(arm, LimbChips.ShockPalm));
@@ -160,7 +187,7 @@ public sealed class LimbChipTests
 
         var leg = Limb(LeftLeg);
         Assert.False(LimbChips.Install(leg, LimbChips.ShockPalm));
-        Assert.False(LimbChips.Install(leg, LimbChips.Overclock));
+        Assert.True(LimbChips.Fits(leg, LimbChips.Overclock));
         Assert.True(LimbChips.Install(leg, LimbChips.Frame));
         Assert.False(LimbChips.Fits(new ItemInstance { Record = "sword" }, LimbChips.Frame));
     }
@@ -200,7 +227,29 @@ public sealed class LimbChipTests
         Assert.Equal(1, scene.Rate(CombatSpeedKind.Block));
         Assert.Equal(100, scene.Max(0));
         Assert.Equal(125, scene.Max(1));
+        Assert.Equal(1.1f, scene.Defence(Dodge), 4); // arms do not dodge
     }
+
+    [Fact]
+    public void Overclocks_in_legs_speed_dodges_alone_by_as_much_as_attacks_in_arms()
+    {
+        using var scene = new Scene(new RoboticsSettings(), Limb(LeftLeg, LimbChips.Overclock), Limb(RightLeg, "overclock#5"));
+        Assert.Equal(1.1f, scene.Defence(Dodge), 4); // not looked at yet
+        scene.Run();
+        Assert.Equal(1.1f * 1.45f, scene.Defence(Dodge), 4);
+        Assert.Equal(1, scene.Defence(Block));
+        Assert.Equal(1, scene.Rate(CombatSpeedKind.Attack));
+        Assert.All(scene.Combat.Techniques.Where(t => t.StringId is not (Dodge or Block)), t => Assert.True(t is { Disabled: true, IsDodge: true }));
+        Assert.Equal(11, scene.Combat.Techniques.Count - 2);
+        Assert.Equal("Overclock +15% dodge speed", Assert.Single(ChipInstall.Lines(LeftLeg, LimbChips.Overclock)).Value);
+        Assert.Equal("Overclock +15% attack speed", Assert.Single(ChipInstall.Lines(LeftArm, LimbChips.Overclock)).Value);
+        Assert.Equal("+15% attack (arm) or dodge (leg) speed", ChipInstall.ChipLines(LimbChips.Overclock).Last().Value);
+    }
+
+    [Theory]
+    [InlineData(40, 30, true)]
+    [InlineData(32, 30, false)]
+    public void A_faster_dodge_must_outlast_the_blow(float ticks, float left, bool evades) => Assert.Equal(evades, FastDodges.Evades(ticks, left));
 
     [Fact]
     public void A_skill_chip_adds_twenty_points_once_and_takes_them_back()
@@ -430,7 +479,7 @@ public sealed class LimbChipTests
         scene.Wait(ChipWork.Seconds + 1);
         Assert.Equal([skill], LimbChips.Of(fitted));
         Assert.Empty(bag.Items);
-        Assert.Equal($"{LimbChips.NameOf(skill)} +20", Assert.Single(ChipInstall.Lines(fitted.TagOf(RoboticsMod.Id))).Value);
+        Assert.Equal($"{LimbChips.NameOf(skill)} +20", Assert.Single(ChipInstall.Lines(fitted.Record, fitted.TagOf(RoboticsMod.Id))).Value);
     }
 
     [Fact]
