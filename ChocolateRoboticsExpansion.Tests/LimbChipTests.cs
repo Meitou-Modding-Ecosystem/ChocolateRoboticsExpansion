@@ -425,6 +425,8 @@ public sealed class LimbChipTests
         Assert.True(LimbChips.Fits(arm, "frame#5", without: "frame#1"));
         Assert.Equal("Reinforced Frame (Masterwork)", LimbChips.NameOf("frame#5"));
         Assert.Equal("Reinforced Frame", LimbChips.NameOf("frame"));
+        Assert.Equal(["Masterwork (trades at x5)", "+55% limb health"], ChipInstall.ChipLines("frame#5").Select(l => l.Value));
+        Assert.Equal(["Standard", "+25% limb health"], ChipInstall.ChipLines("frame").Select(l => l.Value));
     }
 
     [Fact]

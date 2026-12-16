@@ -1,3 +1,4 @@
+using System.Globalization;
 using Meitou.Game.Ui;
 using Meitou.Localisation;
 using Meitou.Modding;
@@ -78,10 +79,17 @@ public sealed class ChipInstall : IUiExtension
         .Select(code => new UiItemTooltipLine("-Chip", $"{LimbChips.NameOf(code)} {ChipGrades.EffectOf(code)}"));
 
     /// <summary>
-    /// A loose chip's tooltip lines: its grade and what it does; none for a Skill Chip without a skill.
+    /// The grade's name, with its price against a Standard chip's when that differs.
+    /// </summary>
+    static string GradeLine(string code) => ChipGrades.NameOf(ChipGrades.Of(code))
+        + (ChipGrades.Of(code) == ChipGrades.Standard ? "" : string.Create(CultureInfo.InvariantCulture, $" (trades at x{ChipGrades.PriceOf(code)})"));
+
+    /// <summary>
+    /// A loose chip's tooltip lines: its grade and what it does; none for a Skill Chip without a skill. The game's own Value line outside a trade
+    /// window is a Standard chip's, so the grade's line says what it is worth against that.
     /// </summary>
     public static IEnumerable<UiItemTooltipLine> ChipLines(string? code) => code is null ? [] :
-        [new UiItemTooltipLine("-Grade", ChipGrades.NameOf(ChipGrades.Of(code))), new UiItemTooltipLine("-Effect", ChipGrades.EffectOf(code))];
+        [new UiItemTooltipLine("-Grade", GradeLine(code)), new UiItemTooltipLine("-Effect", ChipGrades.EffectOf(code))];
 
     /// <summary>
     /// Installs the clicked Skill Chip. One whose skill nobody rolled (a debug gift) is read by its first click instead.

@@ -25,7 +25,8 @@ Prices are before a shop's markup. A limb holds two chips, never two of the same
 | Specialist | 25 | 25% | 45% | +30 | x3 | 9% | 75 |
 | Masterwork | 30 | 30% | 55% | +35 | x5 | 3% | 95 |
 
-A chip is graded when it is found, sold, made or already in a found limb. Shops pay and ask by grade (`ITradePriceFilter`). A name shows the grade
+A chip is graded when it is found, sold, made or already in a found limb. Shops pay and ask by grade (`ITradePriceFilter`); outside a trade window the tooltip's
+Value is still a Standard chip's, and the Grade line gives the factor. A name shows the grade
 unless it is Standard.
 
 ## Installing
