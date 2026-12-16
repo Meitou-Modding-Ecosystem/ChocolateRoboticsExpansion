@@ -5,17 +5,16 @@ using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
-using Meitou.Simulation.Trading;
 
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// What the chips of fitted limbs do (docs/limb-chips.md), the grades and prices of chips, and the chips some found and sold limbs already carry.
+/// What the chips of fitted limbs do (docs/limb-chips.md), the grades of new chips, and the chips some found and sold limbs already carry.
 /// One per world. The chips are marks on the limbs themselves, and <see cref="FittedChips"/> saves those of fitted limbs: what each character gets
 /// is worked out again every <see cref="Interval"/> ticks, in a serial step, and only read by the combat and body hooks.
 /// </summary>
 public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
-    : ITickSystem, ICombatHitFilter, ICombatSpeedFilter, IPartMaxFilter, IItemCreatedObserver, ITradePriceFilter, IModSaveData
+    : ITickSystem, ICombatHitFilter, ICombatSpeedFilter, IPartMaxFilter, IItemCreatedObserver, IModSaveData
 {
     /// <summary>
     /// The key of the skill chips' modifiers.
@@ -218,32 +217,19 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
     public float Max(World world, in PartMaxAsk ask) =>
         _chipped.TryGetValue(ask.Character, out var chips) && chips.Frames.TryGetValue(ask.Part, out float health) ? ask.Max * (1 + health) : ask.Max;
 
-    /// <summary>
-    /// A chip costs what its grade is worth, bought or sold.
-    /// </summary>
-    public long Price(World world, in TradeDeal deal, long price) =>
-        deal.Item is { } item && LimbChips.CodeOf(item) is { } code ? (long)(price * ChipGrades.PriceOf(code)) : price;
-
     public void Created(World world, in ItemCreated made)
     {
-        bool skillChip = made.Item.Record == ChipData.SkillChip;
-        string? plainChip = LimbChips.PlainOf(made.Item.Record);
+        bool isChip = ChipData.TryFind(made.Item.Record, out var chip);
         float chance = made.Kind switch { ItemCreatedKind.Loot => LootChance, ItemCreatedKind.ShopStock => ShopChance, _ => 0 };
-        if (!skillChip && plainChip is null && (chance == 0 || made.Item.Type != FcsRecordType.LimbReplacement)) return;
+        if (!isChip && (chance == 0 || made.Item.Type != FcsRecordType.LimbReplacement)) return;
 
         _made = (made.Tick, _made.Tick == made.Tick ? _made.Count + 1 : 0);
         var random = new RandomStream(world.Seed, Rng.Mix((ulong)made.Tick) ^ _made.Count, Purpose);
-        if (skillChip)
+        if (isChip)
         {
-            if (LimbChips.Of(made.Item).Length == 0)
-                LimbChips.MarkChip(made.Item, ChipGrades.Code(LimbChips.SkillBy(random.NextRoll()), ChipGrades.Rolled(random.NextFloat())));
-            return;
-        }
-
-        if (plainChip is not null)
-        {
+            string kind = chip.Code ?? LimbChips.SkillBy(random.NextRoll());
             int grade = made.Kind == ItemCreatedKind.Crafted ? ChipGrades.Made(Robotics(world, made.Character)) : ChipGrades.Rolled(random.NextFloat());
-            LimbChips.MarkChip(made.Item, ChipGrades.Code(plainChip, grade));
+            LimbChips.Become(made.Item, ChipGrades.Code(kind, grade), random.NextRoll());
             return;
         }
 

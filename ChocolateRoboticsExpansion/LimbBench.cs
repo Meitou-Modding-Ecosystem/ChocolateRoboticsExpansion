@@ -192,13 +192,14 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ItemFactor
     bool TakeOut(World world, Person owner, ItemInstance limb, string code, float risk)
     {
         string name = LimbChips.NameOf(code);
-        if (MakeChip(code) is not { } loose)
+        ulong roll = Rng.Hash(world.Seed, Rng.Key(owner.Id), Purpose, (ulong)world.Tick);
+        if (MakeChip(code, roll) is not { } loose)
         {
             world.Post($"The {name} chip cannot be taken out");
             return false;
         }
 
-        bool broken = Rng.Float(Rng.Hash(world.Seed, Rng.Key(owner.Id), Purpose, (ulong)world.Tick)) < risk;
+        bool broken = Rng.Float(roll) < risk;
         if (!broken && !owner.Cold.Inventory!.Add(loose))
         {
             world.Post($"{owner.Cold.Name} has no room for the {name} chip");
@@ -225,12 +226,10 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ItemFactor
     /// <summary>
     /// The chip as an item again, with its grade, a Skill Chip with its skill.
     /// </summary>
-    ItemInstance? MakeChip(string code)
+    ItemInstance? MakeChip(string code, ulong serial)
     {
-        string? record = LimbChips.IsSkill(code) ? ChipData.SkillChip
-            : ChipData.Plain.Where(c => c.Code == ChipGrades.KindOf(code)).Select(c => RoboticsData.IdOf(c.Number)).FirstOrDefault();
-        var chip = items.Create(record);
-        if (chip is not null) LimbChips.MarkChip(chip, code);
+        var chip = items.Create(ChipData.RecordOf(code));
+        if (chip is not null) LimbChips.Become(chip, code, serial);
         return chip;
     }
 

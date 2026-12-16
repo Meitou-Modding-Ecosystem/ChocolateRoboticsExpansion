@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.12.0",
+    "lines": [
+      "Every grade of chip has its own circuit board picture, with a badge for what the chip does.",
+      "Chips cost by grade, whatever they do: Shoddy 600, Standard 1,600, High 2,500, Specialist 4,500, Masterwork 11,000 cats before a shop's markup.",
+      "Chips never stack, not even in backpacks that stack other items."
+    ]
+  },
+  {
     "version": "0.11.0",
     "lines": [
       "Chips have grades, from Shoddy to Masterwork: a better grade does more, costs more and is rarer. Chips you already have are Standard and work as before.",

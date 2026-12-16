@@ -1,12 +1,12 @@
 """Draws the limb chips' inventory icons: python tools/make-chip-icons.py (needs Pillow).
 
-Each is a circuit board with gold pins and a coloured die that carries the chip's sign, 100 x 100 px (2 x 2 cells), saved as
-ChocolateRoboticsExpansion/items/icons/cre_chip_<name>.png.
+Each is the circuit board of a grade (tools/chip-boards/<grade>-<name>.png) with a small round badge that carries the sign of what the chip does,
+100 x 100 px (2 x 2 cells), saved as ChocolateRoboticsExpansion/items/icons/cre_chip_<name>_<grade>.png.
 Also draws the soft dot of the Shock Palm's sparks, items/particles/cre_shock_palm.png.
 """
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 SCALE = 4
 SIZE = 100 * SCALE
@@ -18,30 +18,22 @@ SIGNS = {
 }
 
 
-def box(draw, rect, fill, outline=None, radius=3):
-    draw.rounded_rectangle([v * SCALE for v in rect], radius * SCALE, fill=fill, outline=outline, width=SCALE)
-
-
 out = Path(__file__).parent.parent / "ChocolateRoboticsExpansion/items/icons"
+boards = sorted((Path(__file__).parent / "chip-boards").glob("*.png"))
 for name, (colour, signs) in SIGNS.items():
-    icon = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(icon)
-    for k in range(6):
-        at = 19 + k * 11
-        for pin in ((at, 5, at + 6, 95), (5, at, 95, at + 6)):
-            box(draw, pin, (196, 160, 84, 255), (110, 84, 36, 255), 1)
-    box(draw, (11, 11, 89, 89), (30, 44, 40, 255), (12, 18, 17, 255), 5)
-    for k in range(4):
-        at = 17 + k * 4
-        draw.line([(at * SCALE, 15 * SCALE), (at * SCALE, (26 + 3 * k) * SCALE)], (92, 122, 104, 255), SCALE)
-        draw.line([((100 - at) * SCALE, 85 * SCALE), ((100 - at) * SCALE, (74 - 3 * k) * SCALE)], (92, 122, 104, 255), SCALE)
-    box(draw, (22, 22, 78, 78), (20, 22, 26, 255), (70, 76, 84, 255), 4)
-    glow = Image.new("RGBA", icon.size, (0, 0, 0, 0))
+    badge = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    ImageDraw.Draw(badge).ellipse([v * SCALE for v in (14, 14, 86, 86)], fill=(18, 20, 24, 255), outline=(*colour, 255), width=4 * SCALE)
     for sign in signs:
-        ImageDraw.Draw(glow).polygon([(x * SCALE, y * SCALE) for x, y in sign], fill=(*colour, 255))
-    icon = Image.alpha_composite(icon, glow.filter(ImageFilter.GaussianBlur(4 * SCALE)))
-    icon = Image.alpha_composite(icon, glow)
-    icon.resize((100, 100), Image.LANCZOS).save(out / f"cre_chip_{name}.png")
+        ImageDraw.Draw(badge).polygon([(x * SCALE, y * SCALE) for x, y in sign], fill=(*colour, 255))
+    badge = badge.crop([v * SCALE for v in (14, 14, 86, 86)]).resize((38, 38), Image.LANCZOS)
+    for grade, file in enumerate(boards, 1):
+        board = Image.open(file).convert("RGBA")
+        board = board.crop(board.getchannel("A").point(lambda a: 255 * (a > 20)).getbbox())
+        board = board.resize((98, round(98 * board.height / board.width)), Image.LANCZOS)
+        icon = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+        icon.alpha_composite(board, (1, 8))
+        icon.alpha_composite(badge, (60, 60))
+        icon.save(out / f"cre_chip_{name}_{grade}.png")
 
 dot = Image.new("RGB", (64, 64))
 for y in range(64):

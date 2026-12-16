@@ -1,10 +1,11 @@
+using System.Collections.Frozen;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// The limb chips' records (docs/limb-chips.md): the four items, where they are found and sold, and the research that lets a limb bench make the
+/// The limb chips' records (docs/limb-chips.md): the four kinds of chip in five grades each, where they are found and sold, and the research that lets a limb bench make the
 /// three plain ones.
 /// </summary>
 public static class ChipData
@@ -15,9 +16,9 @@ public static class ChipData
     public const int Research = 4014;
 
     /// <summary>
-    /// The Skill Chip's price before a shop's markup.
+    /// The first record number of the grades other than Standard: four for each kind of chip.
     /// </summary>
-    public const int SkillPrice = 40000;
+    const int FirstGraded = 4034;
 
     /// <summary>
     /// The research that comes first, Skeleton Arms.
@@ -30,21 +31,40 @@ public static class ChipData
     const string AiCore = "43392-changes_otto.mod";
 
     /// <summary>
-    /// The Skill Chip's record id. One record for every skill: the skill is a mark on the item, so a skill another mod adds gets a chip as well.
+    /// The Standard Skill Chip's record id. One record for every skill: the skill is a mark on the item, so a skill another mod adds gets a chip as
+    /// well.
     /// </summary>
     public static readonly string SkillChip = RoboticsData.IdOf(4013);
 
     /// <summary>
-    /// The plain chips: record number, code, name, price before a shop's markup, icon and description.
+    /// The plain chips: the Standard one's record number, code, name, icon and description.
     /// </summary>
-    public static readonly IReadOnlyList<(int Number, string Code, string Name, int Price, string Icon, string Description)> Plain =
+    public static readonly IReadOnlyList<(int Number, string Code, string Name, string Icon, string Description)> Plain =
     [
-        (4010, LimbChips.ShockPalm, "Shock Palm Chip", 12000, "cre_chip_shock",
+        (4010, LimbChips.ShockPalm, "Shock Palm Chip", "cre_chip_shock",
             "For a robotic arm. Unarmed hits stun their target. With the power core setting on, it draws on the cores its wearer carries."),
-        (4011, LimbChips.Overclock, "Overclock Chip", 12000, "cre_chip_overclock",
+        (4011, LimbChips.Overclock, "Overclock Chip", "cre_chip_overclock",
             "For a robotic arm. Attacks are faster. With the power core setting on, it draws on the cores its wearer carries."),
-        (4012, LimbChips.Frame, "Reinforced Frame Chip", 8000, "cre_chip_frame", "For any robotic limb. The limb can take more damage."),
+        (4012, LimbChips.Frame, "Reinforced Frame Chip", "cre_chip_frame", "For any robotic limb. The limb can take more damage."),
     ];
+
+    /// <summary>
+    /// Every chip record: its id, its kind's code (null: a Skill Chip, whose mark tells the skill), its grade, name, icon and description.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Id, string? Code, int Grade, string Name, string Icon, string Description)> Items =
+    [
+        .. Plain.Select(c => (c.Number, Code: (string?)c.Code, c.Name, c.Icon, c.Description))
+            .Append((4013, null, "Skill Chip", "cre_chip_skill",
+                "For any robotic limb. Adds points to one skill. Among the rarest things the old world left behind."))
+            .SelectMany((c, kind) => Enumerable.Range(ChipGrades.Shoddy, ChipGrades.Masterwork).Select(grade =>
+                (RoboticsData.IdOf(Number(c.Number, kind, grade)), c.Code, grade, ChipGrades.Titled(c.Name, grade), $"{c.Icon}_{grade}", c.Description))),
+    ];
+
+    /// <summary>
+    /// The chips by record id.
+    /// </summary>
+    static readonly FrozenDictionary<string, (string? Code, int Grade, string Name)> ById =
+        Items.ToFrozenDictionary(c => c.Id, c => (c.Code, c.Grade, c.Name));
 
     /// <summary>
     /// The vendor lists that hold chips, with the weight of each plain chip and of the Skill Chip in each.
@@ -66,13 +86,34 @@ public static class ChipData
     public static readonly IReadOnlyList<string> Benches = ["96529-crafting.mod", RoboticsData.IdOf(2017), "1536674-Age of Ashtron.mod"];
 
     /// <summary>
-    /// Adds the chips to <paramref name="file"/>.
+    /// The kind's code (null: a Skill Chip), grade and name of a chip record; false for any other record.
+    /// </summary>
+    public static bool TryFind(string record, out (string? Code, int Grade, string Name) chip) => ById.TryGetValue(record, out chip);
+
+    /// <summary>
+    /// The record of the chip with <paramref name="code"/>; null when there is no such kind.
+    /// </summary>
+    public static string? RecordOf(string code)
+    {
+        string? kind = LimbChips.IsSkill(code) ? null : ChipGrades.KindOf(code);
+        int grade = ChipGrades.Of(code);
+        return Items.Where(c => c.Code == kind && c.Grade == grade).Select(c => c.Id).FirstOrDefault();
+    }
+
+    /// <summary>
+    /// The record number of a kind's grade. The Standard chips keep the numbers they had before there were grades.
+    /// </summary>
+    static int Number(int standard, int kind, int grade) => grade == ChipGrades.Standard ? standard
+        : FirstGraded + 4 * kind + (grade < ChipGrades.Standard ? 0 : grade - ChipGrades.Standard);
+
+    /// <summary>
+    /// Adds the chips to <paramref name="file"/>. The vendor lists and the benches name the Standard ones; <see cref="LimbChipSystem"/> grades each
+    /// item as it is made.
     /// </summary>
     internal static void AddTo(FcsFile file, GameDatabase game, float priceMult)
     {
-        foreach (var chip in Plain) file.Records.Add(Item(RoboticsData.IdOf(chip.Number), chip.Name, chip.Price, chip.Icon, chip.Description, priceMult));
-        file.Records.Add(Item(SkillChip, "Skill Chip", SkillPrice, "cre_chip_skill",
-            "For any robotic limb. Adds points to one skill. Among the rarest things the old world left behind.", priceMult));
+        foreach (var chip in Items)
+            file.Records.Add(Item(chip.Id, chip.Name, ChipGrades.PriceOf(chip.Grade), chip.Icon, chip.Description, priceMult));
 
         foreach (var (list, plain, skill) in Stock)
         {
