@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.0",
+    "lines": [
+      "Chips have grades, from Shoddy to Masterwork: a better grade does more, costs more and is rarer. Chips you already have are Standard and work as before.",
+      "The plain chips made at a limb bench get their grade from the Robotics skill of the one who makes them, up to Masterwork at 95.",
+      "A limb still takes only one chip of a kind, whatever the grade. Swap it at a limb bench for a better one."
+    ]
+  },
+  {
     "version": "0.10.0",
     "lines": [
       "Limb benches customize limbs: select people, right-click the bench and choose Customize Limbs. The window shows the limbs they wear and carry, each with its two chip slots. Click a slot to put a chip in, take it out or swap it.",

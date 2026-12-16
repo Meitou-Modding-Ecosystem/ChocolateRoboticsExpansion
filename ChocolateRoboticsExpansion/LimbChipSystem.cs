@@ -1,19 +1,21 @@
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay.Bodies;
 using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
+using Meitou.Simulation.Trading;
 
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// What the chips of fitted limbs do (docs/limb-chips.md), and the chips some found and sold limbs already carry. One per world. The chips are marks
-/// on the limbs themselves, and <see cref="FittedChips"/> saves those of fitted limbs: what each character gets is worked out again every <see cref="Interval"/> ticks, in a serial
-/// step, and only read by the combat and body hooks.
+/// What the chips of fitted limbs do (docs/limb-chips.md), the grades and prices of chips, and the chips some found and sold limbs already carry.
+/// One per world. The chips are marks on the limbs themselves, and <see cref="FittedChips"/> saves those of fitted limbs: what each character gets
+/// is worked out again every <see cref="Interval"/> ticks, in a serial step, and only read by the combat and body hooks.
 /// </summary>
 public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
-    : ITickSystem, ICombatHitFilter, ICombatSpeedFilter, IPartMaxFilter, IItemCreatedObserver, IModSaveData
+    : ITickSystem, ICombatHitFilter, ICombatSpeedFilter, IPartMaxFilter, IItemCreatedObserver, ITradePriceFilter, IModSaveData
 {
     /// <summary>
     /// The key of the skill chips' modifiers.
@@ -24,26 +26,6 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
     /// The ticks between two looks at one character.
     /// </summary>
     public const int Interval = 60;
-
-    /// <summary>
-    /// The stun each working Shock Palm adds to an unarmed blow.
-    /// </summary>
-    public const float ShockStun = 15;
-
-    /// <summary>
-    /// The share of attack speed each working Overclock adds.
-    /// </summary>
-    public const float OverclockSpeed = 0.15f;
-
-    /// <summary>
-    /// The share of its health a Reinforced Frame adds to its limb.
-    /// </summary>
-    public const float FrameHealth = 0.25f;
-
-    /// <summary>
-    /// The points a skill chip adds; the same skill on two limbs counts once.
-    /// </summary>
-    public const int SkillPoints = 20;
 
     /// <summary>
     /// The chance that a limb found as loot already has a chip.
@@ -81,17 +63,22 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
         public List<int> Shock { get; } = [];
 
         /// <summary>
-        /// The working Overclocks.
+        /// The stun they add together.
         /// </summary>
-        public int Overclocks { get; set; }
+        public float Stun { get; set; }
 
         /// <summary>
-        /// The body parts, by index, with a Reinforced Frame.
+        /// The share of attack speed the working Overclocks add together.
         /// </summary>
-        public List<int> Frames { get; } = [];
+        public float Speed { get; set; }
 
         /// <summary>
-        /// The codes of the skill chips, each once.
+        /// The body parts, by index, with a Reinforced Frame, and the share of health it adds.
+        /// </summary>
+        public Dictionary<int, float> Frames { get; } = [];
+
+        /// <summary>
+        /// The codes of the skill chips, the best one for each skill.
         /// </summary>
         public List<string> Skills { get; } = [];
 
@@ -161,7 +148,7 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
         if (skills.SequenceEqual(before?.Skills ?? []) && modifiers.All.Count(m => m.Key == Key) == skills.Count) return;
 
         modifiers.RemoveAll(Key);
-        foreach (string skill in skills) modifiers.Set(Key, LimbChips.SkillOf(skill)!.Value, ModifierOp.Add, SkillPoints);
+        foreach (string skill in skills) modifiers.Set(Key, LimbChips.SkillOf(skill)!.Value, ModifierOp.Add, ChipGrades.Points(skill));
     }
 
     /// <summary>
@@ -185,14 +172,36 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
                     continue;
                 }
 
-                if (code == LimbChips.ShockPalm) all.Shock.Add(fitted.Template.LimbSlot);
-                else if (code == LimbChips.Overclock) all.Overclocks++;
-                else if (code == LimbChips.Frame) all.Frames.Add(part);
-                else if (LimbChips.SkillOf(code) is not null && !all.Skills.Contains(code)) all.Skills.Add(code);
+                Count(all, code, part, fitted.Template.LimbSlot);
             }
         }
 
         return all;
+    }
+
+    /// <summary>
+    /// Adds what one working chip does.
+    /// </summary>
+    static void Count(Chipped all, string code, int part, int arm)
+    {
+        switch (ChipGrades.KindOf(code))
+        {
+            case LimbChips.ShockPalm:
+                all.Shock.Add(arm);
+                all.Stun += ChipGrades.Stun(code);
+                break;
+            case LimbChips.Overclock:
+                all.Speed += ChipGrades.Speed(code);
+                break;
+            case LimbChips.Frame:
+                all.Frames[part] = ChipGrades.Health(code);
+                break;
+            case var skill when LimbChips.SkillOf(code) is not null:
+                int at = all.Skills.FindIndex(s => ChipGrades.KindOf(s) == skill);
+                if (at < 0) all.Skills.Add(code);
+                else if (ChipGrades.Of(code) > ChipGrades.Of(all.Skills[at])) all.Skills[at] = code;
+                break;
+        }
     }
 
     public void HitLanding(World world, ref PendingHit hit)
@@ -200,26 +209,41 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
         if (hit.Source != CombatHitSource.Melee || !_chipped.TryGetValue(hit.Attacker, out var chips) || chips.Shock.Count == 0) return;
         if (!world.Characters.TryResolveNext(hit.Attacker, out int slot) || world.Characters.Cold(slot) is not { Fighter.Unarmed: true }) return;
 
-        hit.Packet = hit.Packet with { Stun = hit.Packet.Stun + ShockStun * chips.Shock.Count };
+        hit.Packet = hit.Packet with { Stun = hit.Packet.Stun + chips.Stun };
     }
 
     public float Rate(World world, in CombatSpeedAsk ask) =>
-        ask.Kind == CombatSpeedKind.Attack && _chipped.TryGetValue(ask.Character, out var chips) ? ask.Rate * (1 + OverclockSpeed * chips.Overclocks) : ask.Rate;
+        ask.Kind == CombatSpeedKind.Attack && _chipped.TryGetValue(ask.Character, out var chips) ? ask.Rate * (1 + chips.Speed) : ask.Rate;
 
     public float Max(World world, in PartMaxAsk ask) =>
-        _chipped.TryGetValue(ask.Character, out var chips) && chips.Frames.Contains(ask.Part) ? ask.Max * (1 + FrameHealth) : ask.Max;
+        _chipped.TryGetValue(ask.Character, out var chips) && chips.Frames.TryGetValue(ask.Part, out float health) ? ask.Max * (1 + health) : ask.Max;
+
+    /// <summary>
+    /// A chip costs what its grade is worth, bought or sold.
+    /// </summary>
+    public long Price(World world, in TradeDeal deal, long price) =>
+        deal.Item is { } item && LimbChips.CodeOf(item) is { } code ? (long)(price * ChipGrades.PriceOf(code)) : price;
 
     public void Created(World world, in ItemCreated made)
     {
         bool skillChip = made.Item.Record == ChipData.SkillChip;
+        string? plainChip = LimbChips.PlainOf(made.Item.Record);
         float chance = made.Kind switch { ItemCreatedKind.Loot => LootChance, ItemCreatedKind.ShopStock => ShopChance, _ => 0 };
-        if (!skillChip && (chance == 0 || made.Item.Type != FcsRecordType.LimbReplacement)) return;
+        if (!skillChip && plainChip is null && (chance == 0 || made.Item.Type != FcsRecordType.LimbReplacement)) return;
 
         _made = (made.Tick, _made.Tick == made.Tick ? _made.Count + 1 : 0);
         var random = new RandomStream(world.Seed, Rng.Mix((ulong)made.Tick) ^ _made.Count, Purpose);
         if (skillChip)
         {
-            if (LimbChips.Of(made.Item).Length == 0) made.Item.SetTag(RoboticsMod.Id, LimbChips.SkillBy(random.NextRoll()));
+            if (LimbChips.Of(made.Item).Length == 0)
+                LimbChips.MarkChip(made.Item, ChipGrades.Code(LimbChips.SkillBy(random.NextRoll()), ChipGrades.Rolled(random.NextFloat())));
+            return;
+        }
+
+        if (plainChip is not null)
+        {
+            int grade = made.Kind == ItemCreatedKind.Crafted ? ChipGrades.Made(Robotics(world, made.Character)) : ChipGrades.Rolled(random.NextFloat());
+            LimbChips.MarkChip(made.Item, ChipGrades.Code(plainChip, grade));
             return;
         }
 
@@ -230,12 +254,19 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
     }
 
     /// <summary>
+    /// The Robotics skill of the one who made a chip.
+    /// </summary>
+    static float Robotics(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { Stats: { } stats } ? stats[StatsEnumerated.Robotics] : 0;
+
+    /// <summary>
     /// Puts one random chip that fits on a found limb.
     /// </summary>
     static void AddChip(ItemInstance limb, ref RandomStream random)
     {
         string[] plain = [.. ChipData.Plain.Select(c => c.Code).Where(c => LimbChips.Fits(limb, c))];
         bool skill = random.NextFloat() < SkillChance || plain.Length == 0;
-        LimbChips.Install(limb, skill ? LimbChips.SkillBy(random.NextRoll()) : plain[random.NextInt(plain.Length)]);
+        string kind = skill ? LimbChips.SkillBy(random.NextRoll()) : plain[random.NextInt(plain.Length)];
+        LimbChips.Install(limb, ChipGrades.Code(kind, ChipGrades.Rolled(random.NextFloat())));
     }
 }

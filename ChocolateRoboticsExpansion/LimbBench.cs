@@ -134,7 +134,8 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ItemFactor
         }
 
         var limbs = LimbsOf(owner);
-        var fitting = Chips(near).Where(c => ChipInstall.Takes(limbs, slot.Limb, c.Code, slot.Chip)).DistinctBy(c => c.Code).ToList();
+        var fitting = Chips(near).Where(c => ChipInstall.Takes(limbs, slot.Limb, c.Code, slot.Chip)).DistinctBy(c => c.Code)
+            .OrderByDescending(c => ChipGrades.Of(c.Code)).ToList();
         if (fitting.Count == 0 && slot.Chip is null)
         {
             world.Post("No chip at hand fits that limb");
@@ -222,14 +223,14 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ItemFactor
     }
 
     /// <summary>
-    /// The chip as an item again, a Skill Chip with its skill.
+    /// The chip as an item again, with its grade, a Skill Chip with its skill.
     /// </summary>
     ItemInstance? MakeChip(string code)
     {
         string? record = LimbChips.IsSkill(code) ? ChipData.SkillChip
-            : ChipData.Plain.Where(c => c.Code == code).Select(c => RoboticsData.IdOf(c.Number)).FirstOrDefault();
+            : ChipData.Plain.Where(c => c.Code == ChipGrades.KindOf(code)).Select(c => RoboticsData.IdOf(c.Number)).FirstOrDefault();
         var chip = items.Create(record);
-        if (chip is not null && LimbChips.IsSkill(code)) chip.SetTag(RoboticsMod.Id, code);
+        if (chip is not null) LimbChips.MarkChip(chip, code);
         return chip;
     }
 

@@ -72,7 +72,7 @@ public static class ChipData
     {
         foreach (var chip in Plain) file.Records.Add(Item(RoboticsData.IdOf(chip.Number), chip.Name, chip.Price, chip.Icon, chip.Description, priceMult));
         file.Records.Add(Item(SkillChip, "Skill Chip", SkillPrice, "cre_chip_skill",
-            $"For any robotic limb. Adds {LimbChipSystem.SkillPoints} points to one skill. Among the rarest things the old world left behind.", priceMult));
+            "For any robotic limb. Adds points to one skill. Among the rarest things the old world left behind.", priceMult));
 
         foreach (var (list, plain, skill) in Stock)
         {

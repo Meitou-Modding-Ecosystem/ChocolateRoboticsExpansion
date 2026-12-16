@@ -10,7 +10,7 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// The upgrade chips of robotic limbs (docs/limb-chips.md): what each is called and where it fits, and the mark that keeps them on an item. A chip
-/// is written as a short code; a limb's mark lists the codes of its chips, a Skill Chip's holds its one skill.
+/// is written as a short code, with its grade (<see cref="ChipGrades"/>); a limb's mark lists the codes of its chips, a Skill Chip's holds its one skill.
 /// </summary>
 public static class LimbChips
 {
@@ -96,6 +96,7 @@ public static class LimbChips
     /// </summary>
     public static ModifierTarget? SkillOf(string code)
     {
+        code = ChipGrades.KindOf(code);
         if (code.StartsWith(GameSkill, StringComparison.Ordinal))
             return StatsInfo.FromFieldName(code[GameSkill.Length..]) is var stat && stat != StatsEnumerated.None ? ModifierTarget.Of(stat) : null;
 
@@ -105,9 +106,15 @@ public static class LimbChips
     }
 
     /// <summary>
-    /// What the chip is called: a skill chip by its skill alone.
+    /// What the chip is called, with its grade unless that is Standard: a skill chip by its skill alone.
     /// </summary>
-    public static string NameOf(string code)
+    public static string NameOf(string code) =>
+        KindName(ChipGrades.KindOf(code)) + (ChipGrades.Of(code) is not ChipGrades.Standard and var grade ? $" ({ChipGrades.NameOf(grade)})" : "");
+
+    /// <summary>
+    /// What a kind of chip is called.
+    /// </summary>
+    static string KindName(string code)
     {
         if (code.StartsWith(AddedSkill, StringComparison.Ordinal)) return ModSkills.Find(code[AddedSkill.Length..])?.Label ?? "Unknown skill";
         if (code.StartsWith(GameSkill, StringComparison.Ordinal))
@@ -122,12 +129,12 @@ public static class LimbChips
     /// <summary>
     /// Whether the chip runs on power cores.
     /// </summary>
-    public static bool NeedsPower(string code) => code is ShockPalm or Overclock;
+    public static bool NeedsPower(string code) => ChipGrades.KindOf(code) is ShockPalm or Overclock;
 
     /// <summary>
     /// Whether the chip fits arms alone.
     /// </summary>
-    static bool ArmsOnly(string code) => code is ShockPalm or Overclock;
+    static bool ArmsOnly(string code) => ChipGrades.KindOf(code) is ShockPalm or Overclock;
 
     /// <summary>
     /// The codes in a mark.
@@ -140,7 +147,8 @@ public static class LimbChips
     public static string[] Of(ItemInstance item) => item.Tags.Length == 0 ? [] : Read(item.TagOf(RoboticsMod.Id));
 
     /// <summary>
-    /// Whether <paramref name="limb"/> is a robotic limb that can take the chip: room for one more, none like it, and an arm for the arms' chips.
+    /// Whether <paramref name="limb"/> is a robotic limb that can take the chip: room for one more, none of its kind whatever
+    /// the grade, and an arm for the arms' chips.
     /// </summary>
     /// <param name="limb">The limb.</param>
     /// <param name="code">The chip.</param>
@@ -149,16 +157,43 @@ public static class LimbChips
     {
         if (!s_slots.TryGetValue(limb.Record, out int slot) || (ArmsOnly(code) && slot > 1)) return false;
 
-        string[] chips = Of(limb);
-        return !chips.Contains(code) && chips.Count(c => c != without) < PerLimb;
+        string[] chips = [.. Of(limb).Where(c => c != without)];
+        return chips.Length < PerLimb && !Has(chips, code);
     }
+
+    /// <summary>
+    /// Whether one of <paramref name="chips"/> is of the same kind as <paramref name="code"/>.
+    /// </summary>
+    public static bool Has(IEnumerable<string> chips, string code) => chips.Any(c => ChipGrades.KindOf(c) == ChipGrades.KindOf(code));
 
     /// <summary>
     /// The code of the chip that <paramref name="item"/> is; null for anything else, and for a Skill Chip without a skill.
     /// </summary>
-    public static string? CodeOf(ItemInstance item) => item.Record == ChipData.SkillChip
-        ? Of(item).FirstOrDefault()
-        : ChipData.Plain.Where(c => RoboticsData.IdOf(c.Number) == item.Record).Select(c => c.Code).FirstOrDefault();
+    public static string? CodeOf(ItemInstance item) => CodeOf(item.Record, item.Tags.Length == 0 ? "" : item.TagOf(RoboticsMod.Id));
+
+    /// <summary>
+    /// The code of a chip item by its record and mark. A plain chip is marked only when it is not Standard.
+    /// </summary>
+    public static string? CodeOf(string record, string mark)
+    {
+        string? marked = Read(mark).FirstOrDefault();
+        if (record == ChipData.SkillChip) return marked;
+
+        string? kind = PlainOf(record);
+        return kind is not null && marked is not null && ChipGrades.KindOf(marked) == kind ? marked : kind;
+    }
+
+    /// <summary>
+    /// The kind of plain chip an item record is; null for any other record.
+    /// </summary>
+    public static string? PlainOf(string record) =>
+        ChipData.Plain.Where(c => RoboticsData.IdOf(c.Number) == record).Select(c => c.Code).FirstOrDefault();
+
+    /// <summary>
+    /// Gives a chip item its code.
+    /// </summary>
+    public static void MarkChip(ItemInstance chip, string code) =>
+        chip.SetTag(RoboticsMod.Id, IsSkill(code) || ChipGrades.Of(code) != ChipGrades.Standard ? code : "");
 
     /// <summary>
     /// Whether <paramref name="item"/> is a robotic limb.
