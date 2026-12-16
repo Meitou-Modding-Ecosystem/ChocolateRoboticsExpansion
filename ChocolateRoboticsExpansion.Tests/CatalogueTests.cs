@@ -211,6 +211,22 @@ public sealed class CatalogueTests
     }
 
     [Fact]
+    public void Every_packaged_icon_is_where_the_game_looks_for_a_mods_icons()
+    {
+        const string folder = @".\mods\ChocolateRoboticsExpansion\items\";
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "ChocolateRoboticsExpansion", "items"))) dir = dir.Parent;
+        var icons = RoboticsMod.Catalogue().SelectMany(p => p.Records.Concat(p.Edits ?? []))
+            .Select(r => r.Files?.GetValueOrDefault("icon")).OfType<string>().Where(i => i.StartsWith(folder, StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(icons);
+        Assert.All(icons, icon =>
+        {
+            Assert.StartsWith(folder + @"icons\", icon, StringComparison.Ordinal);
+            Assert.True(File.Exists(Path.Combine(dir!.FullName, icon[@".\mods\".Length..].Replace('\\', Path.DirectorySeparatorChar))), icon);
+        });
+    }
+
+    [Fact]
     public void Every_package_has_a_use_ours_switch()
     {
         var switches = typeof(RoboticsSettings).GetProperties().Select(p => p.Name).ToHashSet();

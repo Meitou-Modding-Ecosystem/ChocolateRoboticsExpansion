@@ -23,10 +23,10 @@ public sealed class RoboticsSettings
     public bool WorkingExoskeletons { get; set; } = true;
 
     /// <summary>
-    /// The player's exoskeletons run on power cores, which are then found and sold (docs/exoskeletons.md "Power cores").
+    /// The player's exoskeletons and powered limb chips run on power cores, which are then found and sold (docs/exoskeletons.md "Power cores").
     /// </summary>
-    [Setting("Exoskeletons need power cores", Hint = "Your exoskeletons work only while their wearer carries a charged Exosuit Power Core. One lasts 5"
-        + " days, and a day longer for each grade above Standard. Found in old tech ruins and sold by mechanical and robotics shops; restart the"
+    [Setting("Exoskeletons and chips need power cores", Hint = "Your exoskeletons, Shock Palm chips and Overclock chips work only while their wearer"
+        + " carries a charged Exosuit Power Core. One core runs one of them for 5 days, and a day longer for each grade above Standard. Found in old tech ruins and sold by mechanical and robotics shops; restart the"
         + " game after changing this for ruins and shops to follow.")]
     public bool PowerCores { get; set; }
 

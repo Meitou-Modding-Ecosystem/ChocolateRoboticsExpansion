@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.5.0",
+    "lines": [
+      "Limb chips: right-click a chip to install it in a robotic limb. A limb holds two, never two of the same, and a chip cannot be taken out again.",
+      "Shock Palm makes unarmed hits stun and the hand glow, Overclock makes attacks faster, Reinforced Frame toughens its limb, and Skill Chips add 20 points to one skill, other mods' skills included.",
+      "Find chips in old tech ruins and better robotics shops, or make the first three at a limb bench after the new research Limb Upgrade Chips. Skill Chips can only be found or bought.",
+      "Some robotic limbs you find or buy already have chips in them, even cheap ones.",
+      "The power core setting is now Exoskeletons and chips need power cores: with it on, Shock Palm and Overclock run on cores too."
+    ]
+  },
+  {
     "version": "0.4.0",
     "lines": [
       "Exoskeletons do real work: a worn one adds 20% carry weight, and 2 strength for each level of quality (Prototype +2 up to Masterwork +12). Switch: Working exoskeletons.",
