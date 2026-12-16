@@ -1,5 +1,6 @@
 using Meitou.Data;
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay.Economy;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -20,6 +21,11 @@ public static class UpgradeData
     const int PowerCoreMaterial = 4001;
 
     /// <summary>
+    /// What a full power core costs before a shop's markup, in cats.
+    /// </summary>
+    public const int PowerCorePrice = 8000;
+
+    /// <summary>
     /// The charge of a full power core.
     /// </summary>
     public const float FullCharge = 100;
@@ -30,7 +36,7 @@ public static class UpgradeData
     const string VreFile = "Vanilla_robotics_expansion.mod";
 
     /// <summary>
-    /// The folder of the power core's model and icon, as a record names it.
+    /// The folder of the power core's model, as a record names it.
     /// </summary>
     const string Assets = @".\mods\ChocolateRoboticsExpansion\items\core\";
 
@@ -74,7 +80,7 @@ public static class UpgradeData
             foreach (string id in IdsOf(item))
                 if (Change(file, game, id) is { } record) record.Ints["slot"] = slot;
 
-        AddPowerCore(file);
+        AddPowerCore(file, PriceConstants.FromDatabase(game).TradePriceMult);
         if (powerCores)
         {
             foreach (var (list, weight) in Stock)
@@ -90,9 +96,10 @@ public static class UpgradeData
     }
 
     /// <summary>
-    /// The power core and its material.
+    /// The power core and its material. The game prices a plain item at its <c>value</c> x <paramref name="priceMult"/> (0.6 in the base game), so
+    /// the value is set for the price to come out at <see cref="PowerCorePrice"/>.
     /// </summary>
-    static void AddPowerCore(FcsFile file)
+    static void AddPowerCore(FcsFile file, float priceMult)
     {
         var material = New(PowerCoreMaterial, FcsRecordType.MaterialSpecsClothing, "Exosuit Power Core");
         material.Filenames["texture map"] = Assets + "cre_core_power_core.dds";
@@ -106,7 +113,7 @@ public static class UpgradeData
             + " Once it is empty it is dead weight.";
         core.Filenames["mesh"] = core.Filenames["ground mesh"] = Assets + "cre_core_power_core.mesh";
         core.Filenames["physics file"] = @".\data\items\meshes\Item_Generic.xml";
-        core.Filenames["icon"] = Assets + "cre_core_power_core.png";
+        core.Filenames["icon"] = @".\mods\ChocolateRoboticsExpansion\items\icons\cre_core_power_core.png";
         core.Bools["auto icon image"] = false;
         core.Bools["artifact"] = false;
         core.Bools["food crop"] = false;
@@ -121,7 +128,7 @@ public static class UpgradeData
         core.Ints["item function"] = 0;
         core.Ints["slot"] = 7; // none
         core.Ints["stackable"] = 1;
-        core.Ints["value"] = 8000;
+        core.Ints["value"] = (int)MathF.Ceiling(PowerCorePrice / (priceMult > 0 ? priceMult : 1));
         core.References["material"] = [new FcsReference(RoboticsData.IdOf(PowerCoreMaterial), 0, 0, 0)];
         file.Records.Add(core);
     }

@@ -2,6 +2,7 @@ using System.Numerics;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Bodies;
+using Meitou.Data.Gameplay.Economy;
 using Meitou.Data.World;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
@@ -169,7 +170,8 @@ public sealed class ExoskeletonTests
         var on = Loaded(powerCores: true);
         foreach (var (list, weight) in UpgradeData.Stock)
             Assert.Equal(weight, Assert.Single(on.Find(list)!.GetReferences("items"), r => r.TargetStringId == core).Values.Value0);
-        Assert.Equal(8000, on.Find(core)!.GetInt("value"));
+        float mult = PriceConstants.FromDatabase(on).TradePriceMult;
+        Assert.InRange((int)(on.Find(core)!.GetInt("value") * mult), UpgradeData.PowerCorePrice, UpgradeData.PowerCorePrice + 1);
         Assert.Equal(FcsRecordType.MaterialSpecsClothing, on.Find(Assert.Single(on.Find(core)!.GetReferences("material")).TargetStringId)!.Type);
 
         var off = Loaded(powerCores: false);

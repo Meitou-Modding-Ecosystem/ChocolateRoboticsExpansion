@@ -23,12 +23,13 @@ Setting **Exoskeletons need power cores** (off by default). The player's suits t
   only while a suit is worn.
 - An empty core stays in the inventory, worth nothing, until it is thrown away. When the last one runs out, a message says whose suit stopped.
 - Other people's suits need no core.
-- Base price 8,000 cats, with each shop's usual markup; a partly used core is worth its share.
+- 8,000 cats before a shop's markup (the record's `value` makes up for the game's price factor for plain items); a partly used core is worth its
+  share.
 - Where: `UpgradeData.Stock`, weights in the game's own vendor lists (ancient labs, libraries, hi-tech junk, armouries; construction goods and the
   two better robotics lists). They are made while the game data loads, so a change of the setting reaches ruins and shops at the next start.
 - The core's record always exists, so a save that holds one loads with the setting off.
 
-The model and icon are in `ChocolateRoboticsExpansion/items/core/`. The mesh and textures were made with `tools/StructureImport`
+The model is in `ChocolateRoboticsExpansion/items/core/`, the icon in `items/icons/`. The mesh and textures were made with `tools/StructureImport`
 ([structures](structures.md) "Item models", size 0.35, textures 512); the icon with `tools/make-core-icon.py`.
 
 ## Slots

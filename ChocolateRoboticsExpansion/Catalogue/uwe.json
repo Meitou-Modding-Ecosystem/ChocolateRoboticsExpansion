@@ -62,7 +62,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Thief's_Arm_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Thief's_Arm_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-ARM_RIGHT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-ARM_RIGHT_Female.mesh",
         "physics file": ""
@@ -132,7 +132,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Thief's_Arm_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Thief's_Arm_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-ARM_LEFT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-ARM_LEFT_Female.mesh",
         "physics file": ""
@@ -202,7 +202,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Skeleton_Arm_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Skeleton_Arm_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-ARM_LEFT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-ARM_LEFT_Female.mesh",
         "physics file": ""
@@ -272,7 +272,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Skeleton_Arm_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Skeleton_Arm_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-ARM_RIGHT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-ARM_RIGHT_Female.mesh",
         "physics file": ""
@@ -343,7 +343,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Skeleton_Leg_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Skeleton_Leg_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-LEG_LEFT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-LEG_LEFT_Female.mesh",
         "physics file": ""
@@ -414,7 +414,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Skeleton_Leg_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Skeleton_Leg_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-LEG_RIGHT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-LEG_RIGHT_Female.mesh",
         "physics file": ""
@@ -485,7 +485,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Stealth_Leg_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Stealth_Leg_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-LEG_LEFT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-LEG_LEFT_Female.mesh",
         "physics file": ""
@@ -556,7 +556,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Stealth_Leg_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Stealth_Leg_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-LEG_RIGHT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_ROBOT-LEG_RIGHT_Female.mesh",
         "physics file": ""
@@ -626,7 +626,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Steady_Arm_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Steady_Arm_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-ARM_LEFT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-ARM_LEFT_Female.mesh",
         "physics file": ""
@@ -696,7 +696,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Steady_Arm_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Steady_Arm_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-ARM_RIGHT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-ARM_RIGHT_Female.mesh",
         "physics file": ""
@@ -767,7 +767,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_KLR_Series_Arm_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_KLR_Series_Arm_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-ARM_LEFT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-ARM_LEFT_Female.mesh",
         "physics file": ""
@@ -838,7 +838,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_KLR_Series_Arm_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_KLR_Series_Arm_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-ARM_RIGHT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-ARM_RIGHT_Female.mesh",
         "physics file": ""
@@ -909,7 +909,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_KLR_Series_Leg_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_KLR_Series_Leg_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-LEG_LEFT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-LEG_LEFT_Female.mesh",
         "physics file": ""
@@ -980,7 +980,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_KLR_Series_Leg_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_KLR_Series_Leg_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-LEG_RIGHT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_TOUGH-LEG_RIGHT_Female.mesh",
         "physics file": ""
@@ -1050,7 +1050,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Industrial_Lifter_Arm_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Industrial_Lifter_Arm_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_STRONG-ARM_LEFT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_STRONG-ARM_LEFT_Female.mesh",
         "physics file": ""
@@ -1120,7 +1120,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Industrial_Lifter_Arm_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Industrial_Lifter_Arm_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_STRONG-ARM_RIGHT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_STRONG-ARM_RIGHT_Female.mesh",
         "physics file": ""
@@ -1191,7 +1191,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Scout_Leg_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Scout_Leg_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_RUNNER-LEG_LEFT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_RUNNER-LEG_LEFT_Female.mesh",
         "physics file": ""
@@ -1262,7 +1262,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_Scout_Leg_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Hive_Scout_Leg_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_RUNNER-LEG_RIGHT.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Hive_RUNNER-LEG_RIGHT_Female.mesh",
         "physics file": ""
@@ -1330,7 +1330,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Crab_Arm_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Crab_Arm_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_crab_arm_male_right_hand.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_crab_arm_female_right_hand.mesh",
         "physics file": ""
@@ -1412,7 +1412,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Crab_Arm_(left)(claw).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Crab_Arm_(left)(claw).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_crab_arm_female_left_claw_v2.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_crab_arm_male_left_claw_v2.mesh",
         "physics file": ""
@@ -1494,7 +1494,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Crab_Arm_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Crab_Arm_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_crab_arm_male_left_hand.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_crab_arm_female_left_hand.mesh",
         "physics file": ""
@@ -1576,7 +1576,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Crab_Leg_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Crab_Leg_(left).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_crab_leg_male_left.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_crab_leg_female_left.mesh",
         "physics file": ""
@@ -1658,7 +1658,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Crab_Leg_(right).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Crab_Leg_(right).png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_crab_leg_male_right.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_crab_leg_female_right.mesh",
         "physics file": ""
@@ -1811,7 +1811,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Stealth_Leg_(left).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Stealth_Leg_(left).png"
       }
     },
     {
@@ -1823,7 +1823,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Stealth_Leg_(right).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Stealth_Leg_(right).png"
       }
     },
     {
@@ -1835,7 +1835,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Skeleton_Arm_(left).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Skeleton_Arm_(left).png"
       }
     },
     {
@@ -1847,7 +1847,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Skeleton_Arm_(right).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Skeleton_Arm_(right).png"
       }
     },
     {
@@ -1859,7 +1859,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Scout_Leg_(left).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Scout_Leg_(left).png"
       }
     },
     {
@@ -1871,7 +1871,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Scout_Leg_(right).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Scout_Leg_(right).png"
       }
     },
     {
@@ -1883,7 +1883,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Industrial_Lifter_Arm_(left).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Industrial_Lifter_Arm_(left).png"
       }
     },
     {
@@ -1895,7 +1895,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Industrial_Lifter_Arm_(right).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Industrial_Lifter_Arm_(right).png"
       }
     },
     {
@@ -1912,7 +1912,7 @@
         "stealth mult 1": 0.6
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Economy_Arm_(left).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Economy_Arm_(left).png"
       }
     },
     {
@@ -1927,7 +1927,7 @@
         "description": "The Hivers are extremely proud of the skeleton limbs that they supposedly manufacture themselves.  This \"leg\" obviously used to be a skeleton's arm, with the hand removed and half a grog can to act as a stump fitting.  They haven't added any foot, because Hivers don't understand the necessity for feet.\nStill, they are the only modern day manufacturers of artificial limbs.  The natural go-to when you are low on funds and something eats off your leg."
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Economy_Leg_(right).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Economy_Leg_(right).png"
       }
     },
     {
@@ -1942,7 +1942,7 @@
         "description": "The Hivers are extremely proud of the skeleton limbs that they supposedly manufacture themselves.  This \"leg\" obviously used to be a skeleton's arm, with the hand removed and half a grog can to act as a stump fitting.  They haven't added any foot, because Hivers don't understand the necessity for feet.\nStill, they are the only modern day manufacturers of artificial limbs.  The natural go-to when you are low on funds and something eats off your leg."
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Economy_Leg_(left).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Economy_Leg_(left).png"
       }
     },
     {
@@ -1958,7 +1958,7 @@
         "athletics mult 1": 1
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Economy_Arm_(right).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Economy_Arm_(right).png"
       }
     },
     {
@@ -1970,7 +1970,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_KLR_Series_Arm_(left).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_KLR_Series_Arm_(left).png"
       }
     },
     {
@@ -1982,7 +1982,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_KLR_Series_Arm_(right).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_KLR_Series_Arm_(right).png"
       }
     },
     {
@@ -1994,7 +1994,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_KLR_Series_Leg_(left).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_KLR_Series_Leg_(left).png"
       }
     },
     {
@@ -2006,7 +2006,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_KLR_Series_Leg_(right).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_KLR_Series_Leg_(right).png"
       }
     },
     {
@@ -2341,7 +2341,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Thief's_Arm_(right).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Thief's_Arm_(right).png"
       }
     },
     {
@@ -2353,7 +2353,7 @@
         "auto icon image": false
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Steady_Arm_(left).png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Steady_Arm_(left).png",
         "mesh female": ".\\data\\character\\meshes\\human\\Replacement Tough Arm-L_F.mesh"
       }
     },
@@ -2369,7 +2369,7 @@
         "stealth mult 1": 0.65
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Skeleton_Leg_(left).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Skeleton_Leg_(left).png"
       }
     },
     {
@@ -2384,7 +2384,7 @@
         "stealth mult 1": 0.65
       },
       "files": {
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\uwe\\cre_uwe_Skeleton_Leg_(right).png"
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_uwe_Skeleton_Leg_(right).png"
       }
     },
     {

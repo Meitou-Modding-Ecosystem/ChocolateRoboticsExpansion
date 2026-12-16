@@ -61,7 +61,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_white_left_arm125.png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_ash_ashtron_white_left_arm125.png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Leftarm_Male_04.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_leftarm_female__01.mesh",
         "physics file": ""
@@ -130,7 +130,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_white_right_arm125.png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_ash_ashtron_white_right_arm125.png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Rightarm_Male_04.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_rightarm_female__01.mesh",
         "physics file": ""
@@ -199,7 +199,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_white_left_leg125.png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_ash_ashtron_white_left_leg125.png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Leftleg_Male_05.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_leftleg_female__01.mesh",
         "physics file": ""
@@ -268,7 +268,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_white_right_leg125.png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_ash_ashtron_white_right_leg125.png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Rightleg_Male_04.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_rightleg_female__01.mesh",
         "physics file": ""
@@ -337,7 +337,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_left_arm125.png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_ash_ashtron_left_arm125.png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Leftarm_Male_04.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_leftarm_female__01.mesh",
         "physics file": ""
@@ -406,7 +406,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_right_arm125.png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_ash_ashtron_right_arm125.png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Rightarm_Male_04.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_rightarm_female__01.mesh",
         "physics file": ""
@@ -475,7 +475,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_left_leg125.png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_ash_ashtron_left_leg125.png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Leftleg_Male_05.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_leftleg_female__01.mesh",
         "physics file": ""
@@ -544,7 +544,7 @@
       },
       "files": {
         "ground mesh": "",
-        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_ashtron_right_leg125.png",
+        "icon": ".\\mods\\ChocolateRoboticsExpansion\\items\\icons\\cre_ash_ashtron_right_leg125.png",
         "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_Rightleg_Male_04.mesh",
         "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\ash\\cre_ash_Ashtron_rightleg_female__01.mesh",
         "physics file": ""
