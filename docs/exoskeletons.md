@@ -42,5 +42,5 @@ The model is in `ChocolateRoboticsExpansion/items/core/`, the icon in `items/ico
 | KLR Exohands, Steady Exohands | `cre_exohands` | 8141 |
 | Stealth Exoboots, Scout Exoboots | `cre_exoboots` | 8142 |
 
-The change applies to the original mod's copy of these items too. The neck slot is left to Extra Inventory Sections, The Wasteland Remembers and any
-mod that took it first. Section names and slot numbers never change once released: saves hold the sections.
+The change applies to the original mod's copy of these items too. The neck slot is left to Extra Inventory Sections, The Wasteland Remembers (when
+its code runs: the game still loads the data of a mod whose code it refuses) and any mod that took it first. Section names and slot numbers never change once released: saves hold the sections.

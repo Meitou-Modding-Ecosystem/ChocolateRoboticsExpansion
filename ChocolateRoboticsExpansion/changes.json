@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.9.2",
+    "lines": [
+      "The neck slot no longer goes missing when The Wasteland Remembers is enabled but the game refuses to run it, as on a Meitou newer than it allows."
+    ]
+  },
+  {
     "version": "0.9.1",
     "lines": [
       "The Power Core Furnace burns 2 fuel for a full charge instead of 5, so a full load charges five cores. A partly drained core charges on from what it has, for its share of the time and fuel."
