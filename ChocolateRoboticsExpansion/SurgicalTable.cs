@@ -23,9 +23,9 @@ public sealed class SurgicalTable : IBedFilter
     const float BedMiddle = 3.32f;
 
     /// <summary>
-    /// How far the patient lies towards the pillow from the middle of the bed, in model units.
+    /// How far the patient lies towards the foot from the middle of the bed, in model units (the bed is 26 long).
     /// </summary>
-    const float TowardsPillow = 1.5f;
+    const float TowardsFoot = 1.1f;
 
     /// <summary>
     /// The folder of the model, as a record names it.
@@ -69,7 +69,7 @@ public sealed class SurgicalTable : IBedFilter
         // the pillow here.
         table.Instances.Add(new FcsInstance
         {
-            Id = "usenode1", Target = UseNode, Position = new Vector3(BedMiddle - TowardsPillow, 0, -11.05f),
+            Id = "usenode1", Target = UseNode, Position = new Vector3(BedMiddle + TowardsFoot, 0, -11.05f),
             Rotation = new Quaternion(0, 1, 0, 0),
         });
         file.Records.Add(table);
