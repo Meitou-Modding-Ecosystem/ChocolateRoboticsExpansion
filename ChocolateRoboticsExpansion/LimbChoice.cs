@@ -2,23 +2,23 @@ using System.Globalization;
 using Meitou.Data.Ui;
 using Meitou.Modding;
 using Meitou.Simulation;
-using Meitou.Simulation.Items;
 
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// The player's answer to the question <paramref name="Question"/>: the chip goes into its limb number <paramref name="Row"/>.
+/// The player's answer to the question <paramref name="Question"/>: its line number <paramref name="Row"/>.
 /// </summary>
 public sealed record ChooseLimbCommand(long Question, int Row) : SimCommand;
 
 /// <summary>
-/// The "which limb?" question (docs/limb-chips.md "Installing"): the simulation asks it when more than one limb could take a clicked chip, the
-/// window shows it, and the answer comes back as a <see cref="ChooseLimbCommand"/>. Only the last question can be answered.
+/// The window that asks the player to pick a line: which limb a chip goes into (docs/limb-chips.md "Installing"), which chip comes out
+/// (docs/limb-workbench.md). The simulation asks, the window shows it, and the answer comes back as a <see cref="ChooseLimbCommand"/>. Only the last
+/// question can be answered.
 /// </summary>
 public sealed class LimbChoice : ITickSystem
 {
     /// <summary>
-    /// The most limbs the window lists.
+    /// The most lines the window lists.
     /// </summary>
     public const int MostRows = 10;
 
@@ -28,10 +28,9 @@ public sealed class LimbChoice : ITickSystem
     const int Width = 560, RowHeight = 40, Margin = 14, Caption = 60;
 
     /// <summary>
-    /// A question: the chip, whose it is, and the limbs with the line shown for each. The window reads only the number, title and lines.
+    /// A question: its title, its lines, and what the simulation does with the line picked. The window reads only the number, title and lines.
     /// </summary>
-    public sealed record Question(long Number, CharacterId Who, ItemInstance Chip, string Code, string Title, IReadOnlyList<ItemInstance> Limbs,
-        IReadOnlyList<string> Lines);
+    public sealed record Question(long Number, string Title, IReadOnlyList<string> Lines, Action<World, int> Pick);
 
     /// <summary>
     /// The question waiting for its answer; set by the simulation, read by the window.
@@ -58,7 +57,7 @@ public sealed class LimbChoice : ITickSystem
     /// </summary>
     public void Add(ModContext c)
     {
-        for (int rows = 2; rows <= MostRows; rows++) c.AddWindow(WindowOf(rows), Layout(rows), Bind, e => Answer(c, e));
+        for (int rows = 1; rows <= MostRows; rows++) c.AddWindow(WindowOf(rows), Layout(rows), Bind, e => Answer(c, e));
         c.AddFrame(_ =>
         {
             if (_open is not { } question || question.Number == _shown) return;
@@ -75,14 +74,12 @@ public sealed class LimbChoice : ITickSystem
     }
 
     /// <summary>
-    /// Asks which of <paramref name="limbs"/> the chip of <paramref name="use"/> goes into.
+    /// Asks for one of <paramref name="lines"/> (1 to <see cref="MostRows"/>); <paramref name="pick"/> gets its number, in a serial step.
     /// </summary>
-    public void Ask(ItemUse use, string code, IReadOnlyList<(ItemInstance Limb, string Line)> limbs) =>
-        _open = new Question(++_last, use.User, use.Item, code, $"Install {LimbChips.NameOf(code)} in:", [.. limbs.Select(l => l.Limb)],
-            [.. limbs.Select(l => l.Line)]);
+    public void Ask(string title, IReadOnlyList<string> lines, Action<World, int> pick) => _open = new Question(++_last, title, lines, pick);
 
     /// <summary>
-    /// Installs the chips of the answered questions.
+    /// Does what was picked.
     /// </summary>
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
@@ -91,16 +88,7 @@ public sealed class LimbChoice : ITickSystem
             if (command is not ChooseLimbCommand answer || _open is not { } question || answer.Question != question.Number) continue;
 
             _open = null;
-            if (answer.Row < 0 || answer.Row >= question.Limbs.Count || !world.Characters.TryResolveNext(question.Who, out int slot)
-                || world.Characters.Cold(slot) is not { Inventory: { } inventory } cold)
-                continue;
-
-            // The chip or the limb may have moved while the window was open.
-            var limb = question.Limbs[answer.Row];
-            if (inventory.All().Contains(question.Chip) && ChipInstall.Targets(cold.Medical, inventory, question.Code).Exists(t => t.Limb == limb))
-                ChipInstall.Install(world, inventory, question.Chip, limb, question.Code);
-            else
-                world.Post($"{cold.Name} can no longer install the {LimbChips.NameOf(question.Code)} chip there");
+            if (answer.Row >= 0 && answer.Row < question.Lines.Count) question.Pick(world, answer.Row);
         }
     }
 
@@ -124,7 +112,7 @@ public sealed class LimbChoice : ITickSystem
         return MyGuiReader.ParseLayout(FormattableString.Invariant($"""
             <MyGUI type="Layout">
               <Widget type="Window" skin="Kenshi_WindowCX" position="0 0 {Width} {Caption + 2 * Margin + rows * RowHeight}" layer="Window" name="Root">
-                <Property key="Caption" value="Which limb?"/>
+                <Property key="Caption" value="Choose"/>
             """) + string.Concat(buttons) + "</Widget></MyGUI>");
     }
 
@@ -145,7 +133,7 @@ public sealed class LimbChoice : ITickSystem
     }
 
     /// <summary>
-    /// A click on a limb.
+    /// A click on a line.
     /// </summary>
     void Answer(ModContext c, Meitou.Game.Ui.MyGuiEvent e)
     {
@@ -163,7 +151,7 @@ public sealed class LimbChoice : ITickSystem
     /// </summary>
     static void Close(ModContext c)
     {
-        for (int rows = 2; rows <= MostRows; rows++)
+        for (int rows = 1; rows <= MostRows; rows++)
             if (c.Interface.IsWindowOpen(WindowOf(rows)))
                 c.Interface.CloseWindow(WindowOf(rows));
     }

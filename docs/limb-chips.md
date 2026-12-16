@@ -11,7 +11,7 @@ window), `ShockGlow` (the Shock Palm's glow).
 | Reinforced Frame | any | that limb has 25% more health | 8,000 | no |
 | Skill Chip: (skill) | any | +20 to one skill; the same skill in two limbs counts once | 40,000 | no |
 
-Prices are before a shop's markup. A limb holds two chips, never two of the same. A chip cannot be taken out.
+Prices are before a shop's markup. A limb holds two chips, never two of the same. Only the [limb workbench](limb-workbench.md) takes one out.
 
 ## Installing
 

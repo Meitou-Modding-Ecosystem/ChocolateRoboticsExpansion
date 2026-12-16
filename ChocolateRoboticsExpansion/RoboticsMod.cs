@@ -50,7 +50,8 @@ public sealed class RoboticsMod : IMod, IModDataPhase
     {
         WhatsNewWindow.Add(c, c.AddSettings(Settings));
         EquipmentSlots.Add(c);
-        ChipInstall.Add(c);
+        var install = ChipInstall.Add(c);
+        LimbWorkbench.AddRow(c);
         FurnaceControls.Add(c);
         var glow = new ShockGlow();
         c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
@@ -59,6 +60,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
             glow.Show([]); // none of the last world's hands
             return new LimbChipSystem(Settings, glow);
         }, SystemAnchor.End);
+        c.AddSystem("limb-workbench", context => new LimbWorkbench(install.Choice, context.Data.Items), SystemAnchor.End);
         c.AddSystem("surgical-table", _ => new SurgicalTable(), SystemAnchor.End);
         c.AddSystem("power-core-furnace", _ => new PowerCoreFurnace(), SystemAnchor.End);
         c.AddFrame(frame =>

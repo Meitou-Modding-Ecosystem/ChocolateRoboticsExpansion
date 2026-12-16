@@ -245,7 +245,7 @@ public sealed class PowerCoreFurnace : ISnapshotSource
     /// <summary>
     /// Whether the game lets the player move an item over this distance: 1000 units along the ground (ItemMoveReach).
     /// </summary>
-    static bool InReach(Vector3 from, Vector3 to) => Vector2.Distance(new(from.X, from.Z), new(to.X, to.Z)) <= 1000;
+    internal static bool InReach(Vector3 from, Vector3 to) => Vector2.Distance(new(from.X, from.Z), new(to.X, to.Z)) <= 1000;
 
     /// <summary>
     /// Puts the emptiest core that <paramref name="carriers"/> carry in the furnace's <paramref name="storage"/>; why not, or null when it went in.

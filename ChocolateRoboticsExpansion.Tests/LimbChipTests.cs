@@ -15,6 +15,7 @@ namespace ChocolateRoboticsExpansion.Tests;
 /// <summary>
 /// Limb chips (docs/limb-chips.md), on synthetic data and worlds.
 /// </summary>
+[Collection("limb records")] // both teach LimbChips their own limbs
 public sealed class LimbChipTests
 {
     const string LeftArm = "left-arm.mod", RightArm = "right-arm.mod", LeftLeg = "left-leg.mod";
