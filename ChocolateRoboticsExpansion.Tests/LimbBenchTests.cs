@@ -22,6 +22,7 @@ public sealed class LimbBenchTests : IDisposable
 
     readonly LimbChoice _choice = new();
     readonly LimbConsole _console = new();
+    readonly ChipWork _work = new();
     readonly LimbBench _bench;
     readonly World _world;
     readonly CharacterCold _cold;
@@ -33,9 +34,9 @@ public sealed class LimbBenchTests : IDisposable
         _db = Loaded();
         LimbChips.Learn(_db);
         LimbBench.Learn(_db);
-        _bench = new LimbBench(_console, _choice, new ItemFactory(_db, GameConstants.Default));
+        _bench = new LimbBench(_console, _choice, _work, new ItemFactory(_db, GameConstants.Default));
         var ground = new OpenGroundWalkability((_, _) => WorldWater.Height + 100);
-        _world = new World(new WorldSettings { Seed = 5, Threads = 1, PublishSnapshots = false }, ground, [new MovementSystem(new PathService(ground, true))]);
+        _world = new World(new WorldSettings { Seed = 5, Threads = 1, PublishSnapshots = false }, ground, [new MovementSystem(new PathService(ground, true)), _work]);
         _world.Player.Faction = 0;
         _cold = new CharacterCold
         {
@@ -81,6 +82,11 @@ public sealed class LimbBenchTests : IDisposable
         _cold.Inventory!.Items.Add(chip);
     }
 
+    void Wait(double seconds = ChipWork.Seconds + 1)
+    {
+        for (double left = seconds; left > 0; left -= _world.TickSeconds) _world.RunTick();
+    }
+
     void Order(string site = "site") => _bench.Inputs(_world, [new CustomizeLimbsCommand([_who], site) { Tick = _world.Tick }]);
 
     void Click(int row, int slot) => _console.Inputs(_world, [new LimbSlotCommand(_console.Open!.Number, row, slot) { Tick = _world.Tick }]);
@@ -120,6 +126,8 @@ public sealed class LimbBenchTests : IDisposable
         Assert.Null(_console.Open); // gives way to the choice
         Assert.Equal(["Overclock", "Katanas", "Back"], _choice.Open!.Lines); // no second frame
         Pick("Overclock");
+        Assert.Equal(["Reinforced Frame", "Installing..."], Assert.Single(_console.Open!.Rows).Chips);
+        Wait();
         Assert.Equal([LimbChips.Frame, LimbChips.Overclock], LimbChips.Of(arm));
         Assert.Equal(0, Count(LimbChips.Overclock));
         Assert.Equal(["Reinforced Frame", "Overclock"], Assert.Single(_console.Open!.Rows).Chips); // and back
@@ -139,6 +147,12 @@ public sealed class LimbBenchTests : IDisposable
             Click(0, 1);
             Assert.Equal(["Take it out", "Swap for Shock Palm", "Back"], _choice.Open!.Lines);
             Pick(swap ? "Swap for Shock Palm" : "Take it out");
+            if (swap)
+            {
+                Assert.Equal([LimbChips.Frame, "s:katana"], LimbChips.Of(arm)); // the old one stays until the new one is in
+                Wait();
+            }
+
             Assert.Equal(swap ? [LimbChips.Frame, LimbChips.ShockPalm] : [LimbChips.Frame], LimbChips.Of(arm));
             Assert.Equal(swap ? 0 : 1, Count(LimbChips.ShockPalm));
             if (Count("s:katana") == 1) whole++;

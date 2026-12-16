@@ -12,7 +12,7 @@ namespace ChocolateRoboticsExpansion;
 /// The player's side of limb chips (docs/limb-chips.md): a right click on a chip installs it, a Skill Chip is named after its skill, and a limb's
 /// tooltip lists its chips.
 /// </summary>
-public sealed class ChipInstall : IUiExtension
+public sealed class ChipInstall(ChipWork work) : IUiExtension
 {
     /// <summary>
     /// The random stream of a Skill Chip read by its first click.
@@ -49,10 +49,10 @@ public sealed class ChipInstall : IUiExtension
     /// <summary>
     /// Adds the right clicks and the texts.
     /// </summary>
-    public static ChipInstall Add(ModContext c)
+    public static ChipInstall Add(ModContext c, ChipWork work)
     {
         LimbChips.Learn(c.Data);
-        var install = new ChipInstall();
+        var install = new ChipInstall(work);
         install._choice.Add(c);
         foreach (var chip in ChipData.Items) c.AddItemUse(chip.Id, install.UseChip);
         c.AddUi(install);
@@ -100,7 +100,7 @@ public sealed class ChipInstall : IUiExtension
     }
 
     /// <summary>
-    /// Installs the clicked chip in the limb that can take it, and uses it up; with more than one such limb the player is asked which. The click is
+    /// Has the user install the clicked chip in the limb that can take it; with more than one such limb the player is asked which. The click is
     /// always used, so a chip that fits nowhere stays where it is. A co-op player of another faction has no window here: theirs goes into the first.
     /// </summary>
     public bool Use(ItemUse use, string code)
@@ -111,34 +111,37 @@ public sealed class ChipInstall : IUiExtension
         if (limbs.Count == 0)
             use.World.Post($"{cold.Name} has no robotic limb that can take the {LimbChips.NameOf(code)} chip");
         else if (limbs.Count == 1 || cold.Faction != use.World.Player.Faction)
-            Install(use.World, use.Inventory, use.Item, limbs[0].Limb, code);
+            Order(use, code, limbs[0].Limb);
         else
-            _choice.Ask($"Install {LimbChips.NameOf(code)} in:", [.. limbs.Select(l => l.Line)], (world, row) => Chosen(world, use, code, limbs[row].Limb));
+            _choice.Ask($"Install {LimbChips.NameOf(code)} in:", [.. limbs.Select(l => l.Line)], (_, row) => Order(use, code, limbs[row].Limb));
         return true;
     }
 
     /// <summary>
-    /// Installs the chip in the limb the player picked, unless one of them has moved while the window was open.
+    /// Orders the work of installing the chip in the limb, which stops when one of them has moved.
     /// </summary>
-    static void Chosen(World world, ItemUse use, string code, ItemInstance limb)
-    {
-        if (!world.Characters.TryResolveNext(use.User, out int slot) || world.Characters.Cold(slot) is not { Inventory: { } inventory } cold) return;
-
-        if (inventory.All().Contains(use.Item) && Targets(cold.Medical, inventory, code).Exists(t => t.Limb == limb))
-            Install(world, inventory, use.Item, limb, code);
-        else
-            world.Post($"{cold.Name} can no longer install the {LimbChips.NameOf(code)} chip there");
-    }
+    void Order(ItemUse use, string code, ItemInstance limb) => work.Order(use.World, new ChipWork.Job(use.User, limb, use.Item, code, null,
+        world => Holder(world, use.User) is { Inventory: { } bag } cold && bag.All().Contains(use.Item) && Limbs(cold.Medical, bag) is var limbs
+            && limbs.Exists(l => l.Limb == limb) && Takes(limbs, limb, code)
+                ? null
+                : $"The {LimbChips.NameOf(code)} chip can no longer go in there",
+        world => Holder(world, use.User) is { Inventory: { } bag } && Install(world, bag, use.Item, limb, code)));
 
     /// <summary>
-    /// Moves the chip from the inventory into the limb.
+    /// The character; null once it is gone.
     /// </summary>
-    public static void Install(World world, Inventory inventory, ItemInstance chip, ItemInstance limb, string code)
+    static CharacterCold? Holder(World world, CharacterId who) => world.Characters.TryResolveNext(who, out int slot) ? world.Characters.Cold(slot) : null;
+
+    /// <summary>
+    /// Moves the chip from the inventory into the limb; false when either will not have it.
+    /// </summary>
+    public static bool Install(World world, Inventory inventory, ItemInstance chip, ItemInstance limb, string code)
     {
-        if (!inventory.RemoveOne(chip)) return;
+        if (!LimbChips.Fits(limb, code) || !inventory.RemoveOne(chip)) return false;
 
         LimbChips.Install(limb, code);
         world.Post($"{LimbChips.NameOf(code)} chip installed in {limb.ShownName()}");
+        return true;
     }
 
     /// <summary>

@@ -58,6 +58,11 @@ public sealed class LimbConsole : ITickSystem
     long _shown;
 
     /// <summary>
+    /// Whether that window has been seen open.
+    /// </summary>
+    bool _seen;
+
+    /// <summary>
     /// What the window shows.
     /// </summary>
     public View? Open => _open;
@@ -71,8 +76,16 @@ public sealed class LimbConsole : ITickSystem
         c.AddFrame(_ =>
         {
             var view = _open;
-            if ((view?.Number ?? 0) == _shown) return;
+            if ((view?.Number ?? 0) == _shown)
+            {
+                // Closed by the player: nothing may open it again but a new order.
+                if (view is null) return;
+                if (c.Interface.IsWindowOpen(WindowOf(view.Rows.Count, view.More))) _seen = true;
+                else if (_seen) Interlocked.CompareExchange(ref _open, null, view);
+                return;
+            }
 
+            _seen = false;
             _shown = view?.Number ?? 0;
             Close(c);
             if (view is not null) c.Interface.OpenWindow(WindowOf(view.Rows.Count, view.More));

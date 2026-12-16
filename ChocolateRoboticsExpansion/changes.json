@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.13.0",
+    "lines": [
+      "Installing a chip takes 10 seconds of work with the first aid animation, by right-click and at a limb bench. If the work is interrupted, the chip stays in the inventory.",
+      "A limb is fully repaired, wear included, when a chip goes in."
+    ]
+  },
+  {
     "version": "0.12.1",
     "lines": [
       "The Surgical Table is 10% smaller, so the patient lies on the mattress instead of sinking into it."

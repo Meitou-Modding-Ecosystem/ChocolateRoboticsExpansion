@@ -1,8 +1,8 @@
 # Limb chips
 
 Chips that go into robotic limbs, this package's, the game's or another mod's. Code: `ChipData` (records 4010-4014 and 4034-4049), `LimbChips` (what a limb
-holds), `ChipGrades` (the grades), `LimbChipSystem` (what chips do), `ChipInstall` (right-click, names, tooltips), `LimbChoice` (the "which limb?"
-window), `ShockGlow` (the Shock Palm's glow).
+holds), `ChipGrades` (the grades), `LimbChipSystem` (what chips do), `ChipInstall` (right-click, names, tooltips), `ChipWork`
+(the work of installing), `LimbChoice` (the "which limb?" window), `ShockGlow` (the Shock Palm's glow).
 
 A Standard chip:
 
@@ -32,10 +32,14 @@ sold or made. A found limb's chips are graded too.
 
 ## Installing
 
-Right-click a chip in the inventory. With one robotic limb that can take it, the chip goes in at once. With more, a window (`LimbChoice`) lists them,
+Right-click a chip in the inventory. With one robotic limb that can take it, its owner starts installing the chip. With more, a window (`LimbChoice`) lists them,
 each with its place and its chips: fitted right arm, left arm, right leg, left leg, then limbs carried in the inventory, ten at most and carried
-limbs that read the same only once. A click on a limb installs the chip; closing the window keeps it. A skill that a fitted limb already has goes
+limbs that read the same only once. A click on a limb starts the work; closing the window keeps it. A skill that a fitted limb already has goes
 only into a carried limb. A message names the limb, or says why no limb can take the chip. The limb's tooltip lists its chips.
+
+The work takes 10 seconds at normal game speed (`ChipWork.Seconds`), at a limb bench too: the limb's owner kneels with the first aid animation and a
+bar "Installing chip". Only then does the chip go in, and the limb is repaired in full, its wear too, worn or carried. Another order, a fight, a
+knock-out or a load before that calls it off: the chip stays in the inventory and the next try starts from nothing. More chips wait their turn.
 
 In co-op the window opens on the host's screen, also for a chip that a guest of the same faction clicked; a guest's chip with a faction of its own
 goes into the first limb of the list.

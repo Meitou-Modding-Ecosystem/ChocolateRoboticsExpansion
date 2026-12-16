@@ -20,8 +20,12 @@ permission ([CREDITS.md](CREDITS.md)).
 
 ## Numbers
 
-The mod claims no task types or dialogue codes ([mod number blocks](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md));
-`NumbersTests` checks this section.
+Block 5400-5499 ([mod number blocks](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md)); `NumbersTests` checks this
+section.
+
+| Number | Pool | Use |
+| --- | --- | --- |
+| 5401 | Task type | Installing a chip (`ChipWork.Row`) |
 
 ## Layout
 

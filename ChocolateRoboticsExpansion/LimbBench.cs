@@ -20,7 +20,7 @@ public sealed record CustomizeLimbsCommand(IReadOnlyList<CharacterId> Characters
 /// Limb customization at the game's limb benches (docs/limb-bench.md): the right-click row, what the window lists, and the chips that go in, come
 /// out or change places. A chip that comes out may break.
 /// </summary>
-public sealed class LimbBench(LimbConsole console, LimbChoice choice, ItemFactory items) : ITickSystem
+public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork work, ItemFactory items) : ITickSystem
 {
     /// <summary>
     /// The random stream of the skill check.
@@ -115,10 +115,34 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ItemFactor
         console.Show(
             $"Customize Limbs: {person.Cold.Name}",
             $"Click a slot to put a chip in, take it out or swap it. A chip that comes out has a {Risk(near)}% risk of breaking.",
-            [.. limbs.Select(l => new LimbConsole.Row($"{l.Where}: {l.Limb.ShownName()}", [.. LimbChips.Of(l.Limb).Select(LimbChips.NameOf)]))],
+            [.. limbs.Select(l => new LimbConsole.Row($"{l.Where}: {l.Limb.ShownName()}", [.. Slots(l.Limb).Select(s => s.Busy ? "Installing..." : LimbChips.NameOf(s.Chip!))]))],
             withLimbs.Count > 1,
-            (w, row, slot) => Choose(w, new Slot(order, person.Id, limbs[row].Limb, LimbChips.Of(limbs[row].Limb).ElementAtOrDefault(slot))),
+            (w, row, slot) =>
+            {
+                var (chip, busy) = Slots(limbs[row].Limb).ElementAtOrDefault(slot);
+                if (busy) Show(w, order, person.Id);
+                else Choose(w, new Slot(order, person.Id, limbs[row].Limb, chip));
+            },
             w => Show(w, order, next));
+        _view = console.Open!.Number;
+    }
+
+    /// <summary>
+    /// The number of the last view of this window.
+    /// </summary>
+    long _view;
+
+    /// <summary>
+    /// The filled slots of a limb: its chips, then those being installed. Busy: a chip is being installed there.
+    /// </summary>
+    List<(string? Chip, bool Busy)> Slots(ItemInstance limb)
+    {
+        var jobs = work.On(limb).ToList();
+        return
+        [
+            .. LimbChips.Of(limb).Select(chip => ((string?)chip, jobs.Exists(j => j.Old == chip))),
+            .. jobs.Where(j => j.Old is null).Select(_ => ((string?)null, true)),
+        ];
     }
 
     /// <summary>
@@ -134,7 +158,7 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ItemFactor
         }
 
         var limbs = LimbsOf(owner);
-        var fitting = Chips(near).Where(c => ChipInstall.Takes(limbs, slot.Limb, c.Code, slot.Chip)).DistinctBy(c => c.Code)
+        var fitting = Chips(near).Where(c => !work.Uses(c.Item) && ChipInstall.Takes(limbs, slot.Limb, c.Code, slot.Chip)).DistinctBy(c => c.Code)
             .OrderByDescending(c => ChipGrades.Of(c.Code)).ToList();
         if (fitting.Count == 0 && slot.Chip is null)
         {
@@ -168,22 +192,33 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ItemFactor
     }
 
     /// <summary>
-    /// Takes the slot's chip out, whole or broken, and puts <paramref name="chip"/> in its place. The limb is never harmed. Nothing happens when a
-    /// limb, chip or person has gone since the window opened, or when the owner has no room for the chip that comes out.
+    /// Takes the slot's chip out, whole or broken, or has the limb's owner put <paramref name="chip"/> in its place. The limb is never harmed. Nothing
+    /// happens when a limb, chip or person has gone, or when the owner has no room for the chip that comes out.
     /// </summary>
     void Change(World world, Slot slot, AtHand? chip)
     {
-        var near = Near(world, slot.Order);
-        if (!Holds(near, slot, out var owner) || (chip is { } wanted
-            && !(Chips(near).Exists(c => c.Item == wanted.Item) && ChipInstall.Takes(LimbsOf(owner), slot.Limb, wanted.Code, slot.Chip))))
+        string? Refusal(World w) => Holds(Near(w, slot.Order), slot, out var owner) && (chip is not { } wanted
+            || (Chips(Near(w, slot.Order)).Exists(c => c.Item == wanted.Item) && ChipInstall.Takes(LimbsOf(owner), slot.Limb, wanted.Code, slot.Chip)))
+                ? null : "That chip or limb is no longer at the bench";
+
+        bool Finish(World w)
         {
-            world.Post("That chip or limb is no longer there");
-            return;
+            var near = Near(w, slot.Order);
+            return Holds(near, slot, out var owner) && (slot.Chip is not { } old || TakeOut(w, owner, slot.Limb, old, BreakChance(Skill(near))))
+                && (chip is not { } next || ChipInstall.Install(w, next.Carrier.Cold.Inventory!, next.Item, slot.Limb, next.Code));
         }
 
-        if (slot.Chip is { } old && !TakeOut(world, owner, slot.Limb, old, BreakChance(Skill(near)))) return;
+        if (chip is { } wanted)
+            work.Order(world, new ChipWork.Job(slot.Owner, slot.Limb, wanted.Item, wanted.Code, slot.Chip, Refusal, Finish, Refresh));
+        else if (Refusal(world) is { } why)
+            world.Post(why);
+        else
+            Finish(world);
 
-        if (chip is { } next) ChipInstall.Install(world, next.Carrier.Cold.Inventory!, next.Item, slot.Limb, next.Code);
+        void Refresh(World w)
+        {
+            if (console.Open?.Number == _view) Show(w, slot.Order, slot.Owner);
+        }
     }
 
     /// <summary>
