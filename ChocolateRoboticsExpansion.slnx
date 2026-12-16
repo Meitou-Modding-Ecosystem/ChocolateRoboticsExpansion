@@ -6,6 +6,7 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/CatalogueImport/CatalogueImport.csproj" />
+    <Project Path="tools/LimbImport/LimbImport.csproj" />
     <Project Path="tools/StructureImport/StructureImport.csproj" />
   </Folder>
   <Folder Name="/engine/">

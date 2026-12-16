@@ -1,0 +1,17 @@
+{
+  "name": "cre_tentacle_arm",
+  "sides": ["R", "L"],
+  "shoulder": [-0.117, 1.70, -0.01],
+  "elbow": [-0.093, 1.148, -0.02],
+  "wrist": [-0.058, 0.495, -0.02],
+  "scale": 5.0,
+  "sleeve": {
+    "from": 1.55,
+    "below": 1.3,
+    "scale": 6.5,
+    "inwards": 0,
+    "forwards": 0.2,
+    "socketStart": 0.06,
+    "socketLength": 0.14
+  }
+}
