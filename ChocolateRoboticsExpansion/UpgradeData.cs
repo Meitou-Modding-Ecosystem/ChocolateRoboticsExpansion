@@ -84,7 +84,6 @@ public static class UpgradeData
         AddPowerCore(file, priceMult);
         ChipData.AddTo(file, game, priceMult);
         SurgicalTable.AddTo(file);
-        LimbWorkbench.AddTo(file, game);
         PowerCoreFurnace.AddTo(file, powerCores);
         if (powerCores)
         {

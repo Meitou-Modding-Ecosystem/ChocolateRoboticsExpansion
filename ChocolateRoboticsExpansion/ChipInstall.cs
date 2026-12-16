@@ -134,13 +134,19 @@ public sealed class ChipInstall : IUiExtension
     public static List<(ItemInstance Limb, string Line)> Targets(MedicalState? medical, Inventory inventory, string code)
     {
         var limbs = Limbs(medical, inventory);
-        bool known = LimbChips.IsSkill(code) && limbs.Exists(l => l.Where != Carried && LimbChips.Of(l.Limb).Contains(code));
         return
         [
-            .. limbs.Where(l => LimbChips.Fits(l.Limb, code) && !(known && l.Where != Carried)).Select(l => (l.Limb, Line(l.Where, l.Limb)))
+            .. limbs.Where(l => Takes(limbs, l.Limb, code)).Select(l => (l.Limb, Line(l.Where, l.Limb)))
                 .DistinctBy(l => l.Item2).Take(LimbChoice.MostRows),
         ];
     }
+
+    /// <summary>
+    /// Whether the chip can go into <paramref name="limb"/>, one of <paramref name="limbs"/>, after <paramref name="without"/> has come out of it.
+    /// </summary>
+    internal static bool Takes(List<(ItemInstance Limb, string Where)> limbs, ItemInstance limb, string code, string? without = null) =>
+        LimbChips.Fits(limb, code, without) && !(LimbChips.IsSkill(code) && limbs.Exists(l => l.Limb == limb && l.Where != Carried)
+            && limbs.Exists(l => l.Where != Carried && LimbChips.Of(l.Limb).Contains(code)));
 
     /// <summary>
     /// The items fitted as limbs, right arm first, then everything carried, each with where it is.
