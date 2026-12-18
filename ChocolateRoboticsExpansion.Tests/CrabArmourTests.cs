@@ -112,6 +112,10 @@ public sealed class CrabArmourTests
             Assert.Equal([CrabArmour.ArmourPlating, CrabArmour.SkeletonMuscle],
                 loaded.Find(id)!.GetReferences("ingredients").Select(r => r.TargetStringId));
         Assert.Equal(pieces, loaded.Find(CrabArmour.PlateBench)!.GetReferences("armour crafts").Select(r => r.TargetStringId));
-        Assert.Equal(pieces, loaded.Find(CrabArmour.ResearchId)!.GetReferences("enable armour").Select(r => r.TargetStringId));
+        var research = loaded.Find(CrabArmour.ResearchId)!;
+        Assert.Equal("Powered Armor (Carcinized)", research.Name);
+        Assert.Equal(pieces, research.GetReferences("enable armour").Select(r => r.TargetStringId));
+        Assert.Equal([("43951-rebirth.mod", 1), ("43392-changes_otto.mod", 1), ("16855-nodes_otto1.mod", 6)],
+            research.GetReferences("cost").Select(r => (r.TargetStringId, r.Values.Value0)));
     }
 }

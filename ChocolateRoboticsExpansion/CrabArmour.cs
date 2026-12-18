@@ -65,12 +65,14 @@ public static class CrabArmour
     public const string PlateBench = "2296-gamedata.base";
 
     /// <summary>
-    /// The research that unlocks crafting them: after the skeleton arms, for two AI cores.
+    /// The research that unlocks crafting them, Powered Armor (Carcinized): after the skeleton arms, for one Engineering Research, one AI Core
+    /// and six Books.
     /// </summary>
     public static readonly string ResearchId = RoboticsData.IdOf(Research);
 
     const int Research = 4059;
-    const string SkeletonArms = "1533521-rebirth.mod", AiCore = "43392-changes_otto.mod";
+    const string SkeletonArms = "1533521-rebirth.mod", AiCore = "43392-changes_otto.mod", EngineeringResearch = "43951-rebirth.mod",
+        Books = "16855-nodes_otto1.mod";
 
     /// <summary>
     /// Adds the pieces, their materials and the research to <paramref name="file"/>, and the pieces to <paramref name="game"/>'s plate armour bench.
@@ -85,7 +87,7 @@ public static class CrabArmour
             foreach (var piece in Pieces) crafts.Add(new FcsReference(RoboticsData.IdOf(piece.Number), 0, 0, 0));
         }
 
-        var research = UpgradeData.New(Research, FcsRecordType.Research, "Crab Raider Exoplate");
+        var research = UpgradeData.New(Research, FcsRecordType.Research, "Powered Armor (Carcinized)");
         research.Strings["category"] = "Crafting";
         research.Strings["description"] = "Crab raider armour at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an"
             + " exoskeleton.";
@@ -94,7 +96,7 @@ public static class CrabArmour
         research.Ints["level"] = 5;
         research.Ints["time"] = 18;
         foreach (string field in (string[])["money", "repeats", "power increase", "power capacity increase"]) research.Ints[field] = 0;
-        research.References["cost"] = [new FcsReference(AiCore, 2, 0, 0)];
+        research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
         research.References["requirements"] = [new FcsReference(SkeletonArms, 0, 0, 0)];
         research.References["enable armour"] = [.. Pieces.Select(p => new FcsReference(RoboticsData.IdOf(p.Number), 0, 0, 0))];
         file.Records.Add(research);
