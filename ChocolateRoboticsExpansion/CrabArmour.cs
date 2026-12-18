@@ -1,0 +1,100 @@
+using Meitou.Data.Fcs;
+
+namespace ChocolateRoboticsExpansion;
+
+/// <summary>
+/// The cybernetic crab raider armour (docs/armour-models.md): heavy plate in rusted copper and iron. Nothing sells or makes it yet.
+/// </summary>
+public static class CrabArmour
+{
+    /// <summary>
+    /// The start of its files, as a record names them.
+    /// </summary>
+    const string Assets = @".\mods\ChocolateRoboticsExpansion\items\crab\cre_crab_";
+
+    /// <summary>
+    /// The game's body parts an armour covers (LOCATIONAL_DAMAGE records).
+    /// </summary>
+    const string Head = "32-gamedata.quack", LeftArm = "28-gamedata.quack", RightArm = "29-gamedata.quack", Stomach = "100-gamedata.quack",
+        Chest = "101-gamedata.quack", LeftLeg = "30-gamedata.quack", RightLeg = "31-gamedata.quack";
+
+    /// <summary>
+    /// The pieces: record number, material number, name, file name, slot (AttachSlot), footprint, weight, coverage, icon height and zoom,
+    /// description.
+    /// </summary>
+    static readonly Piece[] Pieces =
+    [
+        new(4054, 4053, "Crab Raider Cuirass", "chest", 5, (4, 6), 24, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
+            "Riveted iron bands under a rusted copper mantle, with plated sleeves and gauntlets. The left shoulder wears a spiked ball pauldron, the"
+            + " right a plate strapped down the upper arm: a crab raider holds the plate up like a shield."),
+        new(4056, 4055, "Crab Raider Helm", "helmet", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
+            "A riveted bucket with an eye slit under a broad copper shell, its rim hung with iron tabs, and a braided hose around the neck. Rain"
+            + " and arrows alike run off the shell."),
+        new(4058, 4057, "Crab Raider Greaves", "legs", 6, (4, 5), 18, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
+            "Plated breeches over heavy boots, with domed knee cops and pistons along each leg that take some of the weight off the knees."),
+    ];
+
+    /// <summary>
+    /// The record ids of the cuirass, the helm and the greaves.
+    /// </summary>
+    public static readonly string ChestId = RoboticsData.IdOf(4054), HelmId = RoboticsData.IdOf(4056), LegsId = RoboticsData.IdOf(4058);
+
+    /// <summary>
+    /// Adds the pieces and their materials to <paramref name="file"/>.
+    /// </summary>
+    internal static void AddTo(FcsFile file)
+    {
+        foreach (var piece in Pieces) Add(file, piece);
+    }
+
+    static void Add(FcsFile file, Piece piece)
+    {
+        string assets = Assets + piece.File;
+        var look = UpgradeData.New(piece.Material, FcsRecordType.MaterialSpecsClothing, piece.Name);
+        look.Floats["paint factor 1"] = look.Floats["paint factor 2"] = 0;
+        look.Floats["specular mult"] = 1;
+        look.Ints["material type"] = 0;
+        look.Filenames["texture map"] = assets + "_d.dds";
+        look.Filenames["normal map"] = assets + "_n.dds";
+        look.Filenames["color map"] = "";
+        file.Records.Add(look);
+
+        var armour = UpgradeData.New(piece.Number, FcsRecordType.Armour, piece.Name);
+        foreach (var (field, value) in (ReadOnlySpan<(string, int)>)[("class", 3), ("material type", 3), ("slot", piece.Slot), ("value", 100),
+            ("level bonus", 0), ("lock level", 20), ("inventory footprint width", piece.Footprint.Width),
+            ("inventory footprint height", piece.Footprint.Height), ("combat attk bonus", 0), ("combat def bonus", 0), ("combat skill bonus", piece.Slot == 3 ? -3 : 0),
+            ("hide parts", 0), ("hide stump", 0), ("perception bonus", 0), ("ranged bonus", 0), ("stigma", 0), ("unarmed bonus", 0),
+            ("weather protection0", 0)])
+            armour.Ints[field] = value;
+
+        // As the samurai set's: the helm costs a little combat skill and stuns a cut; the cuirass and greaves slow and are loud.
+        bool helm = piece.Slot == 3;
+        foreach (var (field, value) in (ReadOnlySpan<(string, float)>)[("weight kg", piece.Weight), ("athletics mult", helm ? 1 : 0.8f),
+            ("combat speed mult", helm ? 1 : 0.95f), ("stealth mult", helm ? 1 : piece.Slot == 6 ? 0.15f : 0.25f), ("asassination mult", 1), ("blunt def bonus", 0), ("boot height", 0),
+            ("cut def bonus", 0), ("cut into stun", helm ? 0.4f : 0), ("damage output mult", 1), ("dexterity mult", 1), ("dodge mult", 1), ("fabrics amount", 0.2f),
+            ("fist injury mult", 1), ("hardness", 20), ("pierce def mult", 1), ("ranged skill mult", 1), ("relative price mult", 1.5f),
+            ("weather protection amount", 0), ("icon offset H", 0), ("icon offset V", piece.IconHeight), ("icon offset pitch", 0),
+            ("icon offset roll", 0), ("icon offset yaw", 90), ("icon zoom", piece.IconZoom)])
+            armour.Floats[field] = value;
+
+        armour.Bools["auto icon image"] = armour.Bools["has collision"] = armour.Bools["dont colorise"] = armour.Bools["hide hair"] = true;
+        armour.Bools["hide beard"] = piece.Slot == 3;
+        armour.Bools["is locked"] = armour.Bools["hide part b"] = armour.Bools["hide part g"] = armour.Bools["hide part r"] = false;
+        armour.Strings["description"] = piece.Description;
+        armour.Strings["class name"] = "Heavy";
+        armour.Filenames["mesh"] = assets + "_male.mesh";
+        armour.Filenames["mesh female"] = assets + "_female.mesh";
+        foreach (string field in (ReadOnlySpan<string>)["ground mesh", "icon", "overlap mesh", "overlap mesh female", "physics file", "vest colormap",
+            "vest colormap female", "vest normalmap", "vest normalmap female", "vest texture", "vest texture female"])
+            armour.Filenames[field] = "";
+        armour.References["material"] = [new FcsReference(look.StringId, 0, 0, 0)];
+        armour.References["part coverage"] = [.. piece.Coverage.Select(c => new FcsReference(c.Part, c.Percent, 100, 0))];
+        file.Records.Add(armour);
+    }
+
+    /// <summary>
+    /// One piece of the set.
+    /// </summary>
+    sealed record Piece(int Number, int Material, string Name, string File, int Slot, (int Width, int Height) Footprint, float Weight,
+        (string Part, int Percent)[] Coverage, float IconHeight, float IconZoom, string Description);
+}

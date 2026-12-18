@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.16.0",
+    "lines": [
+      "New armour: the crab raider set. A cuirass with gauntlets, a spiked ball pauldron and a shoulder plate, a helm under a broad copper shell, and greaves with boots. Heavy plate, for men and women. For now only the debug menu gives it."
+    ]
+  },
+  {
     "version": "0.15.0",
     "lines": [
       "New prosthetic: the Tentacle Arm, right and left, with three tentacles for a hand. Deft, good at thieving and swimming, weaker than other arms. For now only the debug menu gives it."

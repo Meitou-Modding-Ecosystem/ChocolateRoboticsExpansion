@@ -9,6 +9,7 @@ permission ([CREDITS.md](CREDITS.md)).
 - The chips that go into robotic limbs: [docs/limb-chips.md](docs/limb-chips.md).
 - Customizing limbs at a limb bench: [docs/limb-bench.md](docs/limb-bench.md).
 - Making a prosthetic arm from a model, and the Tentacle Arm: [docs/limb-models.md](docs/limb-models.md).
+- Making worn armour from models, and the crab raider armour: [docs/armour-models.md](docs/armour-models.md).
 - The surgical table: [docs/surgery.md](docs/surgery.md).
 - The power core furnace: [docs/power-core-furnace.md](docs/power-core-furnace.md).
 - Build and run locally with Visual Studio, VS Code or the terminal (this repo's engine or the installed launcher, deployed to the game): [docs/play.md](docs/play.md).
@@ -42,7 +43,7 @@ section.
 - `Play/`: one-click build, deploy and run.
 - `tools/`: `CatalogueImport/`, the catalogue import ([docs/catalogue.md](docs/catalogue.md#importing)); `make-core-icon.py`, the power core's icon; `make-chip-icons.py`, the limb chips' icons; `Update-Local.ps1`, the local pull and engine-pin check ([keep clones current](docs/local-development.md#keep-clones-current));
   `Switch-Engine.ps1` and `Use-ForkEngine.ps1`, local engine switching ([play every mod on the fork](docs/local-development.md#play-every-mod-on-the-fork));
-  `refcheck.sh` and `RefCheck/`, the engine-reference check ([docs/refcheck.md](docs/refcheck.md)); `LimbImport/`, the prosthetic arm import ([docs/limb-models.md](docs/limb-models.md)); `StructureImport/`, the model import ([docs/structures.md](docs/structures.md)); `model-info.py` and `prepare-model.py`,
+  `refcheck.sh` and `RefCheck/`, the engine-reference check ([docs/refcheck.md](docs/refcheck.md)); `ArmourImport/`, the armour import ([docs/armour-models.md](docs/armour-models.md)); `LimbImport/`, the prosthetic arm import ([docs/limb-models.md](docs/limb-models.md)); `StructureImport/`, the model import ([docs/structures.md](docs/structures.md)); `model-info.py` and `prepare-model.py`,
   model checks and texture shrinking ([docs/model-prep.md](docs/model-prep.md)).
 - `Directory.Build.props` imports the engine's, so mods build with the game's settings (warnings are errors).
 - `Directory.Build.rsp` stamps the engine references as the oldest Meitou release the mods support, equal to each `gameVersion` floor: the

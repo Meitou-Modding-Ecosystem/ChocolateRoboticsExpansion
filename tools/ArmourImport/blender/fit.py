@@ -1,0 +1,200 @@
+# Fits one piece of a spec (docs/armour-models.md) to the Meshy kit's man and writes it for ArmourImport: triangles in the game's units and the man's
+# bind pose, each corner with its normal, texture coordinate and bones.
+#   blender -b --python fit.py -- <kit body .glb> <spec.json> <piece> <models folder> <out.json>
+# Kinds of piece:
+#   worn       a garment: moved onto the body (posed with the arms out, as a model in a T-pose has them), weighted from the body's nearest skin, put
+#              back in the bind pose, then fitted to the body (see Fitting).
+#   pauldrons  a ball pauldron and a shoulder plate in one model, each placed on its upper arm and moving rigidly with it.
+#   rigid      the whole model on given bones, placed by scale, turn and position (a helmet).
+import bpy, sys, json, math
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+a = sys.argv[sys.argv.index('--') + 1:]
+body_glb, spec_path, piece_name, models, out = a[:5]
+piece = json.load(open(spec_path))['pieces'][piece_name]
+ARM = ('UpperArm', 'Forearm', 'Hand')
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=body_glb)
+arm = [o for o in bpy.context.scene.objects if o.type == 'ARMATURE'][0]
+body = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.parent == arm][0]
+for o in list(bpy.context.scene.objects):
+    if o.type == 'MESH' and o is not body: bpy.data.objects.remove(o)
+bpy.ops.import_scene.gltf(filepath=models + '/' + piece['model'])
+model = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o is not body][0]
+me = model.data
+
+
+def game(p): return [round(10 * p.x, 5), round(10 * p.z, 5), round(-10 * p.y, 5)]   # Blender (x, -z, y) of glTF, metres -> the game's
+
+
+def write(place, bones_of):
+    """place(vertex index) -> (matrix to the bind pose, [(weight, bone)]); bones_of unused when place gives them."""
+    me.calc_loop_triangles()
+    uv = me.uv_layers.active.data; cn = me.corner_normals
+    W = model.matrix_world; N3 = W.to_3x3().inverted().transposed()
+    tris = []
+    for t in me.loop_triangles:
+        tri = []
+        for li in t.loops:
+            vi = me.loops[li].vertex_index; M, ws = place[vi]
+            p = M @ (W @ me.vertices[vi].co); n = (M.to_3x3() @ (N3 @ cn[li].vector)).normalized()
+            tri.append({'p': game(p), 'n': [round(n.x, 4), round(n.z, 4), round(-n.y, 4)], 'uv': [round(uv[li].uv.x, 5), round(1 - uv[li].uv.y, 5)],
+                        'w': [[b, round(w, 4)] for w, b in ws]})
+        tris.append(tri)
+    json.dump({'tris': tris}, open(out, 'w'))
+    print('wrote', out, len(tris), 'triangles')
+
+
+def rest():
+    """The body back in its bind pose, evaluated."""
+    for pb in arm.pose.bones: pb.matrix_basis = Matrix()
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    return body.evaluated_get(dg)
+
+
+kind = piece['kind']
+if kind == 'rigid':
+    model.matrix_world = (Matrix.Translation(Vector(piece['at'])) @ Matrix.Rotation(math.radians(piece.get('turn', 0)), 4, 'Z')
+                          @ Matrix.Scale(piece['scale'], 4) @ model.matrix_world)
+    ws = [(w, b) for b, w in piece['bones'].items()]
+    write({i: (Matrix(), ws) for i in range(len(me.vertices))}, None)
+
+elif kind == 'pauldrons':
+    # The plate is the half of the model at x < 0, the ball the rest. The plate's long axis runs from its rounded end (at the elbow) to its strap end
+    # (at the shoulder); it is stood upright along the arm, its outer side out. The ball keeps its own axes.
+    import numpy as np
+    me.transform(model.matrix_world); model.matrix_world = Matrix()
+    P = np.array([tuple(v.co) for v in me.vertices]); plate = P[:, 0] < 0; placed = {}
+    for name, sel in (('plate', plate), ('ball', ~plate)):
+        p = piece[name]; Q = P[sel]; c = Q.mean(0)
+        if name == 'plate':
+            vt = np.linalg.svd(Q - c, full_matrices=False)[2]
+            along = vt[0] * (1 if vt[0][1] > 0 else -1); up = vt[2] * (1 if vt[2][2] > 0 else -1)
+            L = np.array([along, np.cross(up, along), up]); G = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], float)
+        else:
+            L = G = np.eye(3)
+        for i in np.nonzero(sel)[0]:
+            placed[i] = (G.T @ (L @ (P[i] - c))) * p['scale'] + np.array(p['at'])
+    for v in me.vertices: v.co = Vector(placed[v.index])
+    me.update()
+    bones = {s: [(w, b) for b, w in piece[s]['bones'].items()] for s in ('plate', 'ball')}
+    write({i: (Matrix(), bones['plate' if plate[i] else 'ball']) for i in range(len(me.vertices))}, None)
+
+else:  # worn
+    model.matrix_world = Matrix.Translation(Vector(piece['at'])) @ Matrix.Scale(piece['scale'], 4) @ model.matrix_world
+    if piece.get('arms out', True):
+        # Both upper arms raised straight out to the sides: as a model in a T-pose has them, and out of the way of what a garment below them
+        # would otherwise take weights from (the hands hang by the thighs).
+        for side, sign in (('R', -1), ('L', 1)):
+            pb = arm.pose.bones[f'Bip01 {side} UpperArm']; b = pb.bone; head = b.head_local.copy()
+            q = Vector((0, 0, -1)).rotation_difference(Vector((sign, 0, 0)))
+            pb.matrix = Matrix.Translation(head) @ q.to_matrix().to_4x4() @ Matrix.Translation(-head) @ b.matrix_local
+    bpy.context.view_layer.update()
+
+    # Weights: each of the body's bone groups copied from its nearest skin, the strongest four kept.
+    for g in body.vertex_groups: model.vertex_groups.new(name=g.name)
+    dt = model.modifiers.new('w', 'DATA_TRANSFER'); dt.object = body; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
+    dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
+    with bpy.context.temp_override(object=model, active_object=model):
+        bpy.ops.object.modifier_apply(modifier='w')
+    names = {g.index: g.name for g in model.vertex_groups}
+    pose = {pb.name: arm.matrix_world @ pb.matrix @ pb.bone.matrix_local.inverted() @ arm.matrix_world.inverted() for pb in arm.pose.bones}
+    W = model.matrix_world; place = {}
+    for v in me.vertices:
+        ws = sorted(((g.weight, names[g.group]) for g in v.groups if g.weight > 0.001), reverse=True)[:4] or [(1, 'Bip01 Spine1')]
+        total = sum(w for w, _ in ws); ws = [(w / total, b.replace('Jaw', 'Head')) for w, b in ws]
+        # Back to the bind pose: the pose undone, blended by the weights (linear blend skinning of the inverse pose).
+        M = Matrix(((0, 0, 0, 0),) * 4)
+        for w, b in ws: M = M + pose[b].inverted() * w
+        place[v.index] = (M, ws)
+
+    be = rest(); bw = body.matrix_world
+    bnames = {g.index: g.name for g in body.vertex_groups}
+    skin = [bw @ v.co for v in be.data.vertices]
+    def body_weight(v, keys): return sum(g.weight for g in v.groups if any(k in bnames[g.group] for k in keys))
+    def at(i): return place[i][0] @ (W @ me.vertices[i].co)
+    def move(i, by): M, ws = place[i]; place[i] = (Matrix.Translation(by) @ M, ws)
+    def follows(ws, keys): return sum(w for w, b in ws if any(k in b for k in keys))
+    def bands(fn, lo, hi):
+        found = {}
+        for z10 in range(int(lo * 100), int(hi * 100) + 1, 5):
+            r = fn(z10 / 100)
+            if r: found[z10 / 100] = r
+        zs = sorted(found)
+        def blend(z):
+            if z <= zs[0]: return found[zs[0]]
+            if z >= zs[-1]: return found[zs[-1]]
+            for lo_, hi_ in zip(zs, zs[1:]):
+                if lo_ <= z <= hi_: f = (z - lo_) / (hi_ - lo_); return tuple(x + (y - x) * f for x, y in zip(found[lo_], found[hi_]))
+        return blend
+
+    # Fitting. Each step works band by band up the body (5 cm), against the body at rest.
+    if 'torso' in piece:
+        # The trunk pulled in towards the body: each side (left, right, front, back) ends `margin` off the skin, `margin hips` at the bottom,
+        # at most halved; by as much as the vertex follows the trunk rather than an arm.
+        t = piece['torso']; lo, hi, m_top, m_hips = t['from'], t['to'], t['margin'], t['margin hips']; m_back = t.get('more at the back', 0)
+        trunk = [1 - follows(place[i][1], ARM) for i in range(len(me.vertices))]; pos = [at(i) for i in range(len(me.vertices))]
+        def band(z):
+            b = [v for v in skin if abs(v.z - z) < 0.03 and abs(v.x) < 0.17]; t_ = [pos[i] for i in range(len(pos)) if abs(pos[i].z - z) < 0.03 and trunk[i] > 0.7]
+            if len(b) < 5 or len(t_) < 5: return None
+            cy = (min(v.y for v in b) + max(v.y for v in b)) / 2; m = m_hips + (m_top - m_hips) * min(max((z - lo) / 0.25, 0), 1)
+            def s(body_ext, arm_ext, extra=0): return min(1, max(0.55, (body_ext + m + extra) / arm_ext)) if arm_ext > 1e-3 else 1
+            return (cy, s(max(v.x for v in b), max(v.x for v in t_)), s(-min(v.x for v in b), -min(v.x for v in t_)),
+                    s(max(v.y for v in b) - cy, max(v.y for v in t_) - cy, m_back), s(cy - min(v.y for v in b), cy - min(v.y for v in t_)))
+        f = bands(band, lo, hi)
+        for i, p in enumerate(pos):
+            cy, xr, xl, yb, yf = f(p.z)
+            fade = min(max((p.z - (lo - 0.08)) / 0.08, 0), 1) * min(max(((hi + 0.06) - p.z) / 0.06, 0), 1)
+            k = lambda s: 1 - (1 - s) * trunk[i] * fade
+            move(i, Vector((p.x * k(xr if p.x > 0 else xl), cy + (p.y - cy) * k(yb if p.y > cy else yf), p.z)) - p)
+
+    def limbs(keys_of, lo, hi, margin, least, recentre):
+        # Each limb pulled onto the body's: its radius `margin` off the body's (at most `least` times smaller), and, with recentre, its centre onto
+        # the body's; by as much as the vertex follows that limb.
+        pos = [at(i) for i in range(len(me.vertices))]
+        for side in ('R', 'L'):
+            keys = keys_of(side)
+            b_side = [skin[k] for k, v in enumerate(be.data.vertices) if body_weight(v, keys) > 0.7]
+            mine = [follows(place[i][1], keys) for i in range(len(pos))]
+            def band(z):
+                b = [v for v in b_side if abs(v.z - z) < 0.04]; t_ = [pos[i] for i in range(len(pos)) if abs(pos[i].z - z) < 0.04 and mine[i] > 0.7]
+                if len(b) < 5 or len(t_) < 5: return None
+                cx = sum(v.x for v in b) / len(b)
+                cy = (min(v.y for v in b) + max(v.y for v in b)) / 2 if recentre else sum(v.y for v in b) / len(b)
+                ax, ay = ((min(v.x for v in t_) + max(v.x for v in t_)) / 2, (min(v.y for v in t_) + max(v.y for v in t_)) / 2) if recentre else (cx, cy)
+                rb = max(math.hypot(v.x - cx, v.y - cy) for v in b); ra = max(math.hypot(v.x - ax, v.y - ay) for v in t_)
+                return (cx, cy, ax, ay, min(1, max(least, (rb + margin) / ra)))
+            f = bands(band, lo, hi)
+            for i, p in enumerate(pos):
+                if mine[i] <= 0: continue
+                cx, cy, ax, ay, s = f(p.z)
+                fade = 1 if recentre else min(max((p.z - (lo - 0.08)) / 0.08, 0), 1)
+                k = 1 - (1 - s) * fade
+                move(i, (Vector((cx + (p.x - ax) * k, cy + (p.y - ay) * k, p.z)) - p) * mine[i])
+
+    if 'sleeves' in piece:
+        s = piece['sleeves']; limbs(lambda side: tuple(f'{side} {k}' for k in ARM + ('Finger',)), s['from'], 1.55, s['margin'], 0.55, False)
+    if 'legs' in piece:
+        s = piece['legs']; limbs(lambda side: (f'{side} Thigh', f'{side} Calf', f'{side} Foot', f'{side} Toe'), 0.1, 0.95, s['margin'], s['least'], True)
+    if 'boots' in piece:
+        # Longer boots: what follows a foot, ahead of the ankle, stretched forward.
+        s = piece['boots']
+        for i in range(len(me.vertices)):
+            p = at(i); f = follows(place[i][1], ('Foot', 'Toe'))
+            if f > 0 and p.y < s['ankle']: move(i, Vector((0, (p.y - s['ankle']) * (s['longer'] - 1) * f, 0)))
+    if 'off the skin' in piece:
+        # Nothing under the skin: each vertex at least this far off the nearest skin of the legs and trunk (the hanging hands are not what the
+        # garment sits on), along that skin's normal.
+        m = piece['off the skin']
+        armv = [body_weight(v, ARM + ('Finger',)) > 0.5 for v in be.data.vertices]
+        tree = BVHTree.FromPolygons([v.co.copy() for v in be.data.vertices], [list(p.vertices) for p in be.data.polygons if not any(armv[k] for k in p.vertices)])
+        bwi = bw.inverted(); bn3 = bw.to_3x3().inverted().transposed()
+        for i in range(len(me.vertices)):
+            p = at(i); loc, nrm, _, _ = tree.find_nearest(bwi @ p)
+            if loc is None: continue
+            n = (bn3 @ nrm).normalized(); d = (p - bw @ loc).dot(n)
+            if d < m: move(i, n * (m - d))
+    write(place, None)

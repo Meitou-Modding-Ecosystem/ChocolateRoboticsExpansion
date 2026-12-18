@@ -1,0 +1,55 @@
+# Armour models
+
+Worn armour made from `.glb` models (the crab raider set came from Meshy) goes through two tools: Blender fits each piece to a man's body
+and weights it, then `tools/ArmourImport` writes the game's meshes for men and women and the textures.
+
+**Fit** each piece of a spec with Blender (4.2 or newer), against the Meshy kit's man (TotalMeitou `art/meshy-kit/body/greenlander_male.glb`):
+
+```powershell
+blender -b --python tools\ArmourImport\blender\fit.py -- <kit>\body\greenlander_male.glb tools\ArmourImport\specs\crab.json chest <models folder> <out>\chest.json
+```
+
+`tools\ArmourImport\blender\view.py` draws the body with fitted pieces from four sides, to check a fit before importing.
+
+**Import** the fitted pieces that share a texture (side by side, each at most `<size>` pixels a side):
+
+```powershell
+dotnet run --project tools\ArmourImport -- cre_crab_chest ChocolateRoboticsExpansion\items\crab 2048 <out>\chest.json <models folder>\chest-low.glb <out>\shoulders.json <models folder>\shoulders-low.glb
+```
+
+It needs the game (`KENSHI_PATH`, or Steam's default path) for its skeletons and bodies, and writes `<name>_male.mesh`, `<name>_female.mesh`,
+`<name>_d.dds` and `<name>_n.dds`.
+
+## The models
+
+Y up, the front to -Z in glTF (the kit body's way), any size. Use the low-poly versions: the game wants a few thousand triangles a piece. A rig in the
+file is not used: the game moves worn armour with the wearer's bones, and the fit gives each vertex those of the skin nearest it.
+
+## The spec
+
+`tools/ArmourImport/specs/<set>.json`, one entry per piece under `pieces`; `fit.py`'s header describes the kinds and steps.
+
+- `worn`: a garment. `at` and `scale` put the model on the body with its arms held out (a T-pose model's arms then lie along the body's); the weights
+  come from the nearest skin, and the pose is undone. Then, band by band up the body: `torso` pulls the trunk in to `margin` off the skin;
+  `sleeves` and `legs` pull each limb onto the body's own; `boots` lengthens the toes forward; `off the skin` pushes anything under the skin out.
+- `pauldrons`: one model with a ball pauldron (x > 0) and a shoulder plate (x < 0), each placed by `at` and `scale` and moving only with its
+  upper arm, so neither bends with the forearm. The plate stands along the arm, strap end up.
+- `rigid`: the whole model on `bones` (a helmet on the head).
+
+The woman's mesh is the man's moved bone by bone onto her skeleton. Her trunk is then kept as far off her skin as the man's is off his, and every
+trunk plate at least 2.5 cm off, room for heavier builds, whose bodies swell with no change to the armour.
+
+The game reads worn plate as metal by the diffuse alpha (MeitouClient docs/character-renderer.md, "Metal"); the import writes the model's metal map
+there.
+
+## Crab raider armour
+
+`CrabArmour`, heavy plate in rusted copper and iron, its stats like the samurai set's:
+
+| Piece | Record | Material | Slot | Covers |
+| --- | --- | --- | --- | --- |
+| Crab Raider Cuirass (with gauntlets, the ball pauldron and the shoulder plate) | 4054 | 4053 | body | chest, stomach, arms |
+| Crab Raider Helm | 4056 | 4055 | hat | head |
+| Crab Raider Greaves (with boots) | 4058 | 4057 | legs | legs, stomach |
+
+Nothing sells, drops or makes it yet; get it with the debug menu. The greaves include boots, so worn boots show through them.
