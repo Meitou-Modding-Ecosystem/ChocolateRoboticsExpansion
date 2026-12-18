@@ -31,7 +31,8 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
 
 - `worn`: a garment. `at` and `scale` put the model on the body with its arms held out (a T-pose model's arms then lie along the body's); the weights
   come from the nearest skin, and the pose is undone. Then, band by band up the body: `torso` pulls the trunk in to `margin` off the skin;
-  `sleeves` and `legs` pull each limb onto the body's own; `boots` lengthens the toes forward; `off the skin` pushes anything under the skin out.
+  `sleeves` and `legs` pull each limb onto the body's own (`end at the wrist` leaves the hands bare, as the game's own armour does: a glove
+  that does not bend with the fingers shows them through it; `stiffer` makes arm plates bend at the joints rather than stretch along the arm); `boots` lengthens the toes forward; `off the skin` pushes anything under the skin out.
 - `pauldrons`: one model with a ball pauldron (x > 0) and a shoulder plate (x < 0), each placed by `at` and `scale` and moving only with its
   upper arm, so neither bends with the forearm. The plate stands along the arm, strap end up.
 - `rigid`: the whole model on `bones` (a helmet on the head).
@@ -50,12 +51,13 @@ armour of one class and material type is priced by `relative price mult` times i
 
 | Piece | Record | Material | Slot | Covers |
 | --- | --- | --- | --- | --- |
-| Crab Raider Cuirass (with gauntlets, the ball pauldron and the shoulder plate) | 4054 | 4053 | body | chest, stomach, arms |
+| Crab Raider Cuirass (with the ball pauldron and the shoulder plate; the hands bare) | 4054 | 4053 | body | chest, stomach, arms |
 | Crab Raider Helm | 4056 | 4055 | hat | head |
 | Crab Raider Greaves (with boots) | 4058 | 4057 | legs | legs, stomach |
 
 The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses by quality, and needs a
 charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
-(Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands.
+(Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands. Like the game's plate jackets, it hides the chest,
+belly and underarm skin (`hide parts` 7).
 
 Nothing sells, drops or makes it yet; get it with the debug menu. The greaves include boots, so worn boots show through them.

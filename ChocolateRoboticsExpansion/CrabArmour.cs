@@ -76,7 +76,7 @@ public static class CrabArmour
         foreach (var (field, value) in (ReadOnlySpan<(string, int)>)[("class", 3), ("material type", 3), ("slot", piece.Slot), ("value", 100),
             ("lock level", 20), ("inventory footprint width", piece.Footprint.Width),
             ("inventory footprint height", piece.Footprint.Height), ("combat attk bonus", 0), ("combat def bonus", 0), ("combat skill bonus", 0),
-            ("hide parts", 0), ("hide stump", 0), ("perception bonus", 0), ("ranged bonus", 0), ("stigma", 0), ("unarmed bonus", 0),
+            ("hide parts", piece.Slot == 5 ? 7 : 0), ("hide stump", 0), ("perception bonus", 0), ("ranged bonus", 0), ("stigma", 0), ("unarmed bonus", 0),
             ("weather protection0", 0)])
             armour.Ints[field] = value;
 
