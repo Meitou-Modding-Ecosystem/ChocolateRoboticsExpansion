@@ -1,7 +1,7 @@
 using System.Numerics;
 using Meitou.Data.Ogre;
 
-namespace LimbImport;
+namespace StructureImport;
 
 /// <summary>
 /// The bones that move a game body's skin, so that what lies on the skin can move with it.
