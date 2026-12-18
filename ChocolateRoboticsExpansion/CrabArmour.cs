@@ -1,10 +1,11 @@
+using Meitou.Data;
 using Meitou.Data.Fcs;
 
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// The cybernetic crab raider armour (docs/armour-models.md): heavy plate in rusted copper and iron. The cuirass is also an exoskeleton
-/// (<see cref="ExoskeletonSystem"/>, <see cref="CrabBracing"/>). Nothing sells or makes it yet.
+/// (<see cref="ExoskeletonSystem"/>, <see cref="CrabBracing"/>). Made at the plate armour bench after its research; nothing sells it yet.
 /// </summary>
 public static class CrabArmour
 {
@@ -53,11 +54,50 @@ public static class CrabArmour
     public static readonly string ChestId = RoboticsData.IdOf(4054), HelmId = RoboticsData.IdOf(4056), LegsId = RoboticsData.IdOf(4058);
 
     /// <summary>
-    /// Adds the pieces and their materials to <paramref name="file"/>.
+    /// What each piece is made of, at the plate armour bench, in place of the bench's Armour Plating and Fabrics: Armour Plating and Skeleton
+    /// Muscle, each as much as the game asks of plate armour (its coverage / 100).
     /// </summary>
-    internal static void AddTo(FcsFile file)
+    public const string ArmourPlating = "2288-gamedata.base", SkeletonMuscle = "43395-changes_otto.mod";
+
+    /// <summary>
+    /// The plate armour bench (BUILDING_FUNCTIONALITY) whose list gains the pieces.
+    /// </summary>
+    public const string PlateBench = "2296-gamedata.base";
+
+    /// <summary>
+    /// The research that unlocks crafting them: after the skeleton arms, for two AI cores.
+    /// </summary>
+    public static readonly string ResearchId = RoboticsData.IdOf(Research);
+
+    const int Research = 4059;
+    const string SkeletonArms = "1533521-rebirth.mod", AiCore = "43392-changes_otto.mod";
+
+    /// <summary>
+    /// Adds the pieces, their materials and the research to <paramref name="file"/>, and the pieces to <paramref name="game"/>'s plate armour bench.
+    /// </summary>
+    internal static void AddTo(FcsFile file, GameDatabase game)
     {
         foreach (var piece in Pieces) Add(file, piece);
+
+        if (UpgradeData.Change(file, game, PlateBench) is { } bench)
+        {
+            if (!bench.References.TryGetValue("armour crafts", out var crafts)) bench.References["armour crafts"] = crafts = [];
+            foreach (var piece in Pieces) crafts.Add(new FcsReference(RoboticsData.IdOf(piece.Number), 0, 0, 0));
+        }
+
+        var research = UpgradeData.New(Research, FcsRecordType.Research, "Crab Raider Exoplate");
+        research.Strings["category"] = "Crafting";
+        research.Strings["description"] = "Crab raider armour at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an"
+            + " exoskeleton.";
+        research.Bools["blueprint only"] = research.Bools["is level upgrade"] = false;
+        research.Floats["production mult"] = research.Floats["repeat mult"] = 1;
+        research.Ints["level"] = 5;
+        research.Ints["time"] = 18;
+        foreach (string field in (string[])["money", "repeats", "power increase", "power capacity increase"]) research.Ints[field] = 0;
+        research.References["cost"] = [new FcsReference(AiCore, 2, 0, 0)];
+        research.References["requirements"] = [new FcsReference(SkeletonArms, 0, 0, 0)];
+        research.References["enable armour"] = [.. Pieces.Select(p => new FcsReference(RoboticsData.IdOf(p.Number), 0, 0, 0))];
+        file.Records.Add(research);
     }
 
     static void Add(FcsFile file, Piece piece)
@@ -102,6 +142,7 @@ public static class CrabArmour
             "vest colormap female", "vest normalmap", "vest normalmap female", "vest texture", "vest texture female"])
             armour.Filenames[field] = "";
         armour.References["material"] = [new FcsReference(look.StringId, 0, 0, 0)];
+        armour.References["ingredients"] = [new FcsReference(ArmourPlating, 100, 0, 0), new FcsReference(SkeletonMuscle, 100, 0, 0)];
         armour.References["part coverage"] = [.. piece.Coverage.Select(c => new FcsReference(c.Part, c.Percent, 100, 0))];
         file.Records.Add(armour);
     }

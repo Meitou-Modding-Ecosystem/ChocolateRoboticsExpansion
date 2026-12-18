@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.18.0",
+    "lines": [
+      "The crab raider armour can be crafted: research Crab Raider Exoplate, then make it at the plate armour bench from Armour Plating and Skeleton Muscle."
+    ]
+  },
+  {
     "version": "0.17.2",
     "lines": [
       "The crab raider pauldrons are a fifth larger and stand further off the arms, so the arms no longer show through them."
