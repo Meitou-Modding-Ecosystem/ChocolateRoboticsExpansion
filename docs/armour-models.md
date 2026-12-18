@@ -60,4 +60,7 @@ charged power core when that setting is on. While it works, `CrabBracing` keeps 
 (Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands. Like the game's plate jackets, it hides the chest,
 belly and underarm skin (`hide parts` 7).
 
-Nothing sells, drops or makes it yet; get it with the debug menu. The greaves include boots, so worn boots show through them.
+The research Powered Armor (Carcinized) (record 4059: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after the skeleton arms) adds the pieces to the plate armour bench
+(`2296-gamedata.base`). Each is made of Armour Plating and Skeleton Muscle in place of the bench's Armour Plating and Fabrics, each as much
+as the game asks of plate armour (coverage / 100: cuirass 3.65, helm 1, greaves 2.5). A bench draws at most two kinds of material, so Motors
+cannot be added too. Nothing sells or drops it yet. The greaves include boots, so worn boots show through them.

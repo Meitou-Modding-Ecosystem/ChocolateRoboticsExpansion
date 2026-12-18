@@ -14,7 +14,7 @@ public sealed class CrabArmourTests
     static GameDatabase Loaded()
     {
         var file = new FcsFile();
-        CrabArmour.AddTo(file);
+        CrabArmour.AddTo(file, new GameDatabase());
         var db = new GameDatabase();
         db.Apply(file, RoboticsData.FileName);
         return db;
@@ -94,5 +94,28 @@ public sealed class CrabArmourTests
         var record = Loaded().Find(piece switch { "chest" => CrabArmour.ChestId, "helm" => CrabArmour.HelmId, _ => CrabArmour.LegsId })!;
         Assert.Equal((3, 3), (record.GetInt("class"), record.GetInt("material type")));
         Assert.Equal(5 * game, record.GetFloat("relative price mult") * Meitou.Data.Gameplay.Economy.ItemValue.SlotFactor(record.GetInt("slot")), 3);
+    }
+
+    [Fact]
+    public void Each_piece_is_made_of_armour_plating_and_skeleton_muscle_at_the_plate_bench_after_its_research()
+    {
+        var game = new FcsFile();
+        game.Records.Add(new FcsRecord { StringId = CrabArmour.PlateBench, Flags = 0x10, Name = "armour plate", RecordType = FcsRecordType.BuildingFunctionality });
+        var loaded = new GameDatabase();
+        loaded.Apply(game, "gamedata.base");
+        var file = new FcsFile();
+        CrabArmour.AddTo(file, loaded);
+        loaded.Apply(file, RoboticsData.FileName);
+
+        string[] pieces = [CrabArmour.ChestId, CrabArmour.HelmId, CrabArmour.LegsId];
+        foreach (string id in pieces)
+            Assert.Equal([CrabArmour.ArmourPlating, CrabArmour.SkeletonMuscle],
+                loaded.Find(id)!.GetReferences("ingredients").Select(r => r.TargetStringId));
+        Assert.Equal(pieces, loaded.Find(CrabArmour.PlateBench)!.GetReferences("armour crafts").Select(r => r.TargetStringId));
+        var research = loaded.Find(CrabArmour.ResearchId)!;
+        Assert.Equal("Powered Armor (Carcinized)", research.Name);
+        Assert.Equal(pieces, research.GetReferences("enable armour").Select(r => r.TargetStringId));
+        Assert.Equal([("43951-rebirth.mod", 1), ("43392-changes_otto.mod", 1), ("16855-nodes_otto1.mod", 6)],
+            research.GetReferences("cost").Select(r => (r.TargetStringId, r.Values.Value0)));
     }
 }
