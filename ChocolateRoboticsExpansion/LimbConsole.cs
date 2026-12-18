@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using System.Globalization;
 using Meitou.Data.Ui;
 using Meitou.Modding;
@@ -155,7 +156,7 @@ public sealed class LimbConsole : ITickSystem
         return MyGuiReader.ParseLayout(FormattableString.Invariant($"""
             <MyGUI type="Layout">
               <Widget type="Window" skin="Kenshi_WindowCX" position="0 0 {Width} {height}" layer="Window" name="Root">
-                <Property key="Caption" value="Customize Limbs"/>
+                <Property key="Caption" value="{System.Security.SecurityElement.Escape(ModText.Get("Customize Limbs"))}"/>
             """) + Text(HelpText, Margin, Margin, Width - 3 * Margin) + string.Concat(lines)
             + (more ? ButtonAt(NextButton, Margin + LabelWidth + SlotWidth, Margin + (rows + 1) * RowHeight) : "") + "</Widget></MyGUI>");
     }
@@ -185,10 +186,10 @@ public sealed class LimbConsole : ITickSystem
         {
             bind.Bindings.Text[Label(row)] = view.Rows[row].Limb;
             for (int slot = 0; slot < LimbChips.PerLimb; slot++)
-                Enable(bind, Button(row, slot), slot < view.Rows[row].Chips.Count ? view.Rows[row].Chips[slot] : "Empty slot");
+                Enable(bind, Button(row, slot), slot < view.Rows[row].Chips.Count ? view.Rows[row].Chips[slot] : ModText.Get("Empty slot"));
         }
 
-        if (view.More) Enable(bind, NextButton, "Next person");
+        if (view.More) Enable(bind, NextButton, ModText.Get("Next person"));
     }
 
     /// <summary>

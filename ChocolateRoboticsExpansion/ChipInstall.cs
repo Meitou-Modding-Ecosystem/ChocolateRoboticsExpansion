@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using System.Globalization;
 using Meitou.Game.Ui;
 using Meitou.Localisation;
@@ -27,12 +28,12 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
     /// <summary>
     /// The limb slots' names.
     /// </summary>
-    static readonly string[] SlotNames = ["Left arm", "Right arm", "Left leg", "Right leg"];
+    static readonly string[] SlotNames = [ModText.Mark("Left arm"), ModText.Mark("Right arm"), ModText.Mark("Left leg"), ModText.Mark("Right leg")];
 
     /// <summary>
     /// Where a limb is that nobody wears.
     /// </summary>
-    const string Carried = "Carried";
+    public const string Carried = "Carried";
 
     /// <summary>
     /// Asks the player when a chip could go into more than one limb.
@@ -77,7 +78,7 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
     /// <summary>
     /// A loose chip's name: a Skill Chip's with its skill; a chip of 0.11.0 with the grade its record does not have.
     /// </summary>
-    static string? ShownName((string? Code, int Grade, string Name) chip, string code) => chip.Code is null ? $"Skill Chip: {LimbChips.NameOf(code)}"
+    static string? ShownName((string? Code, int Grade, string Name) chip, string code) => chip.Code is null ? ModText.Format("Skill Chip: {1}", LimbChips.NameOf(code))
         : ChipGrades.Of(code) != chip.Grade ? ChipGrades.Titled(chip.Name, ChipGrades.Of(code)) : null;
 
     /// <summary>
@@ -95,7 +96,7 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
 
         string skill = LimbChips.SkillBy(Rng.Hash(use.World.Seed, (ulong)use.World.Tick, Purpose));
         use.Item.SetTag(RoboticsMod.Id, skill);
-        use.World.Post($"This Skill Chip teaches {LimbChips.NameOf(skill)}");
+        use.World.Post(ModText.Format("This Skill Chip teaches {1}", LimbChips.NameOf(skill)));
         return true;
     }
 
@@ -109,11 +110,11 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
 
         var limbs = Targets(cold.Medical, use.Inventory, code);
         if (limbs.Count == 0)
-            use.World.Post($"{cold.Name} has no robotic limb that can take the {LimbChips.NameOf(code)} chip");
+            use.World.Post(ModText.Format("{1} has no robotic limb that can take the {2} chip", cold.Name, LimbChips.NameOf(code)));
         else if (limbs.Count == 1 || cold.Faction != use.World.Player.Faction)
             Order(use, code, limbs[0].Limb);
         else
-            _choice.Ask($"Install {LimbChips.NameOf(code)} in:", [.. limbs.Select(l => l.Line)], (_, row) => Order(use, code, limbs[row].Limb));
+            _choice.Ask(ModText.Format("Install {1} in:", LimbChips.NameOf(code)), [.. limbs.Select(l => l.Line)], (_, row) => Order(use, code, limbs[row].Limb));
         return true;
     }
 
@@ -124,7 +125,7 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
         world => Holder(world, use.User) is { Inventory: { } bag } cold && bag.All().Contains(use.Item) && Limbs(cold.Medical, bag) is var limbs
             && limbs.Exists(l => l.Limb == limb) && Takes(limbs, limb, code)
                 ? null
-                : $"The {LimbChips.NameOf(code)} chip can no longer go in there",
+                : ModText.Format("The {1} chip can no longer go in there", LimbChips.NameOf(code)),
         world => Holder(world, use.User) is { Inventory: { } bag } && Install(world, bag, use.Item, limb, code)));
 
     /// <summary>
@@ -140,7 +141,7 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
         if (!LimbChips.Fits(limb, code) || !inventory.RemoveOne(chip)) return false;
 
         LimbChips.Install(limb, code);
-        world.Post($"{LimbChips.NameOf(code)} chip installed in {limb.ShownName()}");
+        world.Post(ModText.Format("{1} chip installed in {2}", LimbChips.NameOf(code), limb.ShownName()));
         return true;
     }
 
@@ -180,5 +181,6 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
     /// How the window names a limb: where it is, what it is and the chip it has.
     /// </summary>
     static string Line(string where, ItemInstance limb) =>
-        $"{where}: {limb.ShownName()} ({(LimbChips.Of(limb) is { Length: > 0 } chips ? string.Join(", ", chips.Select(LimbChips.NameOf)) : "no chips")})";
+        ModText.Format("{1}: {2} ({3})", ModText.Get(where), limb.ShownName(),
+            LimbChips.Of(limb) is { Length: > 0 } chips ? string.Join(", ", chips.Select(LimbChips.NameOf)) : ModText.Get("no chips"));
 }

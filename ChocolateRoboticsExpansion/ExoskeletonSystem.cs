@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
@@ -111,7 +112,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         {
             _working.Remove(who);
             modifiers.RemoveAll(Key);
-            if (suited) world.Post($"{cold.Name}'s exoskeleton is out of power");
+            if (suited) world.Post(ModText.Format("{1}'s exoskeleton is out of power", cold.Name));
             return;
         }
 

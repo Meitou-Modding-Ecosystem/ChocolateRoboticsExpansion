@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using System.Collections.Frozen;
 using System.Globalization;
 using Meitou.Data;
@@ -90,21 +91,21 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
     {
         if (world.Buildings.Find(order.Site) is { } site && site.Owner != world.Player.Faction)
         {
-            world.Post("That limb bench is not yours");
+            world.Post(ModText.Get("That limb bench is not yours"));
             return;
         }
 
         var near = Near(world, order);
         if (near.Count == 0)
         {
-            world.Post("Too far from the limb bench");
+            world.Post(ModText.Get("Too far from the limb bench"));
             return;
         }
 
         var withLimbs = near.FindAll(p => LimbsOf(p).Count > 0);
         if (withLimbs.Count == 0)
         {
-            world.Post("Nobody selected wears or carries a robotic limb");
+            world.Post(ModText.Get("Nobody selected wears or carries a robotic limb"));
             return;
         }
 
@@ -113,9 +114,10 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
         var limbs = LimbsOf(person);
         var next = withLimbs[(at + 1) % withLimbs.Count].Id;
         console.Show(
-            $"Customize Limbs: {person.Cold.Name}",
-            $"Click a slot to put a chip in, take it out or swap it. A chip that comes out has a {Risk(near)}% risk of breaking.",
-            [.. limbs.Select(l => new LimbConsole.Row($"{l.Where}: {l.Limb.ShownName()}", [.. Slots(l.Limb).Select(s => s.Busy ? "Installing..." : LimbChips.NameOf(s.Chip!))]))],
+            ModText.Format("Customize Limbs: {1}", person.Cold.Name),
+            ModText.Format("Click a slot to put a chip in, take it out or swap it. A chip that comes out has a {1}% risk of breaking.", Risk(near)),
+            [.. limbs.Select(l => new LimbConsole.Row(ModText.Format("{1}: {2}", ModText.Get(l.Where), l.Limb.ShownName()),
+                [.. Slots(l.Limb).Select(s => s.Busy ? ModText.Get("Installing...") : LimbChips.NameOf(s.Chip!))]))],
             withLimbs.Count > 1,
             (w, row, slot) =>
             {
@@ -162,7 +164,7 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
             .OrderByDescending(c => ChipGrades.Of(c.Code)).ToList();
         if (fitting.Count == 0 && slot.Chip is null)
         {
-            world.Post("No chip at hand fits that limb");
+            world.Post(ModText.Get("No chip at hand fits that limb"));
             Show(world, slot.Order, slot.Owner);
             return;
         }
@@ -171,19 +173,19 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
         var deeds = new List<Action<World>>();
         if (slot.Chip is not null)
         {
-            lines.Add("Take it out");
+            lines.Add(ModText.Get("Take it out"));
             deeds.Add(w => Change(w, slot, null));
         }
 
         foreach (var chip in fitting.Take(LimbChoice.MostRows - 1 - lines.Count))
         {
-            lines.Add((slot.Chip is null ? "" : "Swap for ") + LimbChips.NameOf(chip.Code));
+            lines.Add(slot.Chip is null ? LimbChips.NameOf(chip.Code) : ModText.Format("Swap for {1}", LimbChips.NameOf(chip.Code)));
             deeds.Add(w => Change(w, slot, chip));
         }
 
         lines.Add(Back);
         deeds.Add(_ => { });
-        string title = slot.Chip is null ? "Which chip goes in?" : $"{LimbChips.NameOf(slot.Chip)} ({Risk(near)}% risk of breaking it)";
+        string title = slot.Chip is null ? ModText.Get("Which chip goes in?") : ModText.Format("{1} ({2}% risk of breaking it)", LimbChips.NameOf(slot.Chip), Risk(near));
         choice.Ask(title, lines, (w, row) =>
         {
             deeds[row](w);
@@ -199,7 +201,7 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
     {
         string? Refusal(World w) => Holds(Near(w, slot.Order), slot, out var owner) && (chip is not { } wanted
             || (Chips(Near(w, slot.Order)).Exists(c => c.Item == wanted.Item) && ChipInstall.Takes(LimbsOf(owner), slot.Limb, wanted.Code, slot.Chip)))
-                ? null : "That chip or limb is no longer at the bench";
+                ? null : ModText.Get("That chip or limb is no longer at the bench");
 
         bool Finish(World w)
         {
@@ -230,19 +232,19 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
         ulong roll = Rng.Hash(world.Seed, Rng.Key(owner.Id), Purpose, (ulong)world.Tick);
         if (MakeChip(code, roll) is not { } loose)
         {
-            world.Post($"The {name} chip cannot be taken out");
+            world.Post(ModText.Format("The {1} chip cannot be taken out", name));
             return false;
         }
 
         bool broken = Rng.Float(roll) < risk;
         if (!broken && !owner.Cold.Inventory!.Add(loose))
         {
-            world.Post($"{owner.Cold.Name} has no room for the {name} chip");
+            world.Post(ModText.Format("{1} has no room for the {2} chip", owner.Cold.Name, name));
             return false;
         }
 
         LimbChips.Remove(limb, code);
-        world.Post(broken ? $"The {name} chip broke" : $"{name} chip taken out of {limb.ShownName()}");
+        world.Post(broken ? ModText.Format("The {1} chip broke", name) : ModText.Format("{1} chip taken out of {2}", name, limb.ShownName()));
         return true;
     }
 
@@ -324,7 +326,7 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
 
         public void Register(UiRegistration registration) => registration.AddMenuVerbs(menu =>
             menu.Target is { Kind: UiMenuTargetKind.Building or UiMenuTargetKind.Furniture, Id: { } site } && IsBench(menu.Target.Record)
-                ? [new UiMenuVerb("Customize Limbs", () => menu.Enqueue(new CustomizeLimbsCommand(menu.Selected, site) { Tick = menu.Tick }))]
+                ? [new UiMenuVerb(ModText.Get("Customize Limbs"), () => menu.Enqueue(new CustomizeLimbsCommand(menu.Selected, site) { Tick = menu.Tick }))]
                 : []);
     }
 }

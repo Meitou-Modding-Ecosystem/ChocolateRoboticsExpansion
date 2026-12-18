@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using System.Collections.Frozen;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -61,18 +62,18 @@ public static class LimbChips
     /// </summary>
     static readonly (StatsEnumerated Stat, string Name)[] GameSkills =
     [
-        (StatsEnumerated.Strength, "Strength"), (StatsEnumerated.Dexterity, "Dexterity"), (StatsEnumerated.Toughness, "Toughness"),
-        (StatsEnumerated.Perception, "Perception"), (StatsEnumerated.Athletics, "Athletics"), (StatsEnumerated.Swimming, "Swimming"),
-        (StatsEnumerated.MeleeAttack, "Melee Attack"), (StatsEnumerated.MeleeDefence, "Melee Defence"), (StatsEnumerated.Dodge, "Dodge"),
-        (StatsEnumerated.MartialArts, "Martial Arts"), (StatsEnumerated.Katanas, "Katanas"), (StatsEnumerated.Sabres, "Sabres"),
-        (StatsEnumerated.Hackers, "Hackers"), (StatsEnumerated.HeavyWeapons, "Heavy Weapons"), (StatsEnumerated.Blunt, "Blunt"),
-        (StatsEnumerated.Polearms, "Polearms"), (StatsEnumerated.Turrets, "Turrets"), (StatsEnumerated.Crossbows, "Crossbows"),
-        (StatsEnumerated.FriendlyFire, "Precision Shooting"), (StatsEnumerated.Stealth, "Stealth"), (StatsEnumerated.Lockpicking, "Lockpicking"),
-        (StatsEnumerated.Thieving, "Thievery"), (StatsEnumerated.Assassination, "Assassination"), (StatsEnumerated.Medic, "Field Medic"),
-        (StatsEnumerated.Engineering, "Engineer"), (StatsEnumerated.Robotics, "Robotics"), (StatsEnumerated.Science, "Science"),
-        (StatsEnumerated.SmithingWeapon, "Weapon Smith"), (StatsEnumerated.SmithingArmour, "Armour Smith"),
-        (StatsEnumerated.SmithingBow, "Crossbow Smith"), (StatsEnumerated.Labouring, "Labouring"), (StatsEnumerated.Farming, "Farming"),
-        (StatsEnumerated.Cooking, "Cooking"),
+        (StatsEnumerated.Strength, ModText.Mark("Strength")), (StatsEnumerated.Dexterity, ModText.Mark("Dexterity")), (StatsEnumerated.Toughness, ModText.Mark("Toughness")),
+        (StatsEnumerated.Perception, ModText.Mark("Perception")), (StatsEnumerated.Athletics, ModText.Mark("Athletics")), (StatsEnumerated.Swimming, ModText.Mark("Swimming")),
+        (StatsEnumerated.MeleeAttack, ModText.Mark("Melee Attack")), (StatsEnumerated.MeleeDefence, ModText.Mark("Melee Defence")), (StatsEnumerated.Dodge, ModText.Mark("Dodge")),
+        (StatsEnumerated.MartialArts, ModText.Mark("Martial Arts")), (StatsEnumerated.Katanas, ModText.Mark("Katanas")), (StatsEnumerated.Sabres, ModText.Mark("Sabres")),
+        (StatsEnumerated.Hackers, ModText.Mark("Hackers")), (StatsEnumerated.HeavyWeapons, ModText.Mark("Heavy Weapons")), (StatsEnumerated.Blunt, ModText.Mark("Blunt")),
+        (StatsEnumerated.Polearms, ModText.Mark("Polearms")), (StatsEnumerated.Turrets, ModText.Mark("Turrets")), (StatsEnumerated.Crossbows, ModText.Mark("Crossbows")),
+        (StatsEnumerated.FriendlyFire, ModText.Mark("Precision Shooting")), (StatsEnumerated.Stealth, ModText.Mark("Stealth")), (StatsEnumerated.Lockpicking, ModText.Mark("Lockpicking")),
+        (StatsEnumerated.Thieving, ModText.Mark("Thievery")), (StatsEnumerated.Assassination, ModText.Mark("Assassination")), (StatsEnumerated.Medic, ModText.Mark("Field Medic")),
+        (StatsEnumerated.Engineering, ModText.Mark("Engineer")), (StatsEnumerated.Robotics, ModText.Mark("Robotics")), (StatsEnumerated.Science, ModText.Mark("Science")),
+        (StatsEnumerated.SmithingWeapon, ModText.Mark("Weapon Smith")), (StatsEnumerated.SmithingArmour, ModText.Mark("Armour Smith")),
+        (StatsEnumerated.SmithingBow, ModText.Mark("Crossbow Smith")), (StatsEnumerated.Labouring, ModText.Mark("Labouring")), (StatsEnumerated.Farming, ModText.Mark("Farming")),
+        (StatsEnumerated.Cooking, ModText.Mark("Cooking")),
     ];
 
     /// <summary>
@@ -123,14 +124,18 @@ public static class LimbChips
     /// </summary>
     static string KindName(string code)
     {
-        if (code.StartsWith(AddedSkill, StringComparison.Ordinal)) return ModSkills.Find(code[AddedSkill.Length..])?.Label ?? "Unknown skill";
+        if (code.StartsWith(AddedSkill, StringComparison.Ordinal)) return ModSkills.Find(code[AddedSkill.Length..])?.Label ?? ModText.Get("Unknown skill");
         if (code.StartsWith(GameSkill, StringComparison.Ordinal))
         {
             var stat = StatsInfo.FromFieldName(code[GameSkill.Length..]);
-            return Array.Find(GameSkills, s => s.Stat == stat).Name ?? "Unknown skill";
+            return Array.Find(GameSkills, s => s.Stat == stat).Name ?? ModText.Mark("Unknown skill");
         }
 
-        return code switch { ShockPalm => "Shock Palm", Overclock => "Overclock", Frame => "Reinforced Frame", _ => "Unknown chip" };
+        return code switch
+        {
+            ShockPalm => ModText.Mark("Shock Palm"), Overclock => ModText.Mark("Overclock"), Frame => ModText.Mark("Reinforced Frame"),
+            _ => ModText.Mark("Unknown chip"),
+        };
     }
 
     /// <summary>

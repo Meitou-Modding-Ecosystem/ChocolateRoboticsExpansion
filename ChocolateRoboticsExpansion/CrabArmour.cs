@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 
@@ -26,26 +27,26 @@ public static class CrabArmour
     /// </summary>
     static readonly Piece[] Pieces =
     [
-        new(4054, 4053, "Crab Raider Cuirass", "chest", 5, (4, 6), 24, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
+        new(4054, 4053, ModText.Mark("Crab Raider Cuirass"), "chest", 5, (4, 6), 24, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
             // Crab Armour
             [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
                 ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
             [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
-            "Riveted iron bands under a rusted copper mantle, with plated sleeves and gauntlets. The left shoulder wears a spiked ball pauldron, the"
-            + " right a plate strapped down the upper arm: a crab raider holds the plate up like a shield."),
-        new(4056, 4055, "Crab Raider Helm", "helmet", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
+            ModText.Mark("Riveted iron bands under a rusted copper mantle, with plated sleeves and gauntlets. The left shoulder wears a spiked ball pauldron, the"
+            + " right a plate strapped down the upper arm: a crab raider holds the plate up like a shield.")),
+        new(4056, 4055, ModText.Mark("Crab Raider Helm"), "helmet", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
             // Crab Helmet
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
             [("level bonus", 5), ("combat skill bonus", -5)],
-            "A riveted bucket with an eye slit under a broad copper shell, its rim hung with iron tabs, and a braided hose around the neck. Rain"
-            + " and arrows alike run off the shell."),
-        new(4058, 4057, "Crab Raider Greaves", "legs", 6, (4, 5), 18, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
+            ModText.Mark("A riveted bucket with an eye slit under a broad copper shell, its rim hung with iron tabs, and a braided hose around the neck. Rain"
+            + " and arrows alike run off the shell.")),
+        new(4058, 4057, ModText.Mark("Crab Raider Greaves"), "legs", 6, (4, 5), 18, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
             // Crab Trousers and Crab Shoes: the shoes cost 0.5 x 0.2 of a body piece, the trousers 0.8 x 0.5, so 0.5 x the slot's 0.5 together.
             [("combat speed mult", 0.96f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
             [("level bonus", -5), ("unarmed bonus", -10)],
-            "Plated breeches over heavy boots, with domed knee cops and pistons along each leg that take some of the weight off the knees."),
+            ModText.Mark("Plated breeches over heavy boots, with domed knee cops and pistons along each leg that take some of the weight off the knees.")),
     ];
 
     /// <summary>
@@ -87,10 +88,10 @@ public static class CrabArmour
             foreach (var piece in Pieces) crafts.Add(new FcsReference(RoboticsData.IdOf(piece.Number), 0, 0, 0));
         }
 
-        var research = UpgradeData.New(Research, FcsRecordType.Research, "Powered Armor (Carcinized)");
+        var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Get("Powered Armor (Carcinized)"));
         research.Strings["category"] = "Crafting";
-        research.Strings["description"] = "Crab raider armour at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an"
-            + " exoskeleton.";
+        research.Strings["description"] = ModText.Get("Crab raider armour at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works"
+            + " as an exoskeleton.");
         research.Bools["blueprint only"] = research.Bools["is level upgrade"] = false;
         research.Floats["production mult"] = research.Floats["repeat mult"] = 1;
         research.Ints["level"] = 5;
@@ -114,7 +115,7 @@ public static class CrabArmour
         look.Filenames["color map"] = "";
         file.Records.Add(look);
 
-        var armour = UpgradeData.New(piece.Number, FcsRecordType.Armour, piece.Name);
+        var armour = UpgradeData.New(piece.Number, FcsRecordType.Armour, ModText.Get(piece.Name));
         foreach (var (field, value) in (ReadOnlySpan<(string, int)>)[("class", 3), ("material type", 3), ("slot", piece.Slot), ("value", 100),
             ("lock level", 20), ("inventory footprint width", piece.Footprint.Width),
             ("inventory footprint height", piece.Footprint.Height), ("combat attk bonus", 0), ("combat def bonus", 0), ("combat skill bonus", 0),
@@ -136,7 +137,7 @@ public static class CrabArmour
         armour.Bools["auto icon image"] = armour.Bools["has collision"] = armour.Bools["dont colorise"] = armour.Bools["hide hair"] = true;
         armour.Bools["hide beard"] = piece.Slot == 3;
         armour.Bools["is locked"] = armour.Bools["hide part b"] = armour.Bools["hide part g"] = armour.Bools["hide part r"] = false;
-        armour.Strings["description"] = piece.Description;
+        armour.Strings["description"] = ModText.Get(piece.Description);
         armour.Strings["class name"] = "Heavy";
         armour.Filenames["mesh"] = assets + "_male.mesh";
         armour.Filenames["mesh female"] = assets + "_female.mesh";

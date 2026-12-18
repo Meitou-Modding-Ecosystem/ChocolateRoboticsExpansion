@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Economy;
@@ -115,9 +116,9 @@ public static class UpgradeData
         material.Ints["material type"] = 0;
         file.Records.Add(material);
 
-        var core = New(PowerCore, FcsRecordType.Item, "Exosuit Power Core");
-        core.Strings["description"] = "An old-world power cell that still holds a charge. Worn exoskeletons and some limb chips draw on the cores their"
-            + " wearer carries. Once it is empty it is dead weight until a Power Core Furnace charges it.";
+        var core = New(PowerCore, FcsRecordType.Item, ModText.Get("Exosuit Power Core"));
+        core.Strings["description"] = ModText.Get("An old-world power cell that still holds a charge. Worn exoskeletons and some limb chips draw on the cores their"
+            + " wearer carries. Once it is empty it is dead weight until a Power Core Furnace charges it.");
         core.Filenames["mesh"] = core.Filenames["ground mesh"] = Assets + "cre_core_power_core.mesh";
         core.Filenames["physics file"] = @".\data\items\meshes\Item_Generic.xml";
         core.Filenames["icon"] = @".\mods\ChocolateRoboticsExpansion\items\icons\cre_core_power_core.png";

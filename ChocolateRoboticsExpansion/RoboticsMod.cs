@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using GutenStructure.WhatsNew;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -48,6 +49,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
 
     public void Initialize(ModContext c)
     {
+        ModText.Register(c);
         WhatsNewWindow.Add(c, c.AddSettings(Settings));
         EquipmentSlots.Add(c);
         var work = new ChipWork();

@@ -34,7 +34,7 @@ section.
 - `engine/`: MeitouClient as a git submodule, pinned to the engine commit the mod builds against. `git pull` does not move it: after
   every pull run `powershell -ExecutionPolicy Bypass -File tools\Update-Local.ps1 -Clean -Build`
   ([keep clones current](docs/local-development.md#keep-clones-current)).
-- `ChocolateRoboticsExpansion/`: the mod's project, its `Catalogue/` and `items/` ([docs/catalogue.md](docs/catalogue.md)), `meitou.json` and `changes.json` (the What's new list, newest first). `ChocolateRoboticsExpansion.Tests/`: its tests (synthetic worlds, no game install needed).
+- `ChocolateRoboticsExpansion/`: the mod's project, its `Catalogue/` and `items/` ([docs/catalogue.md](docs/catalogue.md)), `Locale/` (its translations, [docs/catalogue.md](docs/catalogue.md#translations)), `meitou.json` and `changes.json` (the What's new list, newest first). `ChocolateRoboticsExpansion.Tests/`: its tests (synthetic worlds, no game install needed).
   `<Mod>.Data/` (optional): a generator that writes `<Mod>.mod` from the installed game. `<Mod>/Structures/` (optional): `.glb` models
   imported as buildable structures on deploy ([docs/structures.md](docs/structures.md)).
 - `meitou.lock.json`: the framework releases the mods build against

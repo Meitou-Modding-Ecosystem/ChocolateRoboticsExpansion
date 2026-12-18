@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Modding;
 using Meitou.Simulation.Items;
 
@@ -45,9 +46,9 @@ public static class EquipmentSlots
     /// </summary>
     public static void Add(ModContext c)
     {
-        c.AddEquipmentSlot(new ModSlot("cre_exohands", Hands, 2, 2, 298, Top) { Label = "EXOHANDS" });
-        c.AddEquipmentSlot(new ModSlot("cre_exoboots", Boots, 2, 2, 434, Top) { Label = "EXOBOOTS" });
-        if (NeedsNeck(c.Data.Files, CodeLoaded(), ModSlots.SectionOf(Neck))) c.AddEquipmentSlot(new ModSlot("cre_neck", Neck, 2, 2, 366, Top) { Label = "NECK" });
+        c.AddEquipmentSlot(new ModSlot("cre_exohands", Hands, 2, 2, 298, Top) { Label = ModText.Get("EXOHANDS") });
+        c.AddEquipmentSlot(new ModSlot("cre_exoboots", Boots, 2, 2, 434, Top) { Label = ModText.Get("EXOBOOTS") });
+        if (NeedsNeck(c.Data.Files, CodeLoaded(), ModSlots.SectionOf(Neck))) c.AddEquipmentSlot(new ModSlot("cre_neck", Neck, 2, 2, 366, Top) { Label = ModText.Get("NECK") });
     }
 
     /// <summary>
