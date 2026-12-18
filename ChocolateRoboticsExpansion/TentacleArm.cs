@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Bodies;
 
@@ -46,16 +47,16 @@ public static class TentacleArm
         look.Filenames["color map"] = "";
         file.Records.Add(look);
 
-        AddArm(file, Right, "right", LimbReplacement.FirstSlot + 1, "_R_", look.StringId);
-        AddArm(file, Left, "left", LimbReplacement.FirstSlot, "_L_", look.StringId);
+        AddArm(file, Right, ModText.Mark("Tentacle Arm (right)"), LimbReplacement.FirstSlot + 1, "_R_", look.StringId);
+        AddArm(file, Left, ModText.Mark("Tentacle Arm (left)"), LimbReplacement.FirstSlot, "_L_", look.StringId);
     }
 
     /// <summary>
     /// Adds the arm for one side: its meshes have <paramref name="mesh"/> in their names.
     /// </summary>
-    static void AddArm(FcsFile file, int number, string side, int slot, string mesh, string material)
+    static void AddArm(FcsFile file, int number, string name, int slot, string mesh, string material)
     {
-        var arm = UpgradeData.New(number, FcsRecordType.LimbReplacement, $"Tentacle Arm ({side})");
+        var arm = UpgradeData.New(number, FcsRecordType.LimbReplacement, ModText.Get(name));
         foreach (var (field, low, high) in Multipliers)
         {
             arm.Floats[field] = low;
@@ -73,8 +74,8 @@ public static class TentacleArm
             arm.Ints[field] = value;
 
         arm.Bools["auto icon image"] = arm.Bools["has collision"] = true;
-        arm.Strings["description"] = "Braided copper tentacles on a steel frame, under a stitched hide sleeve that straps over the shoulder. Three of them"
-            + " make a hand: a soft touch, a strong grip, and quite at home in water.";
+        arm.Strings["description"] = ModText.Get("Braided copper tentacles on a steel frame, under a stitched hide sleeve that straps over the shoulder. Three of them"
+            + " make a hand: a soft touch, a strong grip, and quite at home in water.");
         arm.Filenames["mesh"] = Assets + mesh + "male.mesh";
         arm.Filenames["mesh female"] = Assets + mesh + "female.mesh";
         arm.Filenames["icon"] = arm.Filenames["ground mesh"] = arm.Filenames["physics file"] = "";

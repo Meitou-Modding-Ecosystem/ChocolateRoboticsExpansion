@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -29,7 +30,12 @@ public sealed class ChipWork : ITickSystem, IOrderOwner
     /// <summary>
     /// The game's clip of someone giving first aid, and the caption over the worker.
     /// </summary>
-    const string Clip = "medic", Bar = "Installing chip";
+    const string Clip = "medic";
+
+    /// <summary>
+    /// The caption over the worker, in English.
+    /// </summary>
+    public const string Bar = "Installing chip";
 
     /// <summary>
     /// The ticks until a chip that changes the limb's maximum health counts for certain: two looks of <see cref="LimbChipSystem"/>.
@@ -110,7 +116,7 @@ public sealed class ChipWork : ITickSystem, IOrderOwner
 
         if (!Able(cold))
         {
-            world.Post($"{cold.Name} cannot install a chip now");
+            world.Post(ModText.Format("{1} cannot install a chip now", cold.Name));
             return;
         }
 
@@ -181,13 +187,13 @@ public sealed class ChipWork : ITickSystem, IOrderOwner
         {
             if (ordered && work.Done == 0) return true; // its turn has not come
 
-            world.Post($"{cold.Name} was interrupted: the {LimbChips.NameOf(job.Code)} chip is not installed");
+            world.Post(ModText.Format("{1} was interrupted: the {2} chip is not installed", cold.Name, LimbChips.NameOf(job.Code)));
             return false;
         }
 
         work.Done += world.TickSeconds;
         cold.ModClip = new ModClip(Clip, world.Tick + 1);
-        cold.ModTaskBar = new TaskBar(Bar, (float)Math.Min(work.Done / Seconds, 1));
+        cold.ModTaskBar = new TaskBar(ModText.Get(Bar), (float)Math.Min(work.Done / Seconds, 1));
         if (work.Done < Seconds) return true;
 
         if (job.Finish(world)) Repair(world, cold, job.Limb);

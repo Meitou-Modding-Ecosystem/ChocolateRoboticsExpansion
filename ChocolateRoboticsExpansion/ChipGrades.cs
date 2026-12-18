@@ -1,3 +1,5 @@
+using GutenStructure.Localisation;
+using Meitou.Localisation;
 using System.Globalization;
 using Meitou.Simulation;
 using Meitou.Simulation.Combat;
@@ -45,12 +47,12 @@ public static class ChipGrades
     /// <summary>
     /// The grade's name.
     /// </summary>
-    public static string NameOf(int grade) => ArmourTooltip.GradeNames[grade];
+    public static string NameOf(int grade) => Loc.Tr(ArmourTooltip.GradeNames[grade]);
 
     /// <summary>
     /// <paramref name="name"/> with the grade, unless that is Standard.
     /// </summary>
-    public static string Titled(string name, int grade) => grade == Standard ? name : $"{name} ({NameOf(grade)})";
+    public static string Titled(string name, int grade) => grade == Standard ? ModText.Get(name) : $"{ModText.Get(name)} ({NameOf(grade)})";
 
     /// <summary>
     /// The price of a chip of <paramref name="grade"/>, whatever its kind, before a shop's markup.
@@ -104,9 +106,10 @@ public static class ChipGrades
     /// <param name="inArm">Whether it is in an arm rather than a leg; null for a loose one.</param>
     public static string EffectOf(string code, bool? inArm = null) => KindOf(code) switch
     {
-        LimbChips.ShockPalm => string.Create(CultureInfo.InvariantCulture, $"+{Stun(code):0} stun"),
-        LimbChips.Overclock => string.Create(CultureInfo.InvariantCulture, $"+{Speed(code) * 100:0}% {inArm switch { true => "attack speed", false => "dodge speed", _ => "attack (arm) or dodge (leg) speed" }}"),
-        LimbChips.Frame => string.Create(CultureInfo.InvariantCulture, $"+{Health(code) * 100:0}% limb health"),
+        LimbChips.ShockPalm => ModText.Format("+{1} stun", Stun(code).ToString("0", CultureInfo.InvariantCulture)),
+        LimbChips.Overclock => ModText.Format(inArm switch { true => "+{1}% attack speed", false => "+{1}% dodge speed", _ => "+{1}% attack (arm) or dodge (leg) speed" },
+            (Speed(code) * 100).ToString("0", CultureInfo.InvariantCulture)),
+        LimbChips.Frame => ModText.Format("+{1}% limb health", (Health(code) * 100).ToString("0", CultureInfo.InvariantCulture)),
         _ => string.Create(CultureInfo.InvariantCulture, $"+{Points(code)}"),
     };
 

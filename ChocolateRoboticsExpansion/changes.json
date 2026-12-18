@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.19.0",
+    "lines": [
+      "Chocolate Robotics Expansion speaks every language Kenshi does: German, Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese, Russian and Simplified Chinese. Item, research and building names and descriptions, settings, menus and messages follow the game's language."
+    ]
+  },
+  {
     "version": "0.18.0",
     "lines": [
       "The crab raider armour can be crafted: research Powered Armor (Carcinized), then make it at the plate armour bench from Armour Plating and Skeleton Muscle."

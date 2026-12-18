@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using System.Numerics;
 using Meitou.Data.Fcs;
 using Meitou.Simulation;
@@ -104,10 +105,10 @@ public sealed class PowerCoreFurnace : ISnapshotSource
         file.Records.Add(burns);
 
         string part = BuildingData.AddPart(file, "Power Core Furnace", Part, Material, Assets);
-        var furnace = BuildingData.New(Id, "Power Core Furnace", part, Construction);
+        var furnace = BuildingData.New(Id, ModText.Get("Power Core Furnace"), part, Construction);
         furnace.Strings["building category"] = "POWER";
-        furnace.Strings["Description"] = "Burns fuel to charge a power core. An empty core takes 8 hours and 2 fuel, a partly drained one less. Right-click it to"
-            + " put a core in or take it out.";
+        furnace.Strings["Description"] = ModText.Get("Burns fuel to charge a power core. An empty core takes 8 hours and 2 fuel, a partly drained one less. Right-click it to"
+            + " put a core in or take it out.");
         furnace.Ints["build materials"] = 13;
         furnace.Ints["select sound"] = 4;
         furnace.Floats["building height"] = 16;
@@ -128,8 +129,8 @@ public sealed class PowerCoreFurnace : ISnapshotSource
 
         if (powerCores)
         {
-            file.Records.Add(BuildingData.NewResearch(Research, "Power Core Furnace", "Electrics",
-                "A furnace that burns fuel to charge empty power cores.", level: 3, time: 8, books: 2, after: GeneratorTheory, unlocks: Id));
+            file.Records.Add(BuildingData.NewResearch(Research, ModText.Get("Power Core Furnace"), "Electrics",
+                ModText.Get("A furnace that burns fuel to charge empty power cores."), level: 3, time: 8, books: 2, after: GeneratorTheory, unlocks: Id));
         }
     }
 
@@ -150,7 +151,7 @@ public sealed class PowerCoreFurnace : ISnapshotSource
 
             int fuel = machine.Inputs[0].Count;
             if (!Charge(machine, core, hours)) continue;
-            if (core.Charges >= UpgradeData.FullCharge) world.Post("A power core is fully charged");
+            if (core.Charges >= UpgradeData.FullCharge) world.Post(ModText.Get("A power core is fully charged"));
             if (machine.Inputs[0].Count != fuel) world.Machines.Touch();
         }
     }
@@ -232,7 +233,7 @@ public sealed class PowerCoreFurnace : ISnapshotSource
 
         if (near.Count == 0)
         {
-            world.Post("Too far from the furnace");
+            world.Post(ModText.Get("Too far from the furnace"));
             return;
         }
 
@@ -251,12 +252,12 @@ public sealed class PowerCoreFurnace : ISnapshotSource
     /// </summary>
     public static string? PutIn(Inventory storage, IReadOnlyList<CharacterCold> carriers)
     {
-        if (storage.Items.Count > 0) return "The furnace already holds a power core";
+        if (storage.Items.Count > 0) return ModText.Get("The furnace already holds a power core");
 
         var (from, core) = carriers.SelectMany(c => c.Inventory!.All().Select(item => (Owner: c.Inventory!, Item: item)))
             .Where(c => c.Item.Record == Core && c.Item.Charges < UpgradeData.FullCharge)
             .OrderBy(c => c.Item.Charges).FirstOrDefault();
-        if (core is null) return "Nobody selected carries a power core that needs charging";
+        if (core is null) return ModText.Get("Nobody selected carries a power core that needs charging");
         if (!from.Remove(core)) return null;
         if (storage.Add(core)) return null;
 
@@ -270,10 +271,10 @@ public sealed class PowerCoreFurnace : ISnapshotSource
     /// </summary>
     public static string? TakeOut(Inventory storage, IReadOnlyList<CharacterCold> takers)
     {
-        if (storage.Items.Find(i => i.Record == Core) is not { } core || !storage.Remove(core)) return "The furnace holds no power core";
+        if (storage.Items.Find(i => i.Record == Core) is not { } core || !storage.Remove(core)) return ModText.Get("The furnace holds no power core");
         if (takers.Any(t => t.Inventory!.Add(core))) return null;
 
         storage.Add(core);
-        return "Nobody selected has room for the power core";
+        return ModText.Get("Nobody selected has room for the power core");
     }
 }

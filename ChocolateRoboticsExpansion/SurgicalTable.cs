@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using System.Numerics;
 using Meitou.Data;
 using Meitou.Data.Fcs;
@@ -54,10 +55,10 @@ public sealed class SurgicalTable : IBedFilter
     internal static void AddTo(FcsFile file)
     {
         string part = BuildingData.AddPart(file, "Surgical Table", Part, Material, Assets);
-        var table = BuildingData.New(Id, "Surgical Table", part, Construction);
+        var table = BuildingData.New(Id, ModText.Get("Surgical Table"), part, Construction);
         table.Strings["building category"] = "INTERIOR";
-        table.Strings["Description"] = "A bed with a surgeon's tools at its head. Limbs are taken off and prosthetics fitted here. Nobody sleeps on it"
-            + " unless told to.";
+        table.Strings["Description"] = ModText.Get("A bed with a surgeon's tools at its head. Limbs are taken off and prosthetics fitted here. Nobody sleeps on it"
+            + " unless told to.");
         table.Ints["build materials"] = 8;
         table.Ints["select sound"] = 1;
         table.Floats["building height"] = 19;
@@ -74,8 +75,8 @@ public sealed class SurgicalTable : IBedFilter
         });
         file.Records.Add(table);
 
-        file.Records.Add(BuildingData.NewResearch(Research, "Surgical Table", "Medical",
-            "A table for elective surgery: taking limbs off and fitting prosthetics.", level: 3, time: 8, books: 2, after: Beds, unlocks: Id));
+        file.Records.Add(BuildingData.NewResearch(Research, ModText.Get("Surgical Table"), "Medical",
+            ModText.Get("A table for elective surgery: taking limbs off and fitting prosthetics."), level: 3, time: 8, books: 2, after: Beds, unlocks: Id));
     }
 
     /// <summary>

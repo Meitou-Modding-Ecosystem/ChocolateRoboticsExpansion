@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using System.Collections.Frozen;
 using Meitou.Data;
 using Meitou.Data.Fcs;
@@ -41,11 +42,11 @@ public static class ChipData
     /// </summary>
     public static readonly IReadOnlyList<(int Number, string Code, string Name, string Icon, string Description)> Plain =
     [
-        (4010, LimbChips.ShockPalm, "Shock Palm Chip", "cre_chip_shock",
-            "For a robotic arm. Unarmed hits stun their target. With the power core setting on, it draws on the cores its wearer carries."),
-        (4011, LimbChips.Overclock, "Overclock Chip", "cre_chip_overclock",
-            "For any robotic limb. In an arm it speeds up attacks, in a leg dodges. With the power core setting on, it draws on the cores its wearer carries."),
-        (4012, LimbChips.Frame, "Reinforced Frame Chip", "cre_chip_frame", "For any robotic limb. The limb can take more damage."),
+        (4010, LimbChips.ShockPalm, ModText.Mark("Shock Palm Chip"), "cre_chip_shock",
+            ModText.Mark("For a robotic arm. Unarmed hits stun their target. With the power core setting on, it draws on the cores its wearer carries.")),
+        (4011, LimbChips.Overclock, ModText.Mark("Overclock Chip"), "cre_chip_overclock",
+            ModText.Mark("For any robotic limb. In an arm it speeds up attacks, in a leg dodges. With the power core setting on, it draws on the cores its wearer carries.")),
+        (4012, LimbChips.Frame, ModText.Mark("Reinforced Frame Chip"), "cre_chip_frame", ModText.Mark("For any robotic limb. The limb can take more damage.")),
     ];
 
     /// <summary>
@@ -54,8 +55,8 @@ public static class ChipData
     public static readonly IReadOnlyList<(string Id, string? Code, int Grade, string Name, string Icon, string Description)> Items =
     [
         .. Plain.Select(c => (c.Number, Code: (string?)c.Code, c.Name, c.Icon, c.Description))
-            .Append((4013, null, "Skill Chip", "cre_chip_skill",
-                "For any robotic limb. Adds points to one skill. Among the rarest things the old world left behind."))
+            .Append((4013, null, ModText.Mark("Skill Chip"), "cre_chip_skill",
+                ModText.Mark("For any robotic limb. Adds points to one skill. Among the rarest things the old world left behind.")))
             .SelectMany((c, kind) => Enumerable.Range(ChipGrades.Shoddy, ChipGrades.Masterwork).Select(grade =>
                 (RoboticsData.IdOf(Number(c.Number, kind, grade)), c.Code, grade, ChipGrades.Titled(c.Name, grade), $"{c.Icon}_{grade}", c.Description))),
     ];
@@ -125,9 +126,9 @@ public static class ChipData
         foreach (string bench in Benches)
             if (UpgradeData.Change(file, game, bench) is { } record) ReferToPlain(record, "item crafts", 1);
 
-        var research = UpgradeData.New(Research, FcsRecordType.Research, "Limb Upgrade Chips");
+        var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Mark("Limb Upgrade Chips"));
         research.Strings["category"] = "Crafting";
-        research.Strings["description"] = "Chips for robotic limbs, made at a limb bench: Shock Palm, Overclock and Reinforced Frame.";
+        research.Strings["description"] = ModText.Get("Chips for robotic limbs, made at a limb bench: Shock Palm, Overclock and Reinforced Frame.");
         research.Bools["blueprint only"] = false;
         research.Bools["is level upgrade"] = false;
         research.Floats["production mult"] = 1;
@@ -167,7 +168,7 @@ public static class ChipData
     static FcsRecord Item(string id, string name, int price, string icon, string description, float priceMult)
     {
         var chip = new FcsRecord { StringId = id, Flags = 0x10, RecordType = FcsRecordType.Item, Name = name };
-        chip.Strings["description"] = description + " Right-click to install it in a fitted or carried limb. A limb bench takes it out again.";
+        chip.Strings["description"] = ModText.Get(description) + " " + ModText.Get("Right-click to install it in a fitted or carried limb. A limb bench takes it out again.");
         chip.Filenames["mesh"] = chip.Filenames["ground mesh"] = @".\data\items\meshes\Item_CPU_Unit.mesh";
         chip.Filenames["physics file"] = @".\data\items\meshes\Item_Generic.xml";
         chip.Filenames["icon"] = $@".\mods\ChocolateRoboticsExpansion\items\icons\{icon}.png";

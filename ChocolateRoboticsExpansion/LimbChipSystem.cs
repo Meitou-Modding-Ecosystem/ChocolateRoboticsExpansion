@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Modding;
@@ -151,7 +152,7 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
         if (now is null) _chipped.Remove(who);
         else _chipped[who] = now;
 
-        if (now is { Unpowered: true } && before is { Unpowered: false }) world.Post($"{cold.Name}'s limb chips are out of power");
+        if (now is { Unpowered: true } && before is { Unpowered: false }) world.Post(ModText.Format("{1}'s limb chips are out of power", cold.Name));
 
         var modifiers = world.Modifiers.ForCharacter(who);
         var skills = now?.Skills ?? [];

@@ -18,6 +18,14 @@ Numbers 4000-4999 are the mod's own records ([exoskeletons](exoskeletons.md), [l
 A record's string id is `<number>-ChocolateRoboticsExpansion.mod`. Numbers never change once released: saves hold them. A new package gets the
 next free block of 1000 (`firstId`).
 
+## Translations
+
+The mod shows its text in every language Kenshi ships ([GutenStructure docs/translations.md](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/translations.md)):
+`ChocolateRoboticsExpansion/Locale/<code>.json` maps each English text to its translation. A package record a player reads (limb, armour,
+research, building) gets its name and description from the game's language's catalogue in the data phase (`RoboticsData.Translate`); looks,
+vendor lists and bench workings keep their English. A record taken from an installed source mod keeps that mod's text. After an import that
+changes a name or description, add the new text to all nine catalogues: `TextTests` fails until they have it.
+
 ## Conflicts
 
 Each package record lists `match`: the string ids of the same record in the source mod and in other mods that copy it. While the data loads:

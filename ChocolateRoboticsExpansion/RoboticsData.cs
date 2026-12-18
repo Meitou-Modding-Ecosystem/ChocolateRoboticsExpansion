@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 
@@ -115,8 +116,24 @@ public static class RoboticsData
     {
         var record = new FcsRecord { StringId = id, Name = from.Name, Flags = flags, RecordType = Enum.Parse<FcsRecordType>(from.Type) };
         SetValues(record, from);
+        if (Shown.Contains(record.RecordType)) Translate(record);
         Merge(record, new CatalogueRecord { Refs = from.Refs }, resolved);
         return record;
+    }
+
+    /// <summary>
+    /// The kinds of record whose name and description a player reads: the rest (looks, vendor lists, bench workings) keep their English.
+    /// </summary>
+    public static readonly FcsRecordType[] Shown = [FcsRecordType.LimbReplacement, FcsRecordType.Armour, FcsRecordType.Research, FcsRecordType.Building];
+
+    /// <summary>
+    /// The record's name and description in the game's language (docs/catalogue.md "Translations").
+    /// </summary>
+    static void Translate(FcsRecord record)
+    {
+        record.Name = ModText.Get(record.Name);
+        foreach (string field in (string[])["description", "Description"])
+            if (record.Strings.TryGetValue(field, out string? text) && text.Length > 0) record.Strings[field] = ModText.Get(text);
     }
 
     /// <summary>

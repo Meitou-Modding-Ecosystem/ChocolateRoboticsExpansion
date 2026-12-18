@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using System.Globalization;
 using System.Numerics;
 using Meitou.Game.Ui;
@@ -59,7 +60,7 @@ public sealed class FurnaceControls : IUiExtension
     UiMenuVerb Row(UiMenuTargetContext menu, string site)
     {
         bool holds = _furnaces.FirstOrDefault(f => f.Site == site)?.Charge is not null;
-        return new UiMenuVerb(holds ? "Take Out Power Core" : "Put In Power Core",
+        return new UiMenuVerb(holds ? ModText.Get("Take Out Power Core") : ModText.Get("Put In Power Core"),
             () => menu.Enqueue(new MoveCoreCommand(menu.Selected, site, !holds) { Tick = menu.Tick }));
     }
 
@@ -67,7 +68,7 @@ public sealed class FurnaceControls : IUiExtension
     /// The bar of the core's charge.
     /// </summary>
     public static UiBuildingRow Bar(FurnaceView furnace) => furnace.Charge is not { } charge
-        ? new UiBuildingRow("Power Core", 0, "none", "Right-click the furnace to put a power core in.")
-        : new UiBuildingRow("Power Core", charge, ((int)(charge * 100)).ToString(CultureInfo.InvariantCulture),
-            charge >= 1 ? "Fully charged." : furnace.Burning ? "Charging." : "Out of fuel.");
+        ? new UiBuildingRow(ModText.Get("Power Core"), 0, ModText.Get("none"), ModText.Get("Right-click the furnace to put a power core in."))
+        : new UiBuildingRow(ModText.Get("Power Core"), charge, ((int)(charge * 100)).ToString(CultureInfo.InvariantCulture),
+            charge >= 1 ? ModText.Get("Fully charged.") : furnace.Burning ? ModText.Get("Charging.") : ModText.Get("Out of fuel."));
 }
