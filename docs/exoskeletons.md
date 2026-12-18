@@ -6,7 +6,7 @@ the catalogue's.
 ## Working exoskeletons
 
 Setting **Working exoskeletons** (on by default), `ExoskeletonSystem`. A worn KLR Exoskeleton legs, TOP BETA or full Exoskeleton BETA (this
-package's or the original mod's) gives its wearer:
+package's or the original mod's), or a [Crab Raider Cuirass](armour-models.md#crab-raider-armour), gives its wearer:
 
 - +20% carrying capacity;
 - +2 strength per level of quality: Prototype 2, Shoddy 4, Standard 6, High 8, Specialist 10, Masterwork 12.

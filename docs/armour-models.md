@@ -44,12 +44,18 @@ there.
 
 ## Crab raider armour
 
-`CrabArmour`, heavy plate in rusted copper and iron, its stats like the samurai set's:
+`CrabArmour`, heavy plate in rusted copper and iron. Each piece has the stats of the game's crab raider piece it stands for (rebirth.mod: Crab
+Armour, Crab Helmet, Crab Trousers with Crab Shoes), but no penalty to athletics or dodging, and costs five times as much at every quality:
+armour of one class and material type is priced by `relative price mult` times its slot's factor, so ours is five times the game's.
 
 | Piece | Record | Material | Slot | Covers |
 | --- | --- | --- | --- | --- |
 | Crab Raider Cuirass (with gauntlets, the ball pauldron and the shoulder plate) | 4054 | 4053 | body | chest, stomach, arms |
 | Crab Raider Helm | 4056 | 4055 | hat | head |
 | Crab Raider Greaves (with boots) | 4058 | 4057 | legs | legs, stomach |
+
+The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses by quality, and needs a
+charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
+(Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands.
 
 Nothing sells, drops or makes it yet; get it with the debug menu. The greaves include boots, so worn boots show through them.

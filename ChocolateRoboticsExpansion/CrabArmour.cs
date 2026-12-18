@@ -3,7 +3,8 @@ using Meitou.Data.Fcs;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// The cybernetic crab raider armour (docs/armour-models.md): heavy plate in rusted copper and iron. Nothing sells or makes it yet.
+/// The cybernetic crab raider armour (docs/armour-models.md): heavy plate in rusted copper and iron. The cuirass is also an exoskeleton
+/// (<see cref="ExoskeletonSystem"/>, <see cref="CrabBracing"/>). Nothing sells or makes it yet.
 /// </summary>
 public static class CrabArmour
 {
@@ -19,18 +20,30 @@ public static class CrabArmour
         Chest = "101-gamedata.quack", LeftLeg = "30-gamedata.quack", RightLeg = "31-gamedata.quack";
 
     /// <summary>
-    /// The pieces: record number, material number, name, file name, slot (AttachSlot), footprint, weight, coverage, icon height and zoom,
-    /// description.
+    /// The pieces: record number, material number, name, file name, slot (AttachSlot), footprint, weight, coverage, icon height and zoom, the
+    /// stats of the game's crab raider piece it stands for, description.
     /// </summary>
     static readonly Piece[] Pieces =
     [
         new(4054, 4053, "Crab Raider Cuirass", "chest", 5, (4, 6), 24, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
+            // Crab Armour
+            [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
+                ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
+            [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
             "Riveted iron bands under a rusted copper mantle, with plated sleeves and gauntlets. The left shoulder wears a spiked ball pauldron, the"
             + " right a plate strapped down the upper arm: a crab raider holds the plate up like a shield."),
         new(4056, 4055, "Crab Raider Helm", "helmet", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
+            // Crab Helmet
+            [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
+                ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
+            [("level bonus", 5), ("combat skill bonus", -5)],
             "A riveted bucket with an eye slit under a broad copper shell, its rim hung with iron tabs, and a braided hose around the neck. Rain"
             + " and arrows alike run off the shell."),
         new(4058, 4057, "Crab Raider Greaves", "legs", 6, (4, 5), 18, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
+            // Crab Trousers and Crab Shoes: the shoes cost 0.5 x 0.2 of a body piece, the trousers 0.8 x 0.5, so 0.5 x the slot's 0.5 together.
+            [("combat speed mult", 0.96f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
+                ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
+            [("level bonus", -5), ("unarmed bonus", -10)],
             "Plated breeches over heavy boots, with domed knee cops and pistons along each leg that take some of the weight off the knees."),
     ];
 
@@ -61,21 +74,22 @@ public static class CrabArmour
 
         var armour = UpgradeData.New(piece.Number, FcsRecordType.Armour, piece.Name);
         foreach (var (field, value) in (ReadOnlySpan<(string, int)>)[("class", 3), ("material type", 3), ("slot", piece.Slot), ("value", 100),
-            ("level bonus", 0), ("lock level", 20), ("inventory footprint width", piece.Footprint.Width),
-            ("inventory footprint height", piece.Footprint.Height), ("combat attk bonus", 0), ("combat def bonus", 0), ("combat skill bonus", piece.Slot == 3 ? -3 : 0),
+            ("lock level", 20), ("inventory footprint width", piece.Footprint.Width),
+            ("inventory footprint height", piece.Footprint.Height), ("combat attk bonus", 0), ("combat def bonus", 0), ("combat skill bonus", 0),
             ("hide parts", 0), ("hide stump", 0), ("perception bonus", 0), ("ranged bonus", 0), ("stigma", 0), ("unarmed bonus", 0),
             ("weather protection0", 0)])
             armour.Ints[field] = value;
 
-        // As the samurai set's: the helm costs a little combat skill and stuns a cut; the cuirass and greaves slow and are loud.
-        bool helm = piece.Slot == 3;
-        foreach (var (field, value) in (ReadOnlySpan<(string, float)>)[("weight kg", piece.Weight), ("athletics mult", helm ? 1 : 0.8f),
-            ("combat speed mult", helm ? 1 : 0.95f), ("stealth mult", helm ? 1 : piece.Slot == 6 ? 0.15f : 0.25f), ("asassination mult", 1), ("blunt def bonus", 0), ("boot height", 0),
-            ("cut def bonus", 0), ("cut into stun", helm ? 0.4f : 0), ("damage output mult", 1), ("dexterity mult", 1), ("dodge mult", 1), ("fabrics amount", 0.2f),
-            ("fist injury mult", 1), ("hardness", 20), ("pierce def mult", 1), ("ranged skill mult", 1), ("relative price mult", 1.5f),
-            ("weather protection amount", 0), ("icon offset H", 0), ("icon offset V", piece.IconHeight), ("icon offset pitch", 0),
-            ("icon offset roll", 0), ("icon offset yaw", 90), ("icon zoom", piece.IconZoom)])
+        // As the game's crab raider pieces' (rebirth.mod), with no penalty to movement or dodging; worth five times as much at every quality.
+        foreach (var (field, value) in (ReadOnlySpan<(string, float)>)[("weight kg", piece.Weight), ("athletics mult", 1), ("dodge mult", 1),
+            ("asassination mult", 1), ("boot height", 0), ("damage output mult", 1), ("fabrics amount", 0.2f), ("fist injury mult", 1), ("hardness", 20),
+            ("ranged skill mult", 1), ("weather protection amount", 0), ("icon offset H", 0), ("icon offset V", piece.IconHeight),
+            ("icon offset pitch", 0), ("icon offset roll", 0), ("icon offset yaw", 90), ("icon zoom", piece.IconZoom)])
             armour.Floats[field] = value;
+        foreach (var (field, value) in piece.Stats)
+            armour.Floats[field] = value;
+        foreach (var (field, value) in piece.Bonuses)
+            armour.Ints[field] = value;
 
         armour.Bools["auto icon image"] = armour.Bools["has collision"] = armour.Bools["dont colorise"] = armour.Bools["hide hair"] = true;
         armour.Bools["hide beard"] = piece.Slot == 3;
@@ -96,5 +110,6 @@ public static class CrabArmour
     /// One piece of the set.
     /// </summary>
     sealed record Piece(int Number, int Material, string Name, string File, int Slot, (int Width, int Height) Footprint, float Weight,
-        (string Part, int Percent)[] Coverage, float IconHeight, float IconZoom, string Description);
+        (string Part, int Percent)[] Coverage, float IconHeight, float IconZoom, (string Field, float Value)[] Stats, (string Field, int Value)[] Bonuses,
+        string Description);
 }

@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.17.0",
+    "lines": [
+      "The Crab Raider Cuirass is now an exoskeleton: it carries weight and lends strength like the other suits, and while it works hits never stagger, knock back or stun its wearer.",
+      "The crab raider set now has the stats of the game's crab raider armour without its slowness or dodge penalty, and costs five times as much."
+    ]
+  },
+  {
     "version": "0.16.0",
     "lines": [
       "New armour: the crab raider set. A cuirass with gauntlets, a spiked ball pauldron and a shoulder plate, a helm under a broad copper shell, and greaves with boots. Heavy plate, for men and women. For now only the debug menu gives it."

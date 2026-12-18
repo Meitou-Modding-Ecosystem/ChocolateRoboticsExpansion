@@ -6,6 +6,7 @@ using Meitou.Data.Gameplay.Economy;
 using Meitou.Data.World;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
 
@@ -215,5 +216,44 @@ public sealed class ExoskeletonTests
         Assert.False(EquipmentSlots.NeedsNeck(["LivingWasteland.mod"], ["LivingWastelandMeitou"], null));
         Assert.True(EquipmentSlots.NeedsNeck(["LivingWasteland.mod"], ["Other"], null)); // its code was refused: only its data is there
         Assert.False(EquipmentSlots.NeedsNeck([@"C:\mods\ExtraInventorySections\ExtraInventorySections.mod"], [], null));
+    }
+
+    [Fact]
+    public void The_crab_raider_cuirass_worn_as_body_armour_is_a_suit()
+    {
+        var (world, who, items) = Scene(new RoboticsSettings(), player: true, Suit(Standard, CrabArmour.ChestId, "armour"));
+        using var running = world;
+        Run(world);
+        Assert.Equal((0.2f, 6f), Bonus(world, who));
+    }
+
+    /// <summary>
+    /// A heavy stagger with extra stun, on <paramref name="who"/>, through <see cref="CrabBracing"/>: the reaction and the stun it leaves.
+    /// </summary>
+    static (BlowReactionKind Reaction, float Stun) Hit(RoboticsSettings settings, World world, CharacterId who)
+    {
+        var bracing = new CrabBracing(settings);
+        var hit = new PendingHit { Victim = who, Packet = new DamagePacket(10, 10, 0, 30, 1, 0) };
+        bracing.HitLanding(world, ref hit);
+        var ask = new BlowReactionAsk(world.Tick, CombatHitSource.Melee, default, who, 1, 0, default, 50, 20, BlowReactionKind.Heavy);
+        return (bracing.Reaction(world, ask), hit.Packet.Stun);
+    }
+
+    [Fact]
+    public void A_working_crab_raider_cuirass_keeps_its_wearer_from_staggering_and_stun()
+    {
+        var settings = new RoboticsSettings { PowerCores = true };
+        var (world, who, items) = Scene(settings, player: true, Suit(Standard, CrabArmour.ChestId, "armour"), Core());
+        using var running = world;
+        Assert.Equal((BlowReactionKind.None, 0f), Hit(settings, world, who));
+
+        items.Items.RemoveAt(1); // no charged core
+        Assert.Equal((BlowReactionKind.Heavy, 30f), Hit(settings, world, who));
+
+        settings.PowerCores = false;
+        Assert.Equal((BlowReactionKind.None, 0f), Hit(settings, world, who));
+
+        items.Items[0].Section = "main"; // carried, not worn
+        Assert.Equal((BlowReactionKind.Heavy, 30f), Hit(settings, world, who));
     }
 }
