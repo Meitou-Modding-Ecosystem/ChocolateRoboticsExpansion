@@ -29,13 +29,15 @@ me = model.data
 def game(p): return [round(10 * p.x, 5), round(10 * p.z, 5), round(-10 * p.y, 5)]   # Blender (x, -z, y) of glTF, metres -> the game's
 
 
-def write(place, bones_of):
-    """place(vertex index) -> (matrix to the bind pose, [(weight, bone)]); bones_of unused when place gives them."""
+def write(place, bones_of, dropped=frozenset()):
+    """place(vertex index) -> (matrix to the bind pose, [(weight, bone)]); bones_of unused when place gives them. Triangles with a corner in
+    dropped are left out."""
     me.calc_loop_triangles()
     uv = me.uv_layers.active.data; cn = me.corner_normals
     W = model.matrix_world; N3 = W.to_3x3().inverted().transposed()
     tris = []
     for t in me.loop_triangles:
+        if any(me.loops[li].vertex_index in dropped for li in t.loops): continue
         tri = []
         for li in t.loops:
             vi = me.loops[li].vertex_index; M, ws = place[vi]
@@ -175,8 +177,30 @@ else:  # worn
                 k = 1 - (1 - s) * fade
                 move(i, (Vector((cx + (p.x - ax) * k, cy + (p.y - ay) * k, p.z)) - p) * mine[i])
 
+    dropped = set()
     if 'sleeves' in piece:
         s = piece['sleeves']; limbs(lambda side: tuple(f'{side} {k}' for k in ARM + ('Finger',)), s['from'], 1.55, s['margin'], 0.55, False)
+        if s.get('end at the wrist'):
+            # No gauntlets: what follows a hand more than the forearm is left out, so the hands are bare as under the game's own armour (its
+            # fingers would show through a glove that does not bend with them); the rest of the hand's share goes to the forearm.
+            for i in range(len(me.vertices)):
+                M, ws = place[i]
+                if follows(ws, ('Hand', 'Finger')) > 0.5: dropped.add(i)
+                merged = {}
+                for w, b in ws:
+                    b = b.replace('Hand', 'Forearm') if 'Hand' in b or 'Finger' in b else b
+                    if 'Finger' in b: b = b.split(' Finger')[0] + ' Forearm'
+                    merged[b] = merged.get(b, 0) + w
+                place[i] = (M, sorted(((w, b) for b, w in merged.items()), reverse=True))
+        if 'stiffer' in s:
+            # Plates bend at the joints, not along the limb: each arm vertex's arm-bone weights raised to this power and the share renormalised,
+            # so a plate keeps to one bone except close to the elbow and shoulder.
+            k = s['stiffer']
+            for i in range(len(me.vertices)):
+                M, ws = place[i]; armw = [(w, b) for w, b in ws if any(a in b for a in ARM)]
+                if len(armw) < 2: continue
+                share = sum(w for w, _ in armw); total = sum(w ** k for w, _ in armw)
+                place[i] = (M, sorted([(w, b) for w, b in ws if (w, b) not in armw] + [(share * w ** k / total, b) for w, b in armw], reverse=True))
     if 'legs' in piece:
         s = piece['legs']; limbs(lambda side: (f'{side} Thigh', f'{side} Calf', f'{side} Foot', f'{side} Toe'), 0.1, 0.95, s['margin'], s['least'], True)
     if 'boots' in piece:
@@ -197,4 +221,4 @@ else:  # worn
             if loc is None: continue
             n = (bn3 @ nrm).normalized(); d = (p - bw @ loc).dot(n)
             if d < m: move(i, n * (m - d))
-    write(place, None)
+    write(place, None, dropped)
