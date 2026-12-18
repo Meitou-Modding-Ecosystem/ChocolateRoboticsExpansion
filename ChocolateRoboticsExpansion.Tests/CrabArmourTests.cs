@@ -71,4 +71,28 @@ public sealed class CrabArmourTests
             }
         }
     }
+
+    [Theory]
+    [MemberData(nameof(Pieces))]
+    public void No_piece_slows_its_wearer_or_their_dodges(string id, AttachSlot _)
+    {
+        var record = Loaded().Find(id)!;
+        Assert.Equal(1, record.GetFloat("athletics mult"));
+        Assert.Equal(1, record.GetFloat("dodge mult"));
+    }
+
+    /// <summary>
+    /// The price of armour of one class and material type, at any quality, goes with relative price mult x the slot's factor (ItemValue), so five
+    /// times the game's crab raider piece's (rebirth.mod: armour 0.8, helmet 1, trousers 0.8 and shoes 0.5 for the greaves) is five times the price.
+    /// </summary>
+    [Theory]
+    [InlineData("chest", 0.8f * 1)]
+    [InlineData("helm", 1f * 0.3f)]
+    [InlineData("legs", 0.8f * 0.5f + 0.5f * 0.2f)]
+    public void Each_piece_costs_five_times_the_game_s_crab_raider_piece(string piece, float game)
+    {
+        var record = Loaded().Find(piece switch { "chest" => CrabArmour.ChestId, "helm" => CrabArmour.HelmId, _ => CrabArmour.LegsId })!;
+        Assert.Equal((3, 3), (record.GetInt("class"), record.GetInt("material type")));
+        Assert.Equal(5 * game, record.GetFloat("relative price mult") * Meitou.Data.Gameplay.Economy.ItemValue.SlotFactor(record.GetInt("slot")), 3);
+    }
 }

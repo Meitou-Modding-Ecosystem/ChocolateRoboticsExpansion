@@ -44,9 +44,10 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     public const int Interval = 60;
 
     /// <summary>
-    /// The suits' records, ours and the original mod's: KLR Exoskeleton legs, KLR Exoskeleton TOP BETA, KLR full Exoskeleton BETA.
+    /// The suits' records, ours and the original mod's: KLR Exoskeleton legs, KLR Exoskeleton TOP BETA, KLR full Exoskeleton BETA; and the Crab
+    /// Raider Cuirass.
     /// </summary>
-    static readonly HashSet<string> Suits = [.. new[] { 10, 14, 20 }.SelectMany(UpgradeData.IdsOf)];
+    static readonly HashSet<string> Suits = [.. new[] { 10, 14, 20 }.SelectMany(UpgradeData.IdsOf), CrabArmour.ChestId];
 
     /// <summary>
     /// The power core's record.
@@ -81,6 +82,13 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
             foreach (var gone in _working.Keys.Where(id => !table.TryResolveNext(id, out _)).ToList()) _working.Remove(gone);
         }
     }
+
+    /// <summary>
+    /// A suit of <paramref name="grade"/> worn by <paramref name="cold"/> works: the setting is on and, with power cores, a charged one is carried
+    /// (another faction's suits need none).
+    /// </summary>
+    public static bool Powered(RoboticsSettings settings, CharacterCold cold) =>
+        settings.WorkingExoskeletons && (!settings.PowerCores || !cold.IsPlayer || cold.Inventory is { } bag && bag.All().Any(i => i.Record == Core && i.Charges > 0));
 
     /// <summary>
     /// Brings one character's bonus in line with the suit it wears and the cores it carries, and takes the time since the last look from the core.
@@ -120,7 +128,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         int best = -1;
         foreach (var item in inventory.Items)
         {
-            if (item.Section is "belt" or "shirt" && Suits.Contains(item.Record)) best = Math.Max(best, ArmourTooltip.GradeOf(item.Level));
+            if (item.Section is "belt" or "shirt" or "armour" && Suits.Contains(item.Record)) best = Math.Max(best, ArmourTooltip.GradeOf(item.Level));
         }
 
         return best;

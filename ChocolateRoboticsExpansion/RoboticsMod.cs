@@ -58,6 +58,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         FurnaceControls.Add(c);
         var glow = new ShockGlow();
         c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
+        c.AddSystem("crab-bracing", _ => new CrabBracing(Settings), SystemAnchor.End);
         c.AddSystem("limb-chips", _ =>
         {
             glow.Show([]); // none of the last world's hands
