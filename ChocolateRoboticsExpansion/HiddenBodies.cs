@@ -6,7 +6,7 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// The body hidden under the crab armour, which keeps its model's own size (docs/armour-models.md, "Hidden bodies"): each race whose part map is
 /// still the game's gets ours for its body mesh (items/partmaps, made by <c>ArmourImport partmaps</c>), which adds <see cref="Upper"/> (trunk and
-/// upper arms) and <see cref="Lower"/> (legs and feet) to the game's regions. The head, neck, forearms and hands are never hidden.
+/// upper arms) and <see cref="Lower"/> (shins and feet) to the game's regions. The head, neck, forearms, hands and thighs are never hidden.
 /// </summary>
 public static class HiddenBodies
 {
