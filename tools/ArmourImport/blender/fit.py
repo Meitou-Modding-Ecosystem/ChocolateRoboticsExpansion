@@ -269,7 +269,9 @@ else:  # worn
         legs = lambda side: (f'{side} Thigh', f'{side} Calf', f'{side} Foot', f'{side} Toe')
         if 'margin' in s: limbs(legs, 0.1, 0.95, s['margin'], s['least'], True)
         elif s.get('centred'): limbs(legs, 0.1, 0.95, 10, 1, True)
-        if 'stiffer' in s: stiffen(('Thigh', 'Calf', 'Foot', 'Toe'), s['stiffer'])
+        # `with the hips`: the pelvis counted with the leg's bones, so what hangs from the hip (a piston up the thigh) keeps to the pelvis or
+        # the thigh rather than bending between them.
+        if 'stiffer' in s: stiffen(('Thigh', 'Calf', 'Foot', 'Toe') + (('Pelvis',) if s.get('with the hips') else ()), s['stiffer'])
     if 'boots' in piece:
         # Longer boots: what follows a foot, ahead of the ankle, stretched forward.
         s = piece['boots']
