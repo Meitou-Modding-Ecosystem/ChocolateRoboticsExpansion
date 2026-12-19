@@ -6,6 +6,8 @@ using StructureImport;
 // dotnet run --project tools/ArmourImport -- <name> <output folder> <texture size> <fit.json> <model.glb> [<fit.json> <model.glb>...]
 // (docs/armour-models.md). Each fit is a piece Blender put in the man's bind pose and weighted (tools/ArmourImport/blender); the pieces share one
 // texture, side by side.
+// dotnet run --project tools/ArmourImport -- clips <skeleton> <out.json> <fps> <clip>[+<upper clip>]...: the game's clips for blender/rig.py.
+if (args is ["clips", ..]) return Clips.Run(args[1..]);
 if (args.Length < 5 || (args.Length - 3) % 2 != 0)
 {
     Console.Error.WriteLine("Usage: ArmourImport <name> <output folder> <texture size> <fit.json> <model.glb> [<fit.json> <model.glb>...]");

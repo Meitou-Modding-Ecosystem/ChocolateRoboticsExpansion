@@ -20,6 +20,34 @@ dotnet run --project tools\ArmourImport -- cre_crab_chest ChocolateRoboticsExpan
 It needs the game (`KENSHI_PATH`, or Steam's default path) for its skeletons and bodies, and writes `<name>_male.mesh`, `<name>_female.mesh`,
 `<name>_d.dds` and `<name>_n.dds`.
 
+## Painting the weights
+
+When the fit's weights move a piece badly, paint them by hand in Blender, with the game's own clips playing on the man.
+
+1. **The clips**, from the man's skeleton: each `<lower>+<upper>` is a movement whose trunk and arms come from the second clip, as in the game.
+
+   ```powershell
+   dotnet run --project tools\ArmourImport -- clips "<Kenshi>\data\character\meshes\male_skeleton\male_skeleton.skeleton" <out>\clips.json 30 "jog lower+jog upper" "run lower+run upper" "walk lower+walk upper" "crouch walk" "sitting chair" idle_stand_normal
+   ```
+
+2. **The file**: the man, each fitted piece skinned to his skeleton with its texture, and one action a clip.
+
+   ```powershell
+   blender -b --python tools\ArmourImport\blender\rig.py -- <kit>\body\greenlander_male.glb <out>\clips.json <out>\armour.blend <out>\chest.json <models folder>\chest-low.glb [<fit.json> <model.glb>...]
+   ```
+
+3. **Paint** in Blender: click the skeleton, Shift-click a piece and switch to Weight Paint. Each bone is a vertex group: Ctrl-click a bone (or pick its group under Object Data) to
+   paint it. Pick an action in the Action Editor (Dope Sheet) and play or scrub it while you paint; the timeline starts as long as the first clip, so set its End for a longer one. Keep Auto Normalize on. The game takes
+   the four heaviest bones of each vertex. Plates that must not bend take one bone; a plate between the legs takes the pelvis, not the thighs.
+
+4. **Write** the pieces with their painted weights (`<piece>.json`, the format `fit.py` writes), then import them as above:
+
+   ```powershell
+   blender -b <out>\armour.blend --python tools\ArmourImport\blender\export.py -- <out>
+   ```
+
+A painted piece's JSON is its source from then on. Fitting it from the spec again replaces the painting.
+
 ## The models
 
 Y up, the front to -Z in glTF (the kit body's way), any size. Use the low-poly versions: the game wants a few thousand triangles a piece. A rig in the
