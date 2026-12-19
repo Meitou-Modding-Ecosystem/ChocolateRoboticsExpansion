@@ -8,6 +8,8 @@ using StructureImport;
 // texture, side by side.
 // dotnet run --project tools/ArmourImport -- clips <skeleton> <out.json> <fps> <clip>[+<upper clip>]...: the game's clips for blender/rig.py.
 if (args is ["clips", ..]) return Clips.Run(args[1..]);
+// dotnet run --project tools/ArmourImport -- partmaps <out folder> <game part map .png> <body .mesh>...: part maps for armour over a hidden body.
+if (args is ["partmaps", ..]) return PartMaps.Run(args[1..]);
 if (args.Length < 5 || (args.Length - 3) % 2 != 0)
 {
     Console.Error.WriteLine("Usage: ArmourImport <name> <output folder> <texture size> <fit.json> <model.glb> [<fit.json> <model.glb>...]");

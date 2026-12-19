@@ -134,11 +134,12 @@ else:  # worn
         return blend
 
     # Fitting. Each step works band by band up the body (5 cm), against the body at rest.
-    if 'torso' in piece:
+    if 'torso' in piece: t = piece['torso']; trunk = [1 - follows(place[i][1], ARM) for i in range(len(me.vertices))]
+    if 'torso' in piece and 'from' in t:
         # The trunk pulled in towards the body: each side (left, right, front, back) ends `margin` off the skin, `margin hips` at the bottom,
-        # at most halved; by as much as the vertex follows the trunk rather than an arm.
-        t = piece['torso']; lo, hi, m_top, m_hips = t['from'], t['to'], t['margin'], t['margin hips']; m_back = t.get('more at the back', 0)
-        trunk = [1 - follows(place[i][1], ARM) for i in range(len(me.vertices))]; pos = [at(i) for i in range(len(me.vertices))]
+        # at most halved; by as much as the vertex follows the trunk rather than an arm. Without `from` the trunk keeps the model's own size.
+        lo, hi, m_top, m_hips = t['from'], t['to'], t['margin'], t['margin hips']; m_back = t.get('more at the back', 0)
+        pos = [at(i) for i in range(len(me.vertices))]
         def band(z):
             b = [v for v in skin if abs(v.z - z) < 0.03 and abs(v.x) < 0.17]; t_ = [pos[i] for i in range(len(pos)) if abs(pos[i].z - z) < 0.03 and trunk[i] > 0.7]
             if len(b) < 5 or len(t_) < 5: return None
@@ -153,19 +154,19 @@ else:  # worn
             k = lambda s: 1 - (1 - s) * trunk[i] * fade
             move(i, Vector((p.x * k(xr if p.x > 0 else xl), cy + (p.y - cy) * k(yb if p.y > cy else yf), p.z)) - p)
 
-        if 'stiff skirt' in t:
-            # What hangs below the belt kept stiff: below `below`, the thighs' share of a trunk vertex's weights goes to the pelvis but for at most
-            # `thighs` of it, nothing at the middle (a flap between the legs would lift with either thigh), the full `thighs` from `wide` out.
-            k = t['stiff skirt']
-            for i in range(len(me.vertices)):
-                p = at(i); M, ws = place[i]
-                if p.z >= k['below'] or trunk[i] < 0.7: continue
-                keep = k['thighs'] * min(abs(p.x) / k['wide'], 1); moved = sum(w for w, b in ws if 'Thigh' in b) * (1 - keep)
-                if moved <= 0: continue
-                merged = {}
-                for w, b in ws: merged[b] = merged.get(b, 0) + (w * keep if 'Thigh' in b else w)
-                merged['Bip01 Pelvis'] = merged.get('Bip01 Pelvis', 0) + moved
-                place[i] = (M, sorted(((w, b) for b, w in merged.items() if w > 0.001), reverse=True))
+    if 'torso' in piece and 'stiff skirt' in t:
+        # What hangs below the belt kept stiff: below `below`, the thighs' share of a trunk vertex's weights goes to the pelvis but for at most
+        # `thighs` of it, nothing at the middle (a flap between the legs would lift with either thigh), the full `thighs` from `wide` out.
+        k = t['stiff skirt']
+        for i in range(len(me.vertices)):
+            p = at(i); M, ws = place[i]
+            if p.z >= k['below'] or trunk[i] < 0.7: continue
+            keep = k['thighs'] * min(abs(p.x) / k['wide'], 1); moved = sum(w for w, b in ws if 'Thigh' in b) * (1 - keep)
+            if moved <= 0: continue
+            merged = {}
+            for w, b in ws: merged[b] = merged.get(b, 0) + (w * keep if 'Thigh' in b else w)
+            merged['Bip01 Pelvis'] = merged.get('Bip01 Pelvis', 0) + moved
+            place[i] = (M, sorted(((w, b) for b, w in merged.items() if w > 0.001), reverse=True))
 
     def limbs(keys_of, lo, hi, margin, least, recentre):
         # Each limb pulled onto the body's: its radius `margin` off the body's (at most `least` times smaller), and, with recentre, its centre onto
@@ -202,7 +203,11 @@ else:  # worn
 
     dropped = set()
     if 'sleeves' in piece:
-        s = piece['sleeves']; limbs(lambda side: tuple(f'{side} {k}' for k in ARM + ('Finger',)), s['from'], 1.55, s['margin'], 0.55, False)
+        s = piece['sleeves']
+        arms = lambda side: tuple(f'{side} {k}' for k in ARM + ('Finger',))
+        if 'margin' in s: limbs(arms, s['from'], 1.55, s['margin'], 0.55, False)
+        # `centred`: the model's own size, each sleeve only moved onto the arm (for a piece worn over a hidden body).
+        elif s.get('centred'): limbs(arms, s['from'], 1.55, 10, 1, True)
         if s.get('end at the wrist'):
             # No gauntlets: what follows a hand more than the forearm is left out, so the hands are bare as under the game's own armour (its
             # fingers would show through a glove that does not bend with them); the rest of the hand's share goes to the forearm.
@@ -230,7 +235,10 @@ else:  # worn
                 n = (bn3 @ nrm).normalized(); d = (p - bw @ loc).dot(n)
                 if d < m: move(i, n * (m - d))
     if 'legs' in piece:
-        s = piece['legs']; limbs(lambda side: (f'{side} Thigh', f'{side} Calf', f'{side} Foot', f'{side} Toe'), 0.1, 0.95, s['margin'], s['least'], True)
+        s = piece['legs']
+        legs = lambda side: (f'{side} Thigh', f'{side} Calf', f'{side} Foot', f'{side} Toe')
+        if 'margin' in s: limbs(legs, 0.1, 0.95, s['margin'], s['least'], True)
+        elif s.get('centred'): limbs(legs, 0.1, 0.95, 10, 1, True)
         if 'stiffer' in s: stiffen(('Thigh', 'Calf', 'Foot', 'Toe'), s['stiffer'])
     if 'boots' in piece:
         # Longer boots: what follows a foot, ahead of the ankle, stretched forward.

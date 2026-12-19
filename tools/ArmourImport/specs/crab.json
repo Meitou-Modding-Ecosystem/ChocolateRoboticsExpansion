@@ -1,13 +1,13 @@
 {
   "pieces": {
     "chest": { "kind": "worn", "model": "chest-low.glb", "at": [0, 0.04, 1.33], "scale": 1.03,
-      "torso": { "from": 0.95, "to": 1.58, "margin": 0.035, "margin hips": 0.07,
-        "stiff skirt": { "below": 1.0, "thighs": 0.25, "wide": 0.12 } }, "sleeves": { "from": 0.9, "margin": 0.06, "end at the wrist": true, "stiffer": 3, "off the arms": 0.025 } },
+      "torso": { "stiff skirt": { "below": 1.0, "thighs": 0.25, "wide": 0.12 } },
+      "sleeves": { "from": 0.9, "centred": true, "end at the wrist": true, "stiffer": 3 } },
     "shoulders": { "kind": "pauldrons", "model": "shoulders-low.glb",
       "plate": { "scale": 0.36, "at": [-0.33, 0.05, 1.46], "bones": { "Bip01 R UpperArm": 1 } },
       "ball": { "scale": 0.43, "at": [0.26, 0.04, 1.59], "bones": { "Bip01 L UpperArm": 1 } } },
     "helmet": { "kind": "rigid", "model": "helmet-low.glb", "scale": 0.32, "at": [0, -0.036, 1.826], "bones": { "Bip01 Head": 1 } },
     "legs": { "kind": "worn", "model": "leggings-low.glb", "at": [0, 0.02, 0.524], "scale": 0.55,
-      "legs": { "margin": 0.04, "least": 0.6, "stiffer": 4 }, "boots": { "longer": 1.45, "ankle": 0.03 }, "off the skin": 0.012 }
+      "legs": { "centred": true, "stiffer": 4 }, "boots": { "longer": 1.45, "ankle": 0.03 } }
   }
 }
