@@ -1,7 +1,7 @@
 {
   "pieces": {
-    "chest": { "kind": "worn", "model": "chest-low.glb", "at": [0, 0.04, 1.33], "scale": 1.03,
-      "torso": { "depth": 0.8, "taper": { "from": 1.2, "to": 1.0, "least": 0.78 }, "stiff skirt": { "below": 1.0, "thighs": 0.25, "wide": 0.12 } },
+    "chest": { "kind": "worn", "model": "chest-v2-low.glb", "at": [0, 0.04, 1.33], "scale": 0.84,
+      "torso": { "depth": 0.7, "taper": { "from": 1.2, "to": 1.0, "least": 0.78 }, "stiff skirt": { "below": 1.0, "thighs": 0.25, "wide": 0.12 } },
       "sleeves": { "from": 0.9, "centred": true, "end at the wrist": true, "stiffer": 3 } },
     "shoulders": { "kind": "pauldrons", "model": "shoulders-low.glb",
       "plate": { "scale": 0.36, "at": [-0.33, 0.05, 1.46], "bones": { "Bip01 R UpperArm": 1 } },
