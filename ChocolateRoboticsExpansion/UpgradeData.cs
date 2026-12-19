@@ -88,6 +88,7 @@ public static class UpgradeData
         TentacleArm.AddTo(file);
         CrabArmour.AddTo(file, game);
         SpikeArmour.AddTo(file, game);
+        RocketArmour.AddTo(file, game);
         FastDodges.AddTo(file, game);
         PowerCoreFurnace.AddTo(file, powerCores);
         if (powerCores)

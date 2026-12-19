@@ -5,7 +5,7 @@
 #   worn       a garment: moved onto the body (posed with the arms out, as a model in a T-pose has them), weighted from the body's nearest skin, put
 #              back in the bind pose, then fitted to the body (see Fitting).
 #   pauldrons  a ball pauldron and a shoulder plate in one model, each placed on its upper arm and moving rigidly with it.
-#   rigid      the whole model on given bones, placed by scale, turn and position (a helmet).
+#   rigid      the whole model on given bones, placed by scale, turn and position (a helmet; a mirrored pair, each half on its own side's bone).
 import bpy, sys, json, math
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
@@ -69,8 +69,10 @@ kind = piece['kind']
 if kind == 'rigid':
     model.matrix_world = (Matrix.Translation(Vector(piece['at'])) @ Matrix.Rotation(math.radians(piece.get('turn', 0)), 4, 'Z')
                           @ Matrix.Scale(piece['scale'], 4) @ model.matrix_world)
-    ws = [(w, b) for b, w in piece['bones'].items()]
-    write({i: (Matrix(), ws) for i in range(len(me.vertices))}, None)
+    # A bone named with {side} is the left one (L) for what lies at x > 0, the right one (R) for the rest: a mirrored pair, each on its own limb.
+    ws = {s: [(w, b.replace('{side}', s)) for b, w in piece['bones'].items()] for s in 'LR'}
+    W = model.matrix_world
+    write({v.index: (Matrix(), ws['L' if (W @ v.co).x > 0 else 'R']) for v in me.vertices}, None)
 
 elif kind == 'pauldrons':
     # The plate is the half of the model at x < 0, the ball the rest. The plate's long axis runs from its rounded end (at the elbow) to its strap end
@@ -105,12 +107,15 @@ else:  # worn
             if z > c0: v.co.z = z + (c1 - c0)
             elif z > k: v.co.z = k + (z - k) * (c1 - k) / (c0 - k)
         me.update()
-    if piece.get('arms out', True):
-        # Both upper arms raised straight out to the sides: as a model in a T-pose has them, and out of the way of what a garment below them
-        # would otherwise take weights from (the hands hang by the thighs).
+    raised = piece.get('arms out', True)
+    if raised:
+        # Both upper arms raised out to the sides: straight out (true) as a model in a T-pose has them, and out of the way of what a garment
+        # below them would otherwise take weights from (the hands hang by the thighs); a number raises them that many degrees from hanging, to
+        # sleeves modelled at that angle.
+        up = math.radians(90 if raised is True else raised)
         for side, sign in (('R', -1), ('L', 1)):
             pb = arm.pose.bones[f'Bip01 {side} UpperArm']; b = pb.bone; head = b.head_local.copy()
-            q = Vector((0, 0, -1)).rotation_difference(Vector((sign, 0, 0)))
+            q = Vector((0, 0, -1)).rotation_difference(Vector((sign * math.sin(up), 0, -math.cos(up))))
             pb.matrix = Matrix.Translation(head) @ q.to_matrix().to_4x4() @ Matrix.Translation(-head) @ b.matrix_local
     bpy.context.view_layer.update()
 
@@ -145,9 +150,52 @@ else:  # worn
         arms = [(p, v) for p, v in sk if armw(v) > 0.7]; kd = KDTree(len(arms))
         for k, (p, _) in enumerate(arms): kd.insert(p, k)
         kd.balance(); top = piece['sleeves'].get('below', 1.45)
+        trunk_skin = [p for p, v in sk if armw(v) < 0.2]; kt = KDTree(len(trunk_skin))
+        for k, p in enumerate(trunk_skin): kt.insert(p, k)
+        kt.balance()
+        # The sleeve: what lies out past the trunk's side, then grown along the mesh (corners at one place joined) over what lies no farther
+        # from the arm than from the trunk, near the arm: the inside of a sleeve, facing the trunk, belongs to it too.
+        twins = {}
+        for v in me.vertices: twins.setdefault(tuple(round(c, 4) for c in v.co), []).append(v.index)
+        near = [[] for _ in me.vertices]
+        for e in me.edges: a_, b_ = e.vertices; near[a_].append(b_); near[b_].append(a_)
+        for group in twins.values():
+            for i in group: near[i] += [j for j in group if j != i]
+        pos = [W @ v.co for v in me.vertices]
+        def belongs(i):
+            p = pos[i]; da = kd.find(p)[2]; dt = kt.find(p)[2]
+            return p.z <= top and da < 0.08 and da < dt + 0.02
+        line = piece['sleeves'].get('arm line')
+        if line:
+            # `arm line`: sleeves modelled raised (arms out at an angle) and wider than the arm. The sleeve is what lies within `radius` of the
+            # raised arm's line, shoulder to wrist, past `from` of its length; the rest of the model is the trunk and follows no arm (an armpit
+            # plate taking an arm's weights would swing out with it).
+            sleeve = set()
+            for s_ in 'LR':
+                out_ = Vector(((1 if s_ == 'L' else -1) * line.get('out', 0), 0, 0))   # a sleeve set `out` wider than the shoulder joint
+                sh = arm.matrix_world @ arm.pose.bones[f'Bip01 {s_} UpperArm'].head + out_; wr = arm.matrix_world @ arm.pose.bones[f'Bip01 {s_} Hand'].head + out_
+                ax = wr - sh; L2 = ax.length_squared
+                for i, p in enumerate(pos):
+                    t_ = (p - sh).dot(ax) / L2
+                    if line['from'] < t_ < 1.3 and (p - (sh + ax * t_)).length < line['radius']: sleeve.add(i)
+            for i in range(len(pos)):
+                if i in sleeve: continue
+                M, ws = place[i]; keep = [(w, b) for w, b in ws if not any(k in b for k in ARM + ('Finger',))]
+                if len(keep) == len(ws): continue
+                keep = keep or [(1, 'Bip01 Spine2')]; total = sum(w for w, _ in keep); keep = [(w / total, b) for w, b in keep]
+                M = Matrix(((0, 0, 0, 0),) * 4)
+                for w, b in keep: M = M + pose[b].inverted() * w
+                place[i] = (M, keep)
+        else:
+            sleeve = {i for i, p in enumerate(pos) if p.z <= top and abs(p.x) > side.get(round(p.z * 20), 0.2) + 0.01}
+            todo = list(sleeve)
+            while todo:
+                i = todo.pop()
+                for j in near[i]:
+                    if j not in sleeve and belongs(j): sleeve.add(j); todo.append(j)
         for v in me.vertices:
             p = W @ v.co
-            if p.z > top or abs(p.x) <= side.get(round(p.z * 20), 0.2) + 0.01: continue
+            if v.index not in sleeve: continue
             acc = {}
             for _, k, d in kd.find_n(p, 3):
                 for g in arms[k][1].groups:

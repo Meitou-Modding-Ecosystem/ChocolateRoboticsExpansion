@@ -6,10 +6,13 @@ the catalogue's.
 ## Working exoskeletons
 
 Setting **Working exoskeletons** (on by default), `ExoskeletonSystem`. A worn KLR Exoskeleton legs, TOP BETA or full Exoskeleton BETA (this
-package's or the original mod's), or a [Crab Raider Cuirass](armour-models.md#crab-raider-armour), gives its wearer:
+package's or the original mod's), a [Crab Raider Cuirass](armour-models.md#crab-raider-armour), a Powered Spike Cuirass or a
+[Rocket Plate Cuirass](armour-models.md#rocket-plate-armour) gives its wearer:
 
 - +20% carrying capacity;
 - +2 strength per level of quality: Prototype 2, Shoddy 4, Standard 6, High 8, Specialist 10, Masterwork 12.
+
+A worn Rocket Pack adds 15% to running speed while the wearer's suit works (key `chocolate.robotics.exoskeleton.rocket`).
 
 It works for everyone who wears one. Two suits do not add up: the better one counts. Each character is looked at every 60 ticks, so putting one on or
 taking it off shows within a few seconds. The bonuses are engine modifiers (key `chocolate.robotics.exoskeleton`) and are never saved.
