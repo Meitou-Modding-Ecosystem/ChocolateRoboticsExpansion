@@ -7,7 +7,7 @@
       "plate": { "scale": 0.36, "at": [-0.33, 0.05, 1.46], "bones": { "Bip01 R UpperArm": 1 } },
       "ball": { "scale": 0.43, "at": [0.26, 0.04, 1.59], "bones": { "Bip01 L UpperArm": 1 } } },
     "helmet": { "kind": "rigid", "model": "helmet-low.glb", "scale": 0.32, "at": [0, -0.036, 1.826], "bones": { "Bip01 Head": 1 } },
-    "legs": { "kind": "worn", "model": "leggings-low.glb", "at": [0, 0.02, 0.524], "scale": 0.55,
-      "legs": { "centred": true, "stiffer": 4 }, "boots": { "longer": 1.45, "ankle": 0.03 } }
+    "legs": { "kind": "worn", "model": "leggings-low.glb", "at": [0, 0.02, 0.524], "scale": 0.55, "lift": { "knee": 0.5, "crotch": [0.7, 0.84] },
+      "legs": { "centred": true, "stiffer": 4 }, "boots": { "longer": 1.45, "ankle": 0.03 }, "off the skin": 0.012 }
   }
 }

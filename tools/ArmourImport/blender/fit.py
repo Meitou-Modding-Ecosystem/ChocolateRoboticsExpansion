@@ -87,6 +87,16 @@ elif kind == 'pauldrons':
 
 else:  # worn
     model.matrix_world = Matrix.Translation(Vector(piece['at'])) @ Matrix.Scale(piece['scale'], 4) @ model.matrix_world
+    if 'lift' in piece:
+        # Trousers whose crotch hangs below the body's: what lies between `knee` and the model's crotch stretched up to the body's crotch, and
+        # everything above raised by as much; nothing below the knee moves.
+        k = piece['lift']['knee']; c0, c1 = piece['lift']['crotch']
+        me.transform(model.matrix_world); model.matrix_world = Matrix()
+        for v in me.vertices:
+            z = v.co.z
+            if z > c0: v.co.z = z + (c1 - c0)
+            elif z > k: v.co.z = k + (z - k) * (c1 - k) / (c0 - k)
+        me.update()
     if piece.get('arms out', True):
         # Both upper arms raised straight out to the sides: as a model in a T-pose has them, and out of the way of what a garment below them
         # would otherwise take weights from (the hands hang by the thighs).
