@@ -199,9 +199,10 @@ else:  # worn
             merged['Bip01 Pelvis'] = merged.get('Bip01 Pelvis', 0) + moved
             place[i] = (M, sorted(((w, b) for b, w in merged.items() if w > 0.001), reverse=True))
 
-    def limbs(keys_of, lo, hi, margin, least, recentre):
+    def limbs(keys_of, lo, hi, margin, least, recentre, whole=False):
         # Each limb pulled onto the body's: its radius `margin` off the body's (at most `least` times smaller), and, with recentre, its centre onto
-        # the body's; by as much as the vertex follows that limb.
+        # the body's; by as much as the vertex follows that limb. `whole`: each limb moved by one shift, the bands' moves averaged, so it keeps
+        # the model's shape (band by band, a band near the shoulder that takes in the sleeve's flare bends the sleeve where the arm rises).
         pos = [at(i) for i in range(len(me.vertices))]
         for side in ('R', 'L'):
             keys = keys_of(side)
@@ -216,9 +217,25 @@ else:  # worn
                 rb = max(math.hypot(v.x - cx, v.y - cy) for v in b); ra = max(math.hypot(v.x - ax, v.y - ay) for v in t_)
                 return (cx, cy, ax, ay, min(1, max(least, (rb + margin) / ra)))
             f = bands(band, lo, hi)
+            if whole:
+                zs = [z10 / 100 for z10 in range(int(lo * 100), int(hi * 100) + 1, 5) if band(z10 / 100)]
+                def line(d, zs):
+                    n = len(zs); mz = sum(zs) / n; md = sum(map(d, zs)) / n; g = sum((z - mz) * (d(z) - md) for z in zs) / (sum((z - mz) ** 2 for z in zs) or 1)
+                    return lambda z: md + g * (z - mz)
+                # One line for the upper arm and one for the forearm and hand (split at the body's elbow), each vertex moved by its share of
+                # each: every part of the sleeve moves as a piece, onto its own bone.
+                elbow = (arm.matrix_world @ arm.data.bones[f'Bip01 {side} Forearm'].head_local).z
+                lines = {}
+                for part, keep in (('upper', lambda z: z >= elbow), ('lower', lambda z: z < elbow)):
+                    zp = [z for z in zs if keep(z)] or zs
+                    lines[part] = (line(lambda z: f(z)[0] - f(z)[2], zp), line(lambda z: f(z)[1] - f(z)[3], zp))
             for i, p in enumerate(pos):
                 if mine[i] <= 0: continue
                 cx, cy, ax, ay, s = f(p.z)
+                if whole:
+                    up = follows(place[i][1], (f'{side} UpperArm', f'{side} Clavicle')); low = follows(place[i][1], (f'{side} Forearm', f'{side} Hand', f'{side} Finger'))
+                    u = up / (up + low) if up + low > 0 else (1 if p.z >= elbow else 0)
+                    cx = ax + u * lines['upper'][0](p.z) + (1 - u) * lines['lower'][0](p.z); cy = ay + u * lines['upper'][1](p.z) + (1 - u) * lines['lower'][1](p.z)
                 fade = 1 if recentre else min(max((p.z - (lo - 0.08)) / 0.08, 0), 1)
                 k = 1 - (1 - s) * fade
                 move(i, (Vector((cx + (p.x - ax) * k, cy + (p.y - ay) * k, p.z)) - p) * mine[i])
@@ -238,7 +255,7 @@ else:  # worn
         arms = lambda side: tuple(f'{side} {k}' for k in ARM + ('Finger',))
         if 'margin' in s: limbs(arms, s['from'], 1.55, s['margin'], 0.55, False)
         # `centred`: the model's own size, each sleeve only moved onto the arm (for a piece worn over a hidden body).
-        elif s.get('centred'): limbs(arms, s['from'], 1.55, 10, 1, True)
+        elif s.get('centred'): limbs(arms, s['from'], 1.55, 10, 1, True, s['centred'] == 'whole')
         if s.get('end at the wrist'):
             # No gauntlets: what follows a hand more than the forearm is left out, so the hands are bare as under the game's own armour (its
             # fingers would show through a glove that does not bend with them); the rest of the hand's share goes to the forearm.
