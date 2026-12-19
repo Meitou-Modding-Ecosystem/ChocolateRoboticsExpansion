@@ -3,8 +3,8 @@ using Meitou.Data.Textures;
 
 /// <summary>
 /// <c>ArmourImport partmaps</c>: a race's part map (the image whose colours mark the body regions a worn item's <c>hide parts</c> hide) with two
-/// regions added for armour worn over a hidden body (docs/armour-models.md, "Hidden bodies"): <see cref="Upper"/> on the trunk and arms,
-/// <see cref="Lower"/> on the legs and feet. The head, neck and hands stay unmarked, and a texel the game's map marks keeps its colour.
+/// regions added for armour worn over a hidden body (docs/armour-models.md, "Hidden bodies"): <see cref="Upper"/> on the trunk and upper arms,
+/// <see cref="Lower"/> on the legs and feet. The head, neck, forearms and hands stay unmarked, and a texel the game's map marks keeps its colour.
 /// </summary>
 static class PartMaps
 {
@@ -104,10 +104,11 @@ static class PartMaps
     }
 
     /// <summary>
-    /// The region of a vertex by its heaviest bone: none for the head, neck and hands, <see cref="Lower"/> for the legs, else <see cref="Upper"/>.
+    /// The region of a vertex by its heaviest bone: none for the head, neck, forearms and hands (a sleeve that ends short of the wrist would
+    /// leave a hand floating), <see cref="Lower"/> for the legs, else <see cref="Upper"/>.
     /// </summary>
     static int Region(string bone) =>
-        bone.Contains("Head") || bone.Contains("Neck") || bone.Contains("Jaw") || bone.Contains("Hand") || bone.Contains("Finger") ? 0
+        bone.Contains("Head") || bone.Contains("Neck") || bone.Contains("Jaw") || bone.Contains("Forearm") || bone.Contains("Hand") || bone.Contains("Finger") ? 0
         : bone.Contains("Thigh") || bone.Contains("Calf") || bone.Contains("Foot") || bone.Contains("Toe") ? Lower
         : Upper;
 

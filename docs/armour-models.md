@@ -74,8 +74,9 @@ trunk plate at least 2.5 cm off, room for heavier builds, whose bodies swell wit
 Armour too large to fit a body without shrinking it hides the body under it instead. A worn item's `hide parts` hides the body regions its
 bits name in the race's part map, an image whose colours mark regions of the body texture (MeitouClient docs/characters.md, "Hidden body
 parts"). The game's maps mark only the chest, the shoulders and a hip band, so `HiddenBodies` points each race still on the game's map, whose
-body mesh we have a map for, at ours in `items/partmaps`: the game's map with two regions added, `0x100` the rest of the trunk and the arms,
-`0x200` the legs and feet, by each vertex's heaviest bone. The head, neck and hands are never marked, so they show. No installed mod's item
+body mesh we have a map for, at ours in `items/partmaps`: the game's map with two regions added, `0x100` the rest of the trunk and the upper arms,
+`0x200` the legs and feet, by each vertex's heaviest bone. The head, neck, forearms and hands are never marked, so they show (a hidden
+forearm left the hand floating wherever a sleeve swung short of the wrist). No installed mod's item
 hides those two bits (some already use 8, 32 and 64, which the game's maps leave unmarked).
 
 ```powershell
@@ -103,7 +104,7 @@ armour of one class and material type is priced by `relative price mult` times i
 The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses by quality, and needs a
 charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
 (Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands. The pieces keep their models' own size: the cuirass hides
-the trunk and arms under it, the greaves the legs and feet ([hidden bodies](#hidden-bodies); `hide parts` 0x107 and 0x200).
+the trunk and upper arms under it, the greaves the legs and feet ([hidden bodies](#hidden-bodies); `hide parts` 0x107 and 0x200).
 
 The research Powered Armor (Carcinized) (record 4059: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after the skeleton arms) adds the pieces to the plate armour bench
 (`2296-gamedata.base`). Each is made of Armour Plating and Skeleton Muscle in place of the bench's Armour Plating and Fabrics, each as much
