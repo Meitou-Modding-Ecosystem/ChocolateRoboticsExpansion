@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.22.1",
+    "lines": [
+      "The Crab Raider Cuirass has a new model made on the body: slimmer, its right shoulder closed, the pauldrons riding the upper arms and the sleeves no longer stretching from the hips."
+    ]
+  },
+  {
     "version": "0.22.0",
     "lines": [
       "New: powered spike armour (cuirass, spiked ball helm, greaves and boots), made at the plate armour bench after the research Powered Armor (Spiked), which follows the crab raider armour. The cuirass is an exoskeleton."

@@ -20,9 +20,16 @@ string name = args[0], folder = args[1];
 int size = int.Parse(args[2]);
 string game = Environment.GetEnvironmentVariable("KENSHI_PATH") is { Length: > 0 } set ? set
     : @"C:\Program Files (x86)\Steam\steamapps\common\Kenshi";
-var pieces = new List<(Corner[][] Triangles, SurfaceLook Look)>();
+// Pieces fitted from one model (its several objects share its texture) share a place in the atlas.
+var pieces = new List<(Corner[][] Triangles, int Slot)>();
+var models = new List<string>();
+var looks = new List<SurfaceLook>();
 for (int i = 3; i < args.Length; i += 2)
-    pieces.Add((JsonSerializer.Deserialize<Fit>(File.ReadAllText(args[i]), Fit.Options)!.Tris, GlbScene.Load(args[i + 1]).Single().Look));
+{
+    string model = Path.GetFullPath(args[i + 1]);
+    if (!models.Contains(model)) { models.Add(model); looks.Add(GlbScene.Load(model).First().Look); }
+    pieces.Add((JsonSerializer.Deserialize<Fit>(File.ReadAllText(args[i]), Fit.Options)!.Tris, models.IndexOf(model)));
+}
 
 Directory.CreateDirectory(folder);
 var male = Skeleton.Load(game, WornItem.MaleSkeleton);
@@ -31,7 +38,7 @@ var bodies = new[] { "male", "female" }.ToDictionary(sex => sex,
     sex => new BodySkin(Path.Combine(game, "data", "character", "meshes", "human", $"human_{sex}.mesh")));
 foreach (var (skeleton, sex) in new[] { (male, "male"), (female, "female") })
 {
-    var mesh = new SurfaceMesh { Look = pieces[0].Look };
+    var mesh = new SurfaceMesh { Look = looks[0] };
     var weights = new List<(ushort, float)[]>();
     var known = new Dictionary<string, int>();
     for (int p = 0; p < pieces.Count; p++)
@@ -40,7 +47,7 @@ foreach (var (skeleton, sex) in new[] { (male, "male"), (female, "female") })
             {
                 var move = skeleton == male ? Matrix4x4.Identity : Retarget([.. corner.Bones.Select(w => (male.Handle(w.Bone), w.Weight))]);
                 var normal = Vector3.Normalize(Vector3.TransformNormal(corner.Normal, move));
-                var uv = new Vector2((p + corner.Uv[0]) / pieces.Count, corner.Uv[1]);
+                var uv = new Vector2((pieces[p].Slot + corner.Uv[0]) / looks.Count, corner.Uv[1]);
                 var at = Vector3.Transform(corner.Position, move);
                 at += Clearance(corner.Position, at, sex, corner.Bones);
                 var vertex = new MeshVertex(at, normal, uv);
@@ -61,7 +68,7 @@ foreach (var (skeleton, sex) in new[] { (male, "male"), (female, "female") })
     Console.WriteLine($"{file}: {mesh.Vertices.Count} vertices, {mesh.Indices.Count / 3} triangles, {min:0.00} to {max:0.00}");
 }
 
-var baked = pieces.Select(p => TextureBaker.Bake(p.Look, size)).ToList();
+var baked = looks.Select(l => TextureBaker.Bake(l, size)).ToList();
 var atlas = new BakedTextures(Atlas([.. baked.Select(b => MetalAlpha(b))]), Atlas([.. baked.Select(b => b.Normal)]),
     Atlas([.. baked.Select(b => b.Metal)]), false);
 var textures = TextureBaker.Write(atlas, folder, name);
