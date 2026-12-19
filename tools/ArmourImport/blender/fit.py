@@ -176,6 +176,14 @@ else:  # worn
             cy = f(p.z)[0]
             move(i, Vector((0, (cy + (p.y - cy) * t['depth'] - p.y) * trunk[i], 0)))
 
+    if 'torso' in piece and 'taper' in t:
+        # A skirt that flares out below the chest: each vertex's distance to the side of the middle times a share falling from 1 at `from` to
+        # `least` at `to` (and kept below it), by as much as it follows the trunk rather than an arm.
+        z0, z1, k = t['taper']['from'], t['taper']['to'], t['taper']['least']
+        for i in range(len(me.vertices)):
+            p = at(i); u = min(1, max(0, (z0 - p.z) / (z0 - z1)))
+            move(i, Vector((p.x * u * (k - 1) * trunk[i], 0, 0)))
+
     if 'torso' in piece and 'stiff skirt' in t:
         # What hangs below the belt kept stiff: below `below`, the thighs' share of a trunk vertex's weights goes to the pelvis but for at most
         # `thighs` of it, nothing at the middle (a flap between the legs would lift with either thigh), the full `thighs` from `wide` out.
