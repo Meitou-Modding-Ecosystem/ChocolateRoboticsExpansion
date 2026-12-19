@@ -58,9 +58,10 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
 `tools/ArmourImport/specs/<set>.json`, one entry per piece under `pieces`; `fit.py`'s header describes the kinds and steps.
 
 - `worn`: a garment. `at` and `scale` put the model on the body with its arms held out (a T-pose model's arms then lie along the body's; `"arms out": false`
-  for a model already on the man with its arms hanging); the weights come from the nearest skin, and the pose is undone. `"arms only"` in `sleeves`, for
+  for a model already on the man with its arms hanging, or a number of degrees for one made with its arms half raised); the weights come from the nearest skin, and the pose is undone. `"arms only"` in `sleeves`, for
   hanging sleeves: what lies out past the trunk's side below the shoulder takes its weights from the arm's skin only, and triangles joining a forearm
-  to the trunk are cut, so the sleeve does not stretch from the hip as the arm swings. Trousers and boots keep the arms out, or the hanging hands lend
+  to the trunk are cut, so the sleeve does not stretch from the hip as the arm swings; with `arm line` (`from`, `radius`, `out`) the sleeve is instead what lies within
+  `radius` of the line from the shoulder (moved `out` sideways) to the wrist, past `from` of the way along it, and nothing else takes the arm's weights. Trousers and boots keep the arms out, or the hanging hands lend
   them their weights. Then, band by band up the body: `torso` pulls the trunk in to `margin` off the skin (`stiff skirt` gives what hangs below the belt to the pelvis instead of the thighs, so a flap between the legs does not lift with them);
   `sleeves` and `legs` pull each limb onto the body's own, or with `centred` only move it onto the body's limb at the model's own size (`"centred": "whole"` in `sleeves`: the upper arm and the forearm each
   moved as one piece onto its bone, so the sleeve keeps the model's shape when the arm rises; slice by slice, a sleeve sagged under a raised arm) (for armour
@@ -68,7 +69,8 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
   that does not bend with the fingers shows them through it; `stiffer`, in `sleeves` or `legs`, makes plates bend at the joints rather than stretch along the limb, and with `with the hips` in `legs` counts the pelvis as a joint too, so a piston up the thigh stays straight; `off the arms` keeps the sleeves that far off the arm's skin, which shows through a sleeve resting on it); `lift` stretches trousers whose crotch hangs low between `knee` and the crotch (`crotch`: the model's height, then the height to raise it to), raising all above; `boots` lengthens the toes forward; `off the skin` pushes anything under the skin out.
 - `pauldrons`: one model with a ball pauldron (x > 0) and a shoulder plate (x < 0), each placed by `at` and `scale` and moving only with its
   upper arm, so neither bends with the forearm. The plate stands along the arm, strap end up.
-- `rigid`: the whole model on `bones` (a helmet on the head, a pauldron on its upper arm).
+- `rigid`: the whole model on `bones` (a helmet on the head, a pauldron on its upper arm). A bone named with `{side}` takes `L` or `R` by the side
+  each vertex is on, for a pair of pieces in one model (the rocket shin thrusters).
 
 `object` picks one object of a model with several (the crab cuirass's chest and its two pauldrons).
 
@@ -132,3 +134,22 @@ boots hide nothing and sit off the skin.
 | Powered Spike Boots | 4067 | 4066 | boots | legs |
 
 The research Powered Armor (Spiked) (record 4068: as the crab's, after it) adds them to the plate armour bench, made of the same materials.
+
+## Rocket plate armour
+
+`RocketArmour`: riveted white plate, a cone helm and thrusters (`specs/rocket.json`; Meshy models made from front, side and back sheets, each
+placed on the man in Blender). The hip thrusters are part of the cuirass mesh (on the pelvis), the shin thrusters part of the greaves (on each calf).
+The pieces have the spike pieces' stats; the cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)). The helm is made roomier than the
+template head behind and at the sides, because the game's heads are bigger than the man's.
+
+| Piece | Record | Material | Slot | Covers |
+| --- | --- | --- | --- | --- |
+| Rocket Plate Cuirass | 4070 | 4069 | body | chest, stomach, arms |
+| Rocket Plate Helm | 4072 | 4071 | hat | head |
+| Rocket Plate Greaves | 4074 | 4073 | legs | legs, stomach |
+| Rocket Plate Boots | 4076 | 4075 | boots | legs |
+| Rocket Pack | 4078 | 4077 | backpack | |
+
+The Rocket Pack is a backpack (CONTAINER, the game's Small Backpack's fields, a 4x4 bag, 18 kg) with the tanks rigid on the upper spine. While its
+wearer's exoskeleton works it adds 15% to running speed. The research Powered Armor (Rocket) (record 4079, after the spike research, the same cost)
+adds the pieces and the pack to the plate armour bench.

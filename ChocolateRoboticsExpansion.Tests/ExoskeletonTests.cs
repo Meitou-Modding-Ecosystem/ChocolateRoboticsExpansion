@@ -101,6 +101,29 @@ public sealed class ExoskeletonTests
     }
 
     [Fact]
+    public void A_worn_rocket_pack_adds_running_speed_only_while_a_suit_works()
+    {
+        var pack = new ItemInstance { Record = RocketArmour.PackId, Type = FcsRecordType.Container, Section = "backpack_attach" };
+        var settings = new RoboticsSettings();
+        var (world, who, items) = Scene(settings, player: false, Suit(Standard, RocketArmour.CuirassId, "armour"), pack);
+        using var running = world;
+        float Speed() => world.Modifiers.ForCharacter(who).All
+            .Where(m => m.Key == ExoskeletonSystem.PackKey && m.Target == ModifierTarget.Of(BodyNumber.RunSpeed) && m.Op == ModifierOp.Scale).Sum(m => m.Amount);
+        Run(world);
+        Assert.Equal(RocketArmour.PackSpeed, Speed());
+        Assert.Equal((0.2f, 6f), Bonus(world, who)); // the rocket cuirass is a suit
+
+        items.Items[0].Section = "main"; // the suit taken off: the pack has nothing to run on
+        Run(world);
+        Assert.Equal(0f, Speed());
+
+        items.Items[0].Section = "armour";
+        pack.Section = "main";
+        Run(world);
+        Assert.Equal(0f, Speed());
+    }
+
+    [Fact]
     public void The_best_of_two_suits_counts_the_originals_copy_included_and_the_switch_turns_it_off()
     {
         var settings = new RoboticsSettings();
