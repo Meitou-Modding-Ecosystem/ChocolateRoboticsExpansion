@@ -153,6 +153,20 @@ else:  # worn
             k = lambda s: 1 - (1 - s) * trunk[i] * fade
             move(i, Vector((p.x * k(xr if p.x > 0 else xl), cy + (p.y - cy) * k(yb if p.y > cy else yf), p.z)) - p)
 
+        if 'stiff skirt' in t:
+            # What hangs below the belt kept stiff: below `below`, the thighs' share of a trunk vertex's weights goes to the pelvis but for at most
+            # `thighs` of it, nothing at the middle (a flap between the legs would lift with either thigh), the full `thighs` from `wide` out.
+            k = t['stiff skirt']
+            for i in range(len(me.vertices)):
+                p = at(i); M, ws = place[i]
+                if p.z >= k['below'] or trunk[i] < 0.7: continue
+                keep = k['thighs'] * min(abs(p.x) / k['wide'], 1); moved = sum(w for w, b in ws if 'Thigh' in b) * (1 - keep)
+                if moved <= 0: continue
+                merged = {}
+                for w, b in ws: merged[b] = merged.get(b, 0) + (w * keep if 'Thigh' in b else w)
+                merged['Bip01 Pelvis'] = merged.get('Bip01 Pelvis', 0) + moved
+                place[i] = (M, sorted(((w, b) for b, w in merged.items() if w > 0.001), reverse=True))
+
     def limbs(keys_of, lo, hi, margin, least, recentre):
         # Each limb pulled onto the body's: its radius `margin` off the body's (at most `least` times smaller), and, with recentre, its centre onto
         # the body's; by as much as the vertex follows that limb.
@@ -201,6 +215,19 @@ else:  # worn
                 if len(armw) < 2: continue
                 share = sum(w for w, _ in armw); total = sum(w ** k for w, _ in armw)
                 place[i] = (M, sorted([(w, b) for w, b in ws if (w, b) not in armw] + [(share * w ** k / total, b) for w, b in armw], reverse=True))
+        if 'off the arms' in s:
+            # The sleeves clear of the arms: each vertex that follows an arm at least this far off the nearest arm skin, along its normal (a
+            # sleeve resting on the skin shows the arm through it once the arm moves).
+            m = s['off the arms']
+            armv = [body_weight(v, ARM + ('Finger',)) > 0.5 for v in be.data.vertices]
+            tree = BVHTree.FromPolygons([v.co.copy() for v in be.data.vertices], [list(p.vertices) for p in be.data.polygons if all(armv[k] for k in p.vertices)])
+            bwi = bw.inverted(); bn3 = bw.to_3x3().inverted().transposed()
+            for i in range(len(me.vertices)):
+                if follows(place[i][1], ARM) < 0.3: continue
+                p = at(i); loc, nrm, _, _ = tree.find_nearest(bwi @ p)
+                if loc is None: continue
+                n = (bn3 @ nrm).normalized(); d = (p - bw @ loc).dot(n)
+                if d < m: move(i, n * (m - d))
     if 'legs' in piece:
         s = piece['legs']; limbs(lambda side: (f'{side} Thigh', f'{side} Calf', f'{side} Foot', f'{side} Toe'), 0.1, 0.95, s['margin'], s['least'], True)
     if 'boots' in piece:

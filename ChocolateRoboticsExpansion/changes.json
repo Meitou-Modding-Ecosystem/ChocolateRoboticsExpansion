@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.20.1",
+    "lines": [
+      "The Crab Raider Cuirass's sleeves stand clear of the arms, so the upper arms no longer show through them, and the plates below the belt move with the hips, so the flap between the legs no longer flares up when walking."
+    ]
+  },
+  {
     "version": "0.20.0",
     "lines": [
       "Elective surgery: send someone to lie on a Surgical Table, select a medic and right-click the patient to amputate a limb or fit a prosthetic in its place.",
