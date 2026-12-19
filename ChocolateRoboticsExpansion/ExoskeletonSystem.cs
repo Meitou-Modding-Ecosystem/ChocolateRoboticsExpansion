@@ -48,7 +48,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     /// The suits' records, ours and the original mod's: KLR Exoskeleton legs, KLR Exoskeleton TOP BETA, KLR full Exoskeleton BETA; and the Crab
     /// Raider Cuirass.
     /// </summary>
-    static readonly HashSet<string> Suits = [.. new[] { 10, 14, 20 }.SelectMany(UpgradeData.IdsOf), CrabArmour.ChestId];
+    static readonly HashSet<string> Suits = [.. new[] { 10, 14, 20 }.SelectMany(UpgradeData.IdsOf), CrabArmour.ChestId, SpikeArmour.CuirassId];
 
     /// <summary>
     /// The power core's record.

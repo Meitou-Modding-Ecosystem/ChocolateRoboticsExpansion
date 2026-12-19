@@ -14,6 +14,7 @@ a = sys.argv[sys.argv.index('--') + 1:]
 body_glb, spec_path, piece_name, models, out = a[:5]
 piece = json.load(open(spec_path))['pieces'][piece_name]
 ARM = ('UpperArm', 'Forearm', 'Hand')
+CUT = piece.get('sleeves', {}).get('arms only', False)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=body_glb)
@@ -38,6 +39,12 @@ def write(place, bones_of, dropped=frozenset()):
     tris = []
     for t in me.loop_triangles:
         if any(me.loops[li].vertex_index in dropped for li in t.loops): continue
+        if CUT:
+            # `arms only`: a sleeve joined to the trunk below the shoulder (a forearm resting on the hip) is cut free there, as nothing could
+            # stretch over the gap once the arm swings.
+            lead = [place[me.loops[li].vertex_index][1][0][1] for li in t.loops]
+            if any(any(k in b for k in ('Forearm', 'Hand', 'Finger')) for b in lead) and any(not any(k in b for k in ARM + ('Finger',)) for b in lead):
+                continue
         tri = []
         for li in t.loops:
             vi = me.loops[li].vertex_index; M, ws = place[vi]
@@ -123,6 +130,33 @@ else:  # worn
         M = Matrix(((0, 0, 0, 0),) * 4)
         for w, b in ws: M = M + pose[b].inverted() * w
         place[v.index] = (M, ws)
+
+    if piece.get('sleeves', {}).get('arms only'):
+        # Sleeves modelled hanging by the body: the inside of a sleeve lies nearer the trunk's skin than the arm's, and would stretch from the
+        # hip as the arm swings. Each vertex out past the trunk's side (band by band) and below the shoulder takes its weights from the
+        # nearest arm skin only.
+        from mathutils.kdtree import KDTree
+        de = body.evaluated_get(bpy.context.evaluated_depsgraph_get()); bw0 = body.matrix_world; bn = {g.index: g.name for g in body.vertex_groups}
+        armw = lambda v: sum(g.weight for g in v.groups if any(k in bn[g.group] for k in ARM + ('Finger', 'Clavicle')))
+        sk = [(bw0 @ v.co, v) for v in de.data.vertices]
+        side = {}
+        for p, v in sk:
+            if armw(v) < 0.2: z = round(p.z * 20); side[z] = max(side.get(z, 0), abs(p.x))
+        arms = [(p, v) for p, v in sk if armw(v) > 0.7]; kd = KDTree(len(arms))
+        for k, (p, _) in enumerate(arms): kd.insert(p, k)
+        kd.balance(); top = piece['sleeves'].get('below', 1.45)
+        for v in me.vertices:
+            p = W @ v.co
+            if p.z > top or abs(p.x) <= side.get(round(p.z * 20), 0.2) + 0.01: continue
+            acc = {}
+            for _, k, d in kd.find_n(p, 3):
+                for g in arms[k][1].groups:
+                    n = bn[g.group]
+                    if g.weight > 0.001 and any(x in n for x in ARM + ('Finger', 'Clavicle')): acc[n] = acc.get(n, 0) + g.weight / (d + 1e-3)
+            ws = sorted(((w, b) for b, w in acc.items()), reverse=True)[:4]; total = sum(w for w, _ in ws); ws = [(w / total, b) for w, b in ws]
+            M = Matrix(((0, 0, 0, 0),) * 4)
+            for w, b in ws: M = M + pose[b].inverted() * w
+            place[v.index] = (M, ws)
 
     be = rest(); bw = body.matrix_world
     bnames = {g.index: g.name for g in body.vertex_groups}
