@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Game.Ui;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -23,7 +24,7 @@ public sealed class SurgeryControls : IUiExtension
     /// </summary>
     public static void Add(ModContext c)
     {
-        c.AddGoalType(SurgerySystem.Row, "Operating");
+        c.AddGoalType(SurgerySystem.Row, ModText.Get(SurgerySystem.Bar));
         var controls = new SurgeryControls();
         c.AddUi(controls);
         c.AddFrame(frame => controls._patients = frame.Snapshot.Extra<SurgeryViews>()?.Patients ?? []);
@@ -36,8 +37,8 @@ public sealed class SurgeryControls : IUiExtension
         registration.AddCharacterMenuVerbs(menu =>
             Rows(_patients.FirstOrDefault(p => p.Patient == menu.Target.Id), menu.Selected, menu.Tick, menu.Enqueue));
         registration.AddCharacterPanelLines(panel => panel.Snapshot.Extra<SurgeryViews>()?.Recovering.TryGetValue(panel.Id, out double hours) == true
-            ? [new UiCharacterLine("Recovering", Left(hours), Tooltip: "Weak after surgery: strength, dexterity, athletics, melee and dodge are 30% lower."
-                + " It passes twice as fast in a bed.")]
+            ? [new UiCharacterLine(ModText.Get("Recovering"), Left(hours), Tooltip: ModText.Get("Weak after surgery: strength, dexterity, athletics, melee and dodge are 30% lower."
+                + " It passes twice as fast in a bed."))]
             : []);
     }
 
@@ -53,22 +54,22 @@ public sealed class SurgeryControls : IUiExtension
         if (able.Count == 0) yield break;
 
         var surgeon = able.MaxBy(who => patient.Surgeons[who]);
-        string risk = $"{MathF.Round(SurgeryNumbers.BotchChance(patient.Surgeons[surgeon]) * 100)}% risk";
+        string risk = ModText.Format("{1}% risk", MathF.Round(SurgeryNumbers.BotchChance(patient.Surgeons[surgeon]) * 100));
         foreach (var part in patient.Parts.OrderBy(p => p.Slot))
         {
             var fit = new OperateCommand(surgeon, patient.Site, patient.Patient, part.Slot, part) { Tick = tick };
-            yield return new UiMenuVerb($"Fit {part.Name}", () => order(fit));
+            yield return new UiMenuVerb(ModText.Format("Fit {1}", part.Name), () => order(fit));
         }
 
         foreach (int limb in patient.Limbs)
         {
             var cut = new OperateCommand(surgeon, patient.Site, patient.Patient, limb, null) { Tick = tick };
-            yield return new UiMenuVerb($"Amputate {SurgerySystem.NameOf(limb)} ({risk})", () => order(cut));
+            yield return new UiMenuVerb(ModText.Format("Amputate {1} ({2})", ModText.Get(SurgerySystem.NameOf(limb)), risk), () => order(cut));
         }
     }
 
     /// <summary>
     /// Hours as the panel shows them.
     /// </summary>
-    static string Left(double hours) => hours < 1 ? "under 1 h" : $"{(int)hours} h";
+    static string Left(double hours) => hours < 1 ? ModText.Get("under 1 h") : ModText.Format("{1} h", (int)hours);
 }

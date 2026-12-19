@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using System.Numerics;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.Gameplay.Bodies;
@@ -170,10 +171,10 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
     /// </summary>
     static string? Refusal(World world, OperateCommand order)
     {
-        if (PatientOn(world, order.Site) is not ({ } patient, { } cold) || patient != order.Patient) return "The patient is no longer on the table";
-        if (order.Surgeon == order.Patient) return "Nobody can operate on themselves";
-        if (cold.Medical?.LimbPart(order.Slot)?.Limb is not (LimbState.Original or LimbState.Crushed)) return "That limb is already gone";
-        if (order.Part is { } part && Find(world, part) is null) return $"The {part.Name} is no longer at hand";
+        if (PatientOn(world, order.Site) is not ({ } patient, { } cold) || patient != order.Patient) return ModText.Get("The patient is no longer on the table");
+        if (order.Surgeon == order.Patient) return ModText.Get("Nobody can operate on themselves");
+        if (cold.Medical?.LimbPart(order.Slot)?.Limb is not (LimbState.Original or LimbState.Crushed)) return ModText.Get("That limb is already gone");
+        if (order.Part is { } part && Find(world, part) is null) return ModText.Format("The {1} is no longer at hand", part.Name);
         return null;
     }
 
@@ -204,7 +205,7 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
         if (++operation.Tries > Walks)
         {
             operation.Over = true;
-            world.Post($"{world.Characters.Cold(slot)!.Name} cannot get to the surgical table");
+            world.Post(ModText.Format("{1} cannot get to the surgical table", world.Characters.Cold(slot)!.Name));
             return;
         }
 
@@ -326,9 +327,9 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
         if (operation is not null)
         {
             surgeon.ModClip = new ModClip(Clip, tick + 1);
-            surgeon.ModTaskBar = new TaskBar(Bar, (float)Math.Min(operation.Done, 1));
+            surgeon.ModTaskBar = new TaskBar(ModText.Get(Bar), (float)Math.Min(operation.Done, 1));
         }
-        else if (surgeon.ModTaskBar is { Text: Bar })
+        else if (surgeon.ModTaskBar is { } bar && bar.Text == ModText.Get(Bar))
         {
             surgeon.ModTaskBar = null;
             surgeon.ModClip = null;
@@ -338,7 +339,7 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
     /// <summary>
     /// The caption over a surgeon at work.
     /// </summary>
-    const string Bar = "Operating";
+    public const string Bar = "Operating";
 
     /// <summary>
     /// The skill check and what comes of it.
@@ -358,10 +359,10 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
         bool fitted = !botched && order.Part is { } part && Fit(world, order.Patient, part);
         Recovery.Start(world, order.Patient, SurgeryNumbers.RecoveryHours(skill, botched));
 
-        string limb = NameOf(order.Slot);
-        world.Post(botched ? $"{surgeon.Name} botched the surgery on {patient.Name}'s {limb}"
-            : fitted ? $"{surgeon.Name} fitted {patient.Name} with {order.Part!.Name}"
-            : $"{surgeon.Name} amputated {patient.Name}'s {limb}");
+        string limb = ModText.Get(NameOf(order.Slot));
+        world.Post(botched ? ModText.Format("{1} botched the surgery on {2}'s {3}", surgeon.Name, patient.Name, limb)
+            : fitted ? ModText.Format("{1} fitted {2} with {3}", surgeon.Name, patient.Name, order.Part!.Name)
+            : ModText.Format("{1} amputated {2}'s {3}", surgeon.Name, patient.Name, limb));
     }
 
     /// <summary>
@@ -393,7 +394,10 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
     /// <summary>
     /// The name of a limb slot.
     /// </summary>
-    public static string NameOf(int slot) => slot switch { 0 => "left arm", 1 => "right arm", 2 => "left leg", _ => "right leg" };
+    public static string NameOf(int slot) => slot switch
+    {
+        0 => ModText.Mark("left arm"), 1 => ModText.Mark("right arm"), 2 => ModText.Mark("left leg"), _ => ModText.Mark("right leg"),
+    };
 
     #endregion
 

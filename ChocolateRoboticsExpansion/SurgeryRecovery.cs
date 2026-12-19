@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
@@ -82,7 +83,7 @@ public sealed class SurgeryRecovery
 
             _left.Remove(cold.LastingId);
             world.Modifiers.ForCharacter(who).RemoveAll(Key);
-            if (left <= 0 && cold.IsPlayer) world.Post($"{cold.Name} has recovered from surgery");
+            if (left <= 0 && cold.IsPlayer) world.Post(ModText.Format("{1} has recovered from surgery", cold.Name));
         }
     }
 
