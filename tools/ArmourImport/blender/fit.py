@@ -164,6 +164,18 @@ else:  # worn
             k = lambda s: 1 - (1 - s) * trunk[i] * fade
             move(i, Vector((p.x * k(xr if p.x > 0 else xl), cy + (p.y - cy) * k(yb if p.y > cy else yf), p.z)) - p)
 
+    if 'torso' in piece and 'depth' in t:
+        # A trunk too deep from front to back: each vertex's distance in front of or behind the body's middle (band by band) times `depth`, by as
+        # much as it follows the trunk rather than an arm.
+        pos = [at(i) for i in range(len(me.vertices))]
+        def middle(z):
+            b = [v for v in skin if abs(v.z - z) < 0.03 and abs(v.x) < 0.17]
+            return ((min(v.y for v in b) + max(v.y for v in b)) / 2,) if len(b) >= 5 else None
+        f = bands(middle, 0.6, 1.7)
+        for i, p in enumerate(pos):
+            cy = f(p.z)[0]
+            move(i, Vector((0, (cy + (p.y - cy) * t['depth'] - p.y) * trunk[i], 0)))
+
     if 'torso' in piece and 'stiff skirt' in t:
         # What hangs below the belt kept stiff: below `below`, the thighs' share of a trunk vertex's weights goes to the pelvis but for at most
         # `thighs` of it, nothing at the middle (a flap between the legs would lift with either thigh), the full `thighs` from `wide` out.
