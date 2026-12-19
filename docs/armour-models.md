@@ -32,7 +32,7 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
 - `worn`: a garment. `at` and `scale` put the model on the body with its arms held out (a T-pose model's arms then lie along the body's); the weights
   come from the nearest skin, and the pose is undone. Then, band by band up the body: `torso` pulls the trunk in to `margin` off the skin (`stiff skirt` gives what hangs below the belt to the pelvis instead of the thighs, so a flap between the legs does not lift with them);
   `sleeves` and `legs` pull each limb onto the body's own (`end at the wrist` leaves the hands bare, as the game's own armour does: a glove
-  that does not bend with the fingers shows them through it; `stiffer` makes arm plates bend at the joints rather than stretch along the arm; `off the arms` keeps the sleeves that far off the arm's skin, which shows through a sleeve resting on it); `boots` lengthens the toes forward; `off the skin` pushes anything under the skin out.
+  that does not bend with the fingers shows them through it; `stiffer`, in `sleeves` or `legs`, makes plates bend at the joints rather than stretch along the limb; `off the arms` keeps the sleeves that far off the arm's skin, which shows through a sleeve resting on it); `boots` lengthens the toes forward; `off the skin` pushes anything under the skin out.
 - `pauldrons`: one model with a ball pauldron (x > 0) and a shoulder plate (x < 0), each placed by `at` and `scale` and moving only with its
   upper arm, so neither bends with the forearm. The plate stands along the arm, strap end up.
 - `rigid`: the whole model on `bones` (a helmet on the head).

@@ -191,6 +191,15 @@ else:  # worn
                 k = 1 - (1 - s) * fade
                 move(i, (Vector((cx + (p.x - ax) * k, cy + (p.y - ay) * k, p.z)) - p) * mine[i])
 
+    def stiffen(keys, k):
+        # Plates bend at the joints, not along the limb: each vertex's weights of the limb's bones raised to the power k and the share
+        # renormalised, so a plate keeps to one bone except close to a joint.
+        for i in range(len(me.vertices)):
+            M, ws = place[i]; mine = [(w, b) for w, b in ws if any(a in b for a in keys)]
+            if len(mine) < 2: continue
+            share = sum(w for w, _ in mine); total = sum(w ** k for w, _ in mine)
+            place[i] = (M, sorted([(w, b) for w, b in ws if (w, b) not in mine] + [(share * w ** k / total, b) for w, b in mine], reverse=True))
+
     dropped = set()
     if 'sleeves' in piece:
         s = piece['sleeves']; limbs(lambda side: tuple(f'{side} {k}' for k in ARM + ('Finger',)), s['from'], 1.55, s['margin'], 0.55, False)
@@ -206,15 +215,7 @@ else:  # worn
                     if 'Finger' in b: b = b.split(' Finger')[0] + ' Forearm'
                     merged[b] = merged.get(b, 0) + w
                 place[i] = (M, sorted(((w, b) for b, w in merged.items()), reverse=True))
-        if 'stiffer' in s:
-            # Plates bend at the joints, not along the limb: each arm vertex's arm-bone weights raised to this power and the share renormalised,
-            # so a plate keeps to one bone except close to the elbow and shoulder.
-            k = s['stiffer']
-            for i in range(len(me.vertices)):
-                M, ws = place[i]; armw = [(w, b) for w, b in ws if any(a in b for a in ARM)]
-                if len(armw) < 2: continue
-                share = sum(w for w, _ in armw); total = sum(w ** k for w, _ in armw)
-                place[i] = (M, sorted([(w, b) for w, b in ws if (w, b) not in armw] + [(share * w ** k / total, b) for w, b in armw], reverse=True))
+        if 'stiffer' in s: stiffen(ARM, s['stiffer'])
         if 'off the arms' in s:
             # The sleeves clear of the arms: each vertex that follows an arm at least this far off the nearest arm skin, along its normal (a
             # sleeve resting on the skin shows the arm through it once the arm moves).
@@ -230,6 +231,7 @@ else:  # worn
                 if d < m: move(i, n * (m - d))
     if 'legs' in piece:
         s = piece['legs']; limbs(lambda side: (f'{side} Thigh', f'{side} Calf', f'{side} Foot', f'{side} Toe'), 0.1, 0.95, s['margin'], s['least'], True)
+        if 'stiffer' in s: stiffen(('Thigh', 'Calf', 'Foot', 'Toe'), s['stiffer'])
     if 'boots' in piece:
         # Longer boots: what follows a foot, ahead of the ankle, stretched forward.
         s = piece['boots']
