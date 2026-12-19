@@ -1,0 +1,83 @@
+# Builds a Blender file for weight painting worn armour by hand (docs/armour-models.md, "Painting the weights"): the kit's man, each fitted piece
+# as a mesh skinned to his skeleton with fit.py's weights and the model's texture, and the game's clips as actions to play.
+#   blender -b --python rig.py -- <kit body .glb> <clips.json> <out.blend> <fit.json> <model.glb> [<fit.json> <model.glb>...]
+import bpy, sys, json, os
+from mathutils import Matrix, Quaternion, Vector
+
+a = sys.argv[sys.argv.index('--') + 1:]
+body_glb, clips_path, out = a[:3]
+pieces = list(zip(a[3::2], a[4::2]))
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=body_glb)
+arm = [o for o in bpy.context.scene.objects if o.type == 'ARMATURE'][0]
+arm.name = 'Skeleton'
+for o in bpy.context.scene.objects:
+    if o.type == 'MESH': o.name = 'Body'; o.hide_select = True
+
+
+def blender(p): return Vector((p[0] / 10, -p[2] / 10, p[1] / 10))      # the game's units and axes -> Blender's (fit.py's game() undone)
+
+
+def matrix(t):
+    """A bone's world transform from the clip dump (game units and axes, quaternion x y z w) in Blender's."""
+    q = Quaternion((t[6], t[3], t[4], t[5])).to_matrix()
+    C = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))                       # game axes -> Blender axes
+    return Matrix.Translation(blender(t[:3])) @ (C @ q @ C.transposed()).to_4x4()
+
+
+def add_piece(fit_path, glb):
+    """One fitted piece as a mesh skinned to the skeleton, corners at the same place merged so a brush paints across them."""
+    name = os.path.splitext(os.path.basename(fit_path))[0]
+    tris = json.load(open(fit_path))['tris']
+    index, verts, weights, faces, uvs, normals = {}, [], [], [], [], []
+    for t in tris:
+        f = []
+        for c in t:
+            key = tuple(round(x, 4) for x in c['p'])
+            if key not in index: index[key] = len(verts); verts.append(blender(c['p'])); weights.append(c['w'])
+            f.append(index[key]); uvs.append((c['uv'][0], 1 - c['uv'][1])); normals.append(blender(c['n']) * 10)
+        faces.append(f)
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
+    uv = me.uv_layers.new(name='UVMap')
+    for i, l in enumerate(me.loops): uv.data[i].uv = uvs[i]
+    me.shade_smooth(); me.normals_split_custom_set([n.normalized() for n in normals])   # the model's own normals, as the game draws them
+    ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob)
+    for b in arm.data.bones: ob.vertex_groups.new(name=b.name)
+    for i, ws in enumerate(weights):
+        for b, w in ws: ob.vertex_groups[b].add([i], w, 'REPLACE')
+    ob.parent = arm; ob.modifiers.new('Skeleton', 'ARMATURE').object = arm
+    ob['fit'] = name                                                    # export.py writes <name>.json
+    bpy.ops.import_scene.gltf(filepath=glb)
+    model = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
+    me.materials.append(model.active_material)
+    for o in list(bpy.context.selected_objects): bpy.data.objects.remove(o)
+
+
+def add_clip(name, clip, bind):
+    """A clip as an action: each frame's bone poses set so the bones stand where the game puts them."""
+    rest = {b.name: arm.matrix_world.inverted() @ b.matrix_local for b in arm.data.bones}
+    fix = {n: matrix(bind[n]).inverted() @ rest[n] for n in rest if n in bind}
+    act = bpy.data.actions.new(name.split('+')[0].replace(' lower', '')); act.use_fake_user = True
+    arm.animation_data_create(); arm.animation_data.action = act
+    for pb in arm.pose.bones: pb.rotation_mode = 'QUATERNION'
+    for f, frame in enumerate(clip['frames']):
+        target = {n: matrix(frame[n]) @ fix[n] for n in fix if n in frame}
+        for pb in arm.pose.bones:
+            if pb.name not in target: continue
+            b = pb.bone
+            parent = target[b.parent.name] @ rest[b.parent.name].inverted() if b.parent else Matrix()
+            pb.matrix_basis = rest[pb.name].inverted() @ parent.inverted() @ target[pb.name] if b.parent else rest[pb.name].inverted() @ target[pb.name]
+            pb.keyframe_insert('location', frame=f + 1); pb.keyframe_insert('rotation_quaternion', frame=f + 1)
+    return act, len(clip['frames'])
+
+
+for fit_path, glb in pieces: add_piece(fit_path, glb)
+d = json.load(open(clips_path)); first = None
+for name, clip in d['clips'].items():
+    act, n = add_clip(name, clip, d['bind'])
+    first = first or (act, n)
+arm.animation_data.action = first[0]
+sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = first[1]; sc.render.fps = int(d['clips'][next(iter(d['clips']))]['fps'])
+bpy.ops.wm.save_as_mainfile(filepath=out)
+print('saved', out)

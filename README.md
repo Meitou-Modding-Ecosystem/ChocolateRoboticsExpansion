@@ -44,7 +44,7 @@ section.
 - `Play/`: one-click build, deploy and run.
 - `tools/`: `CatalogueImport/`, the catalogue import ([docs/catalogue.md](docs/catalogue.md#importing)); `make-core-icon.py`, the power core's icon; `make-chip-icons.py`, the limb chips' icons; `Update-Local.ps1`, the local pull and engine-pin check ([keep clones current](docs/local-development.md#keep-clones-current));
   `Switch-Engine.ps1` and `Use-ForkEngine.ps1`, local engine switching ([play every mod on the fork](docs/local-development.md#play-every-mod-on-the-fork));
-  `refcheck.sh` and `RefCheck/`, the engine-reference check ([docs/refcheck.md](docs/refcheck.md)); `ArmourImport/`, the armour import ([docs/armour-models.md](docs/armour-models.md)); `LimbImport/`, the prosthetic arm import ([docs/limb-models.md](docs/limb-models.md)); `StructureImport/`, the model import ([docs/structures.md](docs/structures.md)); `model-info.py` and `prepare-model.py`,
+  `refcheck.sh` and `RefCheck/`, the engine-reference check ([docs/refcheck.md](docs/refcheck.md)); `ArmourImport/`, the armour import and hand weight painting ([docs/armour-models.md](docs/armour-models.md)); `LimbImport/`, the prosthetic arm import ([docs/limb-models.md](docs/limb-models.md)); `StructureImport/`, the model import ([docs/structures.md](docs/structures.md)); `model-info.py` and `prepare-model.py`,
   model checks and texture shrinking ([docs/model-prep.md](docs/model-prep.md)).
 - `Directory.Build.props` imports the engine's, so mods build with the game's settings (warnings are errors).
 - `Directory.Build.rsp` stamps the engine references as the oldest Meitou release the mods support, equal to each `gameVersion` floor: the
