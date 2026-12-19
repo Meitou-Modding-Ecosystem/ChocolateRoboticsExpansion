@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.20.0",
+    "lines": [
+      "Elective surgery: send someone to lie on a Surgical Table, select a medic and right-click the patient to amputate a limb or fit a prosthetic in its place.",
+      "The medic's Medic skill (Robotics on a robot) decides the risk, the blood lost and how long the patient is weak afterwards. A botched operation takes the limb, bleeds badly and leaves the prosthetic unfitted.",
+      "The patient recovers twice as fast in a bed.",
+      "Needs Meitou 0.33.0 or newer."
+    ]
+  },
+  {
     "version": "0.19.0",
     "lines": [
       "Chocolate Robotics Expansion speaks every language Kenshi does: German, Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese, Russian and Simplified Chinese. Item, research and building names and descriptions, settings, menus and messages follow the game's language."

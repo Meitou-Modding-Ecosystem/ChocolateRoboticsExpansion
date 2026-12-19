@@ -19,7 +19,7 @@ public sealed class TextTests
     [Fact]
     public void Constant_texts_are_translated_into_every_Kenshi_language()
     {
-        string[] constants = [ChipInstall.Carried, ChipWork.Bar, "+{1}% attack speed", "+{1}% dodge speed", "+{1}% attack (arm) or dodge (leg) speed"];
+        string[] constants = [ChipInstall.Carried, ChipWork.Bar, SurgerySystem.Bar, "+{1}% attack speed", "+{1}% dodge speed", "+{1}% attack (arm) or dodge (leg) speed"];
 
         foreach (string code in ModText.Languages)
             Assert.All(constants, text => Assert.NotEqual(text, ModText.Lookup(code, text)));

@@ -58,6 +58,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         var console = new LimbConsole();
         console.Add(c);
         FurnaceControls.Add(c);
+        SurgeryControls.Add(c);
         var glow = new ShockGlow();
         c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
         c.AddSystem("crab-bracing", _ => new CrabBracing(Settings), SystemAnchor.End);
@@ -69,6 +70,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         c.AddSystem("limb-bench", context => new LimbBench(console, install.Choice, work, context.Data.Items), SystemAnchor.End);
         work.Add(c);
         c.AddSystem("surgical-table", _ => new SurgicalTable(), SystemAnchor.End);
+        c.AddSystem("surgery", context => new SurgerySystem(context.Data), SystemAnchor.End);
         c.AddSystem("power-core-furnace", _ => new PowerCoreFurnace(), SystemAnchor.End);
         c.AddFrame(frame =>
         {
