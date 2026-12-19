@@ -14,7 +14,7 @@ blender -b --python tools\ArmourImport\blender\fit.py -- <kit>\body\greenlander_
 **Import** the fitted pieces that share a texture (side by side, each at most `<size>` pixels a side):
 
 ```powershell
-dotnet run --project tools\ArmourImport -- cre_crab_chest ChocolateRoboticsExpansion\items\crab 2048 <out>\chest.json <models folder>\chest-low.glb <out>\shoulders.json <models folder>\shoulders-low.glb
+dotnet run --project tools\ArmourImport -- cre_crab_chest ChocolateRoboticsExpansion\items\crab 2048 <out>\chest.json <models folder>\chest-v2-low.glb <out>\shoulders.json <models folder>\shoulders-low.glb
 ```
 
 It needs the game (`KENSHI_PATH`, or Steam's default path) for its skeletons and bodies, and writes `<name>_male.mesh`, `<name>_female.mesh`,
@@ -33,7 +33,7 @@ When the fit's weights move a piece badly, paint them by hand in Blender, with t
 2. **The file**: the man, each fitted piece skinned to his skeleton with its texture, and one action a clip.
 
    ```powershell
-   blender -b --python tools\ArmourImport\blender\rig.py -- <kit>\body\greenlander_male.glb <out>\clips.json <out>\armour.blend <out>\chest.json <models folder>\chest-low.glb [<fit.json> <model.glb>...]
+   blender -b --python tools\ArmourImport\blender\rig.py -- <kit>\body\greenlander_male.glb <out>\clips.json <out>\armour.blend <out>\chest.json <models folder>\chest-v2-low.glb [<fit.json> <model.glb>...]
    ```
 
 3. **Paint** in Blender: click the skeleton, Shift-click a piece and switch to Weight Paint. Each bone is a vertex group: Ctrl-click a bone (or pick its group under Object Data) to
