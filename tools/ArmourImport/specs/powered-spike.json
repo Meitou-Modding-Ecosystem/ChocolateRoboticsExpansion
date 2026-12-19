@@ -1,0 +1,12 @@
+{
+  "pieces": {
+    "cuirass": { "kind": "worn", "model": "armour-powered-spike-cuirass.glb", "at": [0, 0, 0], "scale": 1, "arms out": false,
+      "torso": { "stiff skirt": { "below": 1.0, "thighs": 0.25, "wide": 0.12 } },
+      "sleeves": { "arms only": true, "stiffer": 3 } },
+    "helmet": { "kind": "rigid", "model": "armour-powered-spike-helmet-v2.glb", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 Head": 1 } },
+    "greaves": { "kind": "worn", "model": "armour-powered-spike-greaves.glb", "at": [0, 0, 0], "scale": 1,
+      "legs": { "stiffer": 8, "with the hips": true }, "off the skin": 0.012 },
+    "boots": { "kind": "worn", "model": "armour-powered-spike-boots.glb", "at": [0, 0, 0], "scale": 1,
+      "legs": { "stiffer": 8 }, "off the skin": 0.012 }
+  }
+}

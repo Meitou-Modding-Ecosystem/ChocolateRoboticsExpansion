@@ -11,7 +11,7 @@ authors' work.
 | `ash` | Age of Ashtron | Zheyron | [1753113694](https://steamcommunity.com/sharedfiles/filedetails/?id=1753113694) |
 | `bionic` | Bionic Arm | HidariKiKi | [3728710776](https://steamcommunity.com/sharedfiles/filedetails/?id=3728710776) |
 
-The crab raider armour (`items/crab`) was made for this mod with Meshy.
+The crab raider armour (`items/crab`) and the powered spike armour (`items/spike`) were made for this mod with Meshy.
 
 Vanilla Robotics Expansion credits Hive Cybernetics ([2457830380](https://steamcommunity.com/sharedfiles/filedetails/?id=2457830380)) for
 meshes used as references and Scout_boots ([1908015871](https://steamcommunity.com/sharedfiles/filedetails/?id=1908015871)) for inspiration.

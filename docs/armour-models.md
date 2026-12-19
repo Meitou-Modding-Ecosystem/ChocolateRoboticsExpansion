@@ -57,8 +57,11 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
 
 `tools/ArmourImport/specs/<set>.json`, one entry per piece under `pieces`; `fit.py`'s header describes the kinds and steps.
 
-- `worn`: a garment. `at` and `scale` put the model on the body with its arms held out (a T-pose model's arms then lie along the body's); the weights
-  come from the nearest skin, and the pose is undone. Then, band by band up the body: `torso` pulls the trunk in to `margin` off the skin (`stiff skirt` gives what hangs below the belt to the pelvis instead of the thighs, so a flap between the legs does not lift with them);
+- `worn`: a garment. `at` and `scale` put the model on the body with its arms held out (a T-pose model's arms then lie along the body's; `"arms out": false`
+  for a model already on the man with its arms hanging); the weights come from the nearest skin, and the pose is undone. `"arms only"` in `sleeves`, for
+  hanging sleeves: what lies out past the trunk's side below the shoulder takes its weights from the arm's skin only, and triangles joining a forearm
+  to the trunk are cut, so the sleeve does not stretch from the hip as the arm swings. Trousers and boots keep the arms out, or the hanging hands lend
+  them their weights. Then, band by band up the body: `torso` pulls the trunk in to `margin` off the skin (`stiff skirt` gives what hangs below the belt to the pelvis instead of the thighs, so a flap between the legs does not lift with them);
   `sleeves` and `legs` pull each limb onto the body's own, or with `centred` only move it onto the body's limb at the model's own size (`"centred": "whole"` in `sleeves`: the upper arm and the forearm each
   moved as one piece onto its bone, so the sleeve keeps the model's shape when the arm rises; slice by slice, a sleeve sagged under a raised arm) (for armour
   over a hidden body: `torso` without `from` leaves the trunk at its size too; `depth` scales its front-to-back depth about the body's middle; `taper` narrows a flared skirt, side to side, from none at `from` to `least` at `to` and below) (`end at the wrist` leaves the hands bare, as the game's own armour does: a glove
@@ -111,3 +114,19 @@ The research Powered Armor (Carcinized) (record 4059: level 5; 1 Engineering Res
 (`2296-gamedata.base`). Each is made of Armour Plating and Skeleton Muscle in place of the bench's Armour Plating and Fabrics, each as much
 as the game asks of plate armour (coverage / 100: cuirass 3.65, helm 1, greaves 2.5). A bench draws at most two kinds of material, so Motors
 cannot be added too. Nothing sells or drops it yet. The greaves include boots, so worn boots show through them.
+
+## Powered spike armour
+
+`SpikeArmour`: blackened plate with fuel cells and hoses, and a spiked ball helm (`specs/powered-spike.json`; Meshy models made on the man,
+arms hanging). The cuirass, helm and greaves have the crab raider pieces' stats; the boots take the shoes' share of the crab greaves. The
+cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and upper arms; the greaves and
+boots hide nothing and sit off the skin.
+
+| Piece | Record | Material | Slot | Covers |
+| --- | --- | --- | --- | --- |
+| Powered Spike Cuirass | 4061 | 4060 | body | chest, stomach, arms |
+| Powered Spike Helm | 4063 | 4062 | hat | head |
+| Powered Spike Greaves | 4065 | 4064 | legs | legs, stomach |
+| Powered Spike Boots | 4067 | 4066 | boots | legs |
+
+The research Powered Armor (Spiked) (record 4068: as the crab's, after it) adds them to the plate armour bench, made of the same materials.

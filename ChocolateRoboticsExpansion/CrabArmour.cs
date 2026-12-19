@@ -18,7 +18,7 @@ public static class CrabArmour
     /// <summary>
     /// The game's body parts an armour covers (LOCATIONAL_DAMAGE records).
     /// </summary>
-    const string Head = "32-gamedata.quack", LeftArm = "28-gamedata.quack", RightArm = "29-gamedata.quack", Stomach = "100-gamedata.quack",
+    internal const string Head = "32-gamedata.quack", LeftArm = "28-gamedata.quack", RightArm = "29-gamedata.quack", Stomach = "100-gamedata.quack",
         Chest = "101-gamedata.quack", LeftLeg = "30-gamedata.quack", RightLeg = "31-gamedata.quack";
 
     /// <summary>
@@ -80,7 +80,7 @@ public static class CrabArmour
     /// </summary>
     internal static void AddTo(FcsFile file, GameDatabase game)
     {
-        foreach (var piece in Pieces) Add(file, piece);
+        foreach (var piece in Pieces) Add(file, piece, Assets);
 
         if (UpgradeData.Change(file, game, PlateBench) is { } bench)
         {
@@ -103,9 +103,12 @@ public static class CrabArmour
         file.Records.Add(research);
     }
 
-    static void Add(FcsFile file, Piece piece)
+    /// <summary>
+    /// Adds one piece and its material, its files named from <paramref name="prefix"/> and the piece's file name.
+    /// </summary>
+    internal static void Add(FcsFile file, Piece piece, string prefix)
     {
-        string assets = Assets + piece.File;
+        string assets = prefix + piece.File;
         var look = UpgradeData.New(piece.Material, FcsRecordType.MaterialSpecsClothing, piece.Name);
         look.Floats["paint factor 1"] = look.Floats["paint factor 2"] = 0;
         look.Floats["specular mult"] = 1;
@@ -119,7 +122,7 @@ public static class CrabArmour
         foreach (var (field, value) in (ReadOnlySpan<(string, int)>)[("class", 3), ("material type", 3), ("slot", piece.Slot), ("value", 100),
             ("lock level", 20), ("inventory footprint width", piece.Footprint.Width),
             ("inventory footprint height", piece.Footprint.Height), ("combat attk bonus", 0), ("combat def bonus", 0), ("combat skill bonus", 0),
-            ("hide parts", piece.Slot switch { 5 => 7 | HiddenBodies.Upper, 6 => HiddenBodies.Lower, _ => 0 }), ("hide stump", 0), ("perception bonus", 0), ("ranged bonus", 0), ("stigma", 0), ("unarmed bonus", 0),
+            ("hide parts", piece.Hide ?? piece.Slot switch { 5 => 7 | HiddenBodies.Upper, 6 => HiddenBodies.Lower, _ => 0 }), ("hide stump", 0), ("perception bonus", 0), ("ranged bonus", 0), ("stigma", 0), ("unarmed bonus", 0),
             ("weather protection0", 0)])
             armour.Ints[field] = value;
 
@@ -153,7 +156,7 @@ public static class CrabArmour
     /// <summary>
     /// One piece of the set.
     /// </summary>
-    sealed record Piece(int Number, int Material, string Name, string File, int Slot, (int Width, int Height) Footprint, float Weight,
+    internal sealed record Piece(int Number, int Material, string Name, string File, int Slot, (int Width, int Height) Footprint, float Weight,
         (string Part, int Percent)[] Coverage, float IconHeight, float IconZoom, (string Field, float Value)[] Stats, (string Field, int Value)[] Bonuses,
-        string Description);
+        string Description, int? Hide = null);
 }
