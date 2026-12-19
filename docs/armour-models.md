@@ -11,10 +11,10 @@ blender -b --python tools\ArmourImport\blender\fit.py -- <kit>\body\greenlander_
 
 `tools\ArmourImport\blender\view.py` draws the body with fitted pieces from four sides, to check a fit before importing.
 
-**Import** the fitted pieces that share a texture (side by side, each at most `<size>` pixels a side):
+**Import** the fitted pieces that make one item, their models' textures side by side (each at most `<size>` pixels a side; pieces from one model share its place):
 
 ```powershell
-dotnet run --project tools\ArmourImport -- cre_crab_chest ChocolateRoboticsExpansion\items\crab 2048 <out>\chest.json <models folder>\chest-v2-low.glb <out>\shoulders.json <models folder>\shoulders-low.glb
+dotnet run --project tools\ArmourImport -- cre_crab_chest ChocolateRoboticsExpansion\items\crab 2048 <out>\chest.json <models folder>\chest-v3-low.glb <out>\ball.json <models folder>\chest-v3-low.glb <out>\plate.json <models folder>\chest-v3-low.glb
 ```
 
 It needs the game (`KENSHI_PATH`, or Steam's default path) for its skeletons and bodies, and writes `<name>_male.mesh`, `<name>_female.mesh`,
@@ -33,7 +33,7 @@ When the fit's weights move a piece badly, paint them by hand in Blender, with t
 2. **The file**: the man, each fitted piece skinned to his skeleton with its texture, and one action a clip.
 
    ```powershell
-   blender -b --python tools\ArmourImport\blender\rig.py -- <kit>\body\greenlander_male.glb <out>\clips.json <out>\armour.blend <out>\chest.json <models folder>\chest-v2-low.glb [<fit.json> <model.glb>...]
+   blender -b --python tools\ArmourImport\blender\rig.py -- <kit>\body\greenlander_male.glb <out>\clips.json <out>\armour.blend <out>\chest.json <models folder>\chest-v3-low.glb [<fit.json> <model.glb>...]
    ```
 
 3. **Paint** in Blender: click the skeleton, Shift-click a piece and switch to Weight Paint. Each bone is a vertex group: Ctrl-click a bone (or pick its group under Object Data) to
@@ -68,7 +68,9 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
   that does not bend with the fingers shows them through it; `stiffer`, in `sleeves` or `legs`, makes plates bend at the joints rather than stretch along the limb, and with `with the hips` in `legs` counts the pelvis as a joint too, so a piston up the thigh stays straight; `off the arms` keeps the sleeves that far off the arm's skin, which shows through a sleeve resting on it); `lift` stretches trousers whose crotch hangs low between `knee` and the crotch (`crotch`: the model's height, then the height to raise it to), raising all above; `boots` lengthens the toes forward; `off the skin` pushes anything under the skin out.
 - `pauldrons`: one model with a ball pauldron (x > 0) and a shoulder plate (x < 0), each placed by `at` and `scale` and moving only with its
   upper arm, so neither bends with the forearm. The plate stands along the arm, strap end up.
-- `rigid`: the whole model on `bones` (a helmet on the head).
+- `rigid`: the whole model on `bones` (a helmet on the head, a pauldron on its upper arm).
+
+`object` picks one object of a model with several (the crab cuirass's chest and its two pauldrons).
 
 The woman's mesh is the man's moved bone by bone onto her skeleton. Her trunk is then kept as far off her skin as the man's is off his, and every
 trunk plate at least 2.5 cm off, room for heavier builds, whose bodies swell with no change to the armour.

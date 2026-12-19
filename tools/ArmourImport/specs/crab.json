@@ -1,11 +1,10 @@
 {
   "pieces": {
-    "chest": { "kind": "worn", "model": "chest-v2-low.glb", "at": [0, 0.04, 1.33], "scale": 0.84,
-      "torso": { "depth": 0.7, "taper": { "from": 1.2, "to": 1.0, "least": 0.78 }, "stiff skirt": { "below": 1.0, "thighs": 0.25, "wide": 0.12 } },
-      "sleeves": { "from": 0.9, "centred": "whole", "end at the wrist": true, "stiffer": 3 } },
-    "shoulders": { "kind": "pauldrons", "model": "shoulders-low.glb",
-      "plate": { "scale": 0.36, "at": [-0.33, 0.05, 1.46], "bones": { "Bip01 R UpperArm": 1 } },
-      "ball": { "scale": 0.43, "at": [0.26, 0.04, 1.59], "bones": { "Bip01 L UpperArm": 1 } } },
+    "chest": { "kind": "worn", "model": "chest-v3-low.glb", "object": "chest", "at": [0, 0, 0], "scale": 1, "arms out": false,
+      "torso": { "stiff skirt": { "below": 1.0, "thighs": 0.25, "wide": 0.12 } },
+      "sleeves": { "arms only": true, "stiffer": 3 } },
+    "ball": { "kind": "rigid", "model": "chest-v3-low.glb", "object": "shoulder_L", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 L UpperArm": 1 } },
+    "plate": { "kind": "rigid", "model": "chest-v3-low.glb", "object": "shoulder_R", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 R UpperArm": 1 } },
     "helmet": { "kind": "rigid", "model": "helmet-low.glb", "scale": 0.32, "at": [0, -0.036, 1.826], "bones": { "Bip01 Head": 1 } },
     "legs": { "kind": "worn", "model": "leggings-low.glb", "at": [0, 0.02, 0.524], "scale": 0.55, "lift": { "knee": 0.5, "crotch": [0.7, 0.9] },
       "legs": { "centred": true, "stiffer": 8, "with the hips": true }, "boots": { "longer": 1.45, "ankle": 0.03 }, "off the skin": 0.012 }

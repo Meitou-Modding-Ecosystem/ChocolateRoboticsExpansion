@@ -23,7 +23,7 @@ body = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.parent ==
 for o in list(bpy.context.scene.objects):
     if o.type == 'MESH' and o is not body: bpy.data.objects.remove(o)
 bpy.ops.import_scene.gltf(filepath=models + '/' + piece['model'])
-model = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o is not body][0]
+model = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o is not body and o.name == piece.get('object', o.name)][0]   # `object`: one of several
 me = model.data
 
 
