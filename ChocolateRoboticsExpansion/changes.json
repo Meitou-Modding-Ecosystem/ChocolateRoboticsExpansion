@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.23.1",
+    "lines": [
+      "The Rocket Pack's tanks and the rocket cuirass's hip thrusters sit closer to the back."
+    ]
+  },
+  {
     "version": "0.23.0",
     "lines": [
       "New: rocket plate armour (cuirass with hip thrusters, cone helm, greaves with shin thrusters and boots) and the Rocket Pack, made at the plate armour bench after the research Powered Armor (Rocket), which follows the spike armour. The cuirass is an exoskeleton; the pack, worn in the backpack slot, adds 15% to running speed while its wearer's exoskeleton works."
