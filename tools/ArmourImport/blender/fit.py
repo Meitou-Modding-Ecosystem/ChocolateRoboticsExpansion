@@ -41,6 +41,7 @@ def write(place, bones_of, dropped=frozenset()):
         tri = []
         for li in t.loops:
             vi = me.loops[li].vertex_index; M, ws = place[vi]
+            ws = [(w, b) for w, b in ws if w >= 0.0005]; total = sum(w for w, _ in ws); ws = [(w / total, b) for w, b in ws]   # sum to 1 once rounded
             p = M @ (W @ me.vertices[vi].co); n = (M.to_3x3() @ (N3 @ cn[li].vector)).normalized()
             tri.append({'p': game(p), 'n': [round(n.x, 4), round(n.z, 4), round(-n.y, 4)], 'uv': [round(uv[li].uv.x, 5), round(1 - uv[li].uv.y, 5)],
                         'w': [[b, round(w, 4)] for w, b in ws]})
