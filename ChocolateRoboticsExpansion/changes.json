@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.25.0",
+    "lines": [
+      "The Crab Raider Cuirass has a new model: a riveted copper chest plate, ribbed belly, hose belt, pistons down the arms and a full plated skirt."
+    ]
+  },
+  {
     "version": "0.24.2",
     "lines": [
       "The crab raider and powered spike cuirasses' forearm plates are whole again: the arm no longer shows through them."
