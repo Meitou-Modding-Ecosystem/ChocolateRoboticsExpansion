@@ -58,7 +58,8 @@ sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bi
 1. **Leave the skeleton's rest alone.** Its rest (Edit Mode) is the game's bind pose; edit it and the armour no longer matches the game.
    Change only the pose, in Pose Mode.
 2. **Import** each model (File > Import > glTF 2.0). Fit it to the man in Object Mode (G, R, S), or rotate the man's bones in Pose Mode
-   (R on `Bip01 L UpperArm`, `L Forearm` and so on, never G) until his arms lie in the sleeves. The bind uses the pose showing: don't change
+   (R on `Bip01 L UpperArm`, `L Forearm` and so on, never G) until his arms lie in the sleeves. Blender's X mirror cannot pair the game's bone names; pose one
+   side, then *Mirror pose L to R* (or *R to L*) in the Kenshi tab. The bind uses the pose showing: don't change
    frame or action between posing and binding, or key the pose (I) first.
 3. **Split off rigid parts** (pauldrons, bracers, plates that must not bend): in Edit Mode hover over the part, L selects it, P > Selection
    makes it its own object. Name each object: its name becomes its file name.

@@ -6,6 +6,8 @@
 #   Bind worn, automatic: Blender's automatic weights (bone heat) for the pose shown.
 #   Bind rigid: every vertex on one bone at full weight, so the piece follows it and never bends.
 # Each bound mesh is marked for export.py, under its object name.
+# Mirror pose copies one side's pose to the other, mirrored across the middle: Blender's own X mirror and X-flipped paste cannot pair the
+# game's bone names (`Bip01 L UpperArm`, the side in the middle).
 import bpy
 from mathutils import Matrix
 
@@ -113,6 +115,26 @@ class KENSHI_OT_bind(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class KENSHI_OT_mirror(bpy.types.Operator):
+    bl_idname = 'kenshi.mirror'; bl_label = 'Mirror pose'; bl_options = {'REGISTER', 'UNDO'}
+    src: bpy.props.StringProperty(default='L')
+
+    def execute(self, context):
+        arm = skeleton()
+        if not arm: self.report({'ERROR'}, f'No object named {SKELETON}'); return {'CANCELLED'}
+        dst = 'R' if self.src == 'L' else 'L'; S = Matrix.Scale(-1, 4, (1, 0, 0))
+        pbs = sorted((pb for pb in arm.pose.bones if f' {self.src} ' in pb.name + ' '), key=lambda pb: len(pb.parent_recursive))
+        n = 0
+        for pb in pbs:
+            other = arm.pose.bones.get((pb.name + ' ').replace(f' {self.src} ', f' {dst} ', 1).rstrip())
+            if not other: continue
+            d = pb.matrix @ pb.bone.matrix_local.inverted()           # this bone's move from rest, in the skeleton's space
+            other.matrix = S @ d @ S @ other.bone.matrix_local
+            context.view_layer.update(); n += 1
+        self.report({'INFO'}, f'Mirrored {n} bones {self.src} to {dst}')
+        return {'FINISHED'}
+
+
 class KENSHI_PT_panel(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'; bl_region_type = 'UI'; bl_category = 'Kenshi'; bl_label = 'Bind armour'
 
@@ -124,15 +146,17 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.separator()
         c.prop_search(context.scene, 'kenshi_bone', skeleton().data if skeleton() else context.scene, 'bones', text='Bone')
         c.operator('kenshi.bind', text='Rigid: on this bone').how = 'rigid'
+        c.separator()
+        r = c.row(); r.operator('kenshi.mirror', text='Mirror pose L to R').src = 'L'; r.operator('kenshi.mirror', text='R to L').src = 'R'
 
 
 def register():
     bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm')
-    for c in (KENSHI_OT_bind, KENSHI_PT_panel): bpy.utils.register_class(c)
+    for c in (KENSHI_OT_bind, KENSHI_OT_mirror, KENSHI_PT_panel): bpy.utils.register_class(c)
 
 
 def unregister():
-    for c in (KENSHI_PT_panel, KENSHI_OT_bind): bpy.utils.unregister_class(c)
+    for c in (KENSHI_PT_panel, KENSHI_OT_mirror, KENSHI_OT_bind): bpy.utils.unregister_class(c)
 
 
 if __name__ == '__main__':
