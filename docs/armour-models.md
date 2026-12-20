@@ -131,8 +131,8 @@ cannot be added too. Nothing sells or drops it yet. The greaves include boots, s
 
 `SpikeArmour`: blackened plate with fuel cells and hoses, and a spiked ball helm (`specs/powered-spike.json`; Meshy models made on the man,
 arms hanging, except the cuirass: made in a T-pose, scaled 0.83 and raised 1.267 m onto the T-posed man, its sleeves moved onto the arm line
-with `blender\raisearms.py`, then cut with `split.py ... chest=0.33 below=0 hinges=0` so the spiked bracers and upper sleeves are rigid on
-their bones). The cuirass, helm and greaves have the crab raider pieces' stats; the boots take the shoes' share of the crab greaves. The
+with `blender\raisearms.py`, its front skirt copied to the open back with `blender\backskirt.py` (`0.97 -0.03`), then cut with
+`split.py ... chest=0.33 below=0 hinges=0 cuffs=1` so the spiked bracers and upper sleeves are rigid on their bones, centred by their cuffs). The cuirass, helm and greaves have the crab raider pieces' stats; the boots take the shoes' share of the crab greaves. The
 cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and upper arms; the greaves and
 boots hide nothing and sit off the skin.
 
