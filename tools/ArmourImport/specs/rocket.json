@@ -8,7 +8,7 @@
     "greaves": { "kind": "worn", "model": "greaves-placed-metal.glb", "at": [0, 0, 0], "scale": 1,
       "legs": { "stiffer": 8, "with the hips": true }, "off the skin": 0.012 },
     "shin thrusters": { "kind": "rigid", "model": "shinthrusters-placed.glb", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 {side} Calf": 1 } },
-    "boots": { "kind": "worn", "model": "boots-placed.glb", "at": [0, 0, 0], "scale": 1, "legs": { "stiffer": 8 }, "off the skin": 0.012 },
+    "boots": { "kind": "worn", "model": "boots-placed-metal.glb", "at": [0, 0, 0], "scale": 1, "legs": { "stiffer": 8 }, "off the skin": 0.012 },
     "backpack": { "kind": "rigid", "model": "backpack-placed.glb", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 Spine2": 1 } }
   }
 }
