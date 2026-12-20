@@ -60,7 +60,8 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
 Make new body armour in a T-pose, on the Meshy kit's T-posed man (`body/greenlander_male_tpose.glb`, its `kenshi-armour` skill says how) and
 leave `arms out` at its default. Hard arm plates on a T-pose model (pistons, bracers) are better cut off
 and worn rigidly: `blender\split.py` (`-- <kit body .glb> <in.glb> <out.glb>`) cuts the crab cuirass (`chest-v4`) into a chest and rigid
-upper arms and forearms. Sleeves modelled hanging lie against the hips, where the fit cannot always tell sleeve from trunk (the crab
+upper arms and forearms. A model whose metal map Meshy left empty (the rocket greaves) is dull in game: `blender\metalize.py`
+(`-- <in.glb> <out.glb> [<a model whose metal map to compare with>]`) paints metal where its colour map is plate (unsaturated, not dark). Sleeves modelled hanging lie against the hips, where the fit cannot always tell sleeve from trunk (the crab
 and spike sleeves); raised clear of the trunk they are fitted and weighted on the arm alone.
 
 - `worn`: a garment. `at` and `scale` put the model on the body with its arms held out (a T-pose model's arms then lie along the body's; `"arms out": false`
