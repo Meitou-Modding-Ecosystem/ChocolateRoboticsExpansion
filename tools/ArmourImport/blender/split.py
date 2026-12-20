@@ -20,7 +20,7 @@ ELX=SH.x+(SH.z-EL.z)   # elbow along the T-posed arm
 def part(c):
     ax=abs(c.x)
     if 0.24<ax<0.40 and c.z>1.61: return 'drop'          # shoulder hinges
-    if ax<0.27 or c.z<1.36: return 'chest'   # the side skirt flaps stay on the chest
+    if ax<0.34 or c.z<1.36: return 'chest'   # the side skirt flaps, and the top of each sleeve (skinned, it bridges the shoulder), stay on the chest
     return 'upper' if ax<ELX+0.015 else 'fore'
 out=[]
 shift={}
