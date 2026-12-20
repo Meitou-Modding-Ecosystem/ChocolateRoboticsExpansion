@@ -5,7 +5,7 @@
       "sleeves": { "arms only": true, "arm line": { "from": 0.15, "radius": 0.17 }, "stiffer": 3 } },
     "upper arms": { "kind": "rigid", "model": "chest-v4-split.glb", "object": "upper", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 {side} UpperArm": 1 } },
     "forearms": { "kind": "rigid", "model": "chest-v4-split.glb", "object": "fore", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 {side} Forearm": 1 } },
-    "ball": { "kind": "rigid", "model": "chest-v3-low.glb", "object": "shoulder_L", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 L UpperArm": 1 } },
+    "ball": { "kind": "rigid", "model": "chest-v3-low.glb", "object": "shoulder_L", "scale": 1, "turn": -25, "at": [-0.0065, 0.0808, 0], "bones": { "Bip01 L UpperArm": 1 } },
     "plate": { "kind": "rigid", "model": "chest-v3-low.glb", "object": "shoulder_R", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 R UpperArm": 1 } },
     "helmet": { "kind": "rigid", "model": "helmet-low.glb", "scale": 0.32, "at": [0, -0.036, 1.826], "bones": { "Bip01 Head": 1 } },
     "legs": { "kind": "worn", "model": "leggings-low.glb", "at": [0, 0.02, 0.524], "scale": 0.55, "lift": { "knee": 0.5, "crotch": [0.7, 0.9] },
