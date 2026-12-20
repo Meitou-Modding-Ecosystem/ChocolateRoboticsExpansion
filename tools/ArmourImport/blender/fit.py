@@ -372,6 +372,20 @@ else:  # worn
         # `with the hips`: the pelvis counted with the leg's bones, so what hangs from the hip (a piston up the thigh) keeps to the pelvis or
         # the thigh rather than bending between them.
         if 'stiffer' in s: stiffen(('Thigh', 'Calf', 'Foot', 'Toe') + (('Pelvis',) if s.get('with the hips') else ()), s['stiffer'])
+        if 'crotch' in s:
+            # The crotch shared: below `below` and within `wide` of the middle, each vertex's weights blended (fully at the middle, none at
+            # `wide`) towards half the pelvis and a quarter each thigh, so a seam between the legs (kept to one thigh or the other by `stiffer`)
+            # spreads as the legs part instead of tearing at the middle.
+            c = s['crotch']
+            for i in range(len(me.vertices)):
+                p = at(i); M, ws = place[i]
+                if p.z >= c['below']: continue
+                f = 1 - min(abs(p.x) / c['wide'], 1)
+                if f <= 0: continue
+                f = f * f * (3 - 2 * f); merged = {}
+                for w, b in ws: merged[b] = merged.get(b, 0) + w * (1 - f)
+                for b, w in (('Bip01 Pelvis', 0.5), ('Bip01 L Thigh', 0.25), ('Bip01 R Thigh', 0.25)): merged[b] = merged.get(b, 0) + w * f
+                place[i] = (M, sorted(((w, b) for b, w in merged.items() if w > 0.001), reverse=True)[:4])
     if 'boots' in piece:
         # Longer boots: what follows a foot, ahead of the ankle, stretched forward.
         s = piece['boots']
