@@ -58,10 +58,9 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
 `tools/ArmourImport/specs/<set>.json`, one entry per piece under `pieces`; `fit.py`'s header describes the kinds and steps.
 
 Make new body armour in a T-pose, on the Meshy kit's T-posed man (`body/greenlander_male_tpose.glb`, its `kenshi-armour` skill says how) and
-leave `arms out` at its default. Where the shoulder of a T-pose model folds as the fit lowers it (pistons or plates over the shoulder
-joint), lower its sleeves first with `blender\lower.py` (`-- <in.glb> <out.glb> <degrees out from hanging>`: each vertex turned about its
-shoulder joint by an angle that ramps in across the shoulder) and fit the result with `arms out` at that angle; the crab cuirass (`chest-v4`,
-modelled in a T-pose) is lowered to 27. Sleeves modelled hanging lie against the hips, where the fit cannot always tell sleeve from trunk (the crab
+leave `arms out` at its default. Hard arm plates on a T-pose model (pistons, bracers) are better cut off
+and worn rigidly: `blender\split.py` (`-- <kit body .glb> <in.glb> <out.glb>`) cuts the crab cuirass (`chest-v4`) into a chest and rigid
+upper arms and forearms. Sleeves modelled hanging lie against the hips, where the fit cannot always tell sleeve from trunk (the crab
 and spike sleeves); raised clear of the trunk they are fitted and weighted on the arm alone.
 
 - `worn`: a garment. `at` and `scale` put the model on the body with its arms held out (a T-pose model's arms then lie along the body's; `"arms out": false`
