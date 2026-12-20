@@ -1,0 +1,141 @@
+# The Kenshi tab in a rig.py file's 3D view sidebar (docs/armour-models.md, "Placing and weighting by hand"): skins the selected armour meshes,
+# placed on the man in whatever pose the skeleton shows (the T-pose action, or the arms posed into the sleeves), to his skeleton, then moves
+# them back to the game's bind pose so they stay where they are and follow every clip. rig.py stores this file in the .blend as a module that
+# runs on load; if the tab is missing, open it in the Text Editor and Run Script.
+#   Bind worn, from the body: each vertex takes the weights of the man's nearest skin (as fit.py does).
+#   Bind worn, automatic: Blender's automatic weights (bone heat) for the pose shown.
+#   Bind rigid: every vertex on one bone at full weight, so the piece follows it and never bends.
+# Each bound mesh is marked for export.py, under its object name.
+import bpy
+from mathutils import Matrix
+
+SKELETON = 'Skeleton'
+
+
+def skeleton(): return bpy.data.objects.get(SKELETON)
+
+
+def pieces(context):
+    return [o for o in context.selected_objects if o.type == 'MESH' and o.name != 'Body']
+
+
+def pose_matrices(arm):
+    """Each bone's move from the bind pose to the pose shown, in world space."""
+    W = arm.matrix_world
+    return {pb.name: W @ pb.matrix @ pb.bone.matrix_local.inverted() @ W.inverted() for pb in arm.pose.bones}
+
+
+def prepare(ob):
+    """The object's transform put into its mesh, its old skinning dropped."""
+    ob.data.transform(ob.matrix_world); ob.parent = None; ob.matrix_world = Matrix()
+    for m in [m for m in ob.modifiers if m.type == 'ARMATURE']: ob.modifiers.remove(m)
+    ob.vertex_groups.clear()
+
+
+def finish(ob, arm):
+    """Weights trimmed to the game's four a vertex and normalised, the mesh moved back to the bind pose, then skinned to the skeleton."""
+    for b in arm.data.bones:
+        if b.name not in ob.vertex_groups: ob.vertex_groups.new(name=b.name)
+    names = {g.index: g.name for g in ob.vertex_groups}
+    P = pose_matrices(arm); empty = 0
+    for v in ob.data.vertices:
+        ws = sorted(((g.weight, g.group) for g in v.groups if g.weight > 0.001), reverse=True)
+        for _, gi in ws[4:]: ob.vertex_groups[gi].remove([v.index])
+        if not ws: empty += 1
+        ws = ws[:4] or [(1.0, ob.vertex_groups['Bip01 Spine1'].index)]
+        total = sum(w for w, _ in ws)
+        M = Matrix(((0, 0, 0, 0),) * 4)
+        for w, gi in ws:
+            ob.vertex_groups[gi].add([v.index], w / total, 'REPLACE')
+            M = M + P[names[gi]] * (w / total)
+        v.co = M.inverted() @ v.co
+    ob.data.update()
+    ob.parent = arm; ob.matrix_parent_inverse = Matrix()
+    ob.modifiers.new('Skeleton', 'ARMATURE').object = arm
+    ob['fit'] = ob.name
+    return empty
+
+
+def from_body(ob, arm):
+    body = bpy.data.objects['Body']
+    for g in body.vertex_groups: ob.vertex_groups.new(name=g.name)
+    dt = ob.modifiers.new('w', 'DATA_TRANSFER'); dt.object = body; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
+    dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
+    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+        bpy.ops.object.modifier_apply(modifier='w')
+
+
+def automatic(ob, arm, context):
+    """Bone heat on a copy of the skeleton whose rest is the pose shown, so the weights are for where the piece sits."""
+    posed = {pb.name: pb.matrix.copy() for pb in arm.pose.bones}
+    tmp = arm.copy(); tmp.data = arm.data.copy(); tmp.animation_data_clear(); context.collection.objects.link(tmp)
+    for o in context.view_layer.objects: o.select_set(False)
+    tmp.select_set(True); context.view_layer.objects.active = tmp
+    bpy.ops.object.mode_set(mode='EDIT')
+    for eb in tmp.data.edit_bones: eb.use_connect = False
+    for eb in tmp.data.edit_bones: eb.matrix = posed[eb.name]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for pb in tmp.pose.bones: pb.matrix_basis = Matrix()
+    context.view_layer.update()
+    tmp.select_set(False)
+    ob.select_set(True); tmp.select_set(True); context.view_layer.objects.active = tmp
+    try:
+        bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+    finally:
+        for m in [m for m in ob.modifiers if m.type == 'ARMATURE']: ob.modifiers.remove(m)
+        ob.parent = None; ob.matrix_world = Matrix()
+        data = tmp.data; bpy.data.objects.remove(tmp); bpy.data.armatures.remove(data)
+
+
+class KENSHI_OT_bind(bpy.types.Operator):
+    bl_idname = 'kenshi.bind'; bl_label = 'Bind'; bl_options = {'REGISTER', 'UNDO'}
+    how: bpy.props.StringProperty()
+
+    def execute(self, context):
+        arm = skeleton(); obs = pieces(context)
+        if not arm or not obs: self.report({'ERROR'}, 'Select one or more armour meshes (not the Body)'); return {'CANCELLED'}
+        if context.mode != 'OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
+        bone = context.scene.kenshi_bone
+        if self.how == 'rigid' and bone not in arm.data.bones: self.report({'ERROR'}, f'No bone named {bone!r}'); return {'CANCELLED'}
+        warn = []
+        for ob in obs:
+            prepare(ob)
+            if self.how == 'body': from_body(ob, arm)
+            elif self.how == 'auto': automatic(ob, arm, context)
+            else: ob.vertex_groups.new(name=bone).add([v.index for v in ob.data.vertices], 1.0, 'REPLACE')
+            if self.how == 'auto' and not ob.vertex_groups:
+                self.report({'WARNING'}, f'{ob.name}: automatic weights found no solution; try From body'); continue
+            empty = finish(ob, arm)
+            if empty: warn.append(f'{ob.name}: {empty} of {len(ob.data.vertices)} vertices got no weight and went on Bip01 Spine1')
+        for o in obs: o.select_set(True)
+        if warn: self.report({'WARNING'}, '; '.join(warn) + ' (automatic weights fail on loose or open parts: try From body, or paint them)')
+        else: self.report({'INFO'}, f'Bound {len(obs)} piece(s)')
+        return {'FINISHED'}
+
+
+class KENSHI_PT_panel(bpy.types.Panel):
+    bl_space_type = 'VIEW_3D'; bl_region_type = 'UI'; bl_category = 'Kenshi'; bl_label = 'Bind armour'
+
+    def draw(self, context):
+        c = self.layout.column()
+        c.label(text='Select armour meshes, then:')
+        c.operator('kenshi.bind', text='Worn: weights from body').how = 'body'
+        c.operator('kenshi.bind', text='Worn: automatic weights').how = 'auto'
+        c.separator()
+        c.prop_search(context.scene, 'kenshi_bone', skeleton().data if skeleton() else context.scene, 'bones', text='Bone')
+        c.operator('kenshi.bind', text='Rigid: on this bone').how = 'rigid'
+
+
+def register():
+    bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm')
+    for c in (KENSHI_OT_bind, KENSHI_PT_panel): bpy.utils.register_class(c)
+
+
+def unregister():
+    for c in (KENSHI_PT_panel, KENSHI_OT_bind): bpy.utils.unregister_class(c)
+
+
+if __name__ == '__main__':
+    try: unregister()
+    except Exception: pass
+    register()

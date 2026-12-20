@@ -48,6 +48,43 @@ When the fit's weights move a piece badly, paint them by hand in Blender, with t
 
 A painted piece's JSON is its source from then on. Fitting it from the spec again replaces the painting.
 
+## Placing and weighting by hand
+
+For a piece the spec cannot fit well, place it and weight it yourself in Blender, then hand over the `.blend`. Work in the Meshy kit's
+`armour-rig.blend` (rebuild it with `rig.py` and no pieces: `blender -b --python tools\ArmourImport\blender\rig.py -- <kit>\body\greenlander_male.glb <kit>\reference\clips.json <kit>\armour-rig.blend`).
+It holds the man, his skeleton (`Skeleton`) posed in the T-pose action, the game's clips as actions, and a **Kenshi** tab in the 3D view's
+sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bind.py` in the Text Editor and click Run Script.
+
+1. **Leave the skeleton's rest alone.** Its rest (Edit Mode) is the game's bind pose; edit it and the armour no longer matches the game.
+   Change only the pose, in Pose Mode.
+2. **Import** each model (File > Import > glTF 2.0). Fit it to the man in Object Mode (G, R, S), or rotate the man's bones in Pose Mode
+   (R on `Bip01 L UpperArm`, `L Forearm` and so on, never G) until his arms lie in the sleeves. The bind uses the pose showing: don't change
+   frame or action between posing and binding, or key the pose (I) first.
+3. **Split off rigid parts** (pauldrons, bracers, plates that must not bend): in Edit Mode hover over the part, L selects it, P > Selection
+   makes it its own object. Name each object: its name becomes its file name.
+4. **Bind** in the Kenshi tab, with the pieces selected (not the Body):
+   - *Worn: weights from body*: each vertex takes the weights of the man's nearest skin (the fit's way). Use it for the garment.
+   - *Worn: automatic weights*: Blender's own (bone heat). Smoother on clean, closed meshes; Meshy meshes often have loose or open parts,
+     where it gives no weight (the tab warns). Merge them first (Edit Mode, A, Mesh > Clean Up > Merge by Distance), or use the body's.
+   - *Rigid: on this bone*: pick the bone, then bind. The whole piece follows that bone and never bends, like parenting it to the bone.
+
+   Each piece stays where it is in the pose shown and from then on follows the skeleton. Don't use Blender's Ctrl+P > With Automatic
+   Weights here: it treats the piece as placed on the rest pose (arms hanging), so the pose moves it again as soon as it is bound.
+5. **Check** with the clips: Dope Sheet > Action Editor, pick an action (jog, run, walk, crouch walk, sitting chair, idle), Space plays.
+   Set the timeline's End to the clip's length.
+6. **Edit the weights.** Click the Skeleton, Shift-click the piece, switch to Weight Paint (Ctrl+Tab). Every bone is a vertex group: Ctrl+click
+   a bone to paint its group. Blue is 0, red is 1.
+   - Draw paints towards the header's Weight; Ctrl while drawing takes away. F sets the brush size, Shift+F its strength. Blur and Average
+     even out a seam; Gradient shades across a band.
+   - Keep Auto Normalize on (header, Options), so each vertex's bones add up to 1.
+   - To paint only some vertices, click the vertex selection mask in the header and select them (click, or B to box select).
+   - Exact numbers: in Edit Mode select vertices, sidebar (N) > Item > Vertex Weights; or Object Data properties > Vertex Groups, pick a
+     group, set Weight, Assign (Remove takes them out of it).
+   - Weights menu: Smooth, Normalize All, Clean (drops tiny weights), Limit Total 4 (the game keeps the four heaviest bones of each vertex).
+   - A plate that must not bend takes one bone at 1; something between the legs takes the pelvis, not the thighs.
+7. **Hand over** the `.blend` and the Meshy `.glb` of each piece (the import takes the textures from it), or write the pieces yourself:
+   `blender -b <file>.blend --python tools\ArmourImport\blender\export.py -- <out>` writes `<piece>.json` for the import.
+
 ## The models
 
 Y up, the front to -Z in glTF (the kit body's way), any size. Use the low-poly versions: the game wants a few thousand triangles a piece. A rig in the
