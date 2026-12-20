@@ -1,6 +1,6 @@
 {
   "id": "chocolate.robotics",
-  "version": "0.25.5",
+  "version": "0.25.6",
   "apiVersion": 2,
   "gameVersion": ">=0.33.0",
   "assemblies": [
