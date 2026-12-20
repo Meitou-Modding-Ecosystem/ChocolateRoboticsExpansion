@@ -2,7 +2,7 @@
   "pieces": {
     "chest": { "kind": "worn", "model": "chest-v4-split.glb", "object": "chest", "at": [0, 0, 0], "scale": 1,
       "torso": { "stiff skirt": { "below": 1.0, "thighs": 0.25, "wide": 0.12 } },
-      "sleeves": { "arms only": true, "arm line": { "from": 9, "radius": 0 } } },
+      "sleeves": { "arms only": true, "arm line": { "from": 0.15, "radius": 0.17 }, "stiffer": 3 } },
     "upper arms": { "kind": "rigid", "model": "chest-v4-split.glb", "object": "upper", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 {side} UpperArm": 1 } },
     "forearms": { "kind": "rigid", "model": "chest-v4-split.glb", "object": "fore", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 {side} Forearm": 1 } },
     "ball": { "kind": "rigid", "model": "chest-v3-low.glb", "object": "shoulder_L", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 L UpperArm": 1 } },

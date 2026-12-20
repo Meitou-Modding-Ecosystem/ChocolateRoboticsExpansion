@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.25.2",
+    "lines": [
+      "The Crab Raider Cuirass no longer opens a hole under the shoulder plate when the arm swings forward."
+    ]
+  },
+  {
     "version": "0.25.1",
     "lines": [
       "The Crab Raider Cuirass keeps its shape: the chest no longer pinches at the waist, and the arm plates move as solid pieces instead of stretching."
