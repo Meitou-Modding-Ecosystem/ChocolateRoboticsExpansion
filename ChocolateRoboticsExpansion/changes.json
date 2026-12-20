@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.24.0",
+    "lines": [
+      "The Rocket Pack now goes in the backpack slot. It adds 10% to athletics and fires for 10 seconds at the start of each fight (30% faster running, to catch anyone fleeing), but costs some combat speed and 5 combat skill.",
+      "The rocket cuirass's forearm plates no longer show the arm's inner side, on women especially."
+    ]
+  },
+  {
     "version": "0.23.1",
     "lines": [
       "The Rocket Pack's tanks and the rocket cuirass's hip thrusters sit closer to the back."

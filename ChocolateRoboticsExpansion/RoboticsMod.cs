@@ -62,6 +62,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         SurgeryControls.Add(c);
         var glow = new ShockGlow();
         c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
+        c.AddSystem("rocket-pack", _ => new RocketPackSystem(), SystemAnchor.End);
         c.AddSystem("crab-bracing", _ => new CrabBracing(Settings), SystemAnchor.End);
         c.AddSystem("limb-chips", _ =>
         {

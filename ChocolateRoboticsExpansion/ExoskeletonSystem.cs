@@ -52,11 +52,6 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         RocketArmour.CuirassId];
 
     /// <summary>
-    /// The key of the rocket pack's speed.
-    /// </summary>
-    public const string PackKey = Key + ".rocket";
-
-    /// <summary>
     /// The power core's record.
     /// </summary>
     static readonly string Core = RoboticsData.IdOf(UpgradeData.PowerCore);
@@ -65,11 +60,6 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     /// The strength given to each character whose suit works.
     /// </summary>
     readonly Dictionary<CharacterId, int> _working = [];
-
-    /// <summary>
-    /// The characters whose rocket pack speeds them up.
-    /// </summary>
-    readonly HashSet<CharacterId> _flying = [];
 
     /// <summary>
     /// The strength a suit of <paramref name="grade"/> (0 Prototype to 5 Masterwork) lends.
@@ -92,7 +82,6 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         if (world.Tick % (Interval * 60) == 0)
         {
             foreach (var gone in _working.Keys.Where(id => !table.TryResolveNext(id, out _)).ToList()) _working.Remove(gone);
-            _flying.RemoveWhere(id => !table.TryResolveNext(id, out _));
         }
     }
 
@@ -113,7 +102,6 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         double hours = Interval * world.TickSeconds / World.SecondsPerGameHour;
         if (suited && settings.PowerCores && cold.IsPlayer && !Drain(cold.Inventory!, grade, hours)) grade = -1;
 
-        Pack(world, who, cold, grade >= 0);
         int strength = grade < 0 ? 0 : StrengthOf(grade);
         bool unchanged = strength == _working.GetValueOrDefault(who);
         if (unchanged && strength == 0) return;
@@ -132,28 +120,6 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         _working[who] = strength;
         modifiers.Set(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Scale, CarryBonus);
         modifiers.Set(Key, ModifierTarget.Of(StatsEnumerated.Strength), ModifierOp.Add, strength);
-    }
-
-    /// <summary>
-    /// The rocket pack's speed for one character: a worn pack adds <see cref="RocketArmour.PackSpeed"/> to running speed while a suit of theirs
-    /// works (<paramref name="suit"/>).
-    /// </summary>
-    void Pack(World world, CharacterId who, CharacterCold cold, bool suit)
-    {
-        bool flying = suit && cold.Inventory?.Backpack?.Record == RocketArmour.PackId;
-        if (flying == _flying.Contains(who) && (!flying || world.Modifiers.ForCharacter(who).All.Any(m => m.Key == PackKey))) return;
-
-        var modifiers = world.Modifiers.ForCharacter(who);
-        if (flying)
-        {
-            _flying.Add(who);
-            modifiers.Set(PackKey, ModifierTarget.Of(BodyNumber.RunSpeed), ModifierOp.Scale, RocketArmour.PackSpeed);
-        }
-        else
-        {
-            _flying.Remove(who);
-            modifiers.RemoveAll(PackKey);
-        }
     }
 
     /// <summary>

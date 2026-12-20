@@ -101,26 +101,57 @@ public sealed class ExoskeletonTests
     }
 
     [Fact]
-    public void A_worn_rocket_pack_adds_running_speed_only_while_a_suit_works()
+    public void A_worn_rocket_pack_boosts_running_for_ten_seconds_at_the_start_of_each_fight()
     {
         var pack = new ItemInstance { Record = RocketArmour.PackId, Type = FcsRecordType.Container, Section = "backpack_attach" };
-        var settings = new RoboticsSettings();
-        var (world, who, items) = Scene(settings, player: false, Suit(Standard, RocketArmour.CuirassId, "armour"), pack);
+        var ground = new OpenGroundWalkability((_, _) => WorldWater.Height + 100);
+        var system = new RocketPackSystem();
+        var world = new World(new WorldSettings { Seed = 5, Threads = 1, PublishSnapshots = false }, ground,
+            [new MovementSystem(new PathService(ground, true)), system]);
         using var running = world;
+        var cold = new CharacterCold
+        {
+            Name = "Beep",
+            Race = new RaceData { StringId = "17-gamedata.base", Name = "Greenlander" },
+            Medical = new MedicalState([]),
+            Stats = new CharacterStats(),
+            Inventory = new Inventory(),
+        };
+        cold.Inventory.Items.Add(pack);
+        var who = world.Characters.Spawn(new CharacterHot { Position = new Vector3(1000, 0, 1000) }, cold, world.Tick);
         float Speed() => world.Modifiers.ForCharacter(who).All
-            .Where(m => m.Key == ExoskeletonSystem.PackKey && m.Target == ModifierTarget.Of(BodyNumber.RunSpeed) && m.Op == ModifierOp.Scale).Sum(m => m.Amount);
-        Run(world);
-        Assert.Equal(RocketArmour.PackSpeed, Speed());
-        Assert.Equal((0.2f, 6f), Bonus(world, who)); // the rocket cuirass is a suit
+            .Where(m => m.Key == RocketPackSystem.Key && m.Target == ModifierTarget.Of(BodyNumber.RunSpeed) && m.Op == ModifierOp.Scale).Sum(m => m.Amount);
+        void Seconds(float s) { for (int k = 0; k < s / world.TickSeconds; k++) world.RunTick(); }
 
-        items.Items[0].Section = "main"; // the suit taken off: the pack has nothing to run on
-        Run(world);
+        Seconds(3);
         Assert.Equal(0f, Speed());
+        cold.InCombat = true;
+        Seconds(1);
+        Assert.Equal(RocketPackSystem.BoostSpeed, Speed());
+        Seconds(10);
+        Assert.Equal(0f, Speed()); // spent for this fight
 
-        items.Items[0].Section = "armour";
-        pack.Section = "main";
-        Run(world);
+        cold.InCombat = false;
+        Seconds(1);
+        cold.InCombat = true; // the next fight
+        Seconds(1);
+        Assert.Equal(RocketPackSystem.BoostSpeed, Speed());
+
+        pack.Section = "main"; // taken off
+        Seconds(3);
         Assert.Equal(0f, Speed());
+    }
+
+    [Fact]
+    public void The_rocket_pack_goes_in_the_backpack_slot_and_the_cuirass_is_a_suit()
+    {
+        var db = Loaded(false);
+        Assert.Equal((int)Meitou.Data.Characters.AttachSlot.Backpack, db.Find(RocketArmour.PackId)!.GetInt("slot"));
+        Assert.Equal(1.1f, db.Find(RocketArmour.PackId)!.GetFloat("athletics mult", 1));
+        var (world, who, _) = Scene(new RoboticsSettings(), player: false, Suit(Standard, RocketArmour.CuirassId, "armour"));
+        using var running = world;
+        Run(world);
+        Assert.Equal((0.2f, 6f), Bonus(world, who));
     }
 
     [Fact]
