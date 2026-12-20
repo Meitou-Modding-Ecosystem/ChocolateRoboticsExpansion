@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.24.2",
+    "lines": [
+      "The crab raider and powered spike cuirasses' forearm plates are whole again: the arm no longer shows through them."
+    ]
+  },
+  {
     "version": "0.24.1",
     "lines": [
       "The rocket cuirass's forearm plates no longer stretch on their inner side or show the arm through them."
