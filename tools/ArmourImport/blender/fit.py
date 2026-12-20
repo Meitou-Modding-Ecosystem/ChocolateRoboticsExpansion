@@ -363,7 +363,11 @@ else:  # worn
                 p = at(i); loc, nrm, _, _ = tree.find_nearest(bwi @ p)
                 if loc is None: continue
                 n = (bn3 @ nrm).normalized(); d = (p - bw @ loc).dot(n)
-                if d < m: move(i, n * (m - d))
+                # `inside`: more room on the forearm's side facing the trunk, where the game's women's forearms showed through a sleeve that
+                # cleared the man's (her arms sit closer in).
+                inward = max(0.0, -n.x * (1 if p.x > 0 else -1)) * follows(place[i][1], ('Forearm',))
+                mi = m + (s.get('inside', m) - m) * min(1.0, inward / 0.7)
+                if d < mi: move(i, n * (mi - d))
     if 'legs' in piece:
         s = piece['legs']
         legs = lambda side: (f'{side} Thigh', f'{side} Calf', f'{side} Foot', f'{side} Toe')

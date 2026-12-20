@@ -270,7 +270,7 @@
   "Rocket Plate Boots": "ロケット・プレートブーツ",
   "Round-toed riveted boots on thick soles, strapped across the instep.": "厚い靴底の丸いつま先の鋲留めブーツ。甲の上をベルトで留める。",
   "Rocket Pack": "ロケットパック",
-  "Two riveted fuel tanks on a frame, piped to small thrusters. While the wearer's exoskeleton works it pushes them along faster; the frame holds a little gear between the tanks.": "枠に載せた鋲留めの燃料タンク二本を小さな推進器につないだもの。着用者の外骨格が動いている間、着用者を速く進ませる。タンクの間の枠に少し荷物を入れられる。",
+  "Two riveted fuel tanks on a frame, piped to small thrusters. They fire for ten seconds when a fight starts, to run down anyone fleeing; the rest of the time they are a weight that gets in the way of fighting.": "枠に載せた鋲留めの燃料タンク二本を小さな推進器につないだもの。戦闘が始まると十秒間噴射し、逃げる敵に追いつける。それ以外のときは戦いの邪魔になる重荷だ。",
   "Powered Armor (Rocket)": "パワードアーマー(ロケット)",
-  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack makes its wearer faster while it does.": "プレートアーマー作業台でロケット・プレートアーマーとロケットパックを作れる。材料は装甲板と骨格筋。胸甲は外骨格として働き、パックはそれが動いている間着用者を速くする。"
+  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight.": "プレートアーマー作業台でロケット・プレートアーマーとロケットパックを作れる。材料は装甲板と骨格筋。胸甲は外骨格として働き、パックは戦闘の始めに着用者を加速させる。"
 }

@@ -1,5 +1,6 @@
 using GutenStructure.Localisation;
 using Meitou.Data;
+using Meitou.Data.Characters;
 using Meitou.Data.Fcs;
 using static ChocolateRoboticsExpansion.CrabArmour;
 
@@ -7,8 +8,8 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// The rocket plate armour (docs/armour-models.md): riveted steel plate with thrusters on the hips and shins, a cone helm, and a rocket pack of two
-/// fuel tanks worn in the backpack slot. The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>); the pack speeds its wearer up while
-/// the suits work. Made at the plate armour bench after its research, which follows the spike armour's; nothing sells it yet.
+/// fuel tanks worn in the backpack slot. The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>); the pack boosts its wearer at the
+/// start of a fight (<see cref="RocketPackSystem"/>). Made at the plate armour bench after its research, which follows the spike armour's; nothing sells it yet.
 /// </summary>
 public static class RocketArmour
 {
@@ -50,11 +51,6 @@ public static class RocketArmour
     /// </summary>
     public static readonly string ResearchId = RoboticsData.IdOf(Research);
 
-    /// <summary>
-    /// The share of running speed the rocket pack adds while the suits work.
-    /// </summary>
-    public const float PackSpeed = 0.15f;
-
     const int PackMaterial = 4077, Pack = 4078, Research = 4079;
     const string SmallBackpack = "576-gamedata.base";
     const string AiCore = "43392-changes_otto.mod", EngineeringResearch = "43951-rebirth.mod", Books = "16855-nodes_otto1.mod";
@@ -80,7 +76,7 @@ public static class RocketArmour
         var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Get("Powered Armor (Rocket)"));
         research.Strings["category"] = "Crafting";
         research.Strings["description"] = ModText.Get("Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton"
-            + " Muscle. The cuirass works as an exoskeleton; the pack makes its wearer faster while it does.");
+            + " Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight.");
         research.Bools["blueprint only"] = research.Bools["is level upgrade"] = false;
         research.Floats["production mult"] = research.Floats["repeat mult"] = 1;
         research.Ints["level"] = 5;
@@ -118,7 +114,10 @@ public static class RocketArmour
             foreach (var (k, v) in small.Filenames) pack.Filenames[k] = v;
         }
 
-        pack.Ints["slot"] = 1;
+        pack.Ints["slot"] = (int)AttachSlot.Backpack;
+        pack.Floats["athletics mult"] = 1.1f; // the tanks carry their wearer; in a fight they get in the way (RocketPackSystem fires them once)
+        pack.Floats["combat speed mult"] = 0.9f;
+        pack.Ints["combat skill bonus"] = -5;
         pack.Ints["storage size width"] = 4;
         pack.Ints["storage size height"] = 4;
         pack.Ints["inventory footprint width"] = 4;
@@ -126,8 +125,8 @@ public static class RocketArmour
         pack.Ints["value"] = 100;
         pack.Floats["weight kg"] = 18;
         pack.Bools["auto icon image"] = pack.Bools["dont colorise"] = pack.Bools["has collision"] = true;
-        pack.Strings["description"] = ModText.Get(ModText.Mark("Two riveted fuel tanks on a frame, piped to small thrusters. While the wearer's exoskeleton works"
-            + " it pushes them along faster; the frame holds a little gear between the tanks."));
+        pack.Strings["description"] = ModText.Get(ModText.Mark("Two riveted fuel tanks on a frame, piped to small thrusters. They fire for ten seconds when a fight"
+            + " starts, to run down anyone fleeing; the rest of the time they are a weight that gets in the way of fighting."));
         pack.Filenames["mesh"] = assets + "_male.mesh";
         pack.Filenames["mesh female"] = assets + "_female.mesh";
         foreach (string field in (ReadOnlySpan<string>)["ground mesh", "icon", "physics file"]) pack.Filenames[field] = "";

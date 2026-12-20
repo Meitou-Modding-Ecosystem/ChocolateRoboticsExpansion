@@ -66,7 +66,7 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
   `sleeves` and `legs` pull each limb onto the body's own, or with `centred` only move it onto the body's limb at the model's own size (`"centred": "whole"` in `sleeves`: the upper arm and the forearm each
   moved as one piece onto its bone, so the sleeve keeps the model's shape when the arm rises; slice by slice, a sleeve sagged under a raised arm) (for armour
   over a hidden body: `torso` without `from` leaves the trunk at its size too; `depth` scales its front-to-back depth about the body's middle; `taper` narrows a flared skirt, side to side, from none at `from` to `least` at `to` and below) (`end at the wrist` leaves the hands bare, as the game's own armour does: a glove
-  that does not bend with the fingers shows them through it; `stiffer`, in `sleeves` or `legs`, makes plates bend at the joints rather than stretch along the limb, and with `with the hips` in `legs` counts the pelvis as a joint too, so a piston up the thigh stays straight; `off the arms` keeps the sleeves that far off the arm's skin, which shows through a sleeve resting on it); `lift` stretches trousers whose crotch hangs low between `knee` and the crotch (`crotch`: the model's height, then the height to raise it to), raising all above; `boots` lengthens the toes forward; `off the skin` pushes anything under the skin out.
+  that does not bend with the fingers shows them through it; `stiffer`, in `sleeves` or `legs`, makes plates bend at the joints rather than stretch along the limb, and with `with the hips` in `legs` counts the pelvis as a joint too, so a piston up the thigh stays straight; `off the arms` keeps the sleeves that far off the arm's skin, which shows through a sleeve resting on it, and `inside` keeps the forearms' trunk side that far off, for the game's women, whose forearms sit closer in than the man's the sleeves are fitted on); `lift` stretches trousers whose crotch hangs low between `knee` and the crotch (`crotch`: the model's height, then the height to raise it to), raising all above; `boots` lengthens the toes forward; `off the skin` pushes anything under the skin out.
 - `pauldrons`: one model with a ball pauldron (x > 0) and a shoulder plate (x < 0), each placed by `at` and `scale` and moving only with its
   upper arm, so neither bends with the forearm. The plate stands along the arm, strap end up.
 - `rigid`: the whole model on `bones` (a helmet on the head, a pauldron on its upper arm). A bone named with `{side}` takes `L` or `R` by the side
@@ -150,6 +150,7 @@ template head behind and at the sides, because the game's heads are bigger than 
 | Rocket Plate Boots | 4076 | 4075 | boots | legs |
 | Rocket Pack | 4078 | 4077 | backpack | |
 
-The Rocket Pack is a backpack (CONTAINER, the game's Small Backpack's fields, a 4x4 bag, 18 kg) with the tanks rigid on the upper spine. While its
-wearer's exoskeleton works it adds 15% to running speed. The research Powered Armor (Rocket) (record 4079, after the spike research, the same cost)
+The Rocket Pack is a backpack (CONTAINER, the game's Small Backpack's fields, a 4x4 bag, 18 kg) with the tanks rigid on the upper spine, worn in the backpack slot.
+Worn, it multiplies athletics by 1.1, combat speed by 0.9 and takes 5 from combat skills; for the first 10 seconds of each fight it adds 30% to
+running speed (`RocketPackSystem`, key `chocolate.robotics.rocket-pack`), once per fight. The research Powered Armor (Rocket) (record 4079, after the spike research, the same cost)
 adds the pieces and the pack to the plate armour bench.
