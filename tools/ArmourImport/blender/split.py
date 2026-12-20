@@ -1,10 +1,13 @@
 # Splits a T-posed cuirass into objects `chest` (fitted as worn), `upper` and `fore` (each fitted as rigid on its bone): the arm parts turned
 # down about the shoulder joint to the bind pose and moved onto the kit body's forearm. Plates on a rigid part cannot bend or stretch as the
-# arm moves; the sleeves of one skin tear between the arm and the trunk. The bounds below are the crab cuirass's (chest-v4).
-#   blender -b -P split.py -- <kit body glb> <T-posed model glb> <out glb>
+# arm moves; the sleeves of one skin tear between the arm and the trunk. The bounds default to the crab cuirass's (chest-v4); after the
+# paths, `chest=<|x|>` keeps what lies within that of the middle on the chest, `below=<z>` keeps what lies below that height on it, and
+# `hinges=0` keeps the crab's shoulder hinges (the powered spike cuirass: `chest=0.33 below=0 hinges=0`).
+#   blender -b -P split.py -- <kit body glb> <T-posed model glb> <out glb> [chest=<|x|>] [below=<z>] [hinges=0]
 import bpy,sys,bmesh
 from mathutils import Vector, Matrix
 a=sys.argv[sys.argv.index('--')+1:]
+opt=dict(o.split('=') for o in a[3:]); CHX=float(opt.get('chest',0.34)); BELOW=float(opt.get('below',1.36)); HINGES=opt.get('hinges','1')!='0'
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=a[0])
 ar=[o for o in bpy.context.scene.objects if o.type=='ARMATURE'][0]; body=[o for o in bpy.context.scene.objects if o.type=='MESH'][0]
 def bonehead(n): return ar.matrix_world@ar.data.bones[n].head_local
@@ -19,8 +22,8 @@ src=[o for o in bpy.context.scene.objects if o.type=='MESH' and o is not body][0
 ELX=SH.x+(SH.z-EL.z)   # elbow along the T-posed arm
 def part(c):
     ax=abs(c.x)
-    if 0.24<ax<0.40 and c.z>1.61: return 'drop'          # shoulder hinges
-    if ax<0.34 or c.z<1.36: return 'chest'   # the side skirt flaps, and the top of each sleeve (skinned, it bridges the shoulder), stay on the chest
+    if HINGES and 0.24<ax<0.40 and c.z>1.61: return 'drop'          # shoulder hinges
+    if ax<CHX or c.z<BELOW: return 'chest'   # the side skirt flaps, and the top of each sleeve (skinned, it bridges the shoulder), stay on the chest
     return 'upper' if ax<ELX+0.015 else 'fore'
 out=[]
 shift={}
