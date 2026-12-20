@@ -3,8 +3,8 @@ using Meitou.Data.Textures;
 
 /// <summary>
 /// <c>ArmourImport partmaps</c>: a race's part map (the image whose colours mark the body regions a worn item's <c>hide parts</c> hide) with two
-/// regions added for armour worn over a hidden body (docs/armour-models.md, "Hidden bodies"): <see cref="Upper"/> on the trunk and upper arms,
-/// <see cref="Lower"/> on the shins and feet. The head, neck, forearms, hands and thighs stay unmarked, and a texel the game's map marks keeps
+/// regions added for armour worn over a hidden body (docs/armour-models.md, "Hidden bodies"): <see cref="Upper"/> on the trunk and arms to the
+/// wrists, <see cref="Lower"/> on the shins and feet. The head, neck, hands and thighs stay unmarked, and a texel the game's map marks keeps
 /// its colour.
 /// </summary>
 static class PartMaps
@@ -105,12 +105,12 @@ static class PartMaps
     }
 
     /// <summary>
-    /// The region of a vertex by its heaviest bone: none for the head, neck, forearms, hands and thighs (a sleeve that ends short of the wrist
-    /// would leave a hand floating, and the gaps between thigh plates would show through the leg), <see cref="Lower"/> for the shins and feet,
-    /// else <see cref="Upper"/>.
+    /// The region of a vertex by its heaviest bone: none for the head, neck, hands and thighs (the gaps between thigh plates would show through
+    /// the leg), <see cref="Lower"/> for the shins and feet, else <see cref="Upper"/>, the forearms included: every cuirass that hides it covers
+    /// the arms to the wrists, and skin showed between its bracers and plates.
     /// </summary>
     static int Region(string bone) =>
-        bone.Contains("Head") || bone.Contains("Neck") || bone.Contains("Jaw") || bone.Contains("Forearm") || bone.Contains("Hand") || bone.Contains("Finger")
+        bone.Contains("Head") || bone.Contains("Neck") || bone.Contains("Jaw") || bone.Contains("Hand") || bone.Contains("Finger")
             || bone.Contains("Thigh") ? 0
         : bone.Contains("Calf") || bone.Contains("Foot") || bone.Contains("Toe") ? Lower
         : Upper;
