@@ -57,6 +57,10 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
 
 `tools/ArmourImport/specs/<set>.json`, one entry per piece under `pieces`; `fit.py`'s header describes the kinds and steps.
 
+Make new body armour in a T-pose, on the Meshy kit's T-posed man (`body/greenlander_male_tpose.glb`, its `kenshi-armour` skill says how) and
+leave `arms out` at its default. Sleeves modelled hanging lie against the hips, where the fit cannot always tell sleeve from trunk (the crab
+and spike sleeves); raised clear of the trunk they are fitted and weighted on the arm alone.
+
 - `worn`: a garment. `at` and `scale` put the model on the body with its arms held out (a T-pose model's arms then lie along the body's; `"arms out": false`
   for a model already on the man with its arms hanging, or a number of degrees for one made with its arms half raised); the weights come from the nearest skin, and the pose is undone. `"arms only"` in `sleeves`, for
   hanging sleeves: what lies out past the trunk's side below the shoulder takes its weights from the arm's skin only, and triangles joining a forearm
