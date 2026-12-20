@@ -60,7 +60,7 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
 Make new body armour in a T-pose, on the Meshy kit's T-posed man (`body/greenlander_male_tpose.glb`, its `kenshi-armour` skill says how) and
 leave `arms out` at its default. Hard arm plates on a T-pose model (pistons, bracers) are better cut off
 and worn rigidly: `blender\split.py` (`-- <kit body .glb> <in.glb> <out.glb>`) cuts the crab cuirass (`chest-v4`) into a chest and rigid
-upper arms and forearms. A model whose metal map Meshy left empty (the rocket greaves) (or only faintly metal: the rocket boots) is dull in game: `blender\metalize.py`
+upper arms and forearms (its header says how to set the bounds for another model). A model whose metal map Meshy left empty (the rocket greaves) (or only faintly metal: the rocket boots) is dull in game: `blender\metalize.py`
 (`-- <in.glb> <out.glb> [<a model whose metal map to compare with>]`) paints metal where its colour map is plate (unsaturated, not dark). Sleeves modelled hanging lie against the hips, where the fit cannot always tell sleeve from trunk (the crab
 and spike sleeves); raised clear of the trunk they are fitted and weighted on the arm alone.
 
@@ -130,7 +130,9 @@ cannot be added too. Nothing sells or drops it yet. The greaves include boots, s
 ## Powered spike armour
 
 `SpikeArmour`: blackened plate with fuel cells and hoses, and a spiked ball helm (`specs/powered-spike.json`; Meshy models made on the man,
-arms hanging). The cuirass, helm and greaves have the crab raider pieces' stats; the boots take the shoes' share of the crab greaves. The
+arms hanging, except the cuirass: made in a T-pose, scaled 0.83 and raised 1.267 m onto the T-posed man, its sleeves moved onto the arm line
+with `blender\raisearms.py`, then cut with `split.py ... chest=0.33 below=0 hinges=0` so the spiked bracers and upper sleeves are rigid on
+their bones). The cuirass, helm and greaves have the crab raider pieces' stats; the boots take the shoes' share of the crab greaves. The
 cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and upper arms; the greaves and
 boots hide nothing and sit off the skin.
 
