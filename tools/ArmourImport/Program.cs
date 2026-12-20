@@ -95,7 +95,7 @@ Matrix4x4 Retarget((ushort Bone, float Weight)[] bones)
 Vector3 Clearance(Vector3 onMan, Vector3 at, string sex, IEnumerable<(string Bone, float Weight)> bones)
 {
     const float Least = 0.25f;
-    float torso = bones.Where(b => !b.Bone.Contains("Arm") && !b.Bone.Contains("Hand") && !b.Bone.Contains("Thigh") && !b.Bone.Contains("Head")).Sum(b => b.Weight);
+    float torso = bones.Where(b => !b.Bone.Contains("Arm") && !b.Bone.Contains("Forearm") && !b.Bone.Contains("Hand") && !b.Bone.Contains("Thigh") && !b.Bone.Contains("Head")).Sum(b => b.Weight);
     if (torso <= 0 || onMan.Y < 9 || onMan.Y > 16) return Vector3.Zero;
 
     float Off(BodySkin body, Vector3 point, out Vector3 across)

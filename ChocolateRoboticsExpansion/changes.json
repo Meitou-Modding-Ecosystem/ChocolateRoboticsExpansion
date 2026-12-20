@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.24.1",
+    "lines": [
+      "The rocket cuirass's forearm plates no longer stretch on their inner side or show the arm through them."
+    ]
+  },
+  {
     "version": "0.24.0",
     "lines": [
       "The Rocket Pack now goes in the backpack slot. It adds 10% to athletics and fires for 10 seconds at the start of each fight (30% faster running, to catch anyone fleeing), but costs some combat speed and 5 combat skill.",
