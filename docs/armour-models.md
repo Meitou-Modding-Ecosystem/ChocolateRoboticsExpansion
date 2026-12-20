@@ -52,7 +52,9 @@ A painted piece's JSON is its source from then on. Fitting it from the spec agai
 
 For a piece the spec cannot fit well, place it and weight it yourself in Blender, then hand over the `.blend`. Work in the Meshy kit's
 `armour-rig.blend` (rebuild it with `rig.py` and no pieces: `blender -b --python tools\ArmourImport\blender\rig.py -- <kit>\body\greenlander_male.glb <kit>\reference\clips.json <kit>\armour-rig.blend`).
-It holds the man, his skeleton (`Skeleton`) posed in the T-pose action, the game's clips as actions, and a **Kenshi** tab in the 3D view's
+It holds the man, his skeleton (`Skeleton`) posed in the T-pose action, the game's clips as actions, his body hidden as the game hides it
+under a cuirass (the Kenshi tab's *Hide body as in game* and its two switches: upper, under every cuirass, on; lower, under the crab greaves,
+off), and a **Kenshi** tab in the 3D view's
 sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bind.py` in the Text Editor and click Run Script.
 
 1. **Leave the skeleton's rest alone.** Its rest (Edit Mode) is the game's bind pose; edit it and the armour no longer matches the game.
@@ -128,9 +130,10 @@ thighs or head are left out of this (a forearm by the waist pushed off the trunk
 Armour too large to fit a body without shrinking it hides the body under it instead. A worn item's `hide parts` hides the body regions its
 bits name in the race's part map, an image whose colours mark regions of the body texture (MeitouClient docs/characters.md, "Hidden body
 parts"). The game's maps mark only the chest, the shoulders and a hip band, so `HiddenBodies` points each race still on the game's map, whose
-body mesh we have a map for, at ours in `items/partmaps`: the game's map with two regions added, `0x100` the rest of the trunk and the upper arms,
-`0x200` the shins and feet, by each vertex's heaviest bone. The head, neck, forearms, hands and thighs are never marked, so they show (a
-hidden forearm left the hand floating wherever a sleeve swung short of the wrist, and a hidden thigh showed through the gaps between thigh plates). No installed mod's item
+body mesh we have a map for, at ours in `items/partmaps`: the game's map with two regions added, `0x100` the rest of the trunk and the arms,
+`0x200` the shins and feet, by each vertex's heaviest bone. `0x100` takes the forearms too, to the wrists: every cuirass that hides it covers
+the arms that far, and skin showed between its bracers and plates. The head, neck, hands and thighs are never marked, so they show (a hidden
+thigh showed through the gaps between thigh plates). No installed mod's item
 hides those two bits (some already use 8, 32 and 64, which the game's maps leave unmarked).
 
 ```powershell

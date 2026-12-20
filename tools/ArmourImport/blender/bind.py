@@ -6,6 +6,8 @@
 #   Bind worn, automatic: Blender's automatic weights (bone heat) for the pose shown.
 #   Bind rigid: every vertex on one bone at full weight, so the piece follows it and never bends.
 # Each bound mesh is marked for export.py, under its object name.
+# Hide body masks the Body as the game hides it under the armour (docs/armour-models.md, "Hidden bodies"): `hidden upper` (trunk and arms
+# to the wrists, under every cuirass) on, `hidden lower` (shins and feet, under the crab greaves) off; each a Mask modifier to switch.
 # Mirror pose copies one side's pose to the other, mirrored across the middle: Blender's own X mirror and X-flipped paste cannot pair the
 # game's bone names (`Bip01 L UpperArm`, the side in the middle).
 import bpy
@@ -115,6 +117,33 @@ class KENSHI_OT_bind(bpy.types.Operator):
         return {'FINISHED'}
 
 
+def hidden_regions(body):
+    """The two regions as vertex groups and Mask modifiers on the body, by each vertex's heaviest bone as PartMaps.Region marks them."""
+    for n in ('hidden upper', 'hidden lower'):
+        if n in body.modifiers: body.modifiers.remove(body.modifiers[n])
+        if n in body.vertex_groups: body.vertex_groups.remove(body.vertex_groups[n])
+    names = {g.index: g.name for g in body.vertex_groups}
+    up = body.vertex_groups.new(name='hidden upper'); low = body.vertex_groups.new(name='hidden lower')
+    for v in body.data.vertices:
+        ws = [(g.weight, names[g.group]) for g in v.groups if g.group in names]
+        if not ws: continue
+        b = max(ws)[1]
+        if any(k in b for k in ('Head', 'Neck', 'Jaw', 'Hand', 'Finger', 'Thigh')): continue
+        (low if any(k in b for k in ('Calf', 'Foot', 'Toe')) else up).add([v.index], 1.0, 'REPLACE')
+    for g, on in ((up, True), (low, False)):
+        m = body.modifiers.new(g.name, 'MASK'); m.vertex_group = g.name; m.invert_vertex_group = True
+        m.show_viewport = m.show_render = on
+
+
+class KENSHI_OT_hide(bpy.types.Operator):
+    bl_idname = 'kenshi.hide_body'; bl_label = 'Hide body as in game'; bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        body = bpy.data.objects.get('Body')
+        if not body: self.report({'ERROR'}, 'No object named Body'); return {'CANCELLED'}
+        hidden_regions(body); return {'FINISHED'}
+
+
 class KENSHI_OT_mirror(bpy.types.Operator):
     bl_idname = 'kenshi.mirror'; bl_label = 'Mirror pose'; bl_options = {'REGISTER', 'UNDO'}
     src: bpy.props.StringProperty(default='L')
@@ -148,15 +177,20 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.operator('kenshi.bind', text='Rigid: on this bone').how = 'rigid'
         c.separator()
         r = c.row(); r.operator('kenshi.mirror', text='Mirror pose L to R').src = 'L'; r.operator('kenshi.mirror', text='R to L').src = 'R'
+        c.separator()
+        c.operator('kenshi.hide_body', text='Hide body as in game')
+        body = bpy.data.objects.get('Body')
+        for n in ('hidden upper', 'hidden lower'):
+            if body and n in body.modifiers: c.prop(body.modifiers[n], 'show_viewport', text=f'Hide {n[7:]} body')
 
 
 def register():
     bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm')
-    for c in (KENSHI_OT_bind, KENSHI_OT_mirror, KENSHI_PT_panel): bpy.utils.register_class(c)
+    for c in (KENSHI_OT_bind, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
 
 
 def unregister():
-    for c in (KENSHI_PT_panel, KENSHI_OT_mirror, KENSHI_OT_bind): bpy.utils.unregister_class(c)
+    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_bind): bpy.utils.unregister_class(c)
 
 
 if __name__ == '__main__':

@@ -16,6 +16,13 @@ arm = [o for o in bpy.context.scene.objects if o.type == 'ARMATURE'][0]
 arm.name = 'Skeleton'
 for o in bpy.context.scene.objects:
     if o.type == 'MESH': o.name = 'Body'; o.hide_select = True
+body = bpy.data.objects['Body']
+
+
+import importlib.util
+_spec = importlib.util.spec_from_file_location('bind', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bind.py'))
+bind = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(bind)
+bind.hidden_regions(body)
 
 
 def blender(p): return Vector((p[0] / 10, -p[2] / 10, p[1] / 10))      # the game's units and axes -> Blender's (fit.py's game() undone)
