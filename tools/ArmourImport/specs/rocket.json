@@ -5,7 +5,7 @@
       "sleeves": { "arms only": true, "arm line": { "from": 0.12, "radius": 0.13, "out": 0.07 }, "centred": "whole", "from": 0.9, "stiffer": 3, "off the arms": 0.022 } },
     "hip thrusters": { "kind": "rigid", "model": "hipthrusters-placed.glb", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 Pelvis": 1 } },
     "helmet": { "kind": "rigid", "model": "helmet-placed.glb", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 Head": 1 } },
-    "greaves": { "kind": "worn", "model": "greaves-placed.glb", "at": [0, 0, 0], "scale": 1,
+    "greaves": { "kind": "worn", "model": "greaves-placed-metal.glb", "at": [0, 0, 0], "scale": 1,
       "legs": { "stiffer": 8, "with the hips": true }, "off the skin": 0.012 },
     "shin thrusters": { "kind": "rigid", "model": "shinthrusters-placed.glb", "scale": 1, "at": [0, 0, 0], "bones": { "Bip01 {side} Calf": 1 } },
     "boots": { "kind": "worn", "model": "boots-placed.glb", "at": [0, 0, 0], "scale": 1, "legs": { "stiffer": 8 }, "off the skin": 0.012 },
