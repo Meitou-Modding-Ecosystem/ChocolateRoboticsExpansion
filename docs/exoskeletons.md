@@ -13,7 +13,7 @@ package's or the original mod's), a [Crazaku Storm Raider Cuirass](armour-models
 - +2 strength per level of quality: Prototype 2, Shoddy 4, Standard 6, High 8, Specialist 10, Masterwork 12;
 - the Rocket Plate Cuirass only: 10 more strength and 10 athletics (`RocketBonus`);
 - the Crazaku Storm Raider Cuirass only: melee defence by its own quality (`DefenceOf`): Prototype 6, Shoddy 10, Standard 14, High 18, Specialist 21,
-  Masterwork 25.
+  Masterwork 25; and 10 swimming, with the race's swimming speed multiplier x1.1 (`SwimmingBonus`, `SwimmingFactor`).
 
 It works for everyone who wears one. Two suits do not add up: the better one counts. Each character is looked at every 60 ticks, so putting one on or
 taking it off shows within a few seconds. The bonuses are engine modifiers (key `chocolate.robotics.exoskeleton`) and are never saved.

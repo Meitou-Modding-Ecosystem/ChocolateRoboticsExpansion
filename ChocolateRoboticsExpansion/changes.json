@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.31.0",
+    "lines": [
+      "The Crab Raiders' bosses wear the Crazaku Storm Raider armour: the Crab Queen, the captains other mods add, and other leaders of their squads. In a running game, bosses that appear from now on have it.",
+      "The Crazaku Storm Raider Cuirass makes its wearer a better swimmer: +10 swimming, then a tenth more swimming speed from skill."
+    ]
+  },
+  {
     "version": "0.30.0",
     "lines": [
       "The Crazaku Storm Raider Cuirass helps its wearer block: +10 melee defence at Shoddy up to +25 at Masterwork, while its exoskeleton works. It no longer lowers attack, and costs a quarter of dexterity instead of half."

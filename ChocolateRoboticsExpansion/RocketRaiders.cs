@@ -9,8 +9,7 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// Cannibal bosses in rocket plate armour (docs/armour-models.md "Rocket plate armour"): the leader of a new cannibal squad has a
-/// <see cref="Chance"/> of coming in the whole set with the pack. One roll for the set, where the game's own clothing lists roll each slot apart
-/// and would hand out single pieces. The pack comes with one fuel. Some of them carry the schematic it is made from. One per world; nothing is saved: the pieces are items like any other.
+/// <see cref="Chance"/> of coming in the whole set with the pack. One roll for the set. The pack comes with one fuel. Some of them carry the schematic it is made from. One per world; nothing is saved: the pieces are items like any other.
 /// </summary>
 public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreatedObserver
 {
@@ -72,14 +71,7 @@ public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreat
         {
             if (!world.Characters.TryResolveNext(who, out int slot) || world.Characters.Cold(slot) is not { Inventory: { } inventory } cold) continue;
 
-            // At the quality the game gives the rest of this character's armour.
-            int quality = CharacterGenerator.QualityOfGrade(data.Db.Find(cold.RecordId)?.GetInt("armour grade", 1) ?? 1);
-            foreach (string piece in Set)
-            {
-                if (data.Items.Create(piece, 1, quality) is not { } item) continue;
-                if (!InventoryCommands.TryEquip(inventory, item, cold)) InventoryCommands.TryWearBag(inventory, item, cold);
-            }
-
+            BossKit.Dress(data, cold, inventory, Set);
             if (inventory.Backpack is { Contents: { } tank } pack && pack.Record == RocketArmour.PackId && data.Items.Create(RocketPackSystem.Fuel, 1) is { } fuel)
                 tank.AddTo("backpack_content", fuel);
             if (schematic && data.Db.Find(RocketArmour.SchematicId) is { } plans && data.Items.Blueprint(plans) is { } blueprint) inventory.Add(blueprint);

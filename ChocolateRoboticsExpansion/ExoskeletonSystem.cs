@@ -9,7 +9,8 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// Worn exoskeletons carry weight and lend strength (docs/exoskeletons.md): +20% carrying capacity, and +2 strength for each level of quality; the Rocket
-/// Plate Cuirass lends 10 more strength and 10 athletics, the Crazaku Storm Raider Cuirass melee defence by its quality. With power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
+/// Plate Cuirass lends 10 more strength and 10 athletics, the Crazaku Storm Raider Cuirass melee defence by its quality,
+/// and swimming. With power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
 /// out again from what characters wear and carry, so nothing is saved: a core's charge is the item's own.
 /// </summary>
 public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
@@ -33,6 +34,14 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     /// What the Rocket Plate Cuirass adds to strength, on top of its quality's, and to athletics.
     /// </summary>
     public const int RocketBonus = 10;
+
+    /// <summary>
+    /// What the Crazaku Storm Raider Cuirass adds to swimming, and what it multiplies the swimming speed's skill part by after that.
+    /// </summary>
+    public const int SwimmingBonus = 10;
+
+    /// <inheritdoc cref="SwimmingBonus"/>
+    public const float SwimmingFactor = 1.1f;
 
     /// <summary>
     /// The days a Standard suit, or a worse one, runs on one core; each grade above adds one.
@@ -136,6 +145,9 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         Give(StatsEnumerated.Strength, bonus.Strength);
         Give(StatsEnumerated.Athletics, bonus.Athletics);
         Give(StatsEnumerated.MeleeDefence, bonus.Defence);
+        Give(StatsEnumerated.Swimming, bonus.Defence > 0 ? SwimmingBonus : 0);
+        if (bonus.Defence > 0) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply, SwimmingFactor);
+        else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply);
 
         void Give(StatsEnumerated stat, int amount)
         {
