@@ -118,4 +118,17 @@ public sealed class CrabArmourTests
         Assert.Equal([("43951-rebirth.mod", 1), ("43392-changes_otto.mod", 1), ("16855-nodes_otto1.mod", 6)],
             research.GetReferences("cost").Select(r => (r.TargetStringId, r.Values.Value0)));
     }
+
+    /// <summary>
+    /// No skin shows through the set: the trunk, arms and legs are hidden, but not the wrists, which its cuffs leave bare (docs/armour-models.md,
+    /// "Hidden bodies"); a cuirass with bracers hides those too.
+    /// </summary>
+    [Fact]
+    public void The_cuirass_and_greaves_hide_the_body_under_them_but_not_the_wrists()
+    {
+        var db = Loaded();
+        Assert.Equal(HiddenBodies.Cuirass & ~HiddenBodies.Wrists, db.Find(CrabArmour.ChestId)!.GetInt("hide parts"));
+        Assert.Equal(HiddenBodies.Legs | HiddenBodies.Hips, db.Find(CrabArmour.LegsId)!.GetInt("hide parts"));
+        Assert.Equal(0, db.Find(CrabArmour.HelmId)!.GetInt("hide parts"));
+    }
 }

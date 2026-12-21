@@ -168,9 +168,11 @@ sealed class Skeleton
 
     public ushort Handle(string bone) => Names.First(n => n.Value == bone).Key;
 
-    public static Skeleton Load(string game, string name)
+    public static Skeleton Load(string game, string name) =>
+        Read(WornItem.FindFile(game, name) ?? throw new FileNotFoundException($"{game}: no {name}"));
+
+    public static Skeleton Read(string path)
     {
-        string path = WornItem.FindFile(game, name) ?? throw new FileNotFoundException($"{game}: no {name}");
         var skeleton = OgreSkeletonReader.Read(System.IO.File.ReadAllBytes(path));
         var world = new Dictionary<ushort, Matrix4x4>();
         foreach (var bone in skeleton.Bones) Of(bone);

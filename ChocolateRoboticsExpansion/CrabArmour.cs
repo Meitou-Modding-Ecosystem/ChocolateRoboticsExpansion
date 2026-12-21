@@ -32,8 +32,9 @@ public static class CrabArmour
             [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
                 ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
             [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
-            ModText.Mark("Riveted iron bands under a rusted copper mantle, with plated sleeves and gauntlets. The left shoulder wears a spiked ball pauldron, the"
-            + " right a plate strapped down the upper arm: a crab raider holds the plate up like a shield.")),
+            ModText.Mark("Riveted iron bands under a rusted copper mantle, with quilted sleeves and riveted copper cuffs. The left shoulder wears a spiked ball"
+            + " pauldron, the right a plate strapped down the upper arm: a crab raider holds the plate up like a shield."),
+            Hide: 7 | HiddenBodies.Upper | HiddenBodies.Hips), // the cuffs leave the wrists bare
         new(4056, 4055, ModText.Mark("Crab Raider Helm"), "helmet", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
             // Crab Helmet
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
@@ -46,7 +47,8 @@ public static class CrabArmour
             [("combat speed mult", 0.96f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
             [("level bonus", -5), ("unarmed bonus", -10)],
-            ModText.Mark("Plated breeches over heavy boots, with domed knee cops and pistons along each leg that take some of the weight off the knees.")),
+            ModText.Mark("Plated breeches with domed knee cops and pistons along each leg that take some of the weight off the knees. They leave the feet bare."),
+            Hide: HiddenBodies.Legs | HiddenBodies.Hips),
     ];
 
     /// <summary>
@@ -122,7 +124,7 @@ public static class CrabArmour
         foreach (var (field, value) in (ReadOnlySpan<(string, int)>)[("class", 3), ("material type", 3), ("slot", piece.Slot), ("value", 100),
             ("lock level", 20), ("inventory footprint width", piece.Footprint.Width),
             ("inventory footprint height", piece.Footprint.Height), ("combat attk bonus", 0), ("combat def bonus", 0), ("combat skill bonus", 0),
-            ("hide parts", piece.Hide ?? piece.Slot switch { 5 => 7 | HiddenBodies.Upper, 6 => HiddenBodies.Lower, _ => 0 }), ("hide stump", 0), ("perception bonus", 0), ("ranged bonus", 0), ("stigma", 0), ("unarmed bonus", 0),
+            ("hide parts", piece.Hide ?? (piece.Slot == 5 ? HiddenBodies.Cuirass : 0)), ("hide stump", 0), ("perception bonus", 0), ("ranged bonus", 0), ("stigma", 0), ("unarmed bonus", 0),
             ("weather protection0", 0)])
             armour.Ints[field] = value;
 

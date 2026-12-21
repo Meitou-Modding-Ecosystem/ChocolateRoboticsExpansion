@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.29.0",
+    "lines": [
+      "New crab raider cuirass and greaves: quilted sleeves with riveted copper cuffs, new pauldrons, and pistons down each leg. The copper, the belt, the knees and the pistons shine as metal.",
+      "The crab raider helm's shell and hose are metal too.",
+      "The cuirass and greaves hide the trunk, arms and legs under them, so skin no longer shows through. The hands and feet stay visible, and boots show under the greaves."
+    ]
+  },
+  {
     "version": "0.28.0",
     "lines": [
       "The Rocket Pack runs on fuel. It holds three (nothing else goes in), and one lasts three days of wearing. Its tooltip shows the days left.",

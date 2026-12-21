@@ -7,7 +7,8 @@
 #   Bind rigid: every vertex on one bone at full weight, so the piece follows it and never bends.
 # Each bound mesh is marked for export.py, under its object name.
 # Hide body masks the Body as the game hides it under the armour (docs/armour-models.md, "Hidden bodies"): `hidden upper` (trunk and arms
-# to the wrists, under every cuirass) on, `hidden lower` (shins and feet, under the crab greaves) off; each a Mask modifier to switch.
+# to inside the crab cuirass's cuffs) on, `hidden lower` (thighs, and shins to the ankles, under the crab greaves) off; each a Mask modifier to
+# switch.
 # Mirror pose copies one side's pose to the other, mirrored across the middle: Blender's own X mirror and X-flipped paste cannot pair the
 # game's bone names (`Bip01 L UpperArm`, the side in the middle).
 import bpy
@@ -131,12 +132,20 @@ def hidden_regions(body):
         if n in body.vertex_groups: body.vertex_groups.remove(body.vertex_groups[n])
     names = {g.index: g.name for g in body.vertex_groups}
     up = body.vertex_groups.new(name='hidden upper'); low = body.vertex_groups.new(name='hidden lower')
+    bones = skeleton().data.bones
+
+    def along(v, bone, end):
+        """How far along the limb from the bone to the next one the vertex is, both in the bind pose."""
+        a = bones[bone].head_local; way = bones[end].head_local - a
+        return (v.co - a).dot(way) / way.length_squared
+
     for v in body.data.vertices:
         ws = [(g.weight, names[g.group]) for g in v.groups if g.group in names]
         if not ws: continue
         b = max(ws)[1]
-        if any(k in b for k in ('Head', 'Neck', 'Jaw', 'Hand', 'Finger', 'Thigh')): continue
-        (low if any(k in b for k in ('Calf', 'Foot', 'Toe')) else up).add([v.index], 1.0, 'REPLACE')
+        if any(k in b for k in ('Head', 'Neck', 'Jaw', 'Hand', 'Finger', 'Foot', 'Toe')): continue
+        if 'Forearm' in b and along(v, b, b.replace('Forearm', 'Hand')) > 0.6 or 'Calf' in b and along(v, b, b.replace('Calf', 'Foot')) > 0.85: continue
+        (low if any(k in b for k in ('Calf', 'Thigh')) else up).add([v.index], 1.0, 'REPLACE')
     for g, on in ((up, True), (low, False)):
         m = body.modifiers.new(g.name, 'MASK'); m.vertex_group = g.name; m.invert_vertex_group = True
         m.show_viewport = m.show_render = on
