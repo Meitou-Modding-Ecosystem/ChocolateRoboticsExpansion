@@ -69,7 +69,11 @@ sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bi
    - *Worn: weights from body*: each vertex takes the weights of the man's nearest skin (the fit's way). Use it for the garment.
    - *Worn: automatic weights*: Blender's own (bone heat). Smoother on clean, closed meshes; Meshy meshes often have loose or open parts,
      where it gives no weight (the tab warns). Merge them first (Edit Mode, A, Mesh > Clean Up > Merge by Distance), or use the body's.
-   - *Rigid: on this bone*: pick the bone, then bind. The whole piece follows that bone and never bends, like parenting it to the bone.
+   - *Rigid: on this bone*: pick the bone, then bind. The whole piece follows that bone and never bends, like parenting it to the bone. Pauldrons go on
+     `Bip01 L UpperArm` / `R UpperArm` to swing with the arm, or `L Clavicle` / `R Clavicle` to stay on the shoulder. Don't use Blender's own
+     Ctrl+P > Bone: the export reads weights, and would leave the piece out.
+
+   A bound piece can be bound again another way, and a part split off one can be bound on its own.
 
    Each piece stays where it is in the pose shown and from then on follows the skeleton. Don't use Blender's Ctrl+P > With Automatic
    Weights here: it treats the piece as placed on the rest pose (arms hanging), so the pose moves it again as soon as it is bound.

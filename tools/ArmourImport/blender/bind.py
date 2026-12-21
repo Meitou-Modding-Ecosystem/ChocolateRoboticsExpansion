@@ -30,9 +30,16 @@ def pose_matrices(arm):
 
 
 def prepare(ob):
-    """The object's transform put into its mesh, its old skinning dropped."""
-    ob.data.transform(ob.matrix_world); ob.parent = None; ob.matrix_world = Matrix()
-    for m in [m for m in ob.modifiers if m.type == 'ARMATURE']: ob.modifiers.remove(m)
+    """The mesh as it shows, in world space: the pose an earlier bind gives it and the object's transform put into it, its old skinning dropped
+    (a piece bound before, or split off one that was, would otherwise jump to its bind pose place)."""
+    if ob.data.users > 1: ob.data = ob.data.copy()
+    world = ob.matrix_world.copy()
+    for m in [m for m in ob.modifiers if m.type == 'ARMATURE']:
+        if m.object:
+            with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+                bpy.ops.object.modifier_apply(modifier=m.name)
+        else: ob.modifiers.remove(m)
+    ob.parent = None; ob.data.transform(world); ob.matrix_world = Matrix()
     ob.vertex_groups.clear()
 
 
