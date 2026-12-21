@@ -52,7 +52,13 @@ public static class RocketArmour
     /// </summary>
     public static readonly string ResearchId = RoboticsData.IdOf(Research);
 
-    const int PackMaterial = 4077, Pack = 4078, Research = 4079;
+    /// <summary>
+    /// What the schematic teaches: the same pieces, with no research needed first (a blueprint of <see cref="ResearchId"/> could not be read before
+    /// the spike armour's). Never on the research list; <see cref="RocketRaiders"/> hands the schematic out.
+    /// </summary>
+    public static readonly string SchematicId = RoboticsData.IdOf(Schematic);
+
+    const int PackMaterial = 4077, Pack = 4078, Research = 4079, Schematic = 4080;
     const string SmallBackpack = "576-gamedata.base";
     const string AiCore = "43392-changes_otto.mod", EngineeringResearch = "43951-rebirth.mod", Books = "16855-nodes_otto1.mod";
 
@@ -74,20 +80,32 @@ public static class RocketArmour
             packs.Add(new FcsReference(PackId, 0, 0, 0));
         }
 
-        var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Get("Powered Armor (Rocket)"));
+        var research = AddResearch(file, Research, ModText.Get("Powered Armor (Rocket)"), ModText.Get("Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton"
+            + " Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight."), made);
+        research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
+        research.References["requirements"] = [new FcsReference(SpikeArmour.ResearchId, 0, 0, 0)];
+
+        AddResearch(file, Schematic, ModText.Get("Rocket Plate Armour Schematic"), ModText.Get("Scorched drawings, taken from a raider who wore the real"
+            + " thing. They show how to make rocket plate armour and the rocket pack at the plate armour bench."), made).Bools["blueprint only"] = true;
+    }
+
+    /// <summary>
+    /// Adds a research that lets the plate armour bench make <paramref name="made"/> and the rocket pack.
+    /// </summary>
+    static FcsRecord AddResearch(FcsFile file, int number, string name, string description, string[] made)
+    {
+        var research = UpgradeData.New(number, FcsRecordType.Research, name);
         research.Strings["category"] = "Crafting";
-        research.Strings["description"] = ModText.Get("Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton"
-            + " Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight.");
+        research.Strings["description"] = description;
         research.Bools["blueprint only"] = research.Bools["is level upgrade"] = false;
         research.Floats["production mult"] = research.Floats["repeat mult"] = 1;
         research.Ints["level"] = 5;
         research.Ints["time"] = 18;
         foreach (string field in (string[])["money", "repeats", "power increase", "power capacity increase"]) research.Ints[field] = 0;
-        research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
-        research.References["requirements"] = [new FcsReference(SpikeArmour.ResearchId, 0, 0, 0)];
         research.References["enable armour"] = [.. made.Select(id => new FcsReference(id, 0, 0, 0))];
         research.References["enable backpack"] = [new FcsReference(PackId, 0, 0, 0)];
         file.Records.Add(research);
+        return research;
     }
 
     /// <summary>

@@ -29,6 +29,7 @@ public sealed class RocketRaidersTests
         var character = new FcsRecord { StringId = record, Flags = 0x10, Name = record, RecordType = FcsRecordType.Character };
         character.Bools["unique"] = unique;
         file.Records.Add(character);
+        file.Records.Add(new FcsRecord { StringId = "BLUEPRINT_ITEM", Flags = 0x10, Name = "Blueprint", RecordType = FcsRecordType.Item });
         var db = new GameDatabase();
         db.Apply(file, "test.mod");
         var ours = new FcsFile();
@@ -68,6 +69,7 @@ public sealed class RocketRaidersTests
     public void One_leader_in_twenty_wears_the_whole_set_and_the_others_none_of_it()
     {
         var kits = Spawned(2000);
+        foreach (var k in kits) k.Items.RemoveAll(i => i.Type == FcsRecordType.Blueprint);
         Assert.All(kits, k => Assert.True(k.Items.Count is 0 or 5));
         var dressed = kits.Where(k => k.Items.Count > 0).ToList();
         Assert.InRange(dressed.Count, 70, 130);
@@ -76,6 +78,20 @@ public sealed class RocketRaidersTests
             Assert.Equal(RocketRaiders.Set.Order(), k.Items.Select(i => i.Record).Order());
             Assert.Equal(["armour", "backpack_attach", "boots", "head", "legs"], k.Items.Select(i => i.Section).Order(StringComparer.Ordinal));
             Assert.All(k.Items.Where(i => i.Type == FcsRecordType.Armour), i => Assert.Equal(CharacterGenerator.QualityOfGrade(1), i.Level));
+        });
+    }
+
+    [Fact]
+    public void One_wearer_in_ten_carries_the_schematic_and_nobody_else()
+    {
+        var kits = Spawned(12000);
+        int wearers = kits.Count(k => k.Items.Exists(i => i.Record == RocketArmour.CuirassId));
+        var carriers = kits.Where(k => k.Items.Exists(i => i.Type == FcsRecordType.Blueprint)).ToList();
+        Assert.InRange(carriers.Count, wearers * 0.06f, wearers * 0.14f);
+        Assert.All(carriers, k =>
+        {
+            Assert.Contains(k.Items, i => i.Record == RocketArmour.CuirassId);
+            Assert.Equal(RocketArmour.SchematicId, Assert.Single(k.Items, i => i.Type == FcsRecordType.Blueprint).CompanyId);
         });
     }
 

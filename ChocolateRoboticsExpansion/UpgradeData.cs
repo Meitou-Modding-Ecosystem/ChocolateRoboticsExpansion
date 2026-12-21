@@ -90,6 +90,7 @@ public static class UpgradeData
         SpikeArmour.AddTo(file, game);
         RocketArmour.AddTo(file, game);
         FastDodges.AddTo(file, game);
+        Placements.AddTo(file, game);
         PowerCoreFurnace.AddTo(file, powerCores);
         if (powerCores)
         {

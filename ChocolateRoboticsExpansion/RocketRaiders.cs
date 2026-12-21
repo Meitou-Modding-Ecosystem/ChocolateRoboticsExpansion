@@ -10,7 +10,7 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// Cannibal bosses in rocket plate armour (docs/armour-models.md "Rocket plate armour"): the leader of a new cannibal squad has a
 /// <see cref="Chance"/> of coming in the whole set with the pack. One roll for the set, where the game's own clothing lists roll each slot apart
-/// and would hand out single pieces. One per world; nothing is saved: the pieces are items like any other.
+/// and would hand out single pieces. Some of them carry the schematic it is made from. One per world; nothing is saved: the pieces are items like any other.
 /// </summary>
 public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreatedObserver
 {
@@ -18,6 +18,11 @@ public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreat
     /// The chance that a cannibal squad's leader wears the set.
     /// </summary>
     public const float Chance = 0.05f;
+
+    /// <summary>
+    /// The chance that one who wears the set carries its schematic (<see cref="RocketArmour.SchematicId"/>).
+    /// </summary>
+    public const float SchematicChance = 0.1f;
 
     /// <summary>
     /// The FACTION Cannibals. By faction, not by CHARACTER record: a raid's leader is an ordinary Cannibal in the base game and a boss of its own
@@ -42,9 +47,9 @@ public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreat
     CharacterId _last = CharacterId.None;
 
     /// <summary>
-    /// Those who rolled the set and do not wear it yet: an observer may not change a character itself.
+    /// Those who rolled the set and do not wear it yet, and whether they carry the schematic: an observer may not change a character itself.
     /// </summary>
-    readonly List<CharacterId> _chosen = [];
+    readonly List<(CharacterId Who, bool Schematic)> _chosen = [];
 
     public void Created(World world, in ItemCreated made)
     {
@@ -55,14 +60,15 @@ public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreat
             || data.FactionId(cold.Faction) != Cannibals || UniqueCharacters.IsUnique(data.Db.Find(cold.RecordId)))
             return;
 
-        if (new RandomStream(world.Seed, Rng.Mix((ulong)made.Tick) ^ Rng.Key(made.Character), Purpose).NextFloat() < Chance) _chosen.Add(made.Character);
+        var roll = new RandomStream(world.Seed, Rng.Mix((ulong)made.Tick) ^ Rng.Key(made.Character), Purpose);
+        if (roll.NextFloat() < Chance) _chosen.Add((made.Character, roll.NextFloat() < SchematicChance));
     }
 
     public void SlowWorld(World world)
     {
         if (_chosen.Count == 0) return;
 
-        foreach (var who in _chosen)
+        foreach (var (who, schematic) in _chosen)
         {
             if (!world.Characters.TryResolveNext(who, out int slot) || world.Characters.Cold(slot) is not { Inventory: { } inventory } cold) continue;
 
@@ -74,6 +80,7 @@ public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreat
                 if (!InventoryCommands.TryEquip(inventory, item, cold)) InventoryCommands.TryWearBag(inventory, item, cold);
             }
 
+            if (schematic && data.Db.Find(RocketArmour.SchematicId) is { } plans && data.Items.Blueprint(plans) is { } blueprint) inventory.Add(blueprint);
             CharacterRefresh.Refresh(data, cold, CharacterRefreshKind.Equipment);
         }
 
