@@ -52,13 +52,15 @@ dotnet run --project tools\CatalogueImport -- tools\CatalogueImport\specs\vre.js
 It reads the Kenshi install and the Workshop folder (Steam's default paths; `--kenshi`, `--workshop` and `--repo` move them). A spec names the
 source data file (`mod`, below the Workshop content folder), the records to keep (`include`, in order; empty for every record the file adds),
 records to leave out (`skip`), extra `match` ids per record (references to those copies become references to the kept record), the
-game's records whose changed values to carry as well as their references (`fieldEdits`), references to add to the game's records that the source does not (`addEdits`), `firstId`, and `keepNumbers` (number records by the source's own numbers). The tool
+game's records whose changed values to carry as well as their references (`fieldEdits`), references to add to the game's records, or to a kept record, that the source does not (`addEdits`), `firstId`, and `keepNumbers` (number records by the source's own numbers). The tool
 copies every file a kept record names that the source mod ships, keeps paths to the game's own files, writes `@N` for references between kept
 records, and keeps the source's changes to the game's records cut down to references to kept records. It replaces the package's `items/<key>/`
 folder and its icons.
 
+`bionic` adds the right Bionic Arm BR to its research, which in the source unlocks only the left one.
+
 `vre` skips the source's records 26 to 28: unfinished drafts that nothing sells or researches, two naming models the mod does not ship.
 
-`uwe` keeps the Hive Prosthetics limbs, the five crab limbs with their three materials and the Crab Limb Technology research, and its changes to the 20 vanilla limbs. Its other cybernetics are stumps for its races, which stay with UWE.
+`uwe` keeps the Hive Prosthetics limbs, the five crab limbs with their three materials and the Crab Limb Technology research, and its changes to the 20 vanilla limbs. Its other cybernetics are stumps for its races, which stay with UWE. UWE makes these limbs at benches of its own, so ours go to the Skeleton Limb Bench (`addEdits`). A crab person's `robot limbs` keep UWE's entries for the natural limb (v0 below 0): without them every one would have metal in each limb.
 
 `ash` keeps only the cybernetics: the race, its armour and its towns stay with Age of Ashtron, so its three vendor lists come along but only that mod's towns use them. Without that mod the best robotics vendors sell the ASH-W and ASH-X limbs and the blueprint-only Adamantium Robotics research instead (`addEdits`, this package's own placement). FU (Crab Raiders) has no package: its only cybernetics are HTD's crab hands, which `uwe` matches.

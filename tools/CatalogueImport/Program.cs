@@ -77,7 +77,9 @@ foreach (var from in file.Records.Where(r => !kept.Contains(r.StringId) && vanil
 // The spec's own placements, which the source does not make (a shop for items only the source's own towns sell).
 foreach (var add in spec.AddEdits)
 {
-    if (add.Target is null || !vanilla.Contains(add.Target)) throw new InvalidDataException($"addEdits: {add.Target} is not one of the game's records.");
+    bool ownRecord = add.Target is not null && kept.Contains(add.Target);
+    if (add.Target is null || (!ownRecord && !vanilla.Contains(add.Target)))
+        throw new InvalidDataException($"addEdits: {add.Target} is neither one of the game's records nor kept.");
 
     foreach (var links in add.Refs!.Values)
     {
@@ -89,7 +91,18 @@ foreach (var add in spec.AddEdits)
         }
     }
 
-    package.Edits.Add(add);
+    if (!ownRecord)
+    {
+        package.Edits.Add(add);
+        continue;
+    }
+
+    var refs = package.Records.First(r => r.Id == numbers[add.Target]).Refs ??= new(StringComparer.Ordinal);
+    foreach (var (list, links) in add.Refs)
+    {
+        if (!refs.TryGetValue(list, out var all)) refs[list] = all = [];
+        all.AddRange(links.Where(l => all.All(x => x.To != l.To)));
+    }
 }
 
 string output = Path.Combine(modFolder, "Catalogue", spec.Key + ".json");
@@ -127,12 +140,13 @@ SortedDictionary<string, List<CatalogueLink>> Links(FcsRecord from, bool onlyKep
             {
                 if (!links.Any(l => l.To == "@" + n)) links.Add(new CatalogueLink("@" + n, r.Value0, r.Value1, r.Value2));
             }
-            else if (onlyKept) continue;
+            else if (onlyKept && !(list == "robot limbs" && r.Value0 < 0 && vanilla.Contains(r.TargetStringId))) continue;
             else if (vanilla.Contains(r.TargetStringId)) links.Add(new CatalogueLink(r.TargetStringId, r.Value0, r.Value1, r.Value2));
             else Console.WriteLine($"  dropped {from.StringId} {list} -> {r.TargetStringId} (not kept, not the game's)");
         }
 
-        if (links.Count > 0) lists[list] = links;
+        // A CHARACTER's robot limbs keep the odds of a natural limb (v0 < 0) beside a kept limb's, not alone.
+        if (links.Count > 0 && (!onlyKept || links.Any(l => l.To.StartsWith('@')))) lists[list] = links;
     }
 
     return lists;
@@ -158,9 +172,11 @@ SortedDictionary<string, string>? Files(FcsRecord from)
         }
 
         string name = $"cre_{spec.Key}_{Path.GetFileName(shipped).Replace(' ', '_')}";
-        Directory.CreateDirectory(itemsFolder);
-        File.Copy(shipped, Path.Combine(itemsFolder, name), overwrite: true);
-        files[key] = $@".\mods\ChocolateRoboticsExpansion\items\{spec.Key}\{name}";
+        // The game looks for a mod's icons in items/icons only.
+        string folder = key == "icon" ? "icons" : spec.Key;
+        Directory.CreateDirectory(Path.Combine(modFolder, "items", folder));
+        File.Copy(shipped, Path.Combine(modFolder, "items", folder, name), overwrite: true);
+        files[key] = $@".\mods\ChocolateRoboticsExpansion\items\{folder}\{name}";
     }
 
     return files;
@@ -217,7 +233,7 @@ sealed class Spec
     /// <summary>The game's records whose changed values the package carries too (not only their references).</summary>
     public List<string> FieldEdits { get; set; } = [];
 
-    /// <summary>References to add to the game's records beyond the source's own changes, naming kept records by their source string ids.</summary>
+    /// <summary>References to add to the game's records, or to a kept record, beyond the source's own, naming kept records by their source string ids.</summary>
     public List<CatalogueRecord> AddEdits { get; set; } = [];
 
     /// <summary>Other mods' copies of a kept record, by its source string id.</summary>
