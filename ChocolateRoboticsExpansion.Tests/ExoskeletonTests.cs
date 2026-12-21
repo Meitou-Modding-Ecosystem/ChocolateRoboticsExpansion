@@ -81,8 +81,30 @@ public sealed class ExoskeletonTests
             mine.Where(m => m.Target == ModifierTarget.Of(StatsEnumerated.Strength) && m.Op == ModifierOp.Add).Sum(m => m.Amount));
     }
 
-    static float Athletics(World world, CharacterId who) => world.Modifiers.ForCharacter(who).All
-        .Where(m => m.Key == ExoskeletonSystem.Key && m.Target == ModifierTarget.Of(StatsEnumerated.Athletics) && m.Op == ModifierOp.Add).Sum(m => m.Amount);
+    static float Athletics(World world, CharacterId who) => Added(world, who, StatsEnumerated.Athletics);
+
+    static float Added(World world, CharacterId who, StatsEnumerated stat) => world.Modifiers.ForCharacter(who).All
+        .Where(m => m.Key == ExoskeletonSystem.Key && m.Target == ModifierTarget.Of(stat) && m.Op == ModifierOp.Add).Sum(m => m.Amount);
+
+    [Theory]
+    [InlineData(5, 6)]
+    [InlineData(20, 10)]
+    [InlineData(40, 14)]
+    [InlineData(60, 18)]
+    [InlineData(80, 21)]
+    [InlineData(95, 25)]
+    public void The_storm_raider_cuirass_lends_melee_defence_by_its_own_quality(int level, int defence)
+    {
+        var (world, who, items) = Scene(new RoboticsSettings(), player: false, Suit(level, CrabArmour.ChestId, "armour"), Suit(Masterwork));
+        using var running = world;
+        Run(world);
+        Assert.Equal(defence, Added(world, who, StatsEnumerated.MeleeDefence));
+        Assert.Equal((0.2f, 12f), Bonus(world, who)); // the better suit's strength
+
+        items.Items[0].Section = "main";
+        Run(world);
+        Assert.Equal(0, Added(world, who, StatsEnumerated.MeleeDefence));
+    }
 
     [Theory]
     [InlineData(5, 2)]

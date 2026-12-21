@@ -81,6 +81,14 @@ public sealed class CrabArmourTests
         Assert.Equal(1, record.GetFloat("dodge mult"));
     }
 
+    [Fact]
+    public void The_cuirass_costs_no_attack_and_a_quarter_of_dexterity()
+    {
+        var record = Loaded().Find(CrabArmour.ChestId)!;
+        Assert.Equal(0, record.GetInt("combat attk bonus"));
+        Assert.Equal(0.75f, record.GetFloat("dexterity mult"));
+    }
+
     /// <summary>
     /// The price of armour of one class and material type, at any quality, goes with relative price mult x the slot's factor (ItemValue), so five
     /// times the game's crab raider piece's (rebirth.mod: armour 0.8, helmet 1, trousers 0.8 and shoes 0.5 for the greaves) is five times the price.
