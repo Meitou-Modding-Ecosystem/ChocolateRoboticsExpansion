@@ -80,7 +80,7 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
     /// A Rocket Pack's tooltip line: the days its fuel lasts (<see cref="RocketPackSystem"/> writes them on it); none on one never worn.
     /// </summary>
     public static IEnumerable<UiItemTooltipLine> FuelLines(string days) =>
-        days.Length == 0 ? [] : [new UiItemTooltipLine(ModText.Get("Fuel left"), ModText.Format("{1} days", days))];
+        days.Length == 0 ? [] : [new UiItemTooltipLine("-" + ModText.Get("Fuel left"), ModText.Format("{1} days", days))];
 
     /// <summary>
     /// A loose chip's name: a Skill Chip's with its skill; a chip of 0.11.0 with the grade its record does not have.
