@@ -8,7 +8,8 @@ using Meitou.Simulation.Items;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// Worn exoskeletons carry weight and lend strength (docs/exoskeletons.md): +20% carrying capacity, and +2 strength for each level of quality. With
+/// Worn exoskeletons carry weight and lend strength (docs/exoskeletons.md): +20% carrying capacity, and +2 strength for each level of quality; the Rocket
+/// Plate Cuirass lends 10 more strength and 10 athletics. With
 /// power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
 /// out again from what characters wear and carry, so nothing is saved: a core's charge is the item's own.
 /// </summary>
@@ -28,6 +29,11 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     /// The strength a suit adds for each level of quality.
     /// </summary>
     public const int StrengthPerGrade = 2;
+
+    /// <summary>
+    /// What the Rocket Plate Cuirass adds to strength, on top of its quality's, and to athletics.
+    /// </summary>
+    public const int RocketBonus = 10;
 
     /// <summary>
     /// The days a Standard suit, or a worse one, runs on one core; each grade above adds one.
@@ -57,9 +63,9 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     static readonly string Core = RoboticsData.IdOf(UpgradeData.PowerCore);
 
     /// <summary>
-    /// The strength given to each character whose suit works.
+    /// The strength and athletics given to each character whose suit works.
     /// </summary>
-    readonly Dictionary<CharacterId, int> _working = [];
+    readonly Dictionary<CharacterId, (int Strength, int Athletics)> _working = [];
 
     /// <summary>
     /// The strength a suit of <paramref name="grade"/> (0 Prototype to 5 Masterwork) lends.
@@ -102,14 +108,15 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         double hours = Interval * world.TickSeconds / World.SecondsPerGameHour;
         if (suited && settings.PowerCores && cold.IsPlayer && !Drain(cold.Inventory!, grade, hours)) grade = -1;
 
-        int strength = grade < 0 ? 0 : StrengthOf(grade);
-        bool unchanged = strength == _working.GetValueOrDefault(who);
-        if (unchanged && strength == 0) return;
+        int rocket = grade >= 0 && cold.Inventory!.Items.Any(i => i.Section == "armour" && i.Record == RocketArmour.CuirassId) ? RocketBonus : 0;
+        var bonus = grade < 0 ? default : (Strength: StrengthOf(grade) + rocket, Athletics: rocket);
+        bool unchanged = bonus == _working.GetValueOrDefault(who);
+        if (unchanged && bonus == default) return;
 
         var modifiers = world.Modifiers.ForCharacter(who);
         if (unchanged && modifiers.All.Any(m => m.Key == Key)) return; // a new body starts without them
 
-        if (strength == 0)
+        if (bonus == default)
         {
             _working.Remove(who);
             modifiers.RemoveAll(Key);
@@ -117,9 +124,11 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
             return;
         }
 
-        _working[who] = strength;
+        _working[who] = bonus;
         modifiers.Set(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Scale, CarryBonus);
-        modifiers.Set(Key, ModifierTarget.Of(StatsEnumerated.Strength), ModifierOp.Add, strength);
+        modifiers.Set(Key, ModifierTarget.Of(StatsEnumerated.Strength), ModifierOp.Add, bonus.Strength);
+        if (bonus.Athletics > 0) modifiers.Set(Key, ModifierTarget.Of(StatsEnumerated.Athletics), ModifierOp.Add, bonus.Athletics);
+        else modifiers.Remove(Key, ModifierTarget.Of(StatsEnumerated.Athletics), ModifierOp.Add);
     }
 
     /// <summary>

@@ -188,13 +188,13 @@ boots hide nothing and sit off the skin.
 | Powered Spike Greaves | 4065 | 4064 | legs | legs, stomach |
 | Powered Spike Boots | 4067 | 4066 | boots | legs |
 
-The research Powered Armor (Spiked) (record 4068: as the crab's, after it) adds them to the plate armour bench, made of the same materials.
+The research Powered Armor (Spiked) (record 4068: after Skeleton Arms, the crab research's cost) adds them to the plate armour bench, made of the same materials.
 
 ## Rocket plate armour
 
 `RocketArmour`: riveted white plate, a cone helm and thrusters (`specs/rocket.json`; Meshy models made from front, side and back sheets, each
 placed on the man in Blender). The hip thrusters are part of the cuirass mesh (on the pelvis), the shin thrusters part of the greaves (on each calf).
-The pieces have the spike pieces' stats; the cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)). The helm is made roomier than the
+The pieces have the spike pieces' stats; the cuirass is an exoskeleton that also lends 10 strength and 10 athletics ([exoskeletons](exoskeletons.md)). The helm is made roomier than the
 template head behind and at the sides, because the game's heads are bigger than the man's.
 
 | Piece | Record | Material | Slot | Covers |
@@ -208,10 +208,11 @@ template head behind and at the sides, because the game's heads are bigger than 
 The Rocket Pack is a backpack (CONTAINER, the game's Small Backpack's fields, a 4x4 bag, 18 kg) with the tanks rigid on the upper spine, worn in the backpack slot.
 Worn, it multiplies athletics by 1.1, combat speed by 0.9 and takes 5 from combat skills; the first time
 its wearer runs in a fight it fires for 10 seconds (`RocketPackSystem`, key `chocolate.robotics.rocket-pack`), once per fight. The game cuts running
-speed by the load after every modifier, and the set is heavy, so the boost makes up for the load: 30% faster than the wearer would run unloaded. The research Powered Armor (Rocket) (record 4079, after the spike research, the same cost)
-adds the pieces and the pack to the plate armour bench.
+speed by the load after every modifier, and the set is heavy, so the boost makes up for the load: 30% faster than the wearer would run unloaded. The research Powered Armor (Rocket) (record 4079, after Skeleton Arms, the crab research's cost)
+adds the pieces and the pack to the plate armour bench. So does the Rocket Plate Armour Schematic (record 4080), a blueprint-only research with no
+requirements: the game refuses to read a blueprint before its research's requirements are met, so 4079 itself would need Skeleton Arms.
 
 `RocketRaiders` puts the whole set with the pack on 5% of the leaders of new cannibal squads (squad role Leader, faction Cannibals; named ones
 never), at the quality their record's `armour grade` gives. In the base game a raid's leader is an ordinary Cannibal and a village's a Chief, and
 packs of Scrawny Cannibals have none; Universal Wasteland Expansion gives raids a boss of its own. One roll for the set: the game's `clothing` lists
-roll each slot apart and would give single pieces. Too heavy for them, it costs them most of their attack and half their defence.
+roll each slot apart and would give single pieces. One wearer in ten carries the schematic (`SchematicChance`).

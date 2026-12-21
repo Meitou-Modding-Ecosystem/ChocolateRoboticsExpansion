@@ -72,7 +72,7 @@ public static class CrabArmour
     public static readonly string ResearchId = RoboticsData.IdOf(Research);
 
     const int Research = 4059;
-    const string SkeletonArms = "1533521-rebirth.mod", AiCore = "43392-changes_otto.mod", EngineeringResearch = "43951-rebirth.mod",
+    internal const string SkeletonArms = "1533521-rebirth.mod", AiCore = "43392-changes_otto.mod", EngineeringResearch = "43951-rebirth.mod",
         Books = "16855-nodes_otto1.mod";
 
     /// <summary>

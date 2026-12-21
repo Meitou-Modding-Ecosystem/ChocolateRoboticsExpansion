@@ -47,7 +47,7 @@ public static class SpikeArmour
         BootsId = RoboticsData.IdOf(4067);
 
     /// <summary>
-    /// The research that unlocks crafting them, Powered Armor (Spiked): after Powered Armor (Carcinized), for what that costs.
+    /// The research that unlocks crafting them, Powered Armor (Spiked): after the skeleton arms, for what the crab armour's costs.
     /// </summary>
     public static readonly string ResearchId = RoboticsData.IdOf(Research);
 
@@ -77,7 +77,7 @@ public static class SpikeArmour
         research.Ints["time"] = 18;
         foreach (string field in (string[])["money", "repeats", "power increase", "power capacity increase"]) research.Ints[field] = 0;
         research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
-        research.References["requirements"] = [new FcsReference(CrabArmour.ResearchId, 0, 0, 0)];
+        research.References["requirements"] = [new FcsReference(SkeletonArms, 0, 0, 0)];
         research.References["enable armour"] = [.. Pieces.Select(p => new FcsReference(RoboticsData.IdOf(p.Number), 0, 0, 0))];
         file.Records.Add(research);
     }

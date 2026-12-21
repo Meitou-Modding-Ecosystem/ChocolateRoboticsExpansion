@@ -41,6 +41,16 @@ Each package record lists `match`: the string ids of the same record in the sour
   so its saves keep working. The data phase has no settings object, so it reads the saved value from `meitou.user.json`; a change takes effect
   at the next start.
 
+## Placements
+
+`Placements` (data phase, after the catalogue) puts items where no source does. It uses whichever copy of an item is loaded, ours or another mod's.
+
+- Shops: Thief's Arm (left) and Steady Arm (right) in the best and the middling robotics shops, at the weights of the game's own for the other side;
+  Steady Exohands and Robotic eye in the best ones.
+- Limbs (`robot limbs`, each limb rolled apart): 3% hive limbs at level 40 on Soldier Drones, Royal Soldier Drones and the three Droneguards; 2% KLR
+  Series, Humanlike KLR and Industrial Lifter limbs at level 50 on Tech Hunters and mercenaries. A character another mod gave limbs is left alone.
+- On purpose nowhere: the Tentacle Arm (unfinished). Bionic and ASH limbs are only in shops and ruins.
+
 ## Importing
 
 `tools/CatalogueImport` writes a package from an installed source mod as `tools/CatalogueImport/specs/<key>.json` says:

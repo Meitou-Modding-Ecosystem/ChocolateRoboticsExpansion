@@ -81,6 +81,9 @@ public sealed class ExoskeletonTests
             mine.Where(m => m.Target == ModifierTarget.Of(StatsEnumerated.Strength) && m.Op == ModifierOp.Add).Sum(m => m.Amount));
     }
 
+    static float Athletics(World world, CharacterId who) => world.Modifiers.ForCharacter(who).All
+        .Where(m => m.Key == ExoskeletonSystem.Key && m.Target == ModifierTarget.Of(StatsEnumerated.Athletics) && m.Op == ModifierOp.Add).Sum(m => m.Amount);
+
     [Theory]
     [InlineData(5, 2)]
     [InlineData(20, 4)]
@@ -168,7 +171,22 @@ public sealed class ExoskeletonTests
         var (world, who, _) = Scene(new RoboticsSettings(), player: false, Suit(Standard, RocketArmour.CuirassId, "armour"));
         using var running = world;
         Run(world);
+        Assert.Equal((0.2f, 16f), Bonus(world, who)); // 6 for its quality and 10 of its own
+        Assert.Equal(10f, Athletics(world, who));
+    }
+
+    [Fact]
+    public void Another_suit_in_place_of_the_rocket_cuirass_keeps_none_of_its_ten()
+    {
+        var (world, who, items) = Scene(new RoboticsSettings(), player: false, Suit(Standard, RocketArmour.CuirassId, "armour"), Suit(Standard));
+        using var running = world;
+        Run(world);
+        Assert.Equal(10f, Athletics(world, who));
+
+        items.Items[0].Section = "main";
+        Run(world);
         Assert.Equal((0.2f, 6f), Bonus(world, who));
+        Assert.Equal(0f, Athletics(world, who));
     }
 
     [Fact]
