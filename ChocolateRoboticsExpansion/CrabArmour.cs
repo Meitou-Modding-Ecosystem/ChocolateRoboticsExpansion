@@ -5,7 +5,7 @@ using Meitou.Data.Fcs;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// The cybernetic crab raider armour (docs/armour-models.md): heavy plate in rusted copper and iron. The cuirass is also an exoskeleton
+/// The cybernetic crab armour, Crazaku Storm Raider in game (docs/armour-models.md): heavy plate in rusted copper and iron. The cuirass is also an exoskeleton
 /// (<see cref="ExoskeletonSystem"/>, <see cref="CrabBracing"/>). Made at the plate armour bench after its research; nothing sells it yet.
 /// </summary>
 public static class CrabArmour
@@ -27,22 +27,22 @@ public static class CrabArmour
     /// </summary>
     static readonly Piece[] Pieces =
     [
-        new(4054, 4053, ModText.Mark("Crab Raider Cuirass"), "chest", 5, (4, 6), 24, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
+        new(4054, 4053, ModText.Mark("Crazaku Storm Raider Cuirass"), "chest", 5, (4, 6), 24, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
             // Crab Armour
             [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
                 ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
             [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("Riveted iron bands under a rusted copper mantle, with quilted sleeves and riveted copper cuffs. The left shoulder wears a spiked ball"
-            + " pauldron, the right a plate strapped down the upper arm: a crab raider holds the plate up like a shield."),
+            + " pauldron, the right a plate strapped down the upper arm: a storm raider holds the plate up like a shield."),
             Hide: 7 | HiddenBodies.Upper | HiddenBodies.Hips), // the cuffs leave the wrists bare
-        new(4056, 4055, ModText.Mark("Crab Raider Helm"), "helmet", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
+        new(4056, 4055, ModText.Mark("Crazaku Storm Raider Helmet"), "helmet", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
             // Crab Helmet
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
             [("level bonus", 5), ("combat skill bonus", -5)],
             ModText.Mark("A riveted bucket with an eye slit under a broad copper shell, its rim hung with iron tabs, and a braided hose around the neck. Rain"
             + " and arrows alike run off the shell.")),
-        new(4058, 4057, ModText.Mark("Crab Raider Greaves"), "legs", 6, (4, 5), 18, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
+        new(4058, 4057, ModText.Mark("Crazaku Storm Raider Greaves"), "legs", 6, (4, 5), 18, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
             // Crab Trousers and Crab Shoes: the shoes cost 0.5 x 0.2 of a body piece, the trousers 0.8 x 0.5, so 0.5 x the slot's 0.5 together.
             [("combat speed mult", 0.96f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
@@ -92,7 +92,7 @@ public static class CrabArmour
 
         var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Get("Powered Armor (Carcinized)"));
         research.Strings["category"] = "Crafting";
-        research.Strings["description"] = ModText.Get("Crab raider armour at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works"
+        research.Strings["description"] = ModText.Get("Crazaku Storm Raider armour at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works"
             + " as an exoskeleton.");
         research.Bools["blueprint only"] = research.Bools["is level upgrade"] = false;
         research.Floats["production mult"] = research.Floats["repeat mult"] = 1;

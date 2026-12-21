@@ -6,7 +6,7 @@ the catalogue's.
 ## Working exoskeletons
 
 Setting **Working exoskeletons** (on by default), `ExoskeletonSystem`. A worn KLR Exoskeleton legs, TOP BETA or full Exoskeleton BETA (this
-package's or the original mod's), a [Crab Raider Cuirass](armour-models.md#crab-raider-armour), a Powered Spike Cuirass or a
+package's or the original mod's), a [Crazaku Storm Raider Cuirass](armour-models.md#crazaku-storm-raider-armour), a Powered Spike Cuirass or a
 [Rocket Plate Cuirass](armour-models.md#rocket-plate-armour) gives its wearer:
 
 - +20% carrying capacity;

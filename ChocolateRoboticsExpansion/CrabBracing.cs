@@ -4,7 +4,7 @@ using Meitou.Simulation.Combat;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// A working Crab Raider Cuirass holds its wearer on their feet (docs/armour-models.md): hits neither stagger nor knock them back, and a blow's
+/// A working Crazaku Storm Raider Cuirass holds its wearer on their feet (docs/armour-models.md): hits neither stagger nor knock them back, and a blow's
 /// extra stun does not reach them. It works when the cuirass's exoskeleton bonuses do (<see cref="ExoskeletonSystem.Powered"/>).
 /// </summary>
 public sealed class CrabBracing(RoboticsSettings settings) : ITickSystem, IBlowReactionFilter, ICombatHitFilter
