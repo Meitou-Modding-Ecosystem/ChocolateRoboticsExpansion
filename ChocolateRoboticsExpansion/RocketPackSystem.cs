@@ -323,7 +323,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         pack.Contents?.Items.Where(i => i.Record == Fuel).Sum(i => i.Quantity - 1 + Math.Clamp(i.Charges / FullOf(i), 0, 1)) * FuelDays ?? 0;
 
     /// <summary>
-    /// Writes the days left on the pack as our mark, which is all its tooltip can read (<see cref="ChipInstall"/>).
+    /// Writes the days left on the pack as our mark, which is all its tooltip can read (<see cref="ArmourTips"/>).
     /// </summary>
     static void ShowLeft(ItemInstance pack)
     {

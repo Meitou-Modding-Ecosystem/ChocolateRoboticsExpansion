@@ -18,6 +18,13 @@ package's or the original mod's), a [Crazaku Storm Raider Cuirass](armour-models
 It works for everyone who wears one. Two suits do not add up: the better one counts. Each character is looked at every 60 ticks, so putting one on or
 taking it off shows within a few seconds. The bonuses are engine modifiers (key `chocolate.robotics.exoskeleton`) and are never saved.
 
+## Tooltips
+
+`ArmourTips`. The game's own tooltip rows show what an item's record holds: resistances, coverage, the skill effects (its penalties too). What our
+systems give is added under them, in the item's own quality: a suit's strength, carrying capacity and own extras, with "needs a charged power core" when
+that setting is on, and nothing with **Working exoskeletons** off; for the Rocket Pack, what it does while it has fuel, its boost, how fast it burns
+fuel and the days left. The game keeps 8 such lines for all mods together, so new abilities should share a line where they can.
+
 ## Power cores
 
 Setting **Exoskeletons and chips need power cores** (off by default; for chips see [limb chips](limb-chips.md#power)). The player's suits then work only while the wearer carries a charged Exosuit Power Core

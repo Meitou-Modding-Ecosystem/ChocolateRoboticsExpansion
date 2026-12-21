@@ -76,6 +76,11 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     readonly Dictionary<CharacterId, (int Strength, int Athletics, int Defence)> _working = [];
 
     /// <summary>
+    /// Whether <paramref name="record"/> is a suit that lends strength.
+    /// </summary>
+    public static bool IsSuit(string record) => Suits.Contains(record);
+
+    /// <summary>
     /// The strength a suit of <paramref name="grade"/> (0 Prototype to 5 Masterwork) lends.
     /// </summary>
     public static int StrengthOf(int grade) => StrengthPerGrade * (grade + 1);
