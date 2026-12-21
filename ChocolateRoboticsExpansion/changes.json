@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.32.0",
+    "lines": [
+      "The tooltips of exoskeletons and powered armour list everything they give: strength, carrying capacity, and what the Crazaku Storm Raider and Rocket Plate cuirasses add.",
+      "The Rocket Pack's tooltip lists what it does while it has fuel, its rocket boost included, and how fast it burns it."
+    ]
+  },
+  {
     "version": "0.31.0",
     "lines": [
       "The Crab Raiders' bosses wear the Crazaku Storm Raider armour: the Crab Queen, the captains other mods add, and other leaders of their squads. In a running game, bosses that appear from now on have it.",
