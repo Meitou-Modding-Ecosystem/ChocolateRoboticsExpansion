@@ -1,28 +1,29 @@
 using Meitou.Data.Characters;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Population;
 
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// Cannibals in rocket plate armour (docs/armour-models.md "Rocket plate armour"): each cannibal of the raiding parties' two kinds, wherever a squad of
-/// theirs is made, has a <see cref="Chance"/> of coming in the whole set with the pack. One roll for the set, where the game's own clothing
-/// lists roll each slot apart and would hand out single pieces. One per world; nothing is saved: the pieces are items like any other.
+/// Cannibal bosses in rocket plate armour (docs/armour-models.md "Rocket plate armour"): the leader of a new cannibal squad has a
+/// <see cref="Chance"/> of coming in the whole set with the pack. One roll for the set, where the game's own clothing lists roll each slot apart
+/// and would hand out single pieces. One per world; nothing is saved: the pieces are items like any other.
 /// </summary>
 public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreatedObserver
 {
     /// <summary>
-    /// The chance that a new cannibal wears the set.
+    /// The chance that a cannibal squad's leader wears the set.
     /// </summary>
     public const float Chance = 0.05f;
 
     /// <summary>
-    /// The CHARACTER records that may: Cannibal and Scrawny Cannibal, the members of the cannibals' raids and roaming squads. Chiefs and the named
-    /// ones never do.
+    /// The FACTION Cannibals. By faction, not by CHARACTER record: a raid's leader is an ordinary Cannibal in the base game and a boss of its own
+    /// with Universal Wasteland Expansion.
     /// </summary>
-    public static readonly IReadOnlyList<string> Raiders = ["2604-gamedata.base", "50517-rebirth.mod"];
+    public const string Cannibals = "518-gamedata.base";
 
     /// <summary>
     /// The set, in the order it is put on.
@@ -50,8 +51,8 @@ public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreat
         if (made.Kind != ItemCreatedKind.SpawnEquipment || made.Character == _last) return;
 
         _last = made.Character;
-        if (!world.Characters.TryResolveNext(made.Character, out int slot) || world.Characters.Cold(slot) is not { IsPlayer: false } cold
-            || !Raiders.Contains(cold.RecordId))
+        if (!world.Characters.TryResolveNext(made.Character, out int slot) || world.Characters.Cold(slot) is not { IsPlayer: false, Role: (int)SquadRole.Leader } cold
+            || data.FactionId(cold.Faction) != Cannibals || UniqueCharacters.IsUnique(data.Db.Find(cold.RecordId)))
             return;
 
         if (new RandomStream(world.Seed, Rng.Mix((ulong)made.Tick) ^ Rng.Key(made.Character), Purpose).NextFloat() < Chance) _chosen.Add(made.Character);

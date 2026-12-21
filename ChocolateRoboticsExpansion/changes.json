@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.26.2",
+    "lines": [
+      "The Rocket Pack's boost works: while it fires, the weight you carry no longer holds you back and you run 30% faster than you would unloaded. It now fires when you first run in a fight, not when the fight starts.",
+      "Only the leader of a cannibal squad may wear rocket plate armour now, one leader in twenty. Named cannibals still never do."
+    ]
+  },
+  {
     "version": "0.26.1",
     "lines": [
       "Crab people keep their own arms and legs most of the time again: a Crab Raider has a 5% chance of each crab limb, not all four every time.",

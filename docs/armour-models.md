@@ -206,10 +206,12 @@ template head behind and at the sides, because the game's heads are bigger than 
 | Rocket Pack | 4078 | 4077 | backpack | |
 
 The Rocket Pack is a backpack (CONTAINER, the game's Small Backpack's fields, a 4x4 bag, 18 kg) with the tanks rigid on the upper spine, worn in the backpack slot.
-Worn, it multiplies athletics by 1.1, combat speed by 0.9 and takes 5 from combat skills; for the first 10 seconds of each fight it adds 30% to
-running speed (`RocketPackSystem`, key `chocolate.robotics.rocket-pack`), once per fight. The research Powered Armor (Rocket) (record 4079, after the spike research, the same cost)
+Worn, it multiplies athletics by 1.1, combat speed by 0.9 and takes 5 from combat skills; the first time
+its wearer runs in a fight it fires for 10 seconds (`RocketPackSystem`, key `chocolate.robotics.rocket-pack`), once per fight. The game cuts running
+speed by the load after every modifier, and the set is heavy, so the boost makes up for the load: 30% faster than the wearer would run unloaded. The research Powered Armor (Rocket) (record 4079, after the spike research, the same cost)
 adds the pieces and the pack to the plate armour bench.
 
-`RocketRaiders` puts the whole set with the pack on 5% of new cannibals (the CHARACTER records Cannibal and Scrawny Cannibal, whatever squad makes
-them; chiefs and named cannibals never), at the quality their record's `armour grade` gives. One roll for the set: the game's `clothing` lists
-roll each slot apart and would give single pieces. Too heavy for them, it costs them most of their attack and half their defence, but no speed.
+`RocketRaiders` puts the whole set with the pack on 5% of the leaders of new cannibal squads (squad role Leader, faction Cannibals; named ones
+never), at the quality their record's `armour grade` gives. In the base game a raid's leader is an ordinary Cannibal and a village's a Chief, and
+packs of Scrawny Cannibals have none; Universal Wasteland Expansion gives raids a boss of its own. One roll for the set: the game's `clothing` lists
+roll each slot apart and would give single pieces. Too heavy for them, it costs them most of their attack and half their defence.

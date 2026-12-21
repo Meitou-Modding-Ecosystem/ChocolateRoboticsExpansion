@@ -1,13 +1,14 @@
+using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// The Rocket Pack's boost (docs/armour-models.md "Rocket plate armour"): when its wearer goes into a fight, the pack fires for
-/// <see cref="BoostSeconds"/> seconds and adds <see cref="BoostSpeed"/> to running speed, to catch someone running away. It fires once a fight;
-/// out of the fight it is ready again. The pack's record gives the rest (athletics, and the penalties to combat). One per world; nothing is saved,
-/// so a fight that a save cut short starts again without a boost.
+/// The Rocket Pack's boost (docs/armour-models.md "Rocket plate armour"): the first time its wearer runs in a fight, at the enemy or after one who
+/// flees, the pack fires for <see cref="BoostSeconds"/> seconds. It lifts the load too: they run <see cref="BoostSpeed"/> faster than they would
+/// carrying nothing. It fires once a fight; out of the fight it is ready again. The pack's record gives the rest (athletics, and the penalties to
+/// combat). One per world; nothing is saved, so a fight that a save cut short starts again without a boost.
 /// </summary>
 public sealed class RocketPackSystem : ITickSystem
 {
@@ -17,7 +18,7 @@ public sealed class RocketPackSystem : ITickSystem
     public const string Key = RoboticsMod.Id + ".rocket-pack";
 
     /// <summary>
-    /// The share of running speed the boost adds.
+    /// The share the boost adds to the running speed without a load.
     /// </summary>
     public const float BoostSpeed = 0.3f;
 
@@ -32,9 +33,26 @@ public sealed class RocketPackSystem : ITickSystem
     public const int Interval = 60;
 
     /// <summary>
-    /// Each wearer: whether they were in a fight at the last tick, and the tick their boost ends (0: none running).
+    /// The least part of the speed a load is taken to leave: a wearer who can hardly move is not shot across the map.
     /// </summary>
-    readonly Dictionary<CharacterId, (bool Fighting, long Until)> _wearers = [];
+    const float LeastLoadFactor = 0.1f;
+
+    /// <summary>
+    /// Each wearer: whether the pack has fired in the fight they are in, and the tick their boost ends (0: none running).
+    /// </summary>
+    readonly Dictionary<CharacterId, (bool Fired, long Until)> _wearers = [];
+
+    /// <summary>
+    /// What the boost adds to the running speed range of someone with this race and these stats, whose load leaves <paramref name="load"/> (0 to 1)
+    /// of their speed. The game takes the load off the speed after the range, so a plain +30% there is nearly all lost under heavy armour.
+    /// </summary>
+    public static float ScaleFor(RaceData race, CharacterStats stats, float load)
+    {
+        float value = Speed.RunValue(race, stats);
+        if (value <= Speed.Minimum) return BoostSpeed;
+
+        return ((value - Speed.Minimum) * (1 + BoostSpeed) / Math.Clamp(load, LeastLoadFactor, 1) + Speed.Minimum) / value - 1;
+    }
 
     public void SlowWorld(World world)
     {
@@ -56,11 +74,12 @@ public sealed class RocketPackSystem : ITickSystem
                 continue;
             }
 
-            var next = state with { Fighting = cold.InCombat };
-            if (cold.InCombat && !state.Fighting)
+            var next = state with { Fired = state.Fired && cold.InCombat };
+            if (cold is { InCombat: true, CombatRunning: true, Race: { } race, Stats: { } stats } && !state.Fired)
             {
-                next = next with { Until = world.Tick + (long)MathF.Ceiling(BoostSeconds / world.TickSeconds) };
-                world.Modifiers.ForCharacter(who).Set(Key, ModifierTarget.Of(BodyNumber.RunSpeed), ModifierOp.Scale, BoostSpeed);
+                next = (true, world.Tick + (long)MathF.Ceiling(BoostSeconds / world.TickSeconds));
+                world.Modifiers.ForCharacter(who).Set(Key, ModifierTarget.Of(BodyNumber.RunSpeed), ModifierOp.Scale,
+                    ScaleFor(race, stats, cold.Fighter?.EncumbranceFactor ?? 1));
             }
             else if (state.Until != 0 && (world.Tick >= state.Until || !cold.InCombat))
             {
