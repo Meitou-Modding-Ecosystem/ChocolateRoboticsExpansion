@@ -148,5 +148,73 @@
       "5065705-Universal Wasteland Expansion.mod",
       "5065750-Universal Wasteland Expansion.mod"
     ]
-  }
+  },
+  "addEdits": [
+    {
+      "target": "96529-crafting.mod",
+      "type": "BuildingFunctionality",
+      "name": "robot limb smith",
+      "refs": {
+        "robotics crafts": [
+          {
+            "to": "1535101-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535102-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535103-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535104-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535105-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535106-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535109-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535110-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535111-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535112-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535113-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535114-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535115-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535116-Hive Prosthetics.mod"
+          },
+          {
+            "to": "5007852-HTDMoreRoboticsAndTweaks.mod"
+          },
+          {
+            "to": "5007854-HTDMoreRoboticsAndTweaks.mod"
+          },
+          {
+            "to": "5007855-HTDCrabRaiderPlus.mod"
+          },
+          {
+            "to": "5007857-HTDCrabRaiderPlus.mod"
+          },
+          {
+            "to": "5007858-HTDCrabRaiderPlus.mod"
+          }
+        ]
+      }
+    }
+  ]
 }

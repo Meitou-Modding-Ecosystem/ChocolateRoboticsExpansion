@@ -175,7 +175,8 @@ public static class RoboticsData
         foreach (var (list, links) in edit.Refs ?? [])
         {
             var own = links.Where(l => !l.To.StartsWith('@') || Resolve(l.To, resolved).EndsWith("-" + FileName, StringComparison.Ordinal)).ToList();
-            if (own.Count > 0) refs[list] = own;
+            // The game's own entries only go with ours (the odds of a natural limb beside our limbs): another mod's limbs come with their own.
+            if (own.Any(l => l.To.StartsWith('@')) || links.All(l => !l.To.StartsWith('@'))) refs[list] = own;
         }
 
         return new CatalogueRecord { Target = edit.Target, Refs = refs };

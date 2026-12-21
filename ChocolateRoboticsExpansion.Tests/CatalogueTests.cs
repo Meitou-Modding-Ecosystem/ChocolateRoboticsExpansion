@@ -184,6 +184,36 @@ public sealed class CatalogueTests
         Assert.Equal(5, db.Find("65824-rebirth.mod")!.ReferenceCount("robotics"));
     }
 
+    /// <summary>
+    /// The game picks one of a limb's options for every new character, so without an option for the natural limb (v0 below 0) all would have metal.
+    /// </summary>
+    [Fact]
+    public void A_crab_person_keeps_its_natural_limb_as_often_as_in_UWE()
+    {
+        var raider = Loaded(Game(), _ => false).Find("62826-rebirth.mod")!.GetReferences("robot limbs").ToList();
+
+        Assert.Equal([94, 95, 95, 95], raider.Where(r => r.Values.Value0 < 0).Select(r => r.Values.Value1));
+        Assert.Equal(5, raider.Count(r => r.Values.Value0 >= 0));
+    }
+
+    [Fact]
+    public void The_natural_limbs_are_left_to_UWE_when_it_places_its_own()
+    {
+        var db = Loaded(Game([.. Uwe.Records.Select(r => Theirs(r.Match[0]))]), _ => false);
+
+        Assert.Equal(0, db.Find("62826-rebirth.mod")!.ReferenceCount("robot limbs"));
+    }
+
+    [Fact]
+    public void Every_limb_a_research_unlocks_can_be_made_at_a_bench()
+    {
+        IEnumerable<string> Listed(string list) => RoboticsMod.Catalogue().SelectMany(p => p.Records.Concat(p.Edits))
+            .SelectMany(r => r.Refs?.GetValueOrDefault(list) ?? []).Select(l => l.To).Where(to => to.StartsWith('@')).Distinct().Order(StringComparer.Ordinal);
+
+        Assert.NotEmpty(Listed("robotics crafts"));
+        Assert.Equal(Listed("enable robotics"), Listed("robotics crafts"));
+    }
+
     [Fact]
     public void A_crab_limb_from_any_mod_that_carries_it_is_used_over_ours()
     {
