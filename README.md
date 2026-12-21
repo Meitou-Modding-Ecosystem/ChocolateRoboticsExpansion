@@ -9,7 +9,7 @@ permission ([CREDITS.md](CREDITS.md)).
 - The chips that go into robotic limbs: [docs/limb-chips.md](docs/limb-chips.md).
 - Customizing limbs at a limb bench: [docs/limb-bench.md](docs/limb-bench.md).
 - Making a prosthetic arm from a model, and the Tentacle Arm: [docs/limb-models.md](docs/limb-models.md).
-- Making worn armour from models, and the crab raider armour: [docs/armour-models.md](docs/armour-models.md).
+- Making worn armour from models, and the Crazaku Storm Raider armour: [docs/armour-models.md](docs/armour-models.md).
 - The surgical table and elective surgery: [docs/surgery.md](docs/surgery.md).
 - The power core furnace: [docs/power-core-furnace.md](docs/power-core-furnace.md).
 - Build and run locally with Visual Studio, VS Code or the terminal (this repo's engine or the installed launcher, deployed to the game): [docs/play.md](docs/play.md).

@@ -157,7 +157,7 @@ body shows under such armour.
 The game reads worn plate as metal by the diffuse alpha (MeitouClient docs/character-renderer.md, "Metal"); the import writes the model's metal map
 there.
 
-## Crab raider armour
+## Crazaku Storm Raider armour
 
 `CrabArmour`, heavy plate in rusted copper and iron. Each piece has the stats of the game's crab raider piece it stands for (rebirth.mod: Crab
 Armour, Crab Helmet, Crab Trousers with Crab Shoes), but no penalty to athletics or dodging, and costs five times as much at every quality:
@@ -165,9 +165,9 @@ armour of one class and material type is priced by `relative price mult` times i
 
 | Piece | Record | Material | Slot | Covers |
 | --- | --- | --- | --- | --- |
-| Crab Raider Cuirass (with the ball pauldron and the shoulder plate; the wrists and hands bare) | 4054 | 4053 | body | chest, stomach, arms |
-| Crab Raider Helm | 4056 | 4055 | hat | head |
-| Crab Raider Greaves (the feet bare) | 4058 | 4057 | legs | legs, stomach |
+| Crazaku Storm Raider Cuirass (with the ball pauldron and the shoulder plate; the wrists and hands bare) | 4054 | 4053 | body | chest, stomach, arms |
+| Crazaku Storm Raider Helmet | 4056 | 4055 | hat | head |
+| Crazaku Storm Raider Greaves (the feet bare) | 4058 | 4057 | legs | legs, stomach |
 
 The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses by quality, and needs a
 charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
