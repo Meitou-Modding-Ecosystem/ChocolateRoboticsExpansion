@@ -65,6 +65,9 @@
   "{1} chip taken out of {2}": "{1}チップを{2}から外した",
   "Customize Limbs": "四肢のカスタマイズ",
   "{1}'s limb chips are out of power": "{1}の四肢チップの電力が切れた",
+  "{1}'s Rocket Pack is out of fuel": "{1}のロケットパックの燃料が切れた",
+  "Fuel left": "残り燃料",
+  "{1} days": "{1}日",
   "Strength": "筋力",
   "Dexterity": "器用さ",
   "Toughness": "頑丈さ",
@@ -272,7 +275,7 @@
   "Rocket Pack": "ロケットパック",
   "Rocket Plate Armour Schematic": "ロケット・プレートアーマーの設計図",
   "Scorched drawings, taken from a raider who wore the real thing. They show how to make rocket plate armour and the rocket pack at the plate armour bench.": "本物を着ていた襲撃者から奪った、焼け焦げた図面。プレートアーマー作業台でロケット・プレートアーマーとロケットパックを作る方法が描かれている。",
-  "Two riveted fuel tanks on a frame, piped to small thrusters. They fire for ten seconds when a fight starts, to run down anyone fleeing; the rest of the time they are a weight that gets in the way of fighting.": "枠に載せた鋲留めの燃料タンク二本を小さな推進器につないだもの。戦闘が始まると十秒間噴射し、逃げる敵に追いつける。それ以外のときは戦いの邪魔になる重荷だ。",
+  "Two riveted fuel tanks on a frame, piped to small thrusters. While there is fuel in them they carry the rocket plate armour, so that it no longer slows its wearer or spoils their aim, and fire for ten seconds to run down an enemy. One fuel lasts three days, and they hold three. Without fuel they are only a weight.": "枠に載せた鋲留めの燃料タンク二本を小さな推進器につないだもの。燃料がある間はロケット・プレートアーマーの重さを支え、着用者の動きや戦いを妨げなくなる。敵を追うときには十秒間噴射する。燃料一つで三日もち、三つまで入る。燃料がなければただの重荷だ。",
   "Powered Armor (Rocket)": "パワードアーマー(ロケット)",
-  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight.": "プレートアーマー作業台でロケット・プレートアーマーとロケットパックを作れる。材料は装甲板と骨格筋。胸甲は外骨格として働き、パックは戦闘の始めに着用者を加速させる。"
+  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack burns fuel to make up for the armour's penalties.": "プレートアーマー作業台でロケット・プレートアーマーとロケットパックを作れる。材料は装甲板と骨格筋。胸甲は外骨格として働き、パックは燃料を燃やして鎧のペナルティを補う。"
 }

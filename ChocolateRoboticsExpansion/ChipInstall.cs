@@ -66,6 +66,7 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
             && LimbChips.CodeOf(text.Key, text.TagOf(RoboticsMod.Id)) is { } code ? ShownName(chip, code) : null);
         registration.AddItemTooltipLines(item => ChipData.TryFind(item.Record, out _)
             ? ChipLines(LimbChips.CodeOf(item.Record, item.TagOf(RoboticsMod.Id)))
+            : item.Record == RocketArmour.PackId ? FuelLines(item.TagOf(RoboticsMod.Id))
             : item.Tags.Length == 0 ? [] : Lines(item.Record, item.TagOf(RoboticsMod.Id)));
     }
 
@@ -74,6 +75,12 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
     /// </summary>
     public static IEnumerable<UiItemTooltipLine> Lines(string record, string mark) => LimbChips.Read(mark)
         .Select(code => new UiItemTooltipLine("-Chip", $"{LimbChips.NameOf(code)} {ChipGrades.EffectOf(code, LimbChips.IsArm(record))}"));
+
+    /// <summary>
+    /// A Rocket Pack's tooltip line: the days its fuel lasts (<see cref="RocketPackSystem"/> writes them on it); none on one never worn.
+    /// </summary>
+    public static IEnumerable<UiItemTooltipLine> FuelLines(string days) =>
+        days.Length == 0 ? [] : [new UiItemTooltipLine(ModText.Get("Fuel left"), ModText.Format("{1} days", days))];
 
     /// <summary>
     /// A loose chip's name: a Skill Chip's with its skill; a chip of 0.11.0 with the grade its record does not have.

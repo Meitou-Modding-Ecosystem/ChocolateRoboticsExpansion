@@ -205,14 +205,23 @@ template head behind and at the sides, because the game's heads are bigger than 
 | Rocket Plate Boots | 4076 | 4075 | boots | legs |
 | Rocket Pack | 4078 | 4077 | backpack | |
 
-The Rocket Pack is a backpack (CONTAINER, the game's Small Backpack's fields, a 4x4 bag, 18 kg) with the tanks rigid on the upper spine, worn in the backpack slot.
-Worn, it multiplies athletics by 1.1, combat speed by 0.9 and takes 5 from combat skills; the first time
-its wearer runs in a fight it fires for 10 seconds (`RocketPackSystem`, key `chocolate.robotics.rocket-pack`), once per fight. The game cuts running
-speed by the load after every modifier, and the set is heavy, so the boost makes up for the load: 30% faster than the wearer would run unloaded. The research Powered Armor (Rocket) (record 4079, after Skeleton Arms, the crab research's cost)
+The Rocket Pack is a backpack (CONTAINER, the game's Small Backpack's fields, 18 kg) with the tanks rigid on the upper spine, worn in the backpack
+slot. Its record gives and takes nothing; `RocketPackSystem` (key `chocolate.robotics.rocket-pack`) does, and only while there is fuel in it:
+
+- **Tank:** 3x3 cells, one stack of three Fuel (ITEM 1514, 3x3, which stacks nowhere else; `stackable bonus minimum`). The engine has no filter for
+  what goes in a bag, so anything else is moved to the wearer's main grid within a second or so of game time (it stays while there is no room).
+- **Burning:** a player's pack burns one fuel in 3 days of wearing, tracked as the fuel's charge; another faction's needs fuel but burns none.
+- **Armour:** it gives back what the worn rocket pieces take from attack, defence, unarmed skill, dexterity, dodge, the speed of blows and running
+  speed. Stealth and weight stay.
+- **Boost:** the first time its wearer runs in a fight it fires for 10 seconds, once per fight. The game cuts running speed by the load after every
+  modifier, and the set is heavy, so the boost makes up for the load: 30% faster than the wearer would run unloaded.
+- Ditch items leaves the fuel in a worn pack.
+
+The research Powered Armor (Rocket) (record 4079, after Skeleton Arms, the crab research's cost)
 adds the pieces and the pack to the plate armour bench. So does the Rocket Plate Armour Schematic (record 4080), a blueprint-only research with no
 requirements: the game refuses to read a blueprint before its research's requirements are met, so 4079 itself would need Skeleton Arms.
 
 `RocketRaiders` puts the whole set with the pack on 5% of the leaders of new cannibal squads (squad role Leader, faction Cannibals; named ones
 never), at the quality their record's `armour grade` gives. In the base game a raid's leader is an ordinary Cannibal and a village's a Chief, and
 packs of Scrawny Cannibals have none; Universal Wasteland Expansion gives raids a boss of its own. One roll for the set: the game's `clothing` lists
-roll each slot apart and would give single pieces. One wearer in ten carries the schematic (`SchematicChance`).
+roll each slot apart and would give single pieces. The pack comes with one fuel. One wearer in ten carries the schematic (`SchematicChance`).

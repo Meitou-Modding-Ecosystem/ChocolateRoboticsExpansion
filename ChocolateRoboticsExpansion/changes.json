@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.28.0",
+    "lines": [
+      "The Rocket Pack runs on fuel. It holds three (nothing else goes in), and one lasts three days of wearing. Its tooltip shows the days left.",
+      "With fuel, the pack makes up for the rocket plate armour's penalties to attack, unarmed fighting, dexterity, dodge, attack speed and running speed, and gives its burst of speed in a fight. Without fuel it does nothing.",
+      "The pack itself no longer lowers your combat skills or attack speed.",
+      "Cannibal leaders in the armour carry one fuel in their pack. Put fuel in yours: an old pack starts empty."
+    ]
+  },
+  {
     "version": "0.27.0",
     "lines": [
       "Rocket Plate Cuirass: +10 strength and +10 athletics while you wear it, on top of what it gave before.",
