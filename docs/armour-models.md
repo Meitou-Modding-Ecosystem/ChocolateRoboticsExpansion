@@ -188,7 +188,7 @@ boots hide nothing and sit off the skin.
 | Powered Spike Greaves | 4065 | 4064 | legs | legs, stomach |
 | Powered Spike Boots | 4067 | 4066 | boots | legs |
 
-The research Powered Armor (Spiked) (record 4068: as the crab's, after it) adds them to the plate armour bench, made of the same materials.
+The research Powered Armor (Spiked) (record 4068: after Skeleton Arms, the crab research's cost) adds them to the plate armour bench, made of the same materials.
 
 ## Rocket plate armour
 
@@ -208,9 +208,9 @@ template head behind and at the sides, because the game's heads are bigger than 
 The Rocket Pack is a backpack (CONTAINER, the game's Small Backpack's fields, a 4x4 bag, 18 kg) with the tanks rigid on the upper spine, worn in the backpack slot.
 Worn, it multiplies athletics by 1.1, combat speed by 0.9 and takes 5 from combat skills; the first time
 its wearer runs in a fight it fires for 10 seconds (`RocketPackSystem`, key `chocolate.robotics.rocket-pack`), once per fight. The game cuts running
-speed by the load after every modifier, and the set is heavy, so the boost makes up for the load: 30% faster than the wearer would run unloaded. The research Powered Armor (Rocket) (record 4079, after the spike research, the same cost)
+speed by the load after every modifier, and the set is heavy, so the boost makes up for the load: 30% faster than the wearer would run unloaded. The research Powered Armor (Rocket) (record 4079, after Skeleton Arms, the crab research's cost)
 adds the pieces and the pack to the plate armour bench. So does the Rocket Plate Armour Schematic (record 4080), a blueprint-only research with no
-requirements: the game refuses to read a blueprint before its research's requirements are met, so 4079 itself would need the spike research.
+requirements: the game refuses to read a blueprint before its research's requirements are met, so 4079 itself would need Skeleton Arms.
 
 `RocketRaiders` puts the whole set with the pack on 5% of the leaders of new cannibal squads (squad role Leader, faction Cannibals; named ones
 never), at the quality their record's `armour grade` gives. In the base game a raid's leader is an ordinary Cannibal and a village's a Chief, and

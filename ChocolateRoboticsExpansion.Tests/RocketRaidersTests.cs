@@ -96,6 +96,23 @@ public sealed class RocketRaidersTests
     }
 
     [Fact]
+    public void The_schematic_needs_no_research_first_and_teaches_what_the_research_does()
+    {
+        var file = new FcsFile();
+        SpikeArmour.AddTo(file, new GameDatabase());
+        RocketArmour.AddTo(file, new GameDatabase());
+        FcsRecord Find(string id) => file.Records.Single(r => r.StringId == id);
+        FcsRecord schematic = Find(RocketArmour.SchematicId), research = Find(RocketArmour.ResearchId);
+
+        Assert.True(schematic.Bools["blueprint only"]);
+        Assert.False(schematic.References.ContainsKey("requirements"));
+        foreach (string list in (string[])["enable armour", "enable backpack"])
+            Assert.Equal(research.References[list].Select(r => r.TargetStringId), schematic.References[list].Select(r => r.TargetStringId));
+        foreach (string id in (string[])[SpikeArmour.ResearchId, RocketArmour.ResearchId])
+            Assert.Equal("1533521-rebirth.mod", Assert.Single(Find(id).References["requirements"]).TargetStringId); // Skeleton Arms
+    }
+
+    [Fact]
     public void Nobody_else_does()
     {
         Assert.All(Spawned(500, SquadRole.Squad1), k => Assert.Empty(k.Items));

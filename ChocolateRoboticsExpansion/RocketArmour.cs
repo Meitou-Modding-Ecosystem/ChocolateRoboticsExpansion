@@ -9,7 +9,7 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// The rocket plate armour (docs/armour-models.md): riveted steel plate with thrusters on the hips and shins, a cone helm, and a rocket pack of two
 /// fuel tanks worn in the backpack slot. The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>); the pack boosts its wearer at the
-/// start of a fight (<see cref="RocketPackSystem"/>). Made at the plate armour bench after its research, which follows the spike armour's, and
+/// start of a fight (<see cref="RocketPackSystem"/>). Made at the plate armour bench after its research, or from a looted schematic, and
 /// worn by some cannibals (<see cref="RocketRaiders"/>); nothing sells it yet.
 /// </summary>
 public static class RocketArmour
@@ -48,13 +48,13 @@ public static class RocketArmour
         BootsId = RoboticsData.IdOf(4076), PackId = RoboticsData.IdOf(Pack);
 
     /// <summary>
-    /// The research that unlocks crafting them, Powered Armor (Rocket): after Powered Armor (Spiked), for what that costs.
+    /// The research that unlocks crafting them, Powered Armor (Rocket): after the skeleton arms, for what the crab armour's costs.
     /// </summary>
     public static readonly string ResearchId = RoboticsData.IdOf(Research);
 
     /// <summary>
     /// What the schematic teaches: the same pieces, with no research needed first (a blueprint of <see cref="ResearchId"/> could not be read before
-    /// the spike armour's). Never on the research list; <see cref="RocketRaiders"/> hands the schematic out.
+    /// the skeleton arms). Never on the research list; <see cref="RocketRaiders"/> hands the schematic out.
     /// </summary>
     public static readonly string SchematicId = RoboticsData.IdOf(Schematic);
 
@@ -83,7 +83,7 @@ public static class RocketArmour
         var research = AddResearch(file, Research, ModText.Get("Powered Armor (Rocket)"), ModText.Get("Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton"
             + " Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight."), made);
         research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
-        research.References["requirements"] = [new FcsReference(SpikeArmour.ResearchId, 0, 0, 0)];
+        research.References["requirements"] = [new FcsReference(SkeletonArms, 0, 0, 0)];
 
         AddResearch(file, Schematic, ModText.Get("Rocket Plate Armour Schematic"), ModText.Get("Scorched drawings, taken from a raider who wore the real"
             + " thing. They show how to make rocket plate armour and the rocket pack at the plate armour bench."), made).Bools["blueprint only"] = true;
