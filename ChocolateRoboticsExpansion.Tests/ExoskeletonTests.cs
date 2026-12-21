@@ -100,8 +100,21 @@ public sealed class ExoskeletonTests
         Assert.Equal((0f, 0f), Bonus(world, who));
     }
 
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(0.3f)]
+    public void The_boost_makes_up_for_the_load(float load)
+    {
+        var race = new RaceData { StringId = "17-gamedata.base", Name = "Greenlander", SpeedMinSkill = 80, SpeedMaxSkill = 160 };
+        var stats = new CharacterStats();
+        float scale = 1 + RocketPackSystem.ScaleFor(race, stats, load), unloaded = Speed.RunValue(race, stats) - Speed.Minimum;
+        var boosted = race with { SpeedMinSkill = race.SpeedMinSkill * scale, SpeedMaxSkill = race.SpeedMaxSkill * scale };
+
+        Assert.Equal(unloaded * (1 + RocketPackSystem.BoostSpeed), (Speed.RunValue(boosted, stats) - Speed.Minimum) * load, 2f);
+    }
+
     [Fact]
-    public void A_worn_rocket_pack_boosts_running_for_ten_seconds_at_the_start_of_each_fight()
+    public void A_worn_rocket_pack_boosts_running_for_ten_seconds_when_its_wearer_first_runs_in_each_fight()
     {
         var pack = new ItemInstance { Record = RocketArmour.PackId, Type = FcsRecordType.Container, Section = "backpack_attach" };
         var ground = new OpenGroundWalkability((_, _) => WorldWater.Height + 100);
@@ -127,7 +140,11 @@ public sealed class ExoskeletonTests
         Assert.Equal(0f, Speed());
         cold.InCombat = true;
         Seconds(1);
-        Assert.Equal(RocketPackSystem.BoostSpeed, Speed());
+        Assert.Equal(0f, Speed()); // toe to toe: kept for a chase
+        float boost = RocketPackSystem.ScaleFor(cold.Race!, cold.Stats, 1);
+        cold.CombatRunning = true;
+        Seconds(1);
+        Assert.Equal(boost, Speed());
         Seconds(10);
         Assert.Equal(0f, Speed()); // spent for this fight
 
@@ -135,7 +152,7 @@ public sealed class ExoskeletonTests
         Seconds(1);
         cold.InCombat = true; // the next fight
         Seconds(1);
-        Assert.Equal(RocketPackSystem.BoostSpeed, Speed());
+        Assert.Equal(boost, Speed());
 
         pack.Section = "main"; // taken off
         Seconds(3);

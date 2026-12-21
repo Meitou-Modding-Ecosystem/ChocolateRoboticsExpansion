@@ -2,10 +2,12 @@ using System.Numerics;
 using Meitou.Data;
 using Meitou.Data.Characters;
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Data.World;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Population;
@@ -18,12 +20,15 @@ namespace ChocolateRoboticsExpansion.Tests;
 public sealed class RocketRaidersTests
 {
     /// <summary>
-    /// A world where <paramref name="count"/> new characters of <paramref name="record"/> are told of, each with two items of kit, then dressed.
+    /// A world where <paramref name="count"/> new characters are told of, each with two items of kit, then dressed.
     /// </summary>
-    static List<Inventory> Spawned(string record, int count, bool player = false)
+    static List<Inventory> Spawned(int count, SquadRole role = SquadRole.Leader, int faction = 0, bool unique = false, bool player = false)
     {
+        const string record = "boss";
         var file = new FcsFile();
-        file.Records.Add(new FcsRecord { StringId = record, Flags = 0x10, Name = record, RecordType = FcsRecordType.Character });
+        var character = new FcsRecord { StringId = record, Flags = 0x10, Name = record, RecordType = FcsRecordType.Character };
+        character.Bools["unique"] = unique;
+        file.Records.Add(character);
         var db = new GameDatabase();
         db.Apply(file, "test.mod");
         var ours = new FcsFile();
@@ -31,7 +36,7 @@ public sealed class RocketRaidersTests
         db.Apply(ours, RoboticsData.FileName);
 
         var ground = new OpenGroundWalkability((_, _) => WorldWater.Height + 100);
-        var raiders = new RocketRaiders(new PopulationData { Db = db, Sites = [], Factions = [] });
+        var raiders = new RocketRaiders(new PopulationData { Db = db, Sites = [], Factions = [new FactionData { Id = RocketRaiders.Cannibals, Name = "Cannibals" }, new FactionData { Id = "16855-gamedata.base", Name = "Cannibal Hunters" }] });
         var world = new World(new WorldSettings { Seed = 5, Threads = 1, PublishSnapshots = false }, ground,
             [new MovementSystem(new PathService(ground, true)), raiders]);
         var kits = new List<Inventory>();
@@ -42,6 +47,8 @@ public sealed class RocketRaidersTests
                 Name = "Raider",
                 RecordId = record,
                 IsPlayer = player,
+                Role = (int)role,
+                Faction = faction,
                 Race = new RaceData { StringId = "2603-gamedata.base", Name = "Cannibal" },
                 Medical = new MedicalState([]),
                 Stats = new CharacterStats(),
@@ -57,12 +64,10 @@ public sealed class RocketRaidersTests
         return kits;
     }
 
-    [Theory]
-    [InlineData("2604-gamedata.base")]
-    [InlineData("50517-rebirth.mod")]
-    public void One_cannibal_in_twenty_wears_the_whole_set_and_the_others_none_of_it(string record)
+    [Fact]
+    public void One_leader_in_twenty_wears_the_whole_set_and_the_others_none_of_it()
     {
-        var kits = Spawned(record, 2000);
+        var kits = Spawned(2000);
         Assert.All(kits, k => Assert.True(k.Items.Count is 0 or 5));
         var dressed = kits.Where(k => k.Items.Count > 0).ToList();
         Assert.InRange(dressed.Count, 70, 130);
@@ -74,9 +79,12 @@ public sealed class RocketRaidersTests
         });
     }
 
-    [Theory]
-    [InlineData("50518-rebirth.mod", false)] // Cannibal Chief
-    [InlineData("2604-gamedata.base", true)]
-    public void Nobody_else_does_nor_a_player_s_character(string record, bool player) =>
-        Assert.All(Spawned(record, 500, player), k => Assert.Empty(k.Items));
+    [Fact]
+    public void Nobody_else_does()
+    {
+        Assert.All(Spawned(500, SquadRole.Squad1), k => Assert.Empty(k.Items));
+        Assert.All(Spawned(500, faction: 1), k => Assert.Empty(k.Items)); // a Cannibal Hunter captain
+        Assert.All(Spawned(500, unique: true), k => Assert.Empty(k.Items)); // the Grand Wizard
+        Assert.All(Spawned(500, player: true), k => Assert.Empty(k.Items));
+    }
 }
