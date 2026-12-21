@@ -1,23 +1,30 @@
+using System.Numerics;
 using Meitou.Data.Ogre;
 using Meitou.Data.Textures;
 
 /// <summary>
-/// <c>ArmourImport partmaps</c>: a race's part map (the image whose colours mark the body regions a worn item's <c>hide parts</c> hide) with two
-/// regions added for armour worn over a hidden body (docs/armour-models.md, "Hidden bodies"): <see cref="Upper"/> on the trunk and arms to the
-/// wrists, <see cref="Lower"/> on the shins and feet. The head, neck, hands and thighs stay unmarked, and a texel the game's map marks keeps
-/// its colour.
+/// <c>ArmourImport partmaps</c>: a race's part map (the image whose colours mark the body regions a worn item's <c>hide parts</c> hide) with
+/// regions added for armour worn over a hidden body (docs/armour-models.md, "Hidden bodies"): <see cref="Upper"/> on the trunk and arms,
+/// <see cref="Hips"/> on the pelvis, <see cref="Wrists"/> on the end of the forearms, <see cref="Legs"/> on the thighs and shins. The head, neck,
+/// hands, ankles and feet stay unmarked, and a texel the game's map marks keeps its colour.
 /// </summary>
 static class PartMaps
 {
     /// <summary>
-    /// The part bits the maps add (the engine's colour table: 0x8000FF and 0x008080). No other installed mod's item hides them.
+    /// The part bits the maps add (the engine's colour table: yellow, orange, purple and teal). No other installed mod's item hides them.
     /// </summary>
-    public const int Upper = 0x100, Lower = 0x200;
+    public const int Hips = 0x10, Wrists = 0x80, Upper = 0x100, Legs = 0x200;
+
+    /// <summary>
+    /// How far along the forearm the wrist begins, and along the shin the ankle: inside the end of a cuff or a greave, so that the skin it
+    /// leaves bare starts under it. A triangle with one hidden corner is hidden whole.
+    /// </summary>
+    const float Wrist = 0.6f, Ankle = 0.85f;
 
     static readonly Dictionary<int, (byte R, byte G, byte B)> Colours = new()
     {
-        [0x1] = (255, 255, 255), [0x2] = (255, 0, 0), [0x4] = (0, 255, 0), [0x8] = (0, 0, 255), [0x10] = (255, 255, 0), [0x20] = (255, 0, 255),
-        [0x40] = (0, 255, 255), [0x80] = (255, 128, 0), [Upper] = (128, 0, 255), [Lower] = (0, 128, 128),
+        [0x1] = (255, 255, 255), [0x2] = (255, 0, 0), [0x4] = (0, 255, 0), [0x8] = (0, 0, 255), [Hips] = (255, 255, 0), [0x20] = (255, 0, 255),
+        [0x40] = (0, 255, 255), [Wrists] = (255, 128, 0), [Upper] = (128, 0, 255), [Legs] = (0, 128, 128),
     };
 
     /// <summary>
@@ -50,7 +57,8 @@ static class PartMaps
             }
 
             PngWriter.Write(Path.Combine(args[0], name), size, size, rgba);
-            Console.WriteLine($"{name}: {size} pixels, {vertices.Count} vertices, {clashes} sharing a texel with another region");
+            Console.WriteLine($"{name}: {size} pixels, {vertices.Count} vertices, {clashes} sharing a texel with another region; "
+                + string.Join(", ", vertices.GroupBy(v => GameBit(map, v.U, v.V) is var old and not 0 ? old : v.Region).OrderBy(g => g.Key).Select(g => $"0x{g.Key:X} {g.Count()}")));
         }
 
         return 0;
@@ -59,7 +67,7 @@ static class PartMaps
     /// <summary>
     /// The map at <paramref name="size"/> pixels a side, and how many vertices found their texel taken by another region.
     /// </summary>
-    static (byte[] Rgba, int Clashes) Draw(RgbaImage map, List<(float U, float V, string Bone)> vertices, int size)
+    static (byte[] Rgba, int Clashes) Draw(RgbaImage map, List<(float U, float V, int Region)> vertices, int size)
     {
         var rgba = new byte[size * size * 4];
         for (int y = 0; y < size; y++)
@@ -74,9 +82,9 @@ static class PartMaps
 
         var claimed = new Dictionary<int, int>();
         int clashes = 0;
-        foreach (var (u, v, bone) in vertices)
+        foreach (var (u, v, region) in vertices)
         {
-            int bit = GameBit(map, u, v) is var old and not 0 ? old : Region(bone);
+            int bit = GameBit(map, u, v) is var old and not 0 ? old : region;
             int texel = Math.Clamp((int)(size * v), 0, size - 1) * size + Math.Clamp((int)(size * u), 0, size - 1);
             if (claimed.TryGetValue(texel, out int other))
             {
@@ -85,7 +93,7 @@ static class PartMaps
             }
 
             claimed[texel] = bit;
-            if (bit is Upper or Lower)
+            if (bit is Hips or Wrists or Upper or Legs)
             {
                 var (r, g, b) = Colours[bit];
                 (rgba[texel * 4], rgba[texel * 4 + 1], rgba[texel * 4 + 2], rgba[texel * 4 + 3]) = (r, g, b, 255);
@@ -105,29 +113,43 @@ static class PartMaps
     }
 
     /// <summary>
-    /// The region of a vertex by its heaviest bone: none for the head, neck, hands and thighs (the gaps between thigh plates would show through
-    /// the leg), <see cref="Lower"/> for the shins and feet, else <see cref="Upper"/>, the forearms included: every cuirass that hides it covers
-    /// the arms to the wrists, and skin showed between its bracers and plates.
+    /// The region of a vertex by its heaviest bone: none for the head, neck, hands and feet; <see cref="Legs"/> for the thighs and the shins to
+    /// the ankle; <see cref="Wrists"/> for the forearm's end, which one cuirass's cuffs leave bare and another's bracers cover;
+    /// <see cref="Hips"/> for the pelvis, which a cuirass and trousers both cover; else <see cref="Upper"/>.
     /// </summary>
-    static int Region(string bone) =>
-        bone.Contains("Head") || bone.Contains("Neck") || bone.Contains("Jaw") || bone.Contains("Hand") || bone.Contains("Finger")
-            || bone.Contains("Thigh") ? 0
-        : bone.Contains("Calf") || bone.Contains("Foot") || bone.Contains("Toe") ? Lower
-        : Upper;
+    static int Region(string bone, Vector3 at, Dictionary<string, Vector3> bones)
+    {
+        // How far along the limb from the bone to the next one the vertex is.
+        float Along(string from, string to)
+        {
+            var a = bones[bone];
+            var way = bones[bone.Replace(from, to)] - a;
+            return Vector3.Dot(at - a, way) / way.LengthSquared();
+        }
+
+        return bone.Contains("Head") || bone.Contains("Neck") || bone.Contains("Jaw") || bone.Contains("Hand") || bone.Contains("Finger")
+                || bone.Contains("Foot") || bone.Contains("Toe") ? 0
+            : bone.Contains("Calf") ? Along("Calf", "Foot") > Ankle ? 0 : Legs
+            : bone.Contains("Thigh") ? Legs
+            : bone.Contains("Forearm") ? Along("Forearm", "Hand") > Wrist ? Wrists : Upper
+            : bone.Contains("Pelvis") ? Hips
+            : Upper;
+    }
 
     /// <summary>
-    /// Each vertex's texture coordinate and heaviest bone; the skeleton is the one the mesh names, found under the game's data folder.
+    /// Each vertex's texture coordinate and region; the skeleton is the one the mesh names, found under the game's data folder.
     /// </summary>
-    static List<(float U, float V, string Bone)> Vertices(string meshPath)
+    static List<(float U, float V, int Region)> Vertices(string meshPath)
     {
         var mesh = OgreMeshReader.Read(File.ReadAllBytes(meshPath));
         string data = meshPath[..(meshPath.Replace('\\', '/').LastIndexOf("/data/", StringComparison.OrdinalIgnoreCase) + 5)];
-        string skeletonPath = Directory.EnumerateFiles(data, Path.GetFileName(mesh.SkeletonName!), SearchOption.AllDirectories).First();
-        var names = OgreSkeletonReader.Read(File.ReadAllBytes(skeletonPath)).Bones.ToDictionary(b => b.Handle, b => b.Name);
-        var found = new List<(float, float, string)>();
+        var skeleton = Skeleton.Read(Directory.EnumerateFiles(data, Path.GetFileName(mesh.SkeletonName!), SearchOption.AllDirectories).First());
+        var bones = skeleton.Names.ToDictionary(n => n.Value, n => skeleton.World[n.Key].Translation);
+        var found = new List<(float, float, int)>();
         void Add(OgreVertexData data, List<OgreBoneAssignment> assignments)
         {
             var uv = data.ReadFloats(data.Find(OgreVertexSemantic.TextureCoordinates)!);
+            var at = data.ReadFloats(data.Find(OgreVertexSemantic.Position)!);
             var heaviest = new Dictionary<uint, OgreBoneAssignment>();
             foreach (var a in assignments)
             {
@@ -135,7 +157,8 @@ static class PartMaps
             }
 
             for (uint i = 0; i < data.VertexCount; i++)
-                found.Add((uv[i * 2], uv[i * 2 + 1], heaviest.TryGetValue(i, out var a) ? names[a.BoneIndex] : ""));
+                found.Add((uv[i * 2], uv[i * 2 + 1], heaviest.TryGetValue(i, out var a)
+                    ? Region(skeleton.Names[a.BoneIndex], new(at[i * 3], at[i * 3 + 1], at[i * 3 + 2]), bones) : Upper));
         }
 
         if (mesh.SharedVertexData is { } shared) Add(shared, mesh.BoneAssignments);

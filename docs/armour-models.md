@@ -53,7 +53,7 @@ A painted piece's JSON is its source from then on. Fitting it from the spec agai
 For a piece the spec cannot fit well, place it and weight it yourself in Blender, then hand over the `.blend`. Work in the Meshy kit's
 `armour-rig.blend` (rebuild it with `rig.py` and no pieces: `blender -b --python tools\ArmourImport\blender\rig.py -- <kit>\body\greenlander_male.glb <kit>\reference\clips.json <kit>\armour-rig.blend`).
 It holds the man, his skeleton (`Skeleton`) posed in the T-pose action, the game's clips as actions, his body hidden as the game hides it
-under a cuirass (the Kenshi tab's *Hide body as in game* and its two switches: upper, under every cuirass, on; lower, under the crab greaves,
+under a cuirass (the Kenshi tab's *Hide body as in game* and its two switches: upper, under the crab cuirass, on; lower, under the crab greaves,
 off), and a **Kenshi** tab in the 3D view's
 sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bind.py` in the Text Editor and click Run Script.
 
@@ -89,8 +89,9 @@ sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bi
      group, set Weight, Assign (Remove takes them out of it).
    - Weights menu: Smooth, Normalize All, Clean (drops tiny weights), Limit Total 4 (the game keeps the four heaviest bones of each vertex).
    - A plate that must not bend takes one bone at 1; something between the legs takes the pelvis, not the thighs.
-7. **Hand over** the `.blend` and the Meshy `.glb` of each piece (the import takes the textures from it), or write the pieces yourself:
-   `blender -b <file>.blend --python tools\ArmourImport\blender\export.py -- <out>` writes `<piece>.json` for the import.
+7. **Hand over** the `.blend` with its textures packed (File > External Data > Pack Resources), or write the pieces yourself:
+   `blender -b <file>.blend --python tools\ArmourImport\blender\export.py -- <out>` writes `<piece>.json` and, with the textures as they are in
+   the file, `<piece>.glb` for the import. Each is named as its object is, and stands where the object was moved after it was bound.
 
 ## The models
 
@@ -134,11 +135,17 @@ thighs or head are left out of this (a forearm by the waist pushed off the trunk
 Armour too large to fit a body without shrinking it hides the body under it instead. A worn item's `hide parts` hides the body regions its
 bits name in the race's part map, an image whose colours mark regions of the body texture (MeitouClient docs/characters.md, "Hidden body
 parts"). The game's maps mark only the chest, the shoulders and a hip band, so `HiddenBodies` points each race still on the game's map, whose
-body mesh we have a map for, at ours in `items/partmaps`: the game's map with two regions added, `0x100` the rest of the trunk and the arms,
-`0x200` the shins and feet, by each vertex's heaviest bone. `0x100` takes the forearms too, to the wrists: every cuirass that hides it covers
-the arms that far, and skin showed between its bracers and plates. The head, neck, hands and thighs are never marked, so they show (a hidden
-thigh showed through the gaps between thigh plates). No installed mod's item
-hides those two bits (some already use 8, 32 and 64, which the game's maps leave unmarked).
+body mesh we have a map for, at ours in `items/partmaps`: the game's map with regions added by each vertex's heaviest bone.
+
+| Bit | Region | Hidden by |
+| --- | --- | --- |
+| 0x10 | the pelvis | cuirasses, crab greaves |
+| 0x80 | the last 40% of the forearm | cuirasses with bracers; the crab cuirass leaves it bare, so the skin starts inside its cuffs |
+| 0x100 | the rest of the trunk and the arms | cuirasses |
+| 0x200 | the thighs, and the shins to the ankles | crab greaves (closed trousers; a hidden thigh shows through gaps between thigh plates) |
+
+The head, neck, hands, ankles and feet are never marked, so they show. A triangle with one hidden corner is hidden whole, so a region must end
+inside the armour's edge. No installed mod's item hides those four bits (some use 8, 32 and 64, which the game's maps leave unmarked).
 
 ```powershell
 dotnet run --project tools\ArmourImport -- partmaps ChocolateRoboticsExpansion\items\partmaps "<Kenshi>\data\character\skins\masks\MaleMask_Default.png" "<Kenshi>\data\character\meshes\human\human_male.mesh" ...
@@ -158,19 +165,21 @@ armour of one class and material type is priced by `relative price mult` times i
 
 | Piece | Record | Material | Slot | Covers |
 | --- | --- | --- | --- | --- |
-| Crab Raider Cuirass (with the ball pauldron and the shoulder plate; the hands bare) | 4054 | 4053 | body | chest, stomach, arms |
+| Crab Raider Cuirass (with the ball pauldron and the shoulder plate; the wrists and hands bare) | 4054 | 4053 | body | chest, stomach, arms |
 | Crab Raider Helm | 4056 | 4055 | hat | head |
-| Crab Raider Greaves (with boots) | 4058 | 4057 | legs | legs, stomach |
+| Crab Raider Greaves (the feet bare) | 4058 | 4057 | legs | legs, stomach |
 
 The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses by quality, and needs a
 charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
 (Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands. The pieces keep their models' own size: the cuirass hides
-the trunk and upper arms under it, the greaves the shins and feet ([hidden bodies](#hidden-bodies); `hide parts` 0x107 and 0x200).
+the trunk and arms under it, to inside its cuffs, the greaves the legs to the ankles ([hidden bodies](#hidden-bodies); `hide parts` 0x117 and 0x210).
+The cuirass, pauldrons and greaves were placed, weighted and textured by hand in one `.blend` and written with `export.py`; the crab spec now
+makes only the helm.
 
 The research Powered Armor (Carcinized) (record 4059: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after the skeleton arms) adds the pieces to the plate armour bench
 (`2296-gamedata.base`). Each is made of Armour Plating and Skeleton Muscle in place of the bench's Armour Plating and Fabrics, each as much
 as the game asks of plate armour (coverage / 100: cuirass 3.65, helm 1, greaves 2.5). A bench draws at most two kinds of material, so Motors
-cannot be added too. Nothing sells or drops it yet. The greaves include boots, so worn boots show through them.
+cannot be added too. Nothing sells or drops it yet. Worn boots show under the greaves.
 
 ## Powered spike armour
 
