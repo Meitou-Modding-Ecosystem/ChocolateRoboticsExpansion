@@ -9,7 +9,8 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// The rocket plate armour (docs/armour-models.md): riveted steel plate with thrusters on the hips and shins, a cone helm, and a rocket pack of two
 /// fuel tanks worn in the backpack slot. The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>); the pack boosts its wearer at the
-/// start of a fight (<see cref="RocketPackSystem"/>). Made at the plate armour bench after its research, which follows the spike armour's; nothing sells it yet.
+/// start of a fight (<see cref="RocketPackSystem"/>). Made at the plate armour bench after its research, which follows the spike armour's, and
+/// worn by some cannibals (<see cref="RocketRaiders"/>); nothing sells it yet.
 /// </summary>
 public static class RocketArmour
 {

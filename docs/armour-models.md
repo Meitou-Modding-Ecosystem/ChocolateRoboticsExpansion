@@ -209,3 +209,7 @@ The Rocket Pack is a backpack (CONTAINER, the game's Small Backpack's fields, a 
 Worn, it multiplies athletics by 1.1, combat speed by 0.9 and takes 5 from combat skills; for the first 10 seconds of each fight it adds 30% to
 running speed (`RocketPackSystem`, key `chocolate.robotics.rocket-pack`), once per fight. The research Powered Armor (Rocket) (record 4079, after the spike research, the same cost)
 adds the pieces and the pack to the plate armour bench.
+
+`RocketRaiders` puts the whole set with the pack on 5% of new cannibals (the CHARACTER records Cannibal and Scrawny Cannibal, whatever squad makes
+them; chiefs and named cannibals never), at the quality their record's `armour grade` gives. One roll for the set: the game's `clothing` lists
+roll each slot apart and would give single pieces. Too heavy for them, it costs them most of their attack and half their defence, but no speed.
