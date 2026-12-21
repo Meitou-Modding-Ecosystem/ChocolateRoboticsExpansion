@@ -9,8 +9,7 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// Worn exoskeletons carry weight and lend strength (docs/exoskeletons.md): +20% carrying capacity, and +2 strength for each level of quality; the Rocket
-/// Plate Cuirass lends 10 more strength and 10 athletics. With
-/// power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
+/// Plate Cuirass lends 10 more strength and 10 athletics, the Crazaku Storm Raider Cuirass melee defence by its quality. With power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
 /// out again from what characters wear and carry, so nothing is saved: a core's charge is the item's own.
 /// </summary>
 public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
@@ -51,8 +50,8 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     public const int Interval = 60;
 
     /// <summary>
-    /// The suits' records, ours and the original mod's: KLR Exoskeleton legs, KLR Exoskeleton TOP BETA, KLR full Exoskeleton BETA; and the Crab
-    /// Raider Cuirass.
+    /// The suits' records, ours and the original mod's: KLR Exoskeleton legs, KLR Exoskeleton TOP BETA, KLR full Exoskeleton BETA; and the
+    /// cuirasses of our own armour.
     /// </summary>
     static readonly HashSet<string> Suits = [.. new[] { 10, 14, 20 }.SelectMany(UpgradeData.IdsOf), CrabArmour.ChestId, SpikeArmour.CuirassId,
         RocketArmour.CuirassId];
@@ -63,14 +62,20 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     static readonly string Core = RoboticsData.IdOf(UpgradeData.PowerCore);
 
     /// <summary>
-    /// The strength and athletics given to each character whose suit works.
+    /// The strength, athletics and melee defence given to each character whose suit works.
     /// </summary>
-    readonly Dictionary<CharacterId, (int Strength, int Athletics)> _working = [];
+    readonly Dictionary<CharacterId, (int Strength, int Athletics, int Defence)> _working = [];
 
     /// <summary>
     /// The strength a suit of <paramref name="grade"/> (0 Prototype to 5 Masterwork) lends.
     /// </summary>
     public static int StrengthOf(int grade) => StrengthPerGrade * (grade + 1);
+
+    /// <summary>
+    /// The melee defence a Crazaku Storm Raider Cuirass of <paramref name="grade"/> lends: 10 at Shoddy to 25 at Masterwork in even steps (6 at
+    /// Prototype).
+    /// </summary>
+    public static int DefenceOf(int grade) => (int)MathF.Round(10 + (grade - 1) * 3.75f, MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// The days a suit of <paramref name="grade"/> runs on one full core.
@@ -108,8 +113,10 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         double hours = Interval * world.TickSeconds / World.SecondsPerGameHour;
         if (suited && settings.PowerCores && cold.IsPlayer && !Drain(cold.Inventory!, grade, hours)) grade = -1;
 
-        int rocket = grade >= 0 && cold.Inventory!.Items.Any(i => i.Section == "armour" && i.Record == RocketArmour.CuirassId) ? RocketBonus : 0;
-        var bonus = grade < 0 ? default : (Strength: StrengthOf(grade) + rocket, Athletics: rocket);
+        var cuirass = grade >= 0 ? cold.Inventory!.Items.FirstOrDefault(i => i.Section == "armour") : null;
+        int rocket = cuirass?.Record == RocketArmour.CuirassId ? RocketBonus : 0;
+        int defence = cuirass?.Record == CrabArmour.ChestId ? DefenceOf(ArmourTooltip.GradeOf(cuirass.Level)) : 0;
+        var bonus = grade < 0 ? default : (Strength: StrengthOf(grade) + rocket, Athletics: rocket, Defence: defence);
         bool unchanged = bonus == _working.GetValueOrDefault(who);
         if (unchanged && bonus == default) return;
 
@@ -126,9 +133,15 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
 
         _working[who] = bonus;
         modifiers.Set(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Scale, CarryBonus);
-        modifiers.Set(Key, ModifierTarget.Of(StatsEnumerated.Strength), ModifierOp.Add, bonus.Strength);
-        if (bonus.Athletics > 0) modifiers.Set(Key, ModifierTarget.Of(StatsEnumerated.Athletics), ModifierOp.Add, bonus.Athletics);
-        else modifiers.Remove(Key, ModifierTarget.Of(StatsEnumerated.Athletics), ModifierOp.Add);
+        Give(StatsEnumerated.Strength, bonus.Strength);
+        Give(StatsEnumerated.Athletics, bonus.Athletics);
+        Give(StatsEnumerated.MeleeDefence, bonus.Defence);
+
+        void Give(StatsEnumerated stat, int amount)
+        {
+            if (amount > 0) modifiers.Set(Key, ModifierTarget.Of(stat), ModifierOp.Add, amount);
+            else modifiers.Remove(Key, ModifierTarget.Of(stat), ModifierOp.Add);
+        }
     }
 
     /// <summary>

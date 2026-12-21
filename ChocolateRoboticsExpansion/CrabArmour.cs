@@ -28,10 +28,10 @@ public static class CrabArmour
     static readonly Piece[] Pieces =
     [
         new(4054, 4053, ModText.Mark("Crazaku Storm Raider Cuirass"), "chest", 5, (4, 6), 24, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
-            // Crab Armour
+            // Crab Armour, without its -10 attack and with half its loss of dexterity
             [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
-                ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
-            [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
+                ("cut into stun", 0.1f), ("dexterity mult", 0.75f), ("relative price mult", 5 * 0.8f)],
+            [("level bonus", 0), ("combat attk bonus", 0), ("combat skill bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("Riveted iron bands under a rusted copper mantle, with quilted sleeves and riveted copper cuffs. The left shoulder wears a spiked ball"
             + " pauldron, the right a plate strapped down the upper arm: a storm raider holds the plate up like a shield."),
             Hide: 7 | HiddenBodies.Upper | HiddenBodies.Hips), // the cuffs leave the wrists bare

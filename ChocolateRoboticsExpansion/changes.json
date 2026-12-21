@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.30.0",
+    "lines": [
+      "The Crazaku Storm Raider Cuirass helps its wearer block: +10 melee defence at Shoddy up to +25 at Masterwork, while its exoskeleton works. It no longer lowers attack, and costs a quarter of dexterity instead of half."
+    ]
+  },
+  {
     "version": "0.29.1",
     "lines": [
       "The crab raider armour is now called Crazaku Storm Raider: the Crazaku Storm Raider Helmet, Cuirass and Greaves. Pieces you already have take the new names."

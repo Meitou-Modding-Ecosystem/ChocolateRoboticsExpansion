@@ -160,7 +160,7 @@ there.
 ## Crazaku Storm Raider armour
 
 `CrabArmour`, heavy plate in rusted copper and iron. Each piece has the stats of the game's crab raider piece it stands for (rebirth.mod: Crab
-Armour, Crab Helmet, Crab Trousers with Crab Shoes), but no penalty to athletics or dodging, and costs five times as much at every quality:
+Armour, Crab Helmet, Crab Trousers with Crab Shoes), but no penalty to athletics, dodging or attack, dexterity x0.75 instead of x0.5, and costs five times as much at every quality:
 armour of one class and material type is priced by `relative price mult` times its slot's factor, so ours is five times the game's.
 
 | Piece | Record | Material | Slot | Covers |
@@ -169,7 +169,7 @@ armour of one class and material type is priced by `relative price mult` times i
 | Crazaku Storm Raider Helmet | 4056 | 4055 | hat | head |
 | Crazaku Storm Raider Greaves (the feet bare) | 4058 | 4057 | legs | legs, stomach |
 
-The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses by quality, and needs a
+The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses and its own melee defence by quality, and needs a
 charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
 (Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands. The pieces keep their models' own size: the cuirass hides
 the trunk and arms under it, to inside its cuffs, the greaves the legs to the ankles ([hidden bodies](#hidden-bodies); `hide parts` 0x117 and 0x210).
@@ -186,7 +186,7 @@ cannot be added too. Nothing sells or drops it yet. Worn boots show under the gr
 `SpikeArmour`: blackened plate with fuel cells and hoses, and a spiked ball helm (`specs/powered-spike.json`; Meshy models made on the man,
 arms hanging, except the cuirass: made in a T-pose, scaled 0.83 and raised 1.267 m onto the T-posed man, its sleeves moved onto the arm line
 with `blender\raisearms.py`, its front skirt copied to the open back with `blender\backskirt.py` (`0.97 -0.03`), then cut with
-`split.py ... chest=0.33 below=0 hinges=0 cuffs=1` so the spiked bracers and upper sleeves are rigid on their bones, centred by their cuffs). The cuirass, helm and greaves have the crab raider pieces' stats; the boots take the shoes' share of the crab greaves. The
+`split.py ... chest=0.33 below=0 hinges=0 cuffs=1` so the spiked bracers and upper sleeves are rigid on their bones, centred by their cuffs). The cuirass, helm and greaves have the game's crab raider pieces' stats, without the athletics and dodge penalties; the boots take the shoes' share of the crab greaves. The
 cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and upper arms; the greaves and
 boots hide nothing and sit off the skin.
 
