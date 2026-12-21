@@ -10,7 +10,7 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// Cannibal bosses in rocket plate armour (docs/armour-models.md "Rocket plate armour"): the leader of a new cannibal squad has a
 /// <see cref="Chance"/> of coming in the whole set with the pack. One roll for the set, where the game's own clothing lists roll each slot apart
-/// and would hand out single pieces. Some of them carry the schematic it is made from. One per world; nothing is saved: the pieces are items like any other.
+/// and would hand out single pieces. The pack comes with one fuel. Some of them carry the schematic it is made from. One per world; nothing is saved: the pieces are items like any other.
 /// </summary>
 public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreatedObserver
 {
@@ -80,6 +80,8 @@ public sealed class RocketRaiders(PopulationData data) : ITickSystem, IItemCreat
                 if (!InventoryCommands.TryEquip(inventory, item, cold)) InventoryCommands.TryWearBag(inventory, item, cold);
             }
 
+            if (inventory.Backpack is { Contents: { } tank } pack && pack.Record == RocketArmour.PackId && data.Items.Create(RocketPackSystem.Fuel, 1) is { } fuel)
+                tank.AddTo("backpack_content", fuel);
             if (schematic && data.Db.Find(RocketArmour.SchematicId) is { } plans && data.Items.Blueprint(plans) is { } blueprint) inventory.Add(blueprint);
             CharacterRefresh.Refresh(data, cold, CharacterRefreshKind.Equipment);
         }

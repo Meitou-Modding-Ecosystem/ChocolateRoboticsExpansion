@@ -8,8 +8,8 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// The rocket plate armour (docs/armour-models.md): riveted steel plate with thrusters on the hips and shins, a cone helm, and a rocket pack of two
-/// fuel tanks worn in the backpack slot. The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>); the pack boosts its wearer at the
-/// start of a fight (<see cref="RocketPackSystem"/>). Made at the plate armour bench after its research, or from a looted schematic, and
+/// fuel tanks worn in the backpack slot. The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>); the pack burns fuel to make up for what
+/// the armour takes and to boost its wearer in a fight (<see cref="RocketPackSystem"/>). Made at the plate armour bench after its research, or from a looted schematic, and
 /// worn by some cannibals (<see cref="RocketRaiders"/>); nothing sells it yet.
 /// </summary>
 public static class RocketArmour
@@ -58,6 +58,11 @@ public static class RocketArmour
     /// </summary>
     public static readonly string SchematicId = RoboticsData.IdOf(Schematic);
 
+    /// <summary>
+    /// The fuel the pack holds.
+    /// </summary>
+    public const int FuelStack = 3;
+
     const int PackMaterial = 4077, Pack = 4078, Research = 4079, Schematic = 4080;
     const string SmallBackpack = "576-gamedata.base";
     const string AiCore = "43392-changes_otto.mod", EngineeringResearch = "43951-rebirth.mod", Books = "16855-nodes_otto1.mod";
@@ -81,7 +86,7 @@ public static class RocketArmour
         }
 
         var research = AddResearch(file, Research, ModText.Get("Powered Armor (Rocket)"), ModText.Get("Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton"
-            + " Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight."), made);
+            + " Muscle. The cuirass works as an exoskeleton; the pack burns fuel to make up for the armour's penalties."), made);
         research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
         research.References["requirements"] = [new FcsReference(SkeletonArms, 0, 0, 0)];
 
@@ -109,7 +114,8 @@ public static class RocketArmour
     }
 
     /// <summary>
-    /// The rocket pack: the game's Small Backpack (its fields, where the game has it) with our model, a smaller bag and the weight of two tanks.
+    /// The rocket pack: the game's Small Backpack (its fields, where the game has it) with our model, the weight of two tanks,
+    /// and in place of a bag a tank of one stack of three fuel. The record itself gives and takes nothing: <see cref="RocketPackSystem"/> does.
     /// </summary>
     static void AddPack(FcsFile file, GameDatabase game)
     {
@@ -134,18 +140,20 @@ public static class RocketArmour
         }
 
         pack.Ints["slot"] = (int)AttachSlot.Backpack;
-        pack.Floats["athletics mult"] = 1.1f; // the tanks carry their wearer; in a fight they get in the way (RocketPackSystem fires them once)
-        pack.Floats["combat speed mult"] = 0.9f;
-        pack.Ints["combat skill bonus"] = -5;
-        pack.Ints["storage size width"] = 4;
-        pack.Ints["storage size height"] = 4;
+        pack.Floats["athletics mult"] = pack.Floats["combat speed mult"] = pack.Floats["stealth mult"] = 1;
+        pack.Ints["combat skill bonus"] = 0;
+        pack.Ints["storage size width"] = 3; // one stack of fuel, which takes 3x3 cells
+        pack.Ints["storage size height"] = 3;
+        pack.Ints["stackable bonus minimum"] = FuelStack; // fuel does not stack elsewhere
+        pack.Floats["stackable bonus mult"] = 1;
         pack.Ints["inventory footprint width"] = 4;
         pack.Ints["inventory footprint height"] = 4;
         pack.Ints["value"] = 100;
         pack.Floats["weight kg"] = 18;
         pack.Bools["auto icon image"] = pack.Bools["dont colorise"] = pack.Bools["has collision"] = true;
-        pack.Strings["description"] = ModText.Get(ModText.Mark("Two riveted fuel tanks on a frame, piped to small thrusters. They fire for ten seconds when a fight"
-            + " starts, to run down anyone fleeing; the rest of the time they are a weight that gets in the way of fighting."));
+        pack.Strings["description"] = ModText.Get(ModText.Mark("Two riveted fuel tanks on a frame, piped to small thrusters. While there is fuel in"
+            + " them they carry the rocket plate armour, so that it no longer slows its wearer or spoils their aim, and fire for ten seconds to run down an enemy."
+            + " One fuel lasts three days, and they hold three. Without fuel they are only a weight."));
         pack.Filenames["mesh"] = assets + "_male.mesh";
         pack.Filenames["mesh female"] = assets + "_female.mesh";
         foreach (string field in (ReadOnlySpan<string>)["ground mesh", "icon", "physics file"]) pack.Filenames[field] = "";

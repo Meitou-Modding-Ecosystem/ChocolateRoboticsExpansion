@@ -117,57 +117,10 @@ public sealed class ExoskeletonTests
     }
 
     [Fact]
-    public void A_worn_rocket_pack_boosts_running_for_ten_seconds_when_its_wearer_first_runs_in_each_fight()
-    {
-        var pack = new ItemInstance { Record = RocketArmour.PackId, Type = FcsRecordType.Container, Section = "backpack_attach" };
-        var ground = new OpenGroundWalkability((_, _) => WorldWater.Height + 100);
-        var system = new RocketPackSystem();
-        var world = new World(new WorldSettings { Seed = 5, Threads = 1, PublishSnapshots = false }, ground,
-            [new MovementSystem(new PathService(ground, true)), system]);
-        using var running = world;
-        var cold = new CharacterCold
-        {
-            Name = "Beep",
-            Race = new RaceData { StringId = "17-gamedata.base", Name = "Greenlander" },
-            Medical = new MedicalState([]),
-            Stats = new CharacterStats(),
-            Inventory = new Inventory(),
-        };
-        cold.Inventory.Items.Add(pack);
-        var who = world.Characters.Spawn(new CharacterHot { Position = new Vector3(1000, 0, 1000) }, cold, world.Tick);
-        float Speed() => world.Modifiers.ForCharacter(who).All
-            .Where(m => m.Key == RocketPackSystem.Key && m.Target == ModifierTarget.Of(BodyNumber.RunSpeed) && m.Op == ModifierOp.Scale).Sum(m => m.Amount);
-        void Seconds(float s) { for (int k = 0; k < s / world.TickSeconds; k++) world.RunTick(); }
-
-        Seconds(3);
-        Assert.Equal(0f, Speed());
-        cold.InCombat = true;
-        Seconds(1);
-        Assert.Equal(0f, Speed()); // toe to toe: kept for a chase
-        float boost = RocketPackSystem.ScaleFor(cold.Race!, cold.Stats, 1);
-        cold.CombatRunning = true;
-        Seconds(1);
-        Assert.Equal(boost, Speed());
-        Seconds(10);
-        Assert.Equal(0f, Speed()); // spent for this fight
-
-        cold.InCombat = false;
-        Seconds(1);
-        cold.InCombat = true; // the next fight
-        Seconds(1);
-        Assert.Equal(boost, Speed());
-
-        pack.Section = "main"; // taken off
-        Seconds(3);
-        Assert.Equal(0f, Speed());
-    }
-
-    [Fact]
     public void The_rocket_pack_goes_in_the_backpack_slot_and_the_cuirass_is_a_suit()
     {
         var db = Loaded(false);
         Assert.Equal((int)Meitou.Data.Characters.AttachSlot.Backpack, db.Find(RocketArmour.PackId)!.GetInt("slot"));
-        Assert.Equal(1.1f, db.Find(RocketArmour.PackId)!.GetFloat("athletics mult", 1));
         var (world, who, _) = Scene(new RoboticsSettings(), player: false, Suit(Standard, RocketArmour.CuirassId, "armour"));
         using var running = world;
         Run(world);

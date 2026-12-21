@@ -65,6 +65,9 @@
   "{1} chip taken out of {2}": "Chip {1} estratto da {2}",
   "Customize Limbs": "Personalizza arti",
   "{1}'s limb chips are out of power": "I chip degli arti di {1} sono senza energia",
+  "{1}'s Rocket Pack is out of fuel": "Lo zaino razzo di {1} ha finito il carburante",
+  "Fuel left": "Carburante rimasto",
+  "{1} days": "{1} giorni",
   "Strength": "Forza",
   "Dexterity": "Destrezza",
   "Toughness": "Robustezza",
@@ -272,7 +275,7 @@
   "Rocket Pack": "Zaino Razzo",
   "Rocket Plate Armour Schematic": "Schema dell'armatura a piastre razzo",
   "Scorched drawings, taken from a raider who wore the real thing. They show how to make rocket plate armour and the rocket pack at the plate armour bench.": "Disegni bruciacchiati, presi a un predone che indossava quella vera. Mostrano come fabbricare l'armatura a piastre razzo e lo zaino razzo al banco delle armature a piastre.",
-  "Two riveted fuel tanks on a frame, piped to small thrusters. They fire for ten seconds when a fight starts, to run down anyone fleeing; the rest of the time they are a weight that gets in the way of fighting.": "Due serbatoi di carburante rivettati su un telaio, collegati a piccoli propulsori. Si accendono per dieci secondi all'inizio di uno scontro, per raggiungere chi fugge; per il resto sono un peso che intralcia in combattimento.",
+  "Two riveted fuel tanks on a frame, piped to small thrusters. While there is fuel in them they carry the rocket plate armour, so that it no longer slows its wearer or spoils their aim, and fire for ten seconds to run down an enemy. One fuel lasts three days, and they hold three. Without fuel they are only a weight.": "Due serbatoi di carburante rivettati su un telaio, collegati a piccoli propulsori. Finché c'è carburante sostengono l'armatura a piastre razzo, che non rallenta più chi la indossa né lo intralcia in combattimento, e si accendono per dieci secondi per raggiungere un nemico. Un'unità di carburante dura tre giorni, e ce ne stanno tre. Senza carburante sono solo un peso.",
   "Powered Armor (Rocket)": "Armatura Potenziata (Razzo)",
-  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight.": "Armatura a piastre razzo e lo zaino razzo al banco delle armature a piastre, da Piastre corazzate e Muscolo scheletrico. La corazza funziona come esoscheletro; lo zaino spinge chi lo indossa all'inizio di uno scontro."
+  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack burns fuel to make up for the armour's penalties.": "Armatura a piastre razzo e lo zaino razzo al banco delle armature a piastre, da Piastre corazzate e Muscolo scheletrico. La corazza funziona come esoscheletro; lo zaino brucia carburante per compensare le penalità dell'armatura."
 }

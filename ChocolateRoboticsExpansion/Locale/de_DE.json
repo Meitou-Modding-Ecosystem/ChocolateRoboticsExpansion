@@ -65,6 +65,9 @@
   "{1} chip taken out of {2}": "Chip {1} aus {2} ausgebaut",
   "Customize Limbs": "Gliedmaßen anpassen",
   "{1}'s limb chips are out of power": "Die Gliedmaßen-Chips von {1} haben keinen Strom mehr",
+  "{1}'s Rocket Pack is out of fuel": "Dem Raketenrucksack von {1} ist der Treibstoff ausgegangen",
+  "Fuel left": "Treibstoff übrig",
+  "{1} days": "{1} Tage",
   "Strength": "Stärke",
   "Dexterity": "Geschick",
   "Toughness": "Zähigkeit",
@@ -272,7 +275,7 @@
   "Rocket Pack": "Raketenrucksack",
   "Rocket Plate Armour Schematic": "Bauplan der Raketen-Plattenrüstung",
   "Scorched drawings, taken from a raider who wore the real thing. They show how to make rocket plate armour and the rocket pack at the plate armour bench.": "Angesengte Zeichnungen, einem Räuber abgenommen, der das Original trug. Sie zeigen, wie man Raketen-Plattenrüstung und den Raketenrucksack an der Plattenrüstungswerkbank herstellt.",
-  "Two riveted fuel tanks on a frame, piped to small thrusters. They fire for ten seconds when a fight starts, to run down anyone fleeing; the rest of the time they are a weight that gets in the way of fighting.": "Zwei genietete Treibstofftanks auf einem Gestell, mit kleinen Düsen verbunden. Zu Beginn eines Kampfes zünden sie zehn Sekunden lang, um Fliehende einzuholen; sonst sind sie ein Gewicht, das beim Kämpfen stört.",
+  "Two riveted fuel tanks on a frame, piped to small thrusters. While there is fuel in them they carry the rocket plate armour, so that it no longer slows its wearer or spoils their aim, and fire for ten seconds to run down an enemy. One fuel lasts three days, and they hold three. Without fuel they are only a weight.": "Zwei genietete Treibstofftanks auf einem Gestell, mit kleinen Düsen verbunden. Solange Treibstoff darin ist, tragen sie die Raketen-Plattenrüstung, sodass sie ihren Träger nicht mehr bremst und beim Kämpfen stört, und zünden zehn Sekunden lang, um einen Feind einzuholen. Eine Einheit Treibstoff reicht drei Tage, drei passen hinein. Ohne Treibstoff sind sie nur ein Gewicht.",
   "Powered Armor (Rocket)": "Angetriebene Rüstung (Rakete)",
-  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight.": "Raketen-Plattenrüstung und der Raketenrucksack an der Plattenrüstungswerkbank, aus Rüstungsplatten und Skelettmuskeln. Der Kürass wirkt als Exoskelett; der Rucksack treibt seinen Träger zu Beginn eines Kampfes an."
+  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack burns fuel to make up for the armour's penalties.": "Raketen-Plattenrüstung und der Raketenrucksack an der Plattenrüstungswerkbank, aus Rüstungsplatten und Skelettmuskeln. Der Kürass wirkt als Exoskelett; der Rucksack verbrennt Treibstoff, um die Nachteile der Rüstung auszugleichen."
 }

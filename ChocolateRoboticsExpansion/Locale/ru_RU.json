@@ -65,6 +65,9 @@
   "{1} chip taken out of {2}": "Чип «{1}» извлечён из {2}",
   "Customize Limbs": "Настройка конечностей",
   "{1}'s limb chips are out of power": "У чипов конечностей {1} закончилась энергия",
+  "{1}'s Rocket Pack is out of fuel": "В ракетном ранце {1} закончилось топливо",
+  "Fuel left": "Осталось топлива",
+  "{1} days": "{1} дн.",
   "Strength": "Сила",
   "Dexterity": "Ловкость",
   "Toughness": "Стойкость",
@@ -272,7 +275,7 @@
   "Rocket Pack": "Ракетный ранец",
   "Rocket Plate Armour Schematic": "Чертёж ракетной латной брони",
   "Scorched drawings, taken from a raider who wore the real thing. They show how to make rocket plate armour and the rocket pack at the plate armour bench.": "Обгоревшие чертежи, снятые с налётчика, который носил настоящую. По ним можно изготовить ракетную латную броню и ракетный ранец на верстаке латной брони.",
-  "Two riveted fuel tanks on a frame, piped to small thrusters. They fire for ten seconds when a fight starts, to run down anyone fleeing; the rest of the time they are a weight that gets in the way of fighting.": "Два клёпаных топливных бака на раме, соединённые с небольшими соплами. В начале боя они работают десять секунд, чтобы догнать беглеца; в остальное время это груз, мешающий драться.",
+  "Two riveted fuel tanks on a frame, piped to small thrusters. While there is fuel in them they carry the rocket plate armour, so that it no longer slows its wearer or spoils their aim, and fire for ten seconds to run down an enemy. One fuel lasts three days, and they hold three. Without fuel they are only a weight.": "Два клёпаных топливных бака на раме, соединённые с небольшими соплами. Пока в них есть топливо, они поддерживают ракетную латную броню, и она больше не замедляет владельца и не мешает ему драться, а чтобы догнать врага, включаются на десять секунд. Одной единицы топлива хватает на три дня, помещается три. Без топлива это просто груз.",
   "Powered Armor (Rocket)": "Силовая броня (ракетная)",
-  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight.": "Ракетная латная броня и ракетный ранец на верстаке латной брони, из бронеплит и скелетных мышц. Кираса работает как экзоскелет; ранец ускоряет владельца в начале боя."
+  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack burns fuel to make up for the armour's penalties.": "Ракетная латная броня и ракетный ранец на верстаке латной брони, из бронеплит и скелетных мышц. Кираса работает как экзоскелет; ранец сжигает топливо, чтобы возместить штрафы брони."
 }

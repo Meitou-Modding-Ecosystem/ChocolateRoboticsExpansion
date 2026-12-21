@@ -65,6 +65,9 @@
   "{1} chip taken out of {2}": "Chip {1} retirado de {2}",
   "Customize Limbs": "Personalizar Membros",
   "{1}'s limb chips are out of power": "Os chips de membros de {1} ficaram sem energia",
+  "{1}'s Rocket Pack is out of fuel": "A mochila foguete de {1} ficou sem combustível",
+  "Fuel left": "Combustível restante",
+  "{1} days": "{1} dias",
   "Strength": "Força",
   "Dexterity": "Destreza",
   "Toughness": "Resistência",
@@ -272,7 +275,7 @@
   "Rocket Pack": "Mochila Foguete",
   "Rocket Plate Armour Schematic": "Esquema da armadura de placas foguete",
   "Scorched drawings, taken from a raider who wore the real thing. They show how to make rocket plate armour and the rocket pack at the plate armour bench.": "Desenhos chamuscados, tirados de um saqueador que usava a verdadeira. Mostram como fazer a armadura de placas foguete e a mochila foguete na bancada de armaduras de placas.",
-  "Two riveted fuel tanks on a frame, piped to small thrusters. They fire for ten seconds when a fight starts, to run down anyone fleeing; the rest of the time they are a weight that gets in the way of fighting.": "Dois tanques de combustível rebitados numa armação, ligados a pequenos propulsores. Disparam por dez segundos quando uma luta começa, para alcançar quem foge; no resto do tempo são um peso que atrapalha na luta.",
+  "Two riveted fuel tanks on a frame, piped to small thrusters. While there is fuel in them they carry the rocket plate armour, so that it no longer slows its wearer or spoils their aim, and fire for ten seconds to run down an enemy. One fuel lasts three days, and they hold three. Without fuel they are only a weight.": "Dois tanques de combustível rebitados numa armação, ligados a pequenos propulsores. Enquanto há combustível, eles sustentam a armadura de placas foguete, que deixa de retardar quem a usa e de atrapalhar na luta, e disparam por dez segundos para alcançar um inimigo. Uma unidade de combustível dura três dias, e cabem três. Sem combustível são apenas um peso.",
   "Powered Armor (Rocket)": "Armadura Motorizada (Foguete)",
-  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight.": "Armadura de placas foguete e a mochila foguete na bancada de armaduras de placas, com Placas de Armadura e Músculo Esquelético. A couraça funciona como exoesqueleto; a mochila impulsiona quem a usa no início de uma luta."
+  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack burns fuel to make up for the armour's penalties.": "Armadura de placas foguete e a mochila foguete na bancada de armaduras de placas, com Placas de Armadura e Músculo Esquelético. A couraça funciona como exoesqueleto; a mochila queima combustível para compensar as penalidades da armadura."
 }

@@ -65,6 +65,9 @@
   "{1} chip taken out of {2}": "{1}芯片已从{2}取出",
   "Customize Limbs": "自定义肢体",
   "{1}'s limb chips are out of power": "{1}的肢体芯片没电了",
+  "{1}'s Rocket Pack is out of fuel": "{1}的火箭背包燃料耗尽了",
+  "Fuel left": "剩余燃料",
+  "{1} days": "{1}天",
   "Strength": "力量",
   "Dexterity": "敏捷",
   "Toughness": "坚韧",
@@ -272,7 +275,7 @@
   "Rocket Pack": "火箭背包",
   "Rocket Plate Armour Schematic": "火箭板甲图纸",
   "Scorched drawings, taken from a raider who wore the real thing. They show how to make rocket plate armour and the rocket pack at the plate armour bench.": "从穿着实物的掠夺者身上取得的烧焦图纸，展示了如何在板甲工作台制作火箭板甲和火箭背包。",
-  "Two riveted fuel tanks on a frame, piped to small thrusters. They fire for ten seconds when a fight starts, to run down anyone fleeing; the rest of the time they are a weight that gets in the way of fighting.": "支架上两只铆接燃料罐，接着小推进器。战斗开始时喷射十秒，用来追上逃跑的敌人；其余时候只是妨碍战斗的负重。",
+  "Two riveted fuel tanks on a frame, piped to small thrusters. While there is fuel in them they carry the rocket plate armour, so that it no longer slows its wearer or spoils their aim, and fire for ten seconds to run down an enemy. One fuel lasts three days, and they hold three. Without fuel they are only a weight.": "支架上两只铆接燃料罐，接着小推进器。有燃料时，它们托起火箭板甲，使其不再拖慢穿戴者、也不再妨碍战斗，并会喷射十秒以追上敌人。一份燃料可用三天，最多装三份。没有燃料时只是负重。",
   "Powered Armor (Rocket)": "动力装甲（火箭）",
-  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight.": "在板甲工作台用装甲板和骨骼肌制作火箭板甲和火箭背包。胸甲可作外骨骼；背包在战斗开始时为穿戴者加速。"
+  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack burns fuel to make up for the armour's penalties.": "在板甲工作台用装甲板和骨骼肌制作火箭板甲和火箭背包。胸甲可作外骨骼；背包燃烧燃料来抵消护甲的惩罚。"
 }

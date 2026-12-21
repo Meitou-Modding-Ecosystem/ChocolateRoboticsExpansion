@@ -65,6 +65,9 @@
   "{1} chip taken out of {2}": "Puce {1} retirée de {2}",
   "Customize Limbs": "Personnaliser les membres",
   "{1}'s limb chips are out of power": "Les puces de membres de {1} n'ont plus d'énergie",
+  "{1}'s Rocket Pack is out of fuel": "Le sac fusée de {1} n'a plus de carburant",
+  "Fuel left": "Carburant restant",
+  "{1} days": "{1} jours",
   "Strength": "Force",
   "Dexterity": "Dextérité",
   "Toughness": "Robustesse",
@@ -272,7 +275,7 @@
   "Rocket Pack": "Sac Fusée",
   "Rocket Plate Armour Schematic": "Schéma de l'armure à plaques fusée",
   "Scorched drawings, taken from a raider who wore the real thing. They show how to make rocket plate armour and the rocket pack at the plate armour bench.": "Des dessins roussis, pris sur un pillard qui portait la vraie. Ils montrent comment fabriquer l'armure à plaques fusée et le sac fusée à l'établi d'armures de plates.",
-  "Two riveted fuel tanks on a frame, piped to small thrusters. They fire for ten seconds when a fight starts, to run down anyone fleeing; the rest of the time they are a weight that gets in the way of fighting.": "Deux réservoirs de carburant rivetés sur un cadre, reliés à de petits propulseurs. Ils s'allument dix secondes au début d'un combat, pour rattraper les fuyards ; le reste du temps, c'est un poids qui gêne au combat.",
+  "Two riveted fuel tanks on a frame, piped to small thrusters. While there is fuel in them they carry the rocket plate armour, so that it no longer slows its wearer or spoils their aim, and fire for ten seconds to run down an enemy. One fuel lasts three days, and they hold three. Without fuel they are only a weight.": "Deux réservoirs de carburant rivetés sur un cadre, reliés à de petits propulseurs. Tant qu'il y a du carburant, ils portent l'armure à plaques fusée, qui ne ralentit plus son porteur et ne le gêne plus au combat, et s'allument dix secondes pour rattraper un ennemi. Une unité de carburant dure trois jours, et ils en contiennent trois. Sans carburant, ce n'est qu'un poids.",
   "Powered Armor (Rocket)": "Armure Motorisée (Fusée)",
-  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack boosts its wearer at the start of a fight.": "L'armure à plaques fusée et le sac fusée à l'établi d'armures de plates, en Plaques d'armure et Muscle squelettique. La cuirasse fait office d'exosquelette ; le sac propulse son porteur au début d'un combat."
+  "Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton; the pack burns fuel to make up for the armour's penalties.": "L'armure à plaques fusée et le sac fusée à l'établi d'armures de plates, en Plaques d'armure et Muscle squelettique. La cuirasse fait office d'exosquelette ; le sac brûle du carburant pour compenser les malus de l'armure."
 }
