@@ -100,10 +100,14 @@ public sealed class ExoskeletonTests
         Run(world);
         Assert.Equal(defence, Added(world, who, StatsEnumerated.MeleeDefence));
         Assert.Equal((0.2f, 12f), Bonus(world, who)); // the better suit's strength
+        Assert.Equal(10, Added(world, who, StatsEnumerated.Swimming));
+        Assert.Equal(1.1f, Assert.Single(world.Modifiers.ForCharacter(who).All, m => m.Target == ModifierTarget.Of(BodyNumber.SwimSpeed) && m.Op == ModifierOp.Multiply).Amount);
 
         items.Items[0].Section = "main";
         Run(world);
         Assert.Equal(0, Added(world, who, StatsEnumerated.MeleeDefence));
+        Assert.Equal(0, Added(world, who, StatsEnumerated.Swimming));
+        Assert.DoesNotContain(world.Modifiers.ForCharacter(who).All, m => m.Target == ModifierTarget.Of(BodyNumber.SwimSpeed));
     }
 
     [Theory]

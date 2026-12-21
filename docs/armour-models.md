@@ -179,7 +179,12 @@ makes only the helm.
 The research Powered Armor (Carcinized) (record 4059: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after the skeleton arms) adds the pieces to the plate armour bench
 (`2296-gamedata.base`). Each is made of Armour Plating and Skeleton Muscle in place of the bench's Armour Plating and Fabrics, each as much
 as the game asks of plate armour (coverage / 100: cuirass 3.65, helm 1, greaves 2.5). A bench draws at most two kinds of material, so Motors
-cannot be added too. Nothing sells or drops it yet. Worn boots show under the greaves.
+cannot be added too. Nothing sells it. Worn boots show under the greaves.
+
+`CrabBosses` puts the whole set on every new boss of the Crab Raiders (faction `62806-rebirth.mod`), in place of what they wear there and at the
+quality their record's `armour grade` gives: the Crab Queen, the captains of Universal Wasteland Expansion and FU Crab Raiders, FU's Queen's
+Treasurer, and any other leader (squad role Leader) of a squad of theirs without `vendors`, except the ranks Crab Raider, Crab Raider Civilian and
+Crab Patron. The base game gives their patrols no leader, so there only the Queen has it.
 
 ## Powered spike armour
 

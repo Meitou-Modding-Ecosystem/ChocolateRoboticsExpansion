@@ -6,7 +6,8 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// The cybernetic crab armour, Crazaku Storm Raider in game (docs/armour-models.md): heavy plate in rusted copper and iron. The cuirass is also an exoskeleton
-/// (<see cref="ExoskeletonSystem"/>, <see cref="CrabBracing"/>). Made at the plate armour bench after its research; nothing sells it yet.
+/// (<see cref="ExoskeletonSystem"/>, <see cref="CrabBracing"/>). Made at the plate armour bench after its research, and worn by the Crab Raiders' bosses
+/// (<see cref="CrabBosses"/>); nothing sells it.
 /// </summary>
 public static class CrabArmour
 {
