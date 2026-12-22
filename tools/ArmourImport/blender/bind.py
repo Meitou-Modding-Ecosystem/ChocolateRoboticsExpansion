@@ -9,13 +9,16 @@
 #   Hold stiff: on Bip01 Spine2 alone, so they keep their shape and ride the chest. Rigid: on this bone: on the bone picked alone.
 #   A bind keeps each mark and gives its vertices that one bone, whatever weights the rest of the piece gets; marking a bound piece moves its
 #   vertices onto the bone at once, where they show. Unmark drops the mark (the weights stay until the next bind).
+#   Restore selection to .glb: puts the selected vertices back where the piece's source .glb has them (a fit or a stray edit warped them),
+#   matched by their triangles' UVs and lined up on the rest of the piece as the pose shows it, then holds them stiff as Hold stiff does.
 # Each bound mesh is marked for export.py, under its object name.
 # Hide body masks the Body as the game hides it under the armour (docs/armour-models.md, "Hidden bodies"): `hidden upper` (trunk and arms
 # to inside the crab cuirass's cuffs) on, `hidden lower` (thighs, and shins to the ankles, under the crab greaves) off; each a Mask modifier to
 # switch.
 # Mirror pose copies one side's pose to the other, mirrored across the middle: Blender's own X mirror and X-flipped paste cannot pair the
 # game's bone names (`Bip01 L UpperArm`, the side in the middle).
-import bpy
+import bpy, numpy
+from bpy_extras.io_utils import ImportHelper
 from mathutils import Matrix
 
 SKELETON = 'Skeleton'
@@ -209,6 +212,119 @@ class KENSHI_OT_mark(bpy.types.Operator):
         return {'FINISHED'}
 
 
+def uv_of(uv, li): return round(uv[li].uv.x, 5), round(uv[li].uv.y, 5)
+
+
+def glb_triangles(path):
+    """The .glb's triangles by their corners' UVs, each with every corner's position, read from an import removed again; a triangle whose UVs
+    another shares is left out, as it can't say which it is."""
+    kinds = (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.images)
+    before = [set(k) for k in kinds]
+    bpy.ops.import_scene.gltf(filepath=path)
+    bpy.context.view_layer.update()
+    tris, twice = {}, set()
+    try:
+        for o in [o for o in bpy.data.objects if o not in before[0] and o.type == 'MESH']:
+            me = o.data; me.calc_loop_triangles(); uv = me.uv_layers.active.data; W = o.matrix_world
+            for t in me.loop_triangles:
+                corners = {uv_of(uv, li): W @ me.vertices[me.loops[li].vertex_index].co for li in t.loops}
+                key = tuple(sorted(corners))
+                if key in tris: twice.add(key)
+                tris[key] = corners
+    finally:
+        for kind, had in zip(kinds, before):
+            for item in [i for i in kind if i not in had]: kind.remove(item)
+    for key in twice: del tris[key]
+    return tris
+
+
+def matched(ob, tris):
+    """Each vertex of the piece the .glb's triangles place without contradiction, by index: where it is in the .glb, in its world space."""
+    me = ob.data; me.calc_loop_triangles(); uv = me.uv_layers.active.data
+    votes = {}
+    for t in me.loop_triangles:
+        corners = tris.get(tuple(sorted(uv_of(uv, li) for li in t.loops)))
+        if not corners: continue
+        for li in t.loops: votes.setdefault(me.loops[li].vertex_index, []).append(corners[uv_of(uv, li)])
+    return {i: ps[0] for i, ps in votes.items() if all((p - ps[0]).length < 1e-5 for p in ps)}
+
+
+def similarity(src, dst):
+    """The rotation, uniform scale and move taking the points src onto dst in the least squares (Umeyama), as a matrix."""
+    ms, md = src.mean(0), dst.mean(0); A, B = src - ms, dst - md
+    U, sv, Vt = numpy.linalg.svd(B.T @ A / len(src))
+    F = numpy.diag([1, 1, numpy.sign(numpy.linalg.det(U @ Vt))])
+    R = (sv * numpy.diag(F)).sum() / (A ** 2).sum(1).mean() * (U @ F @ Vt)
+    M = numpy.identity(4); M[:3, :3] = R; M[:3, 3] = md - R @ ms
+    return M
+
+
+def line_up(src, dst):
+    """The similarity fitted again without the points far off it (parts moved since the .glb), with the root mean square of the rest and
+    their count."""
+    S, D = numpy.array(src), numpy.array(dst); keep = numpy.ones(len(S), bool)
+    for _ in range(3):
+        M = similarity(S[keep], D[keep])
+        off = numpy.linalg.norm(S @ M[:3, :3].T + M[:3, 3] - D, axis=1)
+        keep = off <= max(4 * numpy.median(off), 0.001)
+    return Matrix(M.tolist()), float(numpy.sqrt((off[keep] ** 2).mean())), int(keep.sum())
+
+
+def shown_positions(ob, context):
+    """Every vertex where the pose shows it, in world space, or None where a modifier changes the vertex count."""
+    context.view_layer.update()
+    ev = ob.evaluated_get(context.evaluated_depsgraph_get()); me = ev.to_mesh()
+    out = [ev.matrix_world @ v.co for v in me.vertices] if len(me.vertices) == len(ob.data.vertices) else None
+    ev.to_mesh_clear()
+    return out
+
+
+class KENSHI_OT_restore(bpy.types.Operator, ImportHelper):
+    bl_idname = 'kenshi.restore_glb'; bl_label = 'Restore selection to .glb'; bl_options = {'REGISTER', 'UNDO'}
+    filename_ext = '.glb'
+    filter_glob: bpy.props.StringProperty(default='*.glb;*.gltf', options={'HIDDEN'})
+
+    @classmethod
+    def poll(cls, context): return context.mode == 'EDIT_MESH'
+
+    def execute(self, context):
+        ob = context.edit_object
+        bpy.ops.object.mode_set(mode='OBJECT')
+        try:
+            return self.restore(ob, context)
+        finally:
+            context.view_layer.objects.active = ob; ob.select_set(True)
+            bpy.ops.object.mode_set(mode='EDIT')
+
+    def restore(self, ob, context):
+        sel = {v.index for v in ob.data.vertices if v.select}
+        shown = shown_positions(ob, context)
+        if not sel or shown is None: return self.fail('Select vertices of a mesh whose modifiers keep its vertex count')
+        target = matched(ob, glb_triangles(self.filepath))
+        ref = [i for i in target if i not in sel]
+        if len(ref) < 10: return self.fail('Too few unselected vertices match the .glb to line it up: is it this piece\'s source?')
+        M, rms, kept = line_up([target[i] for i in ref], [shown[i] for i in ref])
+        idx = sorted(i for i in sel if i in target)
+        self.place(ob, idx, {i: M @ target[i] for i in idx})
+        missed = len(sel) - len(idx)
+        self.report({'WARNING' if missed or rms > 0.001 else 'INFO'},
+                    f'Restored {len(idx)} vertices and marked them Hold stiff; lined up on {kept} of {len(ref)} others within {rms * 1000:.2f} mm (rms)'
+                    + (f'; {missed} selected vertices not found in the .glb, left alone' if missed else ''))
+        return {'FINISHED'}
+
+    def place(self, ob, idx, world):
+        """The vertices where the pose shows them at those places, on the hold bone if the piece is bound, and marked held."""
+        arm = skeleton(); back = ob.matrix_world.inverted()
+        if arm and bound(ob, arm) and HOLD_BONE in arm.data.bones:
+            on_bone(ob, idx, HOLD_BONE); back = back @ pose_matrices(arm)[HOLD_BONE].inverted()
+        for g in [g for g in ob.vertex_groups if is_mark(g.name)]: g.remove(idx)
+        (ob.vertex_groups.get(HOLD) or ob.vertex_groups.new(name=HOLD)).add(idx, 1.0, 'REPLACE')
+        for i in idx: ob.data.vertices[i].co = back @ world[i]
+        ob.data.update()
+
+    def fail(self, text): self.report({'ERROR'}, text); return {'CANCELLED'}
+
+
 def hidden_regions(body):
     """The two regions as vertex groups and Mask modifiers on the body, by each vertex's heaviest bone as PartMaps.Region marks them."""
     for n in ('hidden upper', 'hidden lower'):
@@ -292,15 +408,17 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.operator('kenshi.mark', text='Rigid: on this bone').how = 'rigid'
         c.separator()
         c.operator('kenshi.mark', text='Unmark').how = 'clear'
+        c.separator()
+        c.operator('kenshi.restore_glb', text='Restore selection to .glb')
 
 
 def register():
     bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm')
-    for c in (KENSHI_OT_bind, KENSHI_OT_mark, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
+    for c in (KENSHI_OT_bind, KENSHI_OT_mark, KENSHI_OT_restore, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
 
 
 def unregister():
-    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_mark, KENSHI_OT_bind): bpy.utils.unregister_class(c)
+    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_mark, KENSHI_OT_restore, KENSHI_OT_bind): bpy.utils.unregister_class(c)
 
 
 if __name__ == '__main__':
