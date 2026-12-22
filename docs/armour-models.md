@@ -79,6 +79,10 @@ sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bi
      staying where the pose shows them. The marks are vertex groups named `kenshi hold` and `kenshi rigid: <bone>`, which the export
      skips; *Unmark* drops a mark (the weights stay until the next bind). Mark the whole of a part: a triangle with some corners marked and
      some not still stretches between them.
+   - *Restore selection to .glb* (Edit Mode): pick the piece's source `.glb`, and the selected vertices go back to where it has them, in
+     the shape and place they had on import (a fit or an edit warped them), marked *Hold stiff*. Vertices are matched by their triangles'
+     UVs, and the `.glb` is lined up on the rest of the piece as the pose shows it; the report gives how closely (a few hundredths of a mm
+     when nothing else moved).
 
    A bound piece can be bound again another way, and a part split off one can be bound on its own.
 
