@@ -5,6 +5,10 @@
 #   Bind worn, from the body: each vertex takes the weights of the man's nearest skin (as fit.py does).
 #   Bind worn, automatic: Blender's automatic weights (bone heat) for the pose shown.
 #   Bind rigid: every vertex on one bone at full weight, so the piece follows it and never bends.
+# In Edit Mode the tab marks the selected vertices instead, in vertex groups that are no bone's (`kenshi hold`, `kenshi rigid: <bone>`):
+#   Hold stiff: on Bip01 Spine2 alone, so they keep their shape and ride the chest. Rigid: on this bone: on the bone picked alone.
+#   A bind keeps each mark and gives its vertices that one bone, whatever weights the rest of the piece gets; marking a bound piece moves its
+#   vertices onto the bone at once, where they show. Unmark drops the mark (the weights stay until the next bind).
 # Each bound mesh is marked for export.py, under its object name.
 # Hide body masks the Body as the game hides it under the armour (docs/armour-models.md, "Hidden bodies"): `hidden upper` (trunk and arms
 # to inside the crab cuirass's cuffs) on, `hidden lower` (thighs, and shins to the ankles, under the crab greaves) off; each a Mask modifier to
@@ -15,6 +19,9 @@ import bpy
 from mathutils import Matrix
 
 SKELETON = 'Skeleton'
+HOLD = 'kenshi hold'
+RIGID = 'kenshi rigid: '
+HOLD_BONE = 'Bip01 Spine2'
 
 
 def skeleton(): return bpy.data.objects.get(SKELETON)
@@ -28,6 +35,51 @@ def pose_matrices(arm):
     """Each bone's move from the bind pose to the pose shown, in world space."""
     W = arm.matrix_world
     return {pb.name: W @ pb.matrix @ pb.bone.matrix_local.inverted() @ W.inverted() for pb in arm.pose.bones}
+
+
+def is_mark(name): return name == HOLD or name.startswith(RIGID)
+
+
+def mark_bone(name): return HOLD_BONE if name == HOLD else name[len(RIGID):]
+
+
+def marks(ob):
+    """Each marked vertex's mark group, by vertex index."""
+    groups = {g.index: g.name for g in ob.vertex_groups if is_mark(g.name)}
+    return {v.index: groups[g.group] for v in ob.data.vertices for g in v.groups if g.group in groups}
+
+
+def put_marks(ob, marked):
+    """The marks back as their groups, and each marked vertex on its mark's bone alone."""
+    by = {}
+    for i, name in marked.items(): by.setdefault(name, []).append(i)
+    for name, idx in by.items():
+        (ob.vertex_groups.get(name) or ob.vertex_groups.new(name=name)).add(idx, 1.0, 'REPLACE')
+        on_bone(ob, idx, mark_bone(name))
+
+
+def on_bone(ob, idx, bone):
+    """The vertices out of every bone's group and into the bone's at full weight."""
+    for g in ob.vertex_groups:
+        if not is_mark(g.name): g.remove(idx)
+    (ob.vertex_groups.get(bone) or ob.vertex_groups.new(name=bone)).add(idx, 1.0, 'REPLACE')
+
+
+def bound(ob, arm): return any(m.type == 'ARMATURE' and m.object == arm for m in ob.modifiers)
+
+
+def pin(ob, arm, idx, bone, context):
+    """Bound vertices onto one bone, staying where the pose shown has them."""
+    context.view_layer.update()
+    ev = ob.evaluated_get(context.evaluated_depsgraph_get()); me = ev.to_mesh()
+    if len(me.vertices) != len(ob.data.vertices): ev.to_mesh_clear(); return False
+    W = ev.matrix_world; shown = {i: W @ me.vertices[i].co for i in idx}
+    ev.to_mesh_clear()
+    on_bone(ob, idx, bone)
+    back = ob.matrix_world.inverted() @ pose_matrices(arm)[bone].inverted()
+    for i in idx: ob.data.vertices[i].co = back @ shown[i]
+    ob.data.update()
+    return True
 
 
 def prepare(ob):
@@ -48,10 +100,10 @@ def finish(ob, arm):
     """Weights trimmed to the game's four a vertex and normalised, the mesh moved back to the bind pose, then skinned to the skeleton."""
     for b in arm.data.bones:
         if b.name not in ob.vertex_groups: ob.vertex_groups.new(name=b.name)
-    names = {g.index: g.name for g in ob.vertex_groups}
+    names = {g.index: g.name for g in ob.vertex_groups if not is_mark(g.name)}
     P = pose_matrices(arm); empty = 0
     for v in ob.data.vertices:
-        ws = sorted(((g.weight, g.group) for g in v.groups if g.weight > 0.001), reverse=True)
+        ws = sorted(((g.weight, g.group) for g in v.groups if g.weight > 0.001 and g.group in names), reverse=True)
         for _, gi in ws[4:]: ob.vertex_groups[gi].remove([v.index])
         if not ws: empty += 1
         ws = ws[:4] or [(1.0, ob.vertex_groups['Bip01 Spine1'].index)]
@@ -111,17 +163,49 @@ class KENSHI_OT_bind(bpy.types.Operator):
         if self.how == 'rigid' and bone not in arm.data.bones: self.report({'ERROR'}, f'No bone named {bone!r}'); return {'CANCELLED'}
         warn = []
         for ob in obs:
+            marked = marks(ob)
             prepare(ob)
             if self.how == 'body': from_body(ob, arm)
             elif self.how == 'auto': automatic(ob, arm, context)
             else: ob.vertex_groups.new(name=bone).add([v.index for v in ob.data.vertices], 1.0, 'REPLACE')
             if self.how == 'auto' and not ob.vertex_groups:
                 self.report({'WARNING'}, f'{ob.name}: automatic weights found no solution; try From body'); continue
+            put_marks(ob, marked)
             empty = finish(ob, arm)
             if empty: warn.append(f'{ob.name}: {empty} of {len(ob.data.vertices)} vertices got no weight and went on Bip01 Spine1')
         for o in obs: o.select_set(True)
         if warn: self.report({'WARNING'}, '; '.join(warn) + ' (automatic weights fail on loose or open parts: try From body, or paint them)')
         else: self.report({'INFO'}, f'Bound {len(obs)} piece(s)')
+        return {'FINISHED'}
+
+
+class KENSHI_OT_mark(bpy.types.Operator):
+    bl_idname = 'kenshi.mark'; bl_label = 'Mark vertices'; bl_options = {'REGISTER', 'UNDO'}
+    how: bpy.props.StringProperty()
+
+    @classmethod
+    def poll(cls, context): return context.mode == 'EDIT_MESH'
+
+    def execute(self, context):
+        arm = skeleton(); bone = HOLD_BONE if self.how == 'hold' else context.scene.kenshi_bone
+        if self.how != 'clear' and (not arm or bone not in arm.data.bones):
+            self.report({'ERROR'}, f'No skeleton {SKELETON!r} with a bone named {bone!r}'); return {'CANCELLED'}
+        obs = [o for o in context.objects_in_mode if o.name != 'Body']
+        bpy.ops.object.mode_set(mode='OBJECT')
+        name = HOLD if self.how == 'hold' else RIGID + bone
+        done, moved, failed = 0, [], []
+        for ob in obs:
+            idx = [v.index for v in ob.data.vertices if v.select]
+            if not idx: continue
+            for g in [g for g in ob.vertex_groups if is_mark(g.name)]: g.remove(idx)
+            done += len(idx)
+            if self.how == 'clear': continue
+            (ob.vertex_groups.get(name) or ob.vertex_groups.new(name=name)).add(idx, 1.0, 'REPLACE')
+            if bound(ob, arm): (moved if pin(ob, arm, idx, bone, context) else failed).append(ob.name)
+        bpy.ops.object.mode_set(mode='EDIT')
+        if failed: self.report({'WARNING'}, f'{", ".join(failed)}: a modifier changes the vertex count, so the vertices were marked but not moved')
+        elif self.how == 'clear': self.report({'INFO'}, f'Unmarked {done} vertices')
+        else: self.report({'INFO'}, f'Marked {done} vertices on {bone}' + (f', now on it in {", ".join(moved)}' if moved else ', for the bind'))
         return {'FINISHED'}
 
 
@@ -185,6 +269,7 @@ class KENSHI_PT_panel(bpy.types.Panel):
 
     def draw(self, context):
         c = self.layout.column()
+        if context.mode == 'EDIT_MESH': return self.draw_marks(c, context)
         c.label(text='Select armour meshes, then:')
         c.operator('kenshi.bind', text='Worn: weights from body').how = 'body'
         c.operator('kenshi.bind', text='Worn: automatic weights').how = 'auto'
@@ -199,14 +284,23 @@ class KENSHI_PT_panel(bpy.types.Panel):
         for n in ('hidden upper', 'hidden lower'):
             if body and n in body.modifiers: c.prop(body.modifiers[n], 'show_viewport', text=f'Hide {n[7:]} body')
 
+    def draw_marks(self, c, context):
+        c.label(text='Select vertices, then:')
+        c.operator('kenshi.mark', text='Hold stiff (on the chest)').how = 'hold'
+        c.separator()
+        c.prop_search(context.scene, 'kenshi_bone', skeleton().data if skeleton() else context.scene, 'bones', text='Bone')
+        c.operator('kenshi.mark', text='Rigid: on this bone').how = 'rigid'
+        c.separator()
+        c.operator('kenshi.mark', text='Unmark').how = 'clear'
+
 
 def register():
     bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm')
-    for c in (KENSHI_OT_bind, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
+    for c in (KENSHI_OT_bind, KENSHI_OT_mark, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
 
 
 def unregister():
-    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_bind): bpy.utils.unregister_class(c)
+    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_mark, KENSHI_OT_bind): bpy.utils.unregister_class(c)
 
 
 if __name__ == '__main__':
