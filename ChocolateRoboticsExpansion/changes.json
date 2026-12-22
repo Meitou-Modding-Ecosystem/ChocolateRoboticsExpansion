@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.32.1",
+    "lines": [
+      "Surgery and chip installing use new task numbers, leaving the old ones to Apprenticeship. A surgeon or engineer still at work in an older save may need the order again."
+    ]
+  },
+  {
     "version": "0.32.0",
     "lines": [
       "The tooltips of exoskeletons and powered armour list everything they give: strength, carrying capacity, and what the Crazaku Storm Raider and Rocket Plate cuirasses add.",

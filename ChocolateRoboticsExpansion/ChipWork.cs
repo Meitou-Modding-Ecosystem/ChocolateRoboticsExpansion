@@ -20,7 +20,7 @@ public sealed class ChipWork : ITickSystem, IOrderOwner
     /// <summary>
     /// The task type of the order (README "Numbers").
     /// </summary>
-    public const TaskType Row = (TaskType)5401;
+    public const TaskType Row = (TaskType)5501;
 
     /// <summary>
     /// How long it takes, in seconds at normal game speed.
