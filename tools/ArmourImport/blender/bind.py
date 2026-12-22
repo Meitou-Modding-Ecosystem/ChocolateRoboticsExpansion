@@ -9,6 +9,8 @@
 #   Hold stiff: on Bip01 Spine2 alone, so they keep their shape and ride the chest. Rigid: on this bone: on the bone picked alone.
 #   A bind keeps each mark and gives its vertices that one bone, whatever weights the rest of the piece gets; marking a bound piece moves its
 #   vertices onto the bone at once, where they show. Unmark drops the mark (the weights stay until the next bind).
+#   Weights from neighbours: each selected vertex takes the mean of its nearest unselected neighbours' weights (across the mesh's edges)
+#   and keeps where the pose shows it, so it moves as the surface round it does; its mark is dropped.
 #   Restore selection to .glb: puts the selected vertices back where the piece's source .glb has them (a fit or a stray edit warped them),
 #   matched by their triangles' UVs and lined up on the rest of the piece as the pose shows it, then holds them stiff as Hold stiff does.
 # Each bound mesh is marked for export.py, under its object name.
@@ -191,6 +193,7 @@ class KENSHI_OT_mark(bpy.types.Operator):
 
     def execute(self, context):
         arm = skeleton(); bone = HOLD_BONE if self.how == 'hold' else context.scene.kenshi_bone
+        if self.how == 'neighbours': return self.neighbours(context, arm)
         if self.how != 'clear' and (not arm or bone not in arm.data.bones):
             self.report({'ERROR'}, f'No skeleton {SKELETON!r} with a bone named {bone!r}'); return {'CANCELLED'}
         obs = [o for o in context.objects_in_mode if o.name != 'Body']
@@ -210,6 +213,72 @@ class KENSHI_OT_mark(bpy.types.Operator):
         elif self.how == 'clear': self.report({'INFO'}, f'Unmarked {done} vertices')
         else: self.report({'INFO'}, f'Marked {done} vertices on {bone}' + (f', now on it in {", ".join(moved)}' if moved else ', for the bind'))
         return {'FINISHED'}
+
+    def neighbours(self, context, arm):
+        obs = [o for o in context.objects_in_mode if o.name != 'Body']
+        bpy.ops.object.mode_set(mode='OBJECT')
+        done, asked = 0, 0
+        for ob in obs:
+            idx = [v.index for v in ob.data.vertices if v.select]
+            if not idx: continue
+            n = take_neighbours(ob, arm, idx, context)
+            if n is None: self.report({'ERROR'}, f'{ob.name}: a modifier changes the vertex count'); continue
+            done += n; asked += len(idx)
+        bpy.ops.object.mode_set(mode='EDIT')
+        missed = asked - done
+        self.report({'WARNING' if missed else 'INFO'}, f'Gave {done} vertices their neighbours\' weights'
+                    + (f'; {missed} have no weighted neighbour and were left alone' if missed else ''))
+        return {'FINISHED'}
+
+
+def neighbour_weights(ob, idx):
+    """For each of the vertices, the mean of the bone weights of its nearest neighbours that have some, outward from the unselected ones
+    across the mesh's edges; one no such neighbour reaches is left out."""
+    names = {g.index: g.name for g in ob.vertex_groups if not is_mark(g.name)}
+    near = {}
+    for e in ob.data.edges:
+        a, b = e.vertices; near.setdefault(a, []).append(b); near.setdefault(b, []).append(a)
+    pending = set(idx)
+    known = {v.index: {names[g.group]: g.weight for g in v.groups if g.group in names and g.weight > 0.001}
+             for v in ob.data.vertices if v.index not in pending}
+    known = {i: w for i, w in known.items() if w}
+    got = {}
+    while pending:
+        ring = {}
+        for i in pending:
+            given = [known[n] for n in near.get(i, ()) if n in known]
+            if given: ring[i] = mean_weights(given)
+        if not ring: break
+        known.update(ring); got.update(ring); pending -= set(ring)
+    return got
+
+
+def mean_weights(given):
+    """The weights averaged, each normalised first, kept to the four heaviest bones and normalised."""
+    total = {}
+    for w in given:
+        s = sum(w.values())
+        for b, x in w.items(): total[b] = total.get(b, 0) + x / s
+    top = sorted(total.items(), key=lambda bx: -bx[1])[:4]; s = sum(x for _, x in top)
+    return {b: x / s for b, x in top}
+
+
+def take_neighbours(ob, arm, idx, context):
+    """The vertices on their neighbours' weights, where the pose shows them; the count given, or None where a modifier changes the vertex
+    count."""
+    shown = shown_positions(ob, context)
+    if shown is None: return None
+    got = neighbour_weights(ob, idx)
+    for g in ob.vertex_groups: g.remove(list(got))
+    P = pose_matrices(arm) if arm and bound(ob, arm) else None
+    for i, ws in got.items():
+        M = Matrix(((0, 0, 0, 0),) * 4)
+        for b, w in ws.items():
+            (ob.vertex_groups.get(b) or ob.vertex_groups.new(name=b)).add([i], w, 'REPLACE')
+            if P: M = M + P[b] * w
+        if P: ob.data.vertices[i].co = ob.matrix_world.inverted() @ M.inverted() @ shown[i]
+    ob.data.update()
+    return len(got)
 
 
 def uv_of(uv, li): return round(uv[li].uv.x, 5), round(uv[li].uv.y, 5)
@@ -408,6 +477,7 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.operator('kenshi.mark', text='Rigid: on this bone').how = 'rigid'
         c.separator()
         c.operator('kenshi.mark', text='Unmark').how = 'clear'
+        c.operator('kenshi.mark', text='Weights from neighbours').how = 'neighbours'
         c.separator()
         c.operator('kenshi.restore_glb', text='Restore selection to .glb')
 
