@@ -1,0 +1,82 @@
+using System.Globalization;
+using System.Numerics;
+using GutenStructure.Localisation;
+using Meitou.Game.Ui;
+using Meitou.Modding;
+using Meitou.Simulation.Combat;
+
+namespace ChocolateRoboticsExpansion;
+
+/// <summary>
+/// What our systems give the wearer of a suit or a Rocket Pack, in its tooltip (docs/exoskeletons.md "Tooltips"): the game's own rows show only what
+/// the item's record holds. All mods together have 8 lines, so a line that can hold two numbers does.
+/// </summary>
+public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
+{
+    /// <summary>
+    /// The colour the game's tooltip gives a bonus.
+    /// </summary>
+    static readonly UiLineStyle Good = new(Value: new Vector4(0xa8 / 255f, 0xb7 / 255f, 0x74 / 255f, 1));
+
+    public string Id => RoboticsMod.Id + ".armour-tips";
+
+    public void Register(UiRegistration registration) => registration.AddItemTooltipLines(item =>
+        item.Record == RocketArmour.PackId ? PackLines(item.TagOf(RoboticsMod.Id)) : SuitLines(settings, item.Record, item.Level));
+
+    /// <summary>
+    /// What a suit of <paramref name="level"/> gives while it works; none for anything else, or with working exoskeletons off.
+    /// </summary>
+    public static IReadOnlyList<UiItemTooltipLine> SuitLines(RoboticsSettings settings, string record, int level)
+    {
+        if (!settings.WorkingExoskeletons || !ExoskeletonSystem.IsSuit(record)) return [];
+
+        int grade = ArmourTooltip.GradeOf(level);
+        bool rocket = record == RocketArmour.CuirassId, crab = record == CrabArmour.ChestId;
+        List<UiItemTooltipLine> lines =
+        [
+            new(ModText.Get("[Exoskeleton]"), settings.PowerCores ? ModText.Get("needs a charged power core") : null),
+            Bonus(ModText.Get("Strength"), Plus(ExoskeletonSystem.StrengthOf(grade) + (rocket ? ExoskeletonSystem.RocketBonus : 0))),
+            Bonus(ModText.Get("Carrying capacity"), Percent(ExoskeletonSystem.CarryBonus)),
+        ];
+        if (rocket) lines.Add(Bonus(ModText.Get("Athletics"), Plus(ExoskeletonSystem.RocketBonus)));
+        if (crab)
+        {
+            lines.Add(Bonus(ModText.Get("Melee defence"), Plus(ExoskeletonSystem.DefenceOf(grade))));
+            lines.Add(Bonus(ModText.Get("Swimming"), ModText.Format("+{1}, {2}x speed", ExoskeletonSystem.SwimmingBonus,
+                ExoskeletonSystem.SwimmingFactor.ToString("0.0", CultureInfo.InvariantCulture))));
+            lines.Add(Bonus(ModText.Get("Stagger, knockback and extra stun"), ModText.Get("immune")));
+        }
+
+        // Right under the game's skill effects, whose last row this is; else they come after the description.
+        string last = UpgradeData.IdsOf(10).Contains(record) ? "Melee attack/defence bonus" : "Martial arts bonus";
+        return [.. lines.Select(l => l with { After = last })];
+    }
+
+    /// <summary>
+    /// What a Rocket Pack does while it has fuel, and the <paramref name="days"/> its fuel lasts (<see cref="RocketPackSystem"/> writes them on it;
+    /// "" on one never worn).
+    /// </summary>
+    public static IReadOnlyList<UiItemTooltipLine> PackLines(string days)
+    {
+        List<UiItemTooltipLine> lines =
+        [
+            new(ModText.Get("[While it has fuel]")),
+            Bonus(ModText.Get("Rocket armour's penalties"), ModText.Get("none, except stealth")),
+            Bonus(ModText.Get("Rocket boost"), ModText.Format("{1} running speed for {2} s", Percent(RocketPackSystem.BoostSpeed), (int)RocketPackSystem.BoostSeconds)),
+            Bonus(ModText.Get("Weight slows you during the boost"), ModText.Get("no")),
+            new("-" + ModText.Get("Boost fires"), ModText.Get("on the first run in each fight")),
+            new("-" + ModText.Get("Fuel use"), ModText.Format("1 in {1} days", RocketPackSystem.FuelDays)),
+        ];
+        if (days.Length > 0) lines.Add(new("-" + ModText.Get("Fuel left"), ModText.Format("{1} days", days)));
+        return lines;
+    }
+
+    /// <summary>
+    /// A bonus as the game's tooltip shows one.
+    /// </summary>
+    static UiItemTooltipLine Bonus(string label, string value) => new("-" + label, value) { Style = Good };
+
+    static string Plus(int amount) => "+" + amount.ToString(CultureInfo.InvariantCulture);
+
+    static string Percent(float share) => Plus((int)MathF.Round(share * 100)) + "%";
+}

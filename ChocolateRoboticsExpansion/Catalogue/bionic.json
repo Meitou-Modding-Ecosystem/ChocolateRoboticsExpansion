@@ -1,0 +1,1125 @@
+{
+  "key": "bionic",
+  "name": "Bionic Arm",
+  "workshop": "3728710776",
+  "sourceFile": "Bionic Arm.mod",
+  "firstId": 3000,
+  "records": [
+    {
+      "id": 3010,
+      "match": [
+        "10-Bionic Arm.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Bionic Arm HH FSA (right)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 40,
+        "dexterity mult": 0.75,
+        "dexterity mult 1": 1.25,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 1.8,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 0.6,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 0.9,
+        "strength mult 1": 1.2,
+        "swimming mult": 0.6,
+        "swimming mult 1": 0.75,
+        "thievery mult": 0.5,
+        "thievery mult 1": 0.9,
+        "weight kg": 11
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 250,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 51,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 6,
+        "value": 7000,
+        "value 1": 45000
+      },
+      "strings": {
+        "description": "It is an artificial arm made from a lightweight, durable graphite composite and is powered by a replaceable, micro hydrogen fuel cell. The bionic arm's capabilities greatly increase the strength of the host, allowing them to far exceed the capabilities of conventional soldiers."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmFiveRight.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmFiveRight_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@3011"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3015,
+      "match": [
+        "15-Bionic Arm.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Bionic Arm FSA (left)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 40,
+        "dexterity mult": 0.7,
+        "dexterity mult 1": 1.15,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 1.8,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 0.3,
+        "ranged mult 1": 0.4,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 1,
+        "strength mult 1": 1.3,
+        "swimming mult": 0.4,
+        "swimming mult 1": 0.6,
+        "thievery mult": 0.3,
+        "thievery mult 1": 0.7,
+        "weight kg": 12
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 250,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 50,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 6,
+        "value": 7000,
+        "value 1": 45000
+      },
+      "strings": {
+        "description": "It is an artificial arm made from a lightweight, durable graphite composite and is powered by a replaceable, micro hydrogen fuel cell. The bionic arm's capabilities greatly increase the strength of the host, allowing them to far exceed the capabilities of conventional soldiers."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmLeft.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmLeft_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@3011"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3021,
+      "match": [
+        "21-Bionic Arm.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Bionic Leg FSA (left)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1.15,
+        "combat speed mult": 1,
+        "craft time hrs": 25,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 3,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 0.25,
+        "stealth mult 1": 0.8,
+        "strength mult": 1,
+        "strength mult 1": 1,
+        "swimming mult": 0.7,
+        "swimming mult 1": 0.9,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 110,
+        "HP 1": 270,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 52,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 7000,
+        "value 1": 45000
+      },
+      "strings": {
+        "description": "It is an artificial leg made from a lightweight, durable graphite composite and is powered by a replaceable, micro hydrogen fuel cell. The bionic leg's capabilities greatly increase the mobility of the host, allowing them to far exceed the capabilities of conventional soldiers."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicLegLeft.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicLegLeft_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@3022"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3023,
+      "match": [
+        "23-Bionic Arm.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Bionic Leg FSA (right)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1.15,
+        "combat speed mult": 1,
+        "craft time hrs": 25,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 3,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 0.25,
+        "stealth mult 1": 0.8,
+        "strength mult": 1,
+        "strength mult 1": 1,
+        "swimming mult": 0.75,
+        "swimming mult 1": 1,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 15
+      },
+      "ints": {
+        "HP": 110,
+        "HP 1": 270,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 53,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 7000,
+        "value 1": 45000
+      },
+      "strings": {
+        "description": "It is an artificial leg made from a lightweight, durable graphite composite and is powered by a replaceable, micro hydrogen fuel cell. The bionic leg's capabilities greatly increase the mobility of the host, allowing them to far exceed the capabilities of conventional soldiers."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicLegRight.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicLegRight_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@3022"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3025,
+      "match": [
+        "25-Bionic Arm.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Bionic Arm FSA (right)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 40,
+        "dexterity mult": 0.75,
+        "dexterity mult 1": 1.15,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 1.8,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 0.3,
+        "ranged mult 1": 0.4,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 1,
+        "strength mult 1": 1.3,
+        "swimming mult": 0.4,
+        "swimming mult 1": 0.6,
+        "thievery mult": 0.3,
+        "thievery mult 1": 0.7,
+        "weight kg": 12
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 250,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 51,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 6,
+        "value": 7000,
+        "value 1": 45000
+      },
+      "strings": {
+        "description": "It is an artificial arm made from a lightweight, durable graphite composite and is powered by a replaceable, micro hydrogen fuel cell. The bionic arm's capabilities greatly increase the strength of the host, allowing them to far exceed the capabilities of conventional soldiers."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmRight.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmRight_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@3011"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3026,
+      "match": [
+        "26-Bionic Arm.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Bionic Arm HH FSA (left)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 40,
+        "dexterity mult": 0.75,
+        "dexterity mult 1": 1.25,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 1.8,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 0.6,
+        "ranged mult 1": 1,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 0.9,
+        "strength mult 1": 1.2,
+        "swimming mult": 0.6,
+        "swimming mult 1": 0.75,
+        "thievery mult": 0.5,
+        "thievery mult 1": 0.9,
+        "weight kg": 11
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 250,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 50,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 6,
+        "value": 7000,
+        "value 1": 45000
+      },
+      "strings": {
+        "description": "It is an artificial arm made from a lightweight, durable graphite composite and is powered by a replaceable, micro hydrogen fuel cell. The bionic arm's capabilities greatly increase the strength of the host, allowing them to far exceed the capabilities of conventional soldiers."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmFiveLeft.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmFiveLeft_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@3011"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3029,
+      "match": [
+        "29-Bionic Arm.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Bionic Arm BR (left)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 40,
+        "dexterity mult": 0.75,
+        "dexterity mult 1": 1.3,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 1.8,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 0.75,
+        "ranged mult 1": 1.15,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 0.85,
+        "strength mult 1": 1.1,
+        "swimming mult": 0.75,
+        "swimming mult 1": 0.8,
+        "thievery mult": 0.75,
+        "thievery mult 1": 1.1,
+        "weight kg": 10
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 220,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 50,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 6,
+        "value": 7000,
+        "value 1": 45000
+      },
+      "strings": {
+        "description": "It is an artificial arm made from a lightweight, durable graphite composite and is powered by a replaceable, micro hydrogen fuel cell. The bionic arm's capabilities greatly increase the strength of the host, allowing them to far exceed the capabilities of conventional soldiers."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmBRLeft.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmBRLeft_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@3031"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3030,
+      "match": [
+        "30-Bionic Arm.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Bionic Leg BR (left)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1.25,
+        "combat speed mult": 1,
+        "craft time hrs": 25,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 3,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 0.55,
+        "stealth mult 1": 1.15,
+        "strength mult": 1,
+        "strength mult 1": 1,
+        "swimming mult": 0.75,
+        "swimming mult 1": 1,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 13
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 230,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 52,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 7000,
+        "value 1": 45000
+      },
+      "strings": {
+        "description": "It is an artificial leg made from a lightweight, durable graphite composite and is powered by a replaceable, micro hydrogen fuel cell. The bionic leg's capabilities greatly increase the mobility of the host, allowing them to far exceed the capabilities of conventional soldiers."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicLegBRLeft.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicLegBRLeft_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@3031"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3033,
+      "match": [
+        "33-Bionic Arm.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Bionic Arm BR (right)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1,
+        "combat speed mult": 1,
+        "craft time hrs": 40,
+        "dexterity mult": 0.75,
+        "dexterity mult 1": 1.3,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -11,
+        "icon offset pitch": 90,
+        "icon offset roll": 90,
+        "icon offset yaw": 0,
+        "icon zoom": 1.8,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 0.75,
+        "ranged mult 1": 1.15,
+        "stealth mult": 1,
+        "stealth mult 1": 1,
+        "strength mult": 0.85,
+        "strength mult 1": 1.1,
+        "swimming mult": 0.75,
+        "swimming mult 1": 0.8,
+        "thievery mult": 0.75,
+        "thievery mult 1": 1.1,
+        "weight kg": 10
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 220,
+        "inventory footprint height": 6,
+        "inventory footprint width": 2,
+        "slot": 51,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 6,
+        "value": 7000,
+        "value 1": 45000
+      },
+      "strings": {
+        "description": "It is an artificial arm made from a lightweight, durable graphite composite and is powered by a replaceable, micro hydrogen fuel cell. The bionic arm's capabilities greatly increase the strength of the host, allowing them to far exceed the capabilities of conventional soldiers."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmBRRight.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmBRRight_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@3031"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3034,
+      "match": [
+        "34-Bionic Arm.mod"
+      ],
+      "type": "LimbReplacement",
+      "name": "Bionic Leg BR (right)",
+      "bools": {
+        "auto icon image": true,
+        "has collision": true
+      },
+      "floats": {
+        "athletics mult": 1,
+        "athletics mult 1": 1.25,
+        "combat speed mult": 1,
+        "craft time hrs": 25,
+        "dexterity mult": 1,
+        "dexterity mult 1": 1,
+        "encumbrance mult": 1,
+        "icon offset H": 0,
+        "icon offset V": -5,
+        "icon offset pitch": 0,
+        "icon offset roll": 0,
+        "icon offset yaw": 0,
+        "icon zoom": 3,
+        "offset": 0,
+        "overall mult": 1,
+        "ranged mult": 1,
+        "ranged mult 1": 1,
+        "stealth mult": 0.55,
+        "stealth mult 1": 1.15,
+        "strength mult": 1,
+        "strength mult 1": 1,
+        "swimming mult": 0.75,
+        "swimming mult 1": 1,
+        "thievery mult": 1,
+        "thievery mult 1": 1,
+        "weight kg": 13
+      },
+      "ints": {
+        "HP": 100,
+        "HP 1": 230,
+        "inventory footprint height": 7,
+        "inventory footprint width": 2,
+        "slot": 53,
+        "speed limit": 100,
+        "unarmed damage bonus": 0,
+        "unarmed damage bonus 1": 0,
+        "value": 7000,
+        "value 1": 45000
+      },
+      "strings": {
+        "description": "It is an artificial leg made from a lightweight, durable graphite composite and is powered by a replaceable, micro hydrogen fuel cell. The bionic leg's capabilities greatly increase the mobility of the host, allowing them to far exceed the capabilities of conventional soldiers."
+      },
+      "files": {
+        "ground mesh": "",
+        "icon": "",
+        "mesh": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicLegBRRight.mesh",
+        "mesh female": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicLegBRRight_F.mesh",
+        "physics file": ""
+      },
+      "refs": {
+        "material": [
+          {
+            "to": "@3031"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3011,
+      "match": [
+        "11-Bionic Arm.mod"
+      ],
+      "type": "MaterialSpecsClothing",
+      "name": "ROBOTIC BIONIC ARMS",
+      "floats": {
+        "paint factor 1": 0,
+        "paint factor 2": 0,
+        "specular mult": 1
+      },
+      "ints": {
+        "material type": 0
+      },
+      "files": {
+        "color map": "",
+        "normal map": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArm_NML.dds",
+        "texture map": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArm_DIF.dds"
+      }
+    },
+    {
+      "id": 3022,
+      "match": [
+        "22-Bionic Arm.mod"
+      ],
+      "type": "MaterialSpecsClothing",
+      "name": "ROBOTIC BIONIC LEGS",
+      "floats": {
+        "paint factor 1": 0,
+        "paint factor 2": 0,
+        "specular mult": 1
+      },
+      "ints": {
+        "material type": 0
+      },
+      "files": {
+        "color map": "",
+        "normal map": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicLeg_NML.dds",
+        "texture map": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicLeg_DIF.dds"
+      }
+    },
+    {
+      "id": 3031,
+      "match": [
+        "31-Bionic Arm.mod"
+      ],
+      "type": "MaterialSpecsClothing",
+      "name": "ROBOTIC BIONIC LIMBS BR",
+      "floats": {
+        "paint factor 1": 0,
+        "paint factor 2": 0,
+        "specular mult": 1
+      },
+      "ints": {
+        "material type": 0
+      },
+      "files": {
+        "color map": "",
+        "normal map": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmBR_NML.dds",
+        "texture map": ".\\mods\\ChocolateRoboticsExpansion\\items\\bionic\\cre_bionic_BionicArmBR_DIF.dds"
+      }
+    },
+    {
+      "id": 3027,
+      "match": [
+        "27-Bionic Arm.mod"
+      ],
+      "type": "Research",
+      "name": "Bionic Arms",
+      "bools": {
+        "blueprint only": false,
+        "is level upgrade": false
+      },
+      "floats": {
+        "production mult": 1,
+        "repeat mult": 1
+      },
+      "ints": {
+        "level": 6,
+        "money": 0,
+        "power capacity increase": 0,
+        "power increase": 0,
+        "repeats": 0,
+        "time": 12
+      },
+      "strings": {
+        "category": "Crafting",
+        "description": "Advanced high-tech bionic arms."
+      },
+      "refs": {
+        "cost": [
+          {
+            "to": "43392-changes_otto.mod",
+            "v0": 3
+          }
+        ],
+        "enable robotics": [
+          {
+            "to": "@3015"
+          },
+          {
+            "to": "@3025"
+          },
+          {
+            "to": "@3026"
+          },
+          {
+            "to": "@3010"
+          }
+        ],
+        "requirements": [
+          {
+            "to": "1533526-rebirth.mod"
+          },
+          {
+            "to": "1533525-rebirth.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3028,
+      "match": [
+        "28-Bionic Arm.mod"
+      ],
+      "type": "Research",
+      "name": "Bionic Legs",
+      "bools": {
+        "blueprint only": false,
+        "is level upgrade": false
+      },
+      "floats": {
+        "production mult": 1,
+        "repeat mult": 1
+      },
+      "ints": {
+        "level": 6,
+        "money": 0,
+        "power capacity increase": 0,
+        "power increase": 0,
+        "repeats": 0,
+        "time": 12
+      },
+      "strings": {
+        "category": "Crafting",
+        "description": "Advanced high-tech bionic legs."
+      },
+      "refs": {
+        "cost": [
+          {
+            "to": "43392-changes_otto.mod",
+            "v0": 2
+          }
+        ],
+        "enable robotics": [
+          {
+            "to": "@3021"
+          },
+          {
+            "to": "@3023"
+          }
+        ],
+        "requirements": [
+          {
+            "to": "1533524-rebirth.mod"
+          },
+          {
+            "to": "1533522-rebirth.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3035,
+      "match": [
+        "35-Bionic Arm.mod"
+      ],
+      "type": "Research",
+      "name": "Bionic Arms BR",
+      "bools": {
+        "blueprint only": false,
+        "is level upgrade": false
+      },
+      "floats": {
+        "production mult": 1,
+        "repeat mult": 1
+      },
+      "ints": {
+        "level": 6,
+        "money": 0,
+        "power capacity increase": 0,
+        "power increase": 0,
+        "repeats": 0,
+        "time": 12
+      },
+      "strings": {
+        "category": "Crafting",
+        "description": "Advanced high-tech bionic arms."
+      },
+      "refs": {
+        "cost": [
+          {
+            "to": "43392-changes_otto.mod",
+            "v0": 2
+          }
+        ],
+        "enable robotics": [
+          {
+            "to": "@3029"
+          },
+          {
+            "to": "@3025"
+          },
+          {
+            "to": "@3033"
+          }
+        ],
+        "requirements": [
+          {
+            "to": "1533526-rebirth.mod"
+          },
+          {
+            "to": "1533525-rebirth.mod"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3036,
+      "match": [
+        "36-Bionic Arm.mod"
+      ],
+      "type": "Research",
+      "name": "Bionic Legs BR",
+      "bools": {
+        "blueprint only": false,
+        "is level upgrade": false
+      },
+      "floats": {
+        "production mult": 1,
+        "repeat mult": 1
+      },
+      "ints": {
+        "level": 6,
+        "money": 0,
+        "power capacity increase": 0,
+        "power increase": 0,
+        "repeats": 0,
+        "time": 12
+      },
+      "strings": {
+        "category": "Crafting",
+        "description": "Advanced high-tech bionic legs."
+      },
+      "refs": {
+        "cost": [
+          {
+            "to": "43392-changes_otto.mod",
+            "v0": 2
+          }
+        ],
+        "enable robotics": [
+          {
+            "to": "@3030"
+          },
+          {
+            "to": "@3034"
+          }
+        ],
+        "requirements": [
+          {
+            "to": "1533524-rebirth.mod"
+          },
+          {
+            "to": "1533522-rebirth.mod"
+          }
+        ]
+      }
+    }
+  ],
+  "edits": [
+    {
+      "target": "44877-rebirth.mod",
+      "match": [],
+      "type": "Artifacts",
+      "name": "ARTIFACTS",
+      "refs": {
+        "robotics": [
+          {
+            "to": "@3015",
+            "v0": 1,
+            "v1": 1
+          },
+          {
+            "to": "@3010",
+            "v0": 1,
+            "v1": 1
+          },
+          {
+            "to": "@3021",
+            "v0": 1,
+            "v1": 1
+          },
+          {
+            "to": "@3023",
+            "v0": 1,
+            "v1": 1
+          },
+          {
+            "to": "@3025",
+            "v0": 1,
+            "v1": 1
+          },
+          {
+            "to": "@3026",
+            "v0": 1,
+            "v1": 1
+          },
+          {
+            "to": "@3029",
+            "v0": 1,
+            "v1": 1
+          },
+          {
+            "to": "@3033",
+            "v0": 1,
+            "v1": 1
+          },
+          {
+            "to": "@3030",
+            "v0": 1,
+            "v1": 1
+          },
+          {
+            "to": "@3034",
+            "v0": 1,
+            "v1": 1
+          }
+        ]
+      }
+    },
+    {
+      "target": "95829-__december17.mod",
+      "match": [],
+      "type": "VendorList",
+      "name": "Robotics limb vendor (best)",
+      "refs": {
+        "robotics": [
+          {
+            "to": "@3015",
+            "v0": 20
+          },
+          {
+            "to": "@3010",
+            "v0": 20
+          },
+          {
+            "to": "@3021",
+            "v0": 20
+          },
+          {
+            "to": "@3023",
+            "v0": 20
+          },
+          {
+            "to": "@3025",
+            "v0": 20
+          },
+          {
+            "to": "@3026",
+            "v0": 20
+          },
+          {
+            "to": "@3029",
+            "v0": 20
+          },
+          {
+            "to": "@3033",
+            "v0": 20
+          },
+          {
+            "to": "@3030",
+            "v0": 20
+          },
+          {
+            "to": "@3034",
+            "v0": 20
+          }
+        ]
+      }
+    },
+    {
+      "target": "96529-crafting.mod",
+      "match": [],
+      "type": "BuildingFunctionality",
+      "name": "robot limb smith",
+      "refs": {
+        "robotics crafts": [
+          {
+            "to": "@3015"
+          },
+          {
+            "to": "@3025"
+          },
+          {
+            "to": "@3026"
+          },
+          {
+            "to": "@3010"
+          },
+          {
+            "to": "@3021"
+          },
+          {
+            "to": "@3023"
+          },
+          {
+            "to": "@3029"
+          },
+          {
+            "to": "@3033"
+          },
+          {
+            "to": "@3030"
+          },
+          {
+            "to": "@3034"
+          }
+        ]
+      }
+    }
+  ]
+}

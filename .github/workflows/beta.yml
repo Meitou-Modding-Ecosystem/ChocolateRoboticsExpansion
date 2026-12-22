@@ -1,5 +1,5 @@
-# Publishes ExampleMod from beta as GitHub prereleases on every merge, so each upstream Meitou build the engine moves to (engine-update.yml)
-# has a matching mod build to play: example-mod-<version>-beta.<commit> (never moved) and rolling example-mod-beta (ExampleMod-beta.zip).
+# Publishes ChocolateRoboticsExpansion from beta as GitHub prereleases on every merge, so each upstream Meitou build the engine moves to (engine-update.yml)
+# has a matching mod build to play: chocolate-robotics-expansion-<version>-beta.<commit> (never moved) and rolling chocolate-robotics-expansion-beta (ChocolateRoboticsExpansion-beta.zip).
 # Packaging: GutenStructure package-meitou-mod.yml, pinned to a commit that packs items/ and imported models.
 name: Beta prerelease
 
@@ -22,8 +22,8 @@ jobs:
       contents: write
     uses: TheIvoryDisaster/GutenStructure/.github/workflows/package-meitou-mod.yml@5dc76952e11014b8c75699f474734c4e444eb5ea
     with:
-      mod-folder: ExampleMod
-      slug: example-mod
+      mod-folder: ChocolateRoboticsExpansion
+      slug: chocolate-robotics-expansion
       channel: beta
       test-project: .
       empty-data-mod: true

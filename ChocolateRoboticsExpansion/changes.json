@@ -1,0 +1,423 @@
+[
+  {
+    "version": "0.32.1",
+    "lines": [
+      "Surgery and chip installing use new task numbers, leaving the old ones to Apprenticeship. A surgeon or engineer still at work in an older save may need the order again."
+    ]
+  },
+  {
+    "version": "0.32.0",
+    "lines": [
+      "The tooltips of exoskeletons and powered armour list everything they give: strength, carrying capacity, and what the Crazaku Storm Raider and Rocket Plate cuirasses add.",
+      "The Rocket Pack's tooltip lists what it does while it has fuel, its rocket boost included, and how fast it burns it."
+    ]
+  },
+  {
+    "version": "0.31.0",
+    "lines": [
+      "The Crab Raiders' bosses wear the Crazaku Storm Raider armour: the Crab Queen, the captains other mods add, and other leaders of their squads. In a running game, bosses that appear from now on have it.",
+      "The Crazaku Storm Raider Cuirass makes its wearer a better swimmer: +10 swimming, then a tenth more swimming speed from skill."
+    ]
+  },
+  {
+    "version": "0.30.0",
+    "lines": [
+      "The Crazaku Storm Raider Cuirass helps its wearer block: +10 melee defence at Shoddy up to +25 at Masterwork, while its exoskeleton works. It no longer lowers attack, and costs a quarter of dexterity instead of half."
+    ]
+  },
+  {
+    "version": "0.29.1",
+    "lines": [
+      "The crab raider armour is now called Crazaku Storm Raider: the Crazaku Storm Raider Helmet, Cuirass and Greaves. Pieces you already have take the new names."
+    ]
+  },
+  {
+    "version": "0.29.0",
+    "lines": [
+      "New crab raider cuirass and greaves: quilted sleeves with riveted copper cuffs, new pauldrons, and pistons down each leg. The copper, the belt, the knees and the pistons shine as metal.",
+      "The crab raider helm's shell and hose are metal too.",
+      "The cuirass and greaves hide the trunk, arms and legs under them, so skin no longer shows through. The hands and feet stay visible, and boots show under the greaves."
+    ]
+  },
+  {
+    "version": "0.28.0",
+    "lines": [
+      "The Rocket Pack runs on fuel. It holds three (nothing else goes in), and one lasts three days of wearing. Its tooltip shows the days left.",
+      "With fuel, the pack makes up for the rocket plate armour's penalties to attack, unarmed fighting, dexterity, dodge, attack speed and running speed, and gives its burst of speed in a fight. Without fuel it does nothing.",
+      "The pack itself no longer lowers your combat skills or attack speed.",
+      "Cannibal leaders in the armour carry one fuel in their pack. Put fuel in yours: an old pack starts empty."
+    ]
+  },
+  {
+    "version": "0.27.0",
+    "lines": [
+      "Rocket Plate Cuirass: +10 strength and +10 athletics while you wear it, on top of what it gave before.",
+      "New: the Rocket Plate Armour Schematic. One cannibal leader in ten who wears the set carries it; read it to make the armour and the pack without any research.",
+      "The Spiked and Rocket powered armour researches now need only Skeleton Arms, not each other.",
+      "The best robotics shops now sell the left Thief's Arm, the right Steady Arm, Steady Exohands and the Robotic eye. Middling ones may have the two arms.",
+      "Some hive soldiers and guards have a hive limb (3% for each limb), and some Tech Hunters and mercenaries a KLR or Industrial Lifter one (2%)."
+    ]
+  },
+  {
+    "version": "0.26.2",
+    "lines": [
+      "The Rocket Pack's boost works: while it fires, the weight you carry no longer holds you back and you run 30% faster than you would unloaded. It now fires when you first run in a fight, not when the fight starts.",
+      "Only the leader of a cannibal squad may wear rocket plate armour now, one leader in twenty. Named cannibals still never do."
+    ]
+  },
+  {
+    "version": "0.26.1",
+    "lines": [
+      "Crab people keep their own arms and legs most of the time again: a Crab Raider has a 5% chance of each crab limb, not all four every time.",
+      "The Skeleton Limb Bench now makes the hive limbs and crab limbs their research unlocks, and the research Bionic Arms BR unlocks the right arm as well."
+    ]
+  },
+  {
+    "version": "0.26.0",
+    "lines": [
+      "One cannibal in twenty now comes in a full set of rocket plate armour with the rocket pack, in raids, roaming bands and villages. Chiefs and named cannibals never do."
+    ]
+  },
+  {
+    "version": "0.25.9",
+    "lines": [
+      "The crab, powered spike and rocket plate cuirasses now hide the forearms down to the wrists, so no skin shows between the bracers and plates; the hands still show."
+    ]
+  },
+  {
+    "version": "0.25.8",
+    "lines": [
+      "The Powered Spike Cuirass's bracers sit around the forearms with the hands through the cuffs, and its skirt now hangs at the back too."
+    ]
+  },
+  {
+    "version": "0.25.7",
+    "lines": [
+      "The Powered Spike Cuirass has a new model with rigid spiked bracers, so its forearms no longer show a hole."
+    ]
+  },
+  {
+    "version": "0.25.6",
+    "lines": [
+      "The Rocket Plate Greaves no longer stretch and tear at the crotch when the legs spread."
+    ]
+  },
+  {
+    "version": "0.25.5",
+    "lines": [
+      "The Crab Raider Cuirass's spiked left pauldron is turned forward to sit over the front of the shoulder."
+    ]
+  },
+  {
+    "version": "0.25.4",
+    "lines": [
+      "The Rocket Plate Boots shine like metal too."
+    ]
+  },
+  {
+    "version": "0.25.3",
+    "lines": [
+      "The Rocket Plate Greaves' plates shine like metal, as the cuirass's do."
+    ]
+  },
+  {
+    "version": "0.25.2",
+    "lines": [
+      "The Crab Raider Cuirass no longer opens a hole under the shoulder plate when the arm swings forward."
+    ]
+  },
+  {
+    "version": "0.25.1",
+    "lines": [
+      "The Crab Raider Cuirass keeps its shape: the chest no longer pinches at the waist, and the arm plates move as solid pieces instead of stretching."
+    ]
+  },
+  {
+    "version": "0.25.0",
+    "lines": [
+      "The Crab Raider Cuirass has a new model: a riveted copper chest plate, ribbed belly, hose belt, pistons down the arms and a full plated skirt."
+    ]
+  },
+  {
+    "version": "0.24.2",
+    "lines": [
+      "The crab raider and powered spike cuirasses' forearm plates are whole again: the arm no longer shows through them."
+    ]
+  },
+  {
+    "version": "0.24.1",
+    "lines": [
+      "The rocket cuirass's forearm plates no longer stretch on their inner side or show the arm through them."
+    ]
+  },
+  {
+    "version": "0.24.0",
+    "lines": [
+      "The Rocket Pack now goes in the backpack slot. It adds 10% to athletics and fires for 10 seconds at the start of each fight (30% faster running, to catch anyone fleeing), but costs some combat speed and 5 combat skill.",
+      "The rocket cuirass's forearm plates no longer show the arm's inner side, on women especially."
+    ]
+  },
+  {
+    "version": "0.23.1",
+    "lines": [
+      "The Rocket Pack's tanks and the rocket cuirass's hip thrusters sit closer to the back."
+    ]
+  },
+  {
+    "version": "0.23.0",
+    "lines": [
+      "New: rocket plate armour (cuirass with hip thrusters, cone helm, greaves with shin thrusters and boots) and the Rocket Pack, made at the plate armour bench after the research Powered Armor (Rocket), which follows the spike armour. The cuirass is an exoskeleton; the pack, worn in the backpack slot, adds 15% to running speed while its wearer's exoskeleton works."
+    ]
+  },
+  {
+    "version": "0.22.1",
+    "lines": [
+      "The Crab Raider Cuirass has a new model made on the body: slimmer, its right shoulder closed, the pauldrons riding the upper arms and the sleeves no longer stretching from the hips."
+    ]
+  },
+  {
+    "version": "0.22.0",
+    "lines": [
+      "New: powered spike armour (cuirass, spiked ball helm, greaves and boots), made at the plate armour bench after the research Powered Armor (Spiked), which follows the crab raider armour. The cuirass is an exoskeleton."
+    ]
+  },
+  {
+    "version": "0.21.7",
+    "lines": [
+      "The Crab Raider Cuirass's sleeves keep their straight shape when the arms rise, instead of sagging under the upper arm."
+    ]
+  },
+  {
+    "version": "0.21.6",
+    "lines": [
+      "The Crab Raider Cuirass has a new model: level sleeves that end at the wrist, a longer straight skirt, and a slimmer front-to-back fit."
+    ]
+  },
+  {
+    "version": "0.21.5",
+    "lines": [
+      "The Crab Raider Greaves' seat sits higher, and the pistons up the thighs stay straight when the legs move."
+    ]
+  },
+  {
+    "version": "0.21.4",
+    "lines": [
+      "The Crab Raider Cuirass's skirt hangs straight down from the chest instead of flaring out."
+    ]
+  },
+  {
+    "version": "0.21.3",
+    "lines": [
+      "The Crab Raider Cuirass is a fifth slimmer from front to back, keeping its breadth across the shoulders."
+    ]
+  },
+  {
+    "version": "0.21.2",
+    "lines": [
+      "The Crab Raider Greaves sit higher: the crotch is up at the body's and the top reaches the belly, so the legs no longer look bowed."
+    ]
+  },
+  {
+    "version": "0.21.1",
+    "lines": [
+      "Under the Crab Raider Cuirass the forearms show again, so a hand no longer floats free of its sleeve when the arm swings."
+    ]
+  },
+  {
+    "version": "0.21.0",
+    "lines": [
+      "The Crab Raider Cuirass and Greaves keep their full, hulking size instead of being squeezed onto the body: the body under them is hidden, leaving the head and hands."
+    ]
+  },
+  {
+    "version": "0.20.2",
+    "lines": [
+      "The pistons on the Crab Raider Greaves stay straight: each part keeps to the thigh or the shin and bends only at the knee."
+    ]
+  },
+  {
+    "version": "0.20.1",
+    "lines": [
+      "The Crab Raider Cuirass's sleeves stand clear of the arms, so the upper arms no longer show through them, and the plates below the belt move with the hips, so the flap between the legs no longer flares up when walking."
+    ]
+  },
+  {
+    "version": "0.20.0",
+    "lines": [
+      "Elective surgery: send someone to lie on a Surgical Table, select a medic and right-click the patient to amputate a limb or fit a prosthetic in its place.",
+      "The medic's Medic skill (Robotics on a robot) decides the risk, the blood lost and how long the patient is weak afterwards. A botched operation takes the limb, bleeds badly and leaves the prosthetic unfitted.",
+      "The patient recovers twice as fast in a bed.",
+      "Needs Meitou 0.33.0 or newer."
+    ]
+  },
+  {
+    "version": "0.19.0",
+    "lines": [
+      "Chocolate Robotics Expansion speaks every language Kenshi does: German, Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese, Russian and Simplified Chinese. Item, research and building names and descriptions, settings, menus and messages follow the game's language."
+    ]
+  },
+  {
+    "version": "0.18.0",
+    "lines": [
+      "The crab raider armour can be crafted: research Powered Armor (Carcinized), then make it at the plate armour bench from Armour Plating and Skeleton Muscle."
+    ]
+  },
+  {
+    "version": "0.17.2",
+    "lines": [
+      "The crab raider pauldrons are a fifth larger and stand further off the arms, so the arms no longer show through them."
+    ]
+  },
+  {
+    "version": "0.17.1",
+    "lines": [
+      "The Crab Raider Cuirass ends at the wrists, so hands no longer show through it, and its arm plates bend at the elbows instead of stretching."
+    ]
+  },
+  {
+    "version": "0.17.0",
+    "lines": [
+      "The Crab Raider Cuirass is now an exoskeleton: it carries weight and lends strength like the other suits, and while it works hits never stagger, knock back or stun its wearer.",
+      "The crab raider set now has the stats of the game's crab raider armour without its slowness or dodge penalty, and costs five times as much."
+    ]
+  },
+  {
+    "version": "0.16.0",
+    "lines": [
+      "New armour: the crab raider set. A cuirass with gauntlets, a spiked ball pauldron and a shoulder plate, a helm under a broad copper shell, and greaves with boots. Heavy plate, for men and women. For now only the debug menu gives it."
+    ]
+  },
+  {
+    "version": "0.15.0",
+    "lines": [
+      "New prosthetic: the Tentacle Arm, right and left, with three tentacles for a hand. Deft, good at thieving and swimming, weaker than other arms. For now only the debug menu gives it."
+    ]
+  },
+  {
+    "version": "0.14.1",
+    "lines": [
+      "A patient on the Surgical Table lies a little further down, towards its foot."
+    ]
+  },
+  {
+    "version": "0.14.0",
+    "lines": [
+      "Overclock chips also go into robotic legs, where they speed up dodges as much as they speed up attacks in an arm: 10% for Shoddy to 30% for Masterwork, both legs added together."
+    ]
+  },
+  {
+    "version": "0.13.0",
+    "lines": [
+      "Installing a chip takes 10 seconds of work with the first aid animation, by right-click and at a limb bench. If the work is interrupted, the chip stays in the inventory.",
+      "A limb is fully repaired, wear included, when a chip goes in."
+    ]
+  },
+  {
+    "version": "0.12.1",
+    "lines": [
+      "The Surgical Table is 10% smaller, so the patient lies on the mattress instead of sinking into it."
+    ]
+  },
+  {
+    "version": "0.12.0",
+    "lines": [
+      "Every grade of chip has its own circuit board picture, with a badge for what the chip does.",
+      "Chips cost by grade, whatever they do: Shoddy 600, Standard 1,600, High 2,500, Specialist 4,500, Masterwork 11,000 cats before a shop's markup.",
+      "Chips never stack, not even in backpacks that stack other items."
+    ]
+  },
+  {
+    "version": "0.11.0",
+    "lines": [
+      "Chips have grades, from Shoddy to Masterwork: a better grade does more, costs more and is rarer. Chips you already have are Standard and work as before.",
+      "The plain chips made at a limb bench get their grade from the Robotics skill of the one who makes them, up to Masterwork at 95.",
+      "A limb still takes only one chip of a kind, whatever the grade. Swap it at a limb bench for a better one."
+    ]
+  },
+  {
+    "version": "0.10.0",
+    "lines": [
+      "Limb benches customize limbs: select people, right-click the bench and choose Customize Limbs. The window shows the limbs they wear and carry, each with its two chip slots. Click a slot to put a chip in, take it out or swap it.",
+      "A chip that comes out can break: 60% without Robotics skill, 1% less for each point, never under 2%. The limb is never harmed."
+    ]
+  },
+  {
+    "version": "0.9.2",
+    "lines": [
+      "The neck slot no longer goes missing when The Wasteland Remembers is enabled but the game refuses to run it, as on a Meitou newer than it allows."
+    ]
+  },
+  {
+    "version": "0.9.1",
+    "lines": [
+      "The Power Core Furnace burns 2 fuel for a full charge instead of 5, so a full load charges five cores. A partly drained core charges on from what it has, for its share of the time and fuel."
+    ]
+  },
+  {
+    "version": "0.8.0",
+    "lines": [
+      "Limb chips: when more than one robotic limb could take a chip, a window asks which one. It lists fitted and carried limbs with the chips they have."
+    ]
+  },
+  {
+    "version": "0.7.0",
+    "lines": [
+      "New building: the Power Core Furnace, under Power after the new research Power Core Furnace (needs Fuel Generator Theory). It burns fuel to charge an empty power core: 8 hours and half of the fuel it holds. Right-click it to put a core in or take it out.",
+      "The furnace needs the setting Exoskeletons need power cores to be on."
+    ]
+  },
+  {
+    "version": "0.6.0",
+    "lines": [
+      "New building: the Surgical Table, under Interior after the new research Surgical Table (needs Beds). For now it is a good bed that nobody sleeps on unless you send them there; surgery on it comes next."
+    ]
+  },
+  {
+    "version": "0.5.0",
+    "lines": [
+      "Limb chips: right-click a chip to install it in a robotic limb. A limb holds two, never two of the same, and a chip cannot be taken out again.",
+      "Shock Palm makes unarmed hits stun and the hand glow, Overclock makes attacks faster, Reinforced Frame toughens its limb, and Skill Chips add 20 points to one skill, other mods' skills included.",
+      "Find chips in old tech ruins and better robotics shops, or make the first three at a limb bench after the new research Limb Upgrade Chips. Skill Chips can only be found or bought.",
+      "Some robotic limbs you find or buy already have chips in them, even cheap ones.",
+      "The power core setting is now Exoskeletons and chips need power cores: with it on, Shock Palm and Overclock run on cores too."
+    ]
+  },
+  {
+    "version": "0.4.0",
+    "lines": [
+      "Exoskeletons do real work: a worn one adds 20% carry weight, and 2 strength for each level of quality (Prototype +2 up to Masterwork +12). Switch: Working exoskeletons.",
+      "New optional setting, Exoskeletons need power cores: your suits run on Exosuit Power Cores, found in old tech ruins and sold by mechanical and robotics shops for around 8,000 cats. One lasts 5 days, longer in better suits.",
+      "The Robotic eye goes in the neck slot, and Exohands and Exoboots have slots of their own, so the belt is free for an exoskeleton or a lantern. Any of them already worn stays on the belt until you move it.",
+      "Fixed: the Hive, crab and ASH limbs and the game's own limbs showed no icon when Universal Wasteland Expansion or Age of Ashtron was not installed.",
+      "Needs Meitou 0.27.0 or newer."
+    ]
+  },
+  {
+    "version": "0.3.1",
+    "lines": [
+      "The best robotics shops now sell the ASH-W and ASH-X limbs and the Adamantium Robotics blueprint when Age of Ashtron is not installed."
+    ]
+  },
+  {
+    "version": "0.3.0",
+    "lines": [
+      "Age of Ashtron's ASH-W and ASH-X arms and legs, with Adamantium Robotics research and the Adamantium Limb Bench.",
+      "Bionic Arm's FSA, HH FSA and BR arms and legs with their research, sold by the best robotics vendors and found among artifacts.",
+      "Each has a \"Use ours over\" switch for when the original is installed too."
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "lines": [
+      "Universal Wasteland Expansion's cybernetics: the 18 Hive prosthetics, the crab arms, claw and legs with Crab Limb Technology research, and its icons and stats for the game's own limbs.",
+      "Any of these already installed from UWE, Hive Prosthetics, HTD Crab Raider or FU Crab Raiders is used instead; switch on \"Use ours over Universal Wasteland Expansion\" to use this package's."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "lines": [
+      "Every item from Vanilla Robotics Expansion: industrial lifter legs, KLR arms, exoboots, exohands, KLR exoskeletons and the robotic eye, with its research, crafting and shops.",
+      "With Vanilla Robotics Expansion installed too, its own items are used; switch on \"Use ours\" in the mod's settings to use this package's."
+    ]
+  }
+]

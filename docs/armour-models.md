@@ -1,0 +1,241 @@
+# Armour models
+
+Worn armour made from `.glb` models (the crab raider set came from Meshy) goes through two tools: Blender fits each piece to a man's body
+and weights it, then `tools/ArmourImport` writes the game's meshes for men and women and the textures.
+
+**Fit** each piece of a spec with Blender (4.2 or newer), against the Meshy kit's man (TotalMeitou `art/meshy-kit/body/greenlander_male.glb`):
+
+```powershell
+blender -b --python tools\ArmourImport\blender\fit.py -- <kit>\body\greenlander_male.glb tools\ArmourImport\specs\crab.json chest <models folder> <out>\chest.json
+```
+
+`tools\ArmourImport\blender\view.py` draws the body with fitted pieces from four sides, to check a fit before importing.
+
+**Import** the fitted pieces that make one item, their models' textures side by side (each at most `<size>` pixels a side; pieces from one model share its place):
+
+```powershell
+dotnet run --project tools\ArmourImport -- cre_crab_chest ChocolateRoboticsExpansion\items\crab 2048 <out>\chest.json <models folder>\chest-v3-low.glb <out>\ball.json <models folder>\chest-v3-low.glb <out>\plate.json <models folder>\chest-v3-low.glb
+```
+
+It needs the game (`KENSHI_PATH`, or Steam's default path) for its skeletons and bodies, and writes `<name>_male.mesh`, `<name>_female.mesh`,
+`<name>_d.dds` and `<name>_n.dds`.
+
+## Painting the weights
+
+When the fit's weights move a piece badly, paint them by hand in Blender, with the game's own clips playing on the man.
+
+1. **The clips**, from the man's skeleton: each `<lower>+<upper>` is a movement whose trunk and arms come from the second clip, as in the game.
+
+   ```powershell
+   dotnet run --project tools\ArmourImport -- clips "<Kenshi>\data\character\meshes\male_skeleton\male_skeleton.skeleton" <out>\clips.json 30 "jog lower+jog upper" "run lower+run upper" "walk lower+walk upper" "crouch walk" "sitting chair" idle_stand_normal
+   ```
+
+2. **The file**: the man, each fitted piece skinned to his skeleton with its texture, and one action a clip.
+
+   ```powershell
+   blender -b --python tools\ArmourImport\blender\rig.py -- <kit>\body\greenlander_male.glb <out>\clips.json <out>\armour.blend <out>\chest.json <models folder>\chest-v3-low.glb [<fit.json> <model.glb>...]
+   ```
+
+3. **Paint** in Blender: click the skeleton, Shift-click a piece and switch to Weight Paint. Each bone is a vertex group: Ctrl-click a bone (or pick its group under Object Data) to
+   paint it. Pick an action in the Action Editor (Dope Sheet) and play or scrub it while you paint; the timeline starts as long as the first clip, so set its End for a longer one. Keep Auto Normalize on. The game takes
+   the four heaviest bones of each vertex. Plates that must not bend take one bone; a plate between the legs takes the pelvis, not the thighs.
+
+4. **Write** the pieces with their painted weights (`<piece>.json`, the format `fit.py` writes), then import them as above:
+
+   ```powershell
+   blender -b <out>\armour.blend --python tools\ArmourImport\blender\export.py -- <out>
+   ```
+
+A painted piece's JSON is its source from then on. Fitting it from the spec again replaces the painting.
+
+## Placing and weighting by hand
+
+For a piece the spec cannot fit well, place it and weight it yourself in Blender, then hand over the `.blend`. Work in the Meshy kit's
+`armour-rig.blend` (rebuild it with `rig.py` and no pieces: `blender -b --python tools\ArmourImport\blender\rig.py -- <kit>\body\greenlander_male.glb <kit>\reference\clips.json <kit>\armour-rig.blend`).
+It holds the man, his skeleton (`Skeleton`) posed in the T-pose action, the game's clips as actions, his body hidden as the game hides it
+under a cuirass (the Kenshi tab's *Hide body as in game* and its two switches: upper, under the crab cuirass, on; lower, under the crab greaves,
+off), and a **Kenshi** tab in the 3D view's
+sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bind.py` in the Text Editor and click Run Script.
+
+1. **Leave the skeleton's rest alone.** Its rest (Edit Mode) is the game's bind pose; edit it and the armour no longer matches the game.
+   Change only the pose, in Pose Mode.
+2. **Import** each model (File > Import > glTF 2.0). Fit it to the man in Object Mode (G, R, S), or rotate the man's bones in Pose Mode
+   (R on `Bip01 L UpperArm`, `L Forearm` and so on, never G) until his arms lie in the sleeves. Blender's X mirror cannot pair the game's bone names; pose one
+   side, then *Mirror pose L to R* (or *R to L*) in the Kenshi tab. The bind uses the pose showing: don't change
+   frame or action between posing and binding, or key the pose (I) first.
+3. **Split off rigid parts** (pauldrons, bracers, plates that must not bend): in Edit Mode hover over the part, L selects it, P > Selection
+   makes it its own object. Name each object: its name becomes its file name.
+4. **Bind** in the Kenshi tab, with the pieces selected (not the Body):
+   - *Worn: weights from body*: each vertex takes the weights of the man's nearest skin (the fit's way). Use it for the garment.
+   - *Worn: automatic weights*: Blender's own (bone heat). Smoother on clean, closed meshes; Meshy meshes often have loose or open parts,
+     where it gives no weight (the tab warns). Merge them first (Edit Mode, A, Mesh > Clean Up > Merge by Distance), or use the body's.
+   - *Rigid: on this bone*: pick the bone, then bind. The whole piece follows that bone and never bends, like parenting it to the bone. Pauldrons go on
+     `Bip01 L UpperArm` / `R UpperArm` to swing with the arm, or `L Clavicle` / `R Clavicle` to stay on the shoulder. Don't use Blender's own
+     Ctrl+P > Bone: the export reads weights, and would leave the piece out.
+
+   A bound piece can be bound again another way, and a part split off one can be bound on its own.
+
+   Each piece stays where it is in the pose shown and from then on follows the skeleton. Don't use Blender's Ctrl+P > With Automatic
+   Weights here: it treats the piece as placed on the rest pose (arms hanging), so the pose moves it again as soon as it is bound.
+5. **Check** with the clips: Dope Sheet > Action Editor, pick an action (jog, run, walk, crouch walk, sitting chair, idle), Space plays.
+   Set the timeline's End to the clip's length.
+6. **Edit the weights.** Click the Skeleton, Shift-click the piece, switch to Weight Paint (Ctrl+Tab). Every bone is a vertex group: Ctrl+click
+   a bone to paint its group. Blue is 0, red is 1.
+   - Draw paints towards the header's Weight; Ctrl while drawing takes away. F sets the brush size, Shift+F its strength. Blur and Average
+     even out a seam; Gradient shades across a band.
+   - Keep Auto Normalize on (header, Options), so each vertex's bones add up to 1.
+   - To paint only some vertices, click the vertex selection mask in the header and select them (click, or B to box select).
+   - Exact numbers: in Edit Mode select vertices, sidebar (N) > Item > Vertex Weights; or Object Data properties > Vertex Groups, pick a
+     group, set Weight, Assign (Remove takes them out of it).
+   - Weights menu: Smooth, Normalize All, Clean (drops tiny weights), Limit Total 4 (the game keeps the four heaviest bones of each vertex).
+   - A plate that must not bend takes one bone at 1; something between the legs takes the pelvis, not the thighs.
+7. **Hand over** the `.blend` with its textures packed (File > External Data > Pack Resources), or write the pieces yourself:
+   `blender -b <file>.blend --python tools\ArmourImport\blender\export.py -- <out>` writes `<piece>.json` and, with the textures as they are in
+   the file, `<piece>.glb` for the import. Each is named as its object is, and stands where the object was moved after it was bound.
+
+## The models
+
+Y up, the front to -Z in glTF (the kit body's way), any size. Use the low-poly versions: the game wants a few thousand triangles a piece. A rig in the
+file is not used: the game moves worn armour with the wearer's bones, and the fit gives each vertex those of the skin nearest it.
+
+## The spec
+
+`tools/ArmourImport/specs/<set>.json`, one entry per piece under `pieces`; `fit.py`'s header describes the kinds and steps.
+
+Make new body armour in a T-pose, on the Meshy kit's T-posed man (`body/greenlander_male_tpose.glb`, its `kenshi-armour` skill says how) and
+leave `arms out` at its default. Hard arm plates on a T-pose model (pistons, bracers) are better cut off
+and worn rigidly: `blender\split.py` (`-- <kit body .glb> <in.glb> <out.glb>`) cuts the crab cuirass (`chest-v4`) into a chest and rigid
+upper arms and forearms (its header says how to set the bounds for another model). A model whose metal map Meshy left empty (the rocket greaves) (or only faintly metal: the rocket boots) is dull in game: `blender\metalize.py`
+(`-- <in.glb> <out.glb> [<a model whose metal map to compare with>]`) paints metal where its colour map is plate (unsaturated, not dark). Sleeves modelled hanging lie against the hips, where the fit cannot always tell sleeve from trunk (the crab
+and spike sleeves); raised clear of the trunk they are fitted and weighted on the arm alone.
+
+- `worn`: a garment. `at` and `scale` put the model on the body with its arms held out (a T-pose model's arms then lie along the body's; `"arms out": false`
+  for a model already on the man with its arms hanging, or a number of degrees for one made with its arms half raised); the weights come from the nearest skin, and the pose is undone. `"arms only"` in `sleeves`, for
+  hanging sleeves: what lies out past the trunk's side below the shoulder takes its weights from the arm's skin only, and triangles joining a forearm
+  to the trunk are cut, so the sleeve does not stretch from the hip as the arm swings; with `arm line` (`from`, `radius`, `out`) the sleeve is instead what lies within
+  `radius` of the line from the shoulder (moved `out` sideways) to the wrist, past `from` of the way along it, and nothing else takes the arm's weights. Trousers and boots keep the arms out, or the hanging hands lend
+  them their weights. Then, band by band up the body: `torso` pulls the trunk in to `margin` off the skin (`stiff skirt` gives what hangs below the belt to the pelvis instead of the thighs, so a flap between the legs does not lift with them);
+  `sleeves` and `legs` pull each limb onto the body's own, or with `centred` only move it onto the body's limb at the model's own size (`"centred": "whole"` in `sleeves`: the upper arm and the forearm each
+  moved as one piece onto its bone, so the sleeve keeps the model's shape when the arm rises; slice by slice, a sleeve sagged under a raised arm) (for armour
+  over a hidden body: `torso` without `from` leaves the trunk at its size too; `depth` scales its front-to-back depth about the body's middle; `taper` narrows a flared skirt, side to side, from none at `from` to `least` at `to` and below) (`end at the wrist` leaves the hands bare, as the game's own armour does: a glove
+  that does not bend with the fingers shows them through it; `stiffer`, in `sleeves` or `legs`, makes plates bend at the joints rather than stretch along the limb, and with `with the hips` in `legs` counts the pelvis as a joint too, so a piston up the thigh stays straight; `crotch` in `legs` (`below`, `wide`) blends what lies between the legs towards half the pelvis and a quarter each thigh, so the seam spreads as the legs part instead of tearing; `off the arms` keeps the sleeves that far off the arm's skin, which shows through a sleeve resting on it); `lift` stretches trousers whose crotch hangs low between `knee` and the crotch (`crotch`: the model's height, then the height to raise it to), raising all above; `boots` lengthens the toes forward; `off the skin` pushes anything under the skin out.
+- `pauldrons`: one model with a ball pauldron (x > 0) and a shoulder plate (x < 0), each placed by `at` and `scale` and moving only with its
+  upper arm, so neither bends with the forearm. The plate stands along the arm, strap end up.
+- `rigid`: the whole model on `bones` (a helmet on the head, a pauldron on its upper arm). A bone named with `{side}` takes `L` or `R` by the side
+  each vertex is on, for a pair of pieces in one model (the rocket shin thrusters).
+
+`object` picks one object of a model with several (the crab cuirass's chest and its two pauldrons).
+
+The woman's mesh is the man's moved bone by bone onto her skeleton. Her trunk is then kept as far off her skin as the man's is off his, and every
+trunk plate at least 2.5 cm off, room for heavier builds, whose bodies swell with no change to the armour. Plates that follow the arms, hands,
+thighs or head are left out of this (a forearm by the waist pushed off the trunk crushed its sleeve's inner side into the arm).
+
+## Hidden bodies
+
+Armour too large to fit a body without shrinking it hides the body under it instead. A worn item's `hide parts` hides the body regions its
+bits name in the race's part map, an image whose colours mark regions of the body texture (MeitouClient docs/characters.md, "Hidden body
+parts"). The game's maps mark only the chest, the shoulders and a hip band, so `HiddenBodies` points each race still on the game's map, whose
+body mesh we have a map for, at ours in `items/partmaps`: the game's map with regions added by each vertex's heaviest bone.
+
+| Bit | Region | Hidden by |
+| --- | --- | --- |
+| 0x10 | the pelvis | cuirasses, crab greaves |
+| 0x80 | the last 40% of the forearm | cuirasses with bracers; the crab cuirass leaves it bare, so the skin starts inside its cuffs |
+| 0x100 | the rest of the trunk and the arms | cuirasses |
+| 0x200 | the thighs, and the shins to the ankles | crab greaves (closed trousers; a hidden thigh shows through gaps between thigh plates) |
+
+The head, neck, hands, ankles and feet are never marked, so they show. A triangle with one hidden corner is hidden whole, so a region must end
+inside the armour's edge. No installed mod's item hides those four bits (some use 8, 32 and 64, which the game's maps leave unmarked).
+
+```powershell
+dotnet run --project tools\ArmourImport -- partmaps ChocolateRoboticsExpansion\items\partmaps "<Kenshi>\data\character\skins\masks\MaleMask_Default.png" "<Kenshi>\data\character\meshes\human\human_male.mesh" ...
+```
+
+The maps cover the game's human, Shek, Hive and Fishman meshes, male and female. A race of another mod on another mesh keeps its map, and its
+body shows under such armour.
+
+The game reads worn plate as metal by the diffuse alpha (MeitouClient docs/character-renderer.md, "Metal"); the import writes the model's metal map
+there.
+
+## Crazaku Storm Raider armour
+
+`CrabArmour`, heavy plate in rusted copper and iron. Each piece has the stats of the game's crab raider piece it stands for (rebirth.mod: Crab
+Armour, Crab Helmet, Crab Trousers with Crab Shoes), but no penalty to athletics, dodging or attack, dexterity x0.75 instead of x0.5, and costs five times as much at every quality:
+armour of one class and material type is priced by `relative price mult` times its slot's factor, so ours is five times the game's.
+
+| Piece | Record | Material | Slot | Covers |
+| --- | --- | --- | --- | --- |
+| Crazaku Storm Raider Cuirass (with the ball pauldron and the shoulder plate; the wrists and hands bare) | 4054 | 4053 | body | chest, stomach, arms |
+| Crazaku Storm Raider Helmet | 4056 | 4055 | hat | head |
+| Crazaku Storm Raider Greaves (the feet bare) | 4058 | 4057 | legs | legs, stomach |
+
+The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses and its own melee defence by quality, and needs a
+charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
+(Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands. The pieces keep their models' own size: the cuirass hides
+the trunk and arms under it, to inside its cuffs, the greaves the legs to the ankles ([hidden bodies](#hidden-bodies); `hide parts` 0x117 and 0x210).
+The cuirass, pauldrons and greaves were placed, weighted and textured by hand in one `.blend` and written with `export.py`; the crab spec now
+makes only the helm.
+
+The research Powered Armor (Carcinized) (record 4059: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after the skeleton arms) adds the pieces to the plate armour bench
+(`2296-gamedata.base`). Each is made of Armour Plating and Skeleton Muscle in place of the bench's Armour Plating and Fabrics, each as much
+as the game asks of plate armour (coverage / 100: cuirass 3.65, helm 1, greaves 2.5). A bench draws at most two kinds of material, so Motors
+cannot be added too. Nothing sells it. Worn boots show under the greaves.
+
+`CrabBosses` puts the whole set on every new boss of the Crab Raiders (faction `62806-rebirth.mod`), in place of what they wear there and at the
+quality their record's `armour grade` gives: the Crab Queen, the captains of Universal Wasteland Expansion and FU Crab Raiders, FU's Queen's
+Treasurer, and any other leader (squad role Leader) of a squad of theirs without `vendors`, except the ranks Crab Raider, Crab Raider Civilian and
+Crab Patron. The base game gives their patrols no leader, so there only the Queen has it.
+
+## Powered spike armour
+
+`SpikeArmour`: blackened plate with fuel cells and hoses, and a spiked ball helm (`specs/powered-spike.json`; Meshy models made on the man,
+arms hanging, except the cuirass: made in a T-pose, scaled 0.83 and raised 1.267 m onto the T-posed man, its sleeves moved onto the arm line
+with `blender\raisearms.py`, its front skirt copied to the open back with `blender\backskirt.py` (`0.97 -0.03`), then cut with
+`split.py ... chest=0.33 below=0 hinges=0 cuffs=1` so the spiked bracers and upper sleeves are rigid on their bones, centred by their cuffs). The cuirass, helm and greaves have the game's crab raider pieces' stats, without the athletics and dodge penalties; the boots take the shoes' share of the crab greaves. The
+cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and upper arms; the greaves and
+boots hide nothing and sit off the skin.
+
+| Piece | Record | Material | Slot | Covers |
+| --- | --- | --- | --- | --- |
+| Powered Spike Cuirass | 4061 | 4060 | body | chest, stomach, arms |
+| Powered Spike Helm | 4063 | 4062 | hat | head |
+| Powered Spike Greaves | 4065 | 4064 | legs | legs, stomach |
+| Powered Spike Boots | 4067 | 4066 | boots | legs |
+
+The research Powered Armor (Spiked) (record 4068: after Skeleton Arms, the crab research's cost) adds them to the plate armour bench, made of the same materials.
+
+## Rocket plate armour
+
+`RocketArmour`: riveted white plate, a cone helm and thrusters (`specs/rocket.json`; Meshy models made from front, side and back sheets, each
+placed on the man in Blender). The hip thrusters are part of the cuirass mesh (on the pelvis), the shin thrusters part of the greaves (on each calf).
+The pieces have the spike pieces' stats; the cuirass is an exoskeleton that also lends 10 strength and 10 athletics ([exoskeletons](exoskeletons.md)). The helm is made roomier than the
+template head behind and at the sides, because the game's heads are bigger than the man's.
+
+| Piece | Record | Material | Slot | Covers |
+| --- | --- | --- | --- | --- |
+| Rocket Plate Cuirass | 4070 | 4069 | body | chest, stomach, arms |
+| Rocket Plate Helm | 4072 | 4071 | hat | head |
+| Rocket Plate Greaves | 4074 | 4073 | legs | legs, stomach |
+| Rocket Plate Boots | 4076 | 4075 | boots | legs |
+| Rocket Pack | 4078 | 4077 | backpack | |
+
+The Rocket Pack is a backpack (CONTAINER, the game's Small Backpack's fields, 18 kg) with the tanks rigid on the upper spine, worn in the backpack
+slot. Its record gives and takes nothing; `RocketPackSystem` (key `chocolate.robotics.rocket-pack`) does, and only while there is fuel in it:
+
+- **Tank:** 3x3 cells, one stack of three Fuel (ITEM 1514, 3x3, which stacks nowhere else; `stackable bonus minimum`). The engine has no filter for
+  what goes in a bag, so anything else is moved to the wearer's main grid within a second or so of game time (it stays while there is no room).
+- **Burning:** a player's pack burns one fuel in 3 days of wearing, tracked as the fuel's charge; another faction's needs fuel but burns none.
+- **Armour:** it gives back what the worn rocket pieces take from attack, defence, unarmed skill, dexterity, dodge, the speed of blows and running
+  speed. Stealth and weight stay.
+- **Boost:** the first time its wearer runs in a fight it fires for 10 seconds, once per fight. The game cuts running speed by the load after every
+  modifier, and the set is heavy, so the boost makes up for the load: 30% faster than the wearer would run unloaded.
+- Ditch items leaves the fuel in a worn pack.
+
+The research Powered Armor (Rocket) (record 4079, after Skeleton Arms, the crab research's cost)
+adds the pieces and the pack to the plate armour bench. So does the Rocket Plate Armour Schematic (record 4080), a blueprint-only research with no
+requirements: the game refuses to read a blueprint before its research's requirements are met, so 4079 itself would need Skeleton Arms.
+
+`RocketRaiders` puts the whole set with the pack on 5% of the leaders of new cannibal squads (squad role Leader, faction Cannibals; named ones
+never), at the quality their record's `armour grade` gives. In the base game a raid's leader is an ordinary Cannibal and a village's a Chief, and
+packs of Scrawny Cannibals have none; Universal Wasteland Expansion gives raids a boss of its own. One roll for the set: the game's `clothing` lists
+roll each slot apart and would give single pieces. The pack comes with one fuel. One wearer in ten carries the schematic (`SchematicChance`).

@@ -1,0 +1,195 @@
+using GutenStructure.Localisation;
+using Meitou.Data.Gameplay.Bodies;
+using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Combat;
+using Meitou.Simulation.Items;
+
+namespace ChocolateRoboticsExpansion;
+
+/// <summary>
+/// Worn exoskeletons carry weight and lend strength (docs/exoskeletons.md): +20% carrying capacity, and +2 strength for each level of quality; the Rocket
+/// Plate Cuirass lends 10 more strength and 10 athletics, the Crazaku Storm Raider Cuirass melee defence by its quality,
+/// and swimming. With power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
+/// out again from what characters wear and carry, so nothing is saved: a core's charge is the item's own.
+/// </summary>
+public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
+{
+    /// <summary>
+    /// The key of the suits' modifiers.
+    /// </summary>
+    public const string Key = RoboticsMod.Id + ".exoskeleton";
+
+    /// <summary>
+    /// The share of carrying capacity a suit adds.
+    /// </summary>
+    public const float CarryBonus = 0.2f;
+
+    /// <summary>
+    /// The strength a suit adds for each level of quality.
+    /// </summary>
+    public const int StrengthPerGrade = 2;
+
+    /// <summary>
+    /// What the Rocket Plate Cuirass adds to strength, on top of its quality's, and to athletics.
+    /// </summary>
+    public const int RocketBonus = 10;
+
+    /// <summary>
+    /// What the Crazaku Storm Raider Cuirass adds to swimming, and what it multiplies the swimming speed's skill part by after that.
+    /// </summary>
+    public const int SwimmingBonus = 10;
+
+    /// <inheritdoc cref="SwimmingBonus"/>
+    public const float SwimmingFactor = 1.1f;
+
+    /// <summary>
+    /// The days a Standard suit, or a worse one, runs on one core; each grade above adds one.
+    /// </summary>
+    public const int BaseDays = 5;
+
+    /// <summary>
+    /// The Standard grade's number (<see cref="ArmourTooltip.GradeNames"/>).
+    /// </summary>
+    const int StandardGrade = 2;
+
+    /// <summary>
+    /// The ticks between two looks at one character.
+    /// </summary>
+    public const int Interval = 60;
+
+    /// <summary>
+    /// The suits' records, ours and the original mod's: KLR Exoskeleton legs, KLR Exoskeleton TOP BETA, KLR full Exoskeleton BETA; and the
+    /// cuirasses of our own armour.
+    /// </summary>
+    static readonly HashSet<string> Suits = [.. new[] { 10, 14, 20 }.SelectMany(UpgradeData.IdsOf), CrabArmour.ChestId, SpikeArmour.CuirassId,
+        RocketArmour.CuirassId];
+
+    /// <summary>
+    /// The power core's record.
+    /// </summary>
+    static readonly string Core = RoboticsData.IdOf(UpgradeData.PowerCore);
+
+    /// <summary>
+    /// The strength, athletics and melee defence given to each character whose suit works.
+    /// </summary>
+    readonly Dictionary<CharacterId, (int Strength, int Athletics, int Defence)> _working = [];
+
+    /// <summary>
+    /// Whether <paramref name="record"/> is a suit that lends strength.
+    /// </summary>
+    public static bool IsSuit(string record) => Suits.Contains(record);
+
+    /// <summary>
+    /// The strength a suit of <paramref name="grade"/> (0 Prototype to 5 Masterwork) lends.
+    /// </summary>
+    public static int StrengthOf(int grade) => StrengthPerGrade * (grade + 1);
+
+    /// <summary>
+    /// The melee defence a Crazaku Storm Raider Cuirass of <paramref name="grade"/> lends: 10 at Shoddy to 25 at Masterwork in even steps (6 at
+    /// Prototype).
+    /// </summary>
+    public static int DefenceOf(int grade) => (int)MathF.Round(10 + (grade - 1) * 3.75f, MidpointRounding.AwayFromZero);
+
+    /// <summary>
+    /// The days a suit of <paramref name="grade"/> runs on one full core.
+    /// </summary>
+    public static int DaysOf(int grade) => BaseDays + Math.Max(grade - StandardGrade, 0);
+
+    public void SlowWorld(World world)
+    {
+        var table = world.Characters;
+        for (int slot = (int)(world.Tick % Interval); slot < table.HighWater; slot += Interval)
+        {
+            if (table.Next[slot].Alive && table.Cold(slot) is { Stats: not null } cold) Look(world, table.IdOf(slot), cold);
+        }
+
+        if (world.Tick % (Interval * 60) == 0)
+        {
+            foreach (var gone in _working.Keys.Where(id => !table.TryResolveNext(id, out _)).ToList()) _working.Remove(gone);
+        }
+    }
+
+    /// <summary>
+    /// A suit of <paramref name="grade"/> worn by <paramref name="cold"/> works: the setting is on and, with power cores, a charged one is carried
+    /// (another faction's suits need none).
+    /// </summary>
+    public static bool Powered(RoboticsSettings settings, CharacterCold cold) =>
+        settings.WorkingExoskeletons && (!settings.PowerCores || !cold.IsPlayer || cold.Inventory is { } bag && bag.All().Any(i => i.Record == Core && i.Charges > 0));
+
+    /// <summary>
+    /// Brings one character's bonus in line with the suit it wears and the cores it carries, and takes the time since the last look from the core.
+    /// </summary>
+    void Look(World world, CharacterId who, CharacterCold cold)
+    {
+        int grade = settings.WorkingExoskeletons && cold.Inventory is { } worn ? GradeWorn(worn) : -1;
+        bool suited = grade >= 0;
+        double hours = Interval * world.TickSeconds / World.SecondsPerGameHour;
+        if (suited && settings.PowerCores && cold.IsPlayer && !Drain(cold.Inventory!, grade, hours)) grade = -1;
+
+        var cuirass = grade >= 0 ? cold.Inventory!.Items.FirstOrDefault(i => i.Section == "armour") : null;
+        int rocket = cuirass?.Record == RocketArmour.CuirassId ? RocketBonus : 0;
+        int defence = cuirass?.Record == CrabArmour.ChestId ? DefenceOf(ArmourTooltip.GradeOf(cuirass.Level)) : 0;
+        var bonus = grade < 0 ? default : (Strength: StrengthOf(grade) + rocket, Athletics: rocket, Defence: defence);
+        bool unchanged = bonus == _working.GetValueOrDefault(who);
+        if (unchanged && bonus == default) return;
+
+        var modifiers = world.Modifiers.ForCharacter(who);
+        if (unchanged && modifiers.All.Any(m => m.Key == Key)) return; // a new body starts without them
+
+        if (bonus == default)
+        {
+            _working.Remove(who);
+            modifiers.RemoveAll(Key);
+            if (suited) world.Post(ModText.Format("{1}'s exoskeleton is out of power", cold.Name));
+            return;
+        }
+
+        _working[who] = bonus;
+        modifiers.Set(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Scale, CarryBonus);
+        Give(StatsEnumerated.Strength, bonus.Strength);
+        Give(StatsEnumerated.Athletics, bonus.Athletics);
+        Give(StatsEnumerated.MeleeDefence, bonus.Defence);
+        Give(StatsEnumerated.Swimming, bonus.Defence > 0 ? SwimmingBonus : 0);
+        if (bonus.Defence > 0) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply, SwimmingFactor);
+        else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply);
+
+        void Give(StatsEnumerated stat, int amount)
+        {
+            if (amount > 0) modifiers.Set(Key, ModifierTarget.Of(stat), ModifierOp.Add, amount);
+            else modifiers.Remove(Key, ModifierTarget.Of(stat), ModifierOp.Add);
+        }
+    }
+
+    /// <summary>
+    /// The grade of the best suit worn; -1 without one. Two suits do not add up.
+    /// </summary>
+    public static int GradeWorn(Inventory inventory)
+    {
+        int best = -1;
+        foreach (var item in inventory.Items)
+        {
+            if (item.Section is "belt" or "shirt" or "armour" && Suits.Contains(item.Record)) best = Math.Max(best, ArmourTooltip.GradeOf(item.Level));
+        }
+
+        return best;
+    }
+
+    /// <summary>
+    /// Takes <paramref name="hours"/> game hours of a suit of <paramref name="grade"/> from the cores carried, the emptiest charged one first; false
+    /// when none holds a charge. An empty core stays in the inventory for the player to charge or throw away.
+    /// </summary>
+    public static bool Drain(Inventory inventory, int grade, double hours)
+    {
+        ItemInstance? core = null;
+        foreach (var item in inventory.All())
+        {
+            if (item.Record == Core && item.Charges > 0 && (core is null || item.Charges < core.Charges)) core = item;
+        }
+
+        if (core is null) return false;
+
+        core.Charges = Math.Max(core.Charges - (float)(hours * UpgradeData.FullCharge / (DaysOf(grade) * 24)), 0);
+        return true;
+    }
+}

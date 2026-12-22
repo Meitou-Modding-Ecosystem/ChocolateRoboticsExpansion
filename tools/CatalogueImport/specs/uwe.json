@@ -1,0 +1,220 @@
+{
+  "key": "uwe",
+  "name": "Universal Wasteland Expansion",
+  "workshop": "2142406806",
+  "mod": "2142406806/Universal Wasteland Expansion.mod",
+  "firstId": 1000,
+  "include": [
+    "1535099-Hive Prosthetics.mod",
+    "1535100-Hive Prosthetics.mod",
+    "1535101-Hive Prosthetics.mod",
+    "1535102-Hive Prosthetics.mod",
+    "1535103-Hive Prosthetics.mod",
+    "1535104-Hive Prosthetics.mod",
+    "1535105-Hive Prosthetics.mod",
+    "1535106-Hive Prosthetics.mod",
+    "1535107-Hive Prosthetics.mod",
+    "1535108-Hive Prosthetics.mod",
+    "1535109-Hive Prosthetics.mod",
+    "1535110-Hive Prosthetics.mod",
+    "1535111-Hive Prosthetics.mod",
+    "1535112-Hive Prosthetics.mod",
+    "1535113-Hive Prosthetics.mod",
+    "1535114-Hive Prosthetics.mod",
+    "1535115-Hive Prosthetics.mod",
+    "1535116-Hive Prosthetics.mod",
+    "5007852-HTDMoreRoboticsAndTweaks.mod",
+    "5007854-HTDMoreRoboticsAndTweaks.mod",
+    "5007855-HTDCrabRaiderPlus.mod",
+    "5007857-HTDCrabRaiderPlus.mod",
+    "5007858-HTDCrabRaiderPlus.mod",
+    "5008408-HTDCrabRaiderPlus.mod",
+    "5007875-HTDCrabRaiderPlus.mod",
+    "5007882-HTDCrabRaiderPlus.mod",
+    "5007888-HTDCrabRaiderPlus.mod"
+  ],
+  "fieldEdits": [
+    "95579-Newwworld.mod",
+    "95742-Newwworld.mod",
+    "95747-Newwworld.mod",
+    "95748-Newwworld.mod",
+    "95870-rebirth.mod",
+    "95871-rebirth.mod",
+    "95872-rebirth.mod",
+    "96020-Newwworld.mod",
+    "96021-Newwworld.mod",
+    "96022-Newwworld.mod",
+    "96022-rebirth.mod",
+    "96024-Newwworld.mod",
+    "96134-Newwworld.mod",
+    "96135-Newwworld.mod",
+    "96136-Newwworld.mod",
+    "96137-Newwworld.mod",
+    "96186-Newwworld.mod",
+    "96187-Newwworld.mod",
+    "96188-Newwworld.mod",
+    "96189-Newwworld.mod"
+  ],
+  "match": {
+    "1535099-Hive Prosthetics.mod": [
+      "5065723-Universal Wasteland Expansion.mod",
+      "5065769-Universal Wasteland Expansion.mod"
+    ],
+    "1535100-Hive Prosthetics.mod": [
+      "5065722-Universal Wasteland Expansion.mod",
+      "5065768-Universal Wasteland Expansion.mod"
+    ],
+    "1535101-Hive Prosthetics.mod": [
+      "5065714-Universal Wasteland Expansion.mod",
+      "5065760-Universal Wasteland Expansion.mod"
+    ],
+    "1535102-Hive Prosthetics.mod": [
+      "5065715-Universal Wasteland Expansion.mod",
+      "5065761-Universal Wasteland Expansion.mod"
+    ],
+    "1535103-Hive Prosthetics.mod": [
+      "5065716-Universal Wasteland Expansion.mod",
+      "5065762-Universal Wasteland Expansion.mod"
+    ],
+    "1535104-Hive Prosthetics.mod": [
+      "5065717-Universal Wasteland Expansion.mod",
+      "5065763-Universal Wasteland Expansion.mod"
+    ],
+    "1535105-Hive Prosthetics.mod": [
+      "5065720-Universal Wasteland Expansion.mod",
+      "5065766-Universal Wasteland Expansion.mod"
+    ],
+    "1535106-Hive Prosthetics.mod": [
+      "5065721-Universal Wasteland Expansion.mod",
+      "5065767-Universal Wasteland Expansion.mod"
+    ],
+    "1535107-Hive Prosthetics.mod": [
+      "5065718-Universal Wasteland Expansion.mod",
+      "5065764-Universal Wasteland Expansion.mod"
+    ],
+    "1535108-Hive Prosthetics.mod": [
+      "5065719-Universal Wasteland Expansion.mod",
+      "5065765-Universal Wasteland Expansion.mod"
+    ],
+    "1535109-Hive Prosthetics.mod": [
+      "5065708-Universal Wasteland Expansion.mod",
+      "5065753-Universal Wasteland Expansion.mod"
+    ],
+    "1535110-Hive Prosthetics.mod": [
+      "5065709-Universal Wasteland Expansion.mod",
+      "5065754-Universal Wasteland Expansion.mod"
+    ],
+    "1535111-Hive Prosthetics.mod": [
+      "5065710-Universal Wasteland Expansion.mod",
+      "5065755-Universal Wasteland Expansion.mod"
+    ],
+    "1535112-Hive Prosthetics.mod": [
+      "5065711-Universal Wasteland Expansion.mod",
+      "5065756-Universal Wasteland Expansion.mod"
+    ],
+    "1535113-Hive Prosthetics.mod": [
+      "5065706-Universal Wasteland Expansion.mod",
+      "5065751-Universal Wasteland Expansion.mod"
+    ],
+    "1535114-Hive Prosthetics.mod": [
+      "5065707-Universal Wasteland Expansion.mod",
+      "5065752-Universal Wasteland Expansion.mod"
+    ],
+    "1535115-Hive Prosthetics.mod": [
+      "5065712-Universal Wasteland Expansion.mod",
+      "5065758-Universal Wasteland Expansion.mod"
+    ],
+    "1535116-Hive Prosthetics.mod": [
+      "5065713-Universal Wasteland Expansion.mod",
+      "5065759-Universal Wasteland Expansion.mod"
+    ],
+    "5007852-HTDMoreRoboticsAndTweaks.mod": [
+      "5065703-Universal Wasteland Expansion.mod",
+      "5065748-Universal Wasteland Expansion.mod"
+    ],
+    "5007854-HTDMoreRoboticsAndTweaks.mod": [
+      "5065702-Universal Wasteland Expansion.mod",
+      "5065747-Universal Wasteland Expansion.mod"
+    ],
+    "5007855-HTDCrabRaiderPlus.mod": [
+      "5065701-Universal Wasteland Expansion.mod",
+      "5065746-Universal Wasteland Expansion.mod"
+    ],
+    "5007857-HTDCrabRaiderPlus.mod": [
+      "5065704-Universal Wasteland Expansion.mod",
+      "5065749-Universal Wasteland Expansion.mod"
+    ],
+    "5007858-HTDCrabRaiderPlus.mod": [
+      "5065705-Universal Wasteland Expansion.mod",
+      "5065750-Universal Wasteland Expansion.mod"
+    ]
+  },
+  "addEdits": [
+    {
+      "target": "96529-crafting.mod",
+      "type": "BuildingFunctionality",
+      "name": "robot limb smith",
+      "refs": {
+        "robotics crafts": [
+          {
+            "to": "1535101-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535102-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535103-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535104-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535105-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535106-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535109-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535110-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535111-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535112-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535113-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535114-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535115-Hive Prosthetics.mod"
+          },
+          {
+            "to": "1535116-Hive Prosthetics.mod"
+          },
+          {
+            "to": "5007852-HTDMoreRoboticsAndTweaks.mod"
+          },
+          {
+            "to": "5007854-HTDMoreRoboticsAndTweaks.mod"
+          },
+          {
+            "to": "5007855-HTDCrabRaiderPlus.mod"
+          },
+          {
+            "to": "5007857-HTDCrabRaiderPlus.mod"
+          },
+          {
+            "to": "5007858-HTDCrabRaiderPlus.mod"
+          }
+        ]
+      }
+    }
+  ]
+}
