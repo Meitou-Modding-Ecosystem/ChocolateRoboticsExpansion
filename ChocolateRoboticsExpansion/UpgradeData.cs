@@ -86,6 +86,7 @@ public static class UpgradeData
         ChipData.AddTo(file, game, priceMult);
         SurgicalTable.AddTo(file);
         TentacleArm.AddTo(file);
+        PowerArmourBench.AddTo(file, game);
         CrabArmour.AddTo(file, game);
         SpikeArmour.AddTo(file, game);
         RocketArmour.AddTo(file, game);

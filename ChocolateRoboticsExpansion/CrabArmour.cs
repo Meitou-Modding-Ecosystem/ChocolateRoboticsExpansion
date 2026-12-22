@@ -6,7 +6,7 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// The cybernetic crab armour, Crazaku Storm Raider in game (docs/armour-models.md): heavy plate in rusted copper and iron. The cuirass is also an exoskeleton
-/// (<see cref="ExoskeletonSystem"/>, <see cref="CrabBracing"/>). Made at the plate armour bench after its research, and worn by the Crab Raiders' bosses
+/// (<see cref="ExoskeletonSystem"/>, <see cref="CrabBracing"/>). Made at the power armour bench after its research, and worn by the Crab Raiders' bosses
 /// (<see cref="CrabBosses"/>); nothing sells it.
 /// </summary>
 public static class CrabArmour
@@ -76,18 +76,14 @@ public static class CrabArmour
     public const string CrabShoes = "64890-Newwworld.mod";
 
     /// <summary>
-    /// What each piece is made of, at the plate armour bench, in place of the bench's Armour Plating and Fabrics: Armour Plating and Skeleton
+    /// What each piece is made of, at the power armour bench, in place of the bench's Armour Plating and Fabrics: Armour Plating and Skeleton
     /// Muscle, each as much as the game asks of plate armour (its coverage / 100).
     /// </summary>
     public const string ArmourPlating = "2288-gamedata.base", SkeletonMuscle = "43395-changes_otto.mod";
 
-    /// <summary>
-    /// The plate armour bench (BUILDING_FUNCTIONALITY) whose list gains the pieces.
-    /// </summary>
-    public const string PlateBench = "2296-gamedata.base";
 
     /// <summary>
-    /// The research that unlocks crafting them, Powered Armor (Carcinized): after the skeleton arms, for one Engineering Research, one AI Core
+    /// The research that unlocks crafting them, Powered Armor (Carcinized): after Pre-Collapse Armor Patterns, for one Engineering Research, one AI Core
     /// and six Books.
     /// </summary>
     public static readonly string ResearchId = RoboticsData.IdOf(Research);
@@ -97,7 +93,7 @@ public static class CrabArmour
         Books = "16855-nodes_otto1.mod";
 
     /// <summary>
-    /// Adds the pieces, their materials and the research to <paramref name="file"/>, and the pieces to <paramref name="game"/>'s plate armour bench.
+    /// Adds the pieces, their materials and the research to <paramref name="file"/>, and the pieces to the power armour bench.
     /// </summary>
     internal static void AddTo(FcsFile file, GameDatabase game)
     {
@@ -105,15 +101,11 @@ public static class CrabArmour
         AddBoots(file, game);
         string[] made = [.. Pieces.Select(p => RoboticsData.IdOf(p.Number)), BootsId];
 
-        if (UpgradeData.Change(file, game, PlateBench) is { } bench)
-        {
-            if (!bench.References.TryGetValue("armour crafts", out var crafts)) bench.References["armour crafts"] = crafts = [];
-            foreach (string id in made) crafts.Add(new FcsReference(id, 0, 0, 0));
-        }
+        PowerArmourBench.Makes(file, "armour crafts", made);
 
         var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Get("Powered Armor (Carcinized)"));
         research.Strings["category"] = "Crafting";
-        research.Strings["description"] = ModText.Get("Crazaku Storm Raider armour at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass works"
+        research.Strings["description"] = ModText.Get("Crazaku Storm Raider armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works"
             + " as an exoskeleton.");
         research.Bools["blueprint only"] = research.Bools["is level upgrade"] = false;
         research.Floats["production mult"] = research.Floats["repeat mult"] = 1;
@@ -121,7 +113,7 @@ public static class CrabArmour
         research.Ints["time"] = 18;
         foreach (string field in (string[])["money", "repeats", "power increase", "power capacity increase"]) research.Ints[field] = 0;
         research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
-        research.References["requirements"] = [new FcsReference(SkeletonArms, 0, 0, 0)];
+        research.References["requirements"] = [new FcsReference(PowerArmourBench.ResearchId, 0, 0, 0)];
         research.References["enable armour"] = [.. made.Select(id => new FcsReference(id, 0, 0, 0))];
         file.Records.Add(research);
     }

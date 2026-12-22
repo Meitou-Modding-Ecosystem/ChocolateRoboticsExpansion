@@ -7,7 +7,7 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// The powered spike armour (docs/armour-models.md): blackened riveted plate driven by green fuel cells and hoses, with a spiked ball for a helm.
-/// The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>). Made at the plate armour bench after its research, which follows the crab
+/// The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>). Made at the power armour bench after its research, which follows the crab
 /// raider armour's; nothing sells it yet.
 /// </summary>
 public static class SpikeArmour
@@ -47,7 +47,7 @@ public static class SpikeArmour
         BootsId = RoboticsData.IdOf(4067);
 
     /// <summary>
-    /// The research that unlocks crafting them, Powered Armor (Spiked): after the skeleton arms, for what the crab armour's costs.
+    /// The research that unlocks crafting them, Powered Armor (Spiked): after Pre-Collapse Armor Patterns, for what the crab armour's costs.
     /// </summary>
     public static readonly string ResearchId = RoboticsData.IdOf(Research);
 
@@ -55,21 +55,17 @@ public static class SpikeArmour
     const string AiCore = "43392-changes_otto.mod", EngineeringResearch = "43951-rebirth.mod", Books = "16855-nodes_otto1.mod";
 
     /// <summary>
-    /// Adds the pieces, their materials and the research to <paramref name="file"/>, and the pieces to <paramref name="game"/>'s plate armour bench.
+    /// Adds the pieces, their materials and the research to <paramref name="file"/>, and the pieces to the power armour bench.
     /// </summary>
     internal static void AddTo(FcsFile file, GameDatabase game)
     {
         foreach (var piece in Pieces) Add(file, piece, Assets);
 
-        if (UpgradeData.Change(file, game, PlateBench) is { } bench)
-        {
-            if (!bench.References.TryGetValue("armour crafts", out var crafts)) bench.References["armour crafts"] = crafts = [];
-            foreach (var piece in Pieces) crafts.Add(new FcsReference(RoboticsData.IdOf(piece.Number), 0, 0, 0));
-        }
+        PowerArmourBench.Makes(file, "armour crafts", Pieces.Select(p => RoboticsData.IdOf(p.Number)));
 
         var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Get("Powered Armor (Spiked)"));
         research.Strings["category"] = "Crafting";
-        research.Strings["description"] = ModText.Get("Powered spike armour at the plate armour bench, from Armour Plating and Skeleton Muscle. The cuirass"
+        research.Strings["description"] = ModText.Get("Powered spike armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass"
             + " works as an exoskeleton.");
         research.Bools["blueprint only"] = research.Bools["is level upgrade"] = false;
         research.Floats["production mult"] = research.Floats["repeat mult"] = 1;
@@ -77,7 +73,7 @@ public static class SpikeArmour
         research.Ints["time"] = 18;
         foreach (string field in (string[])["money", "repeats", "power increase", "power capacity increase"]) research.Ints[field] = 0;
         research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
-        research.References["requirements"] = [new FcsReference(SkeletonArms, 0, 0, 0)];
+        research.References["requirements"] = [new FcsReference(PowerArmourBench.ResearchId, 0, 0, 0)];
         research.References["enable armour"] = [.. Pieces.Select(p => new FcsReference(RoboticsData.IdOf(p.Number), 0, 0, 0))];
         file.Records.Add(research);
     }

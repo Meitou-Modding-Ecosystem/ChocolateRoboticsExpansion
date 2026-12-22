@@ -39,6 +39,7 @@ public sealed class CrabBossesTests
         var db = new GameDatabase();
         db.Apply(file, "test.mod");
         var ours = new FcsFile();
+        PowerArmourBench.AddTo(ours, db);
         CrabArmour.AddTo(ours, db);
         db.Apply(ours, RoboticsData.FileName);
 

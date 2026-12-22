@@ -9,7 +9,7 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// The rocket plate armour (docs/armour-models.md): riveted steel plate with thrusters on the hips and shins, a cone helm, and a rocket pack of two
 /// fuel tanks worn in the backpack slot. The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>); the pack burns fuel to make up for what
-/// the armour takes and to boost its wearer in a fight (<see cref="RocketPackSystem"/>). Made at the plate armour bench after its research, or from a looted schematic, and
+/// the armour takes and to boost its wearer in a fight (<see cref="RocketPackSystem"/>). Made at the power armour bench after its research, or from a looted schematic, and
 /// worn by some cannibals (<see cref="RocketRaiders"/>); nothing sells it yet.
 /// </summary>
 public static class RocketArmour
@@ -48,13 +48,14 @@ public static class RocketArmour
         BootsId = RoboticsData.IdOf(4076), PackId = RoboticsData.IdOf(Pack);
 
     /// <summary>
-    /// The research that unlocks crafting them, Powered Armor (Rocket): after the skeleton arms, for what the crab armour's costs.
+    /// The research that unlocks crafting them, Powered Armor (Rocket): after Pre-Collapse Armor Patterns, for what the crab armour's costs.
     /// </summary>
     public static readonly string ResearchId = RoboticsData.IdOf(Research);
 
     /// <summary>
     /// What the schematic teaches: the same pieces, with no research needed first (a blueprint of <see cref="ResearchId"/> could not be read before
-    /// the skeleton arms). Never on the research list; <see cref="RocketRaiders"/> hands the schematic out.
+    /// Pre-Collapse Armor Patterns). The bench they are made at still needs that research. Never on the research list; <see cref="RocketRaiders"/>
+    /// hands the schematic out.
     /// </summary>
     public static readonly string SchematicId = RoboticsData.IdOf(Schematic);
 
@@ -69,7 +70,7 @@ public static class RocketArmour
 
     /// <summary>
     /// Adds the pieces, the rocket pack, their materials and the research to <paramref name="file"/>, and the pieces and the pack to
-    /// <paramref name="game"/>'s plate armour bench.
+    /// the power armour bench.
     /// </summary>
     internal static void AddTo(FcsFile file, GameDatabase game)
     {
@@ -77,25 +78,20 @@ public static class RocketArmour
         AddPack(file, game);
 
         string[] made = [.. Pieces.Select(p => RoboticsData.IdOf(p.Number))];
-        if (UpgradeData.Change(file, game, PlateBench) is { } bench)
-        {
-            if (!bench.References.TryGetValue("armour crafts", out var crafts)) bench.References["armour crafts"] = crafts = [];
-            foreach (string id in made) crafts.Add(new FcsReference(id, 0, 0, 0));
-            if (!bench.References.TryGetValue("backpack crafts", out var packs)) bench.References["backpack crafts"] = packs = [];
-            packs.Add(new FcsReference(PackId, 0, 0, 0));
-        }
+        PowerArmourBench.Makes(file, "armour crafts", made);
+        PowerArmourBench.Makes(file, "backpack crafts", [PackId]);
 
-        var research = AddResearch(file, Research, ModText.Get("Powered Armor (Rocket)"), ModText.Get("Rocket plate armour and the rocket pack at the plate armour bench, from Armour Plating and Skeleton"
+        var research = AddResearch(file, Research, ModText.Get("Powered Armor (Rocket)"), ModText.Get("Rocket plate armour and the rocket pack at the power armour bench, from Armour Plating and Skeleton"
             + " Muscle. The cuirass works as an exoskeleton; the pack burns fuel to make up for the armour's penalties."), made);
         research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
-        research.References["requirements"] = [new FcsReference(SkeletonArms, 0, 0, 0)];
+        research.References["requirements"] = [new FcsReference(PowerArmourBench.ResearchId, 0, 0, 0)];
 
         AddResearch(file, Schematic, ModText.Get("Rocket Plate Armour Schematic"), ModText.Get("Scorched drawings, taken from a raider who wore the real"
-            + " thing. They show how to make rocket plate armour and the rocket pack at the plate armour bench."), made).Bools["blueprint only"] = true;
+            + " thing. They show how to make rocket plate armour and the rocket pack at the power armour bench."), made).Bools["blueprint only"] = true;
     }
 
     /// <summary>
-    /// Adds a research that lets the plate armour bench make <paramref name="made"/> and the rocket pack.
+    /// Adds a research that lets the power armour bench make <paramref name="made"/> and the rocket pack.
     /// </summary>
     static FcsRecord AddResearch(FcsFile file, int number, string name, string description, string[] made)
     {

@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.34.0",
+    "lines": [
+      "New building: the Power Armour Bench, under Crafting after the new research Pre-Collapse Armor Patterns (tech 5, after Skeleton Arms). The Crazaku Storm Raider, powered spike and rocket plate armour are now made there and no longer at the plate armour bench, and their research comes after Pre-Collapse Armor Patterns."
+    ]
+  },
+  {
     "version": "0.33.1",
     "lines": [
       "The soles of the Crazaku Storm Raider Boots are steel and shine like the rest of the plate."
