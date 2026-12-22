@@ -1,3 +1,4 @@
+using System.Numerics;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 
@@ -62,6 +63,16 @@ public sealed class PowerArmourBenchTests
 
         foreach (string id in (string[])[CrabArmour.ResearchId, SpikeArmour.ResearchId, RocketArmour.ResearchId])
             Assert.Equal(PowerArmourBench.ResearchId, Assert.Single(db.Find(id)!.GetReferences("requirements")).TargetStringId);
+    }
+
+    [Fact]
+    public void Its_standing_spots_are_along_the_front_and_face_it()
+    {
+        var spots = Loaded().Find(PowerArmourBench.Id)!.Instances.Values.ToList();
+        Assert.Equal(3, spots.Count);
+        Assert.All(spots, s => Assert.True(s.Position.Z > 0));
+        // The node figure faces -X unturned; turned, it faces -Z, the bench.
+        Assert.All(spots, s => Assert.True(Vector3.Distance(-Vector3.UnitZ, Vector3.Transform(-Vector3.UnitX, s.Rotation)) < 0.001f));
     }
 
     [Fact]

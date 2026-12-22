@@ -171,7 +171,7 @@ that makes the powered armour below; the plate armour bench no longer does.
   2048, `collisionTriangles` 800). The metalness map is then scaled to 0.35 and the material's `specular mult` is 0.5: as imported it shines
   like chrome.
 - One worker, at a use node on the long side towards +Z, 33 units out: the navmesh is cut to about 30 out there, and a node inside the hole is
-  ignored. The `use range` is 6 (the plate bench's 20 stops the worker short of the node).
+  ignored. Three spots, along the front only, each turned a quarter back (the node figure faces -X unturned) so the ghost's figures face the bench. The `use range` is 6 (the plate bench's 20 stops the worker short of the node).
 
 ## Crazaku Storm Raider armour
 

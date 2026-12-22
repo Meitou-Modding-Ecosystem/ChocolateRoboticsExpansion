@@ -101,9 +101,9 @@ public static class PowerArmourBench
         bench.Floats["scale"] = 1;
         bench.Ints["build materials"] = 15;
         bench.References["functionality"] = [new FcsReference(FunctionalityId, 0, 100, 0)];
-        // Turned to face -Z, the bench, as the game's nodes face +Z unturned.
+        // The game's node figure faces -X unturned (its placement ghost, seen in game): a quarter turn back points it at -Z, the bench.
         for (int i = 0; i < Nodes.Length; i++)
-            bench.Instances.Add(new FcsInstance { Id = $"usenode{i + 1}", Target = UseNode, Position = Nodes[i], Rotation = new Quaternion(0, 1, 0, 0) });
+            bench.Instances.Add(new FcsInstance { Id = $"usenode{i + 1}", Target = UseNode, Position = Nodes[i], Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -MathF.PI / 2) });
         file.Records.Add(bench);
 
         var research = BuildingData.NewResearch(Research, ModText.Get("Pre-Collapse Armor Patterns"), "Crafting",
