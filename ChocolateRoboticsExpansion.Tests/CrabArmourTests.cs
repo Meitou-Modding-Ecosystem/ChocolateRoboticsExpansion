@@ -157,6 +157,12 @@ public sealed class CrabArmourTests
         shoes.Filenames["mesh"] = "crab shoes.mesh";
         shoes.Filenames["mesh female"] = "crab shoes_f.mesh";
         shoes.References["material"] = [new FcsReference("64889-Newwworld.mod", 0, 0, 0)];
+        var suit = new FcsRecord { StringId = "64889-Newwworld.mod", Flags = 0x10, Name = "Iron Clad Suit", RecordType = FcsRecordType.MaterialSpecsClothing };
+        suit.Ints["material type"] = 2;
+        suit.Floats["specular mult"] = 1;
+        suit.Filenames["texture map"] = @".\data\items\armour\textures\Tank_Iron-Clad_DIF_HI.dds";
+        suit.Filenames["normal map"] = @".\data\items\armour\textures\Tank_Iron-Clad_NML_HI.dds";
+        game.Records.Add(suit);
         shoes.References["part coverage"] = [new FcsReference(CrabArmour.LeftLeg, 25, 100, 0), new FcsReference(CrabArmour.RightLeg, 25, 100, 0)];
         shoes.References["goes well with"] = [new FcsReference("64888-Newwworld.mod", 0, 0, 0)];
         game.Records.Add(shoes);
@@ -177,7 +183,10 @@ public sealed class CrabArmourTests
         Assert.Equal((8f, 0.8f, 0.2f), (boots.GetFloat("weight kg"), boots.GetFloat("dodge mult"), boots.GetFloat("stealth mult")));
         Assert.Equal(2.5f, boots.GetFloat("relative price mult"), 3);
         Assert.Equal(("crab shoes.mesh", "crab shoes_f.mesh"), (boots.GetPath("mesh"), boots.GetPath("mesh female")));
-        Assert.Equal(["64889-Newwworld.mod"], boots.GetReferences("material").Select(r => r.TargetStringId));
+        var look = WithShoes().Find(Assert.Single(boots.GetReferences("material")).TargetStringId)!;
+        Assert.Equal(2, look.GetInt("material type"));
+        Assert.Equal(@".\data\items\armour\textures\Tank_Iron-Clad_NML_HI.dds", look.GetPath("normal map"));
+        Assert.True(File.Exists(Shipped(look.GetPath("texture map")))); // the colour map with metal soles
         Assert.Equal([25, 25], boots.GetReferences("part coverage").Select(r => r.Values.Value0));
         Assert.Empty(boots.GetReferences("goes well with"));
         Assert.Equal([CrabArmour.ArmourPlating, CrabArmour.SkeletonMuscle], boots.GetReferences("ingredients").Select(r => r.TargetStringId));
@@ -191,5 +200,7 @@ public sealed class CrabArmourTests
         Assert.Equal((int)AttachSlot.Boots, boots.GetInt("slot"));
         Assert.Equal(0.8f, boots.GetFloat("dodge mult"));
         Assert.NotEmpty(ArmourData.From(boots).Coverage);
+        var look = Loaded().Find(Assert.Single(boots.GetReferences("material")).TargetStringId)!;
+        Assert.True(File.Exists(Shipped(look.GetPath("texture map"))));
     }
 }
