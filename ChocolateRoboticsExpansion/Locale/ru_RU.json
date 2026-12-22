@@ -295,5 +295,10 @@
   "Boost fires": "Рывок срабатывает",
   "on the first run in each fight": "при первом беге в каждом бою",
   "Fuel use": "Расход топлива",
-  "1 in {1} days": "1 за {1} дн."
+  "1 in {1} days": "1 за {1} дн.",
+  "Crazaku Storm Raider Boots": "Сапоги штормового рейдера «Кразаку»",
+  "The Crab Raiders' own iron-shod shoes, refitted to the Storm Raider plate. On their own they make a poor dodger of anyone, but a powered Crazaku Storm Raider Cuirass carries their weight, and then they cost nothing in dodging.": "Подкованные железом башмаки крабовых рейдеров, подогнанные под доспех штормового рейдера. Сами по себе они мешают уклоняться кому угодно, но заряженная кираса штормового рейдера «Кразаку» берёт их вес на себя, и тогда они ничего не отнимают у уклонения.",
+  "[With a powered Storm Raider Cuirass]": "[С заряженной кирасой штормового рейдера]",
+  "Dodge penalty": "Штраф к уклонению",
+  "Storm Raider Boots' dodge penalty": "Штраф сапог к уклонению"
 }

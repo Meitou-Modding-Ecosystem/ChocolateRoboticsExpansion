@@ -37,7 +37,7 @@ public sealed class CrabBosses(PopulationData data) : ITickSystem, IItemCreatedO
     /// <summary>
     /// The set, in the order it is put on.
     /// </summary>
-    public static readonly IReadOnlyList<string> Set = [CrabArmour.ChestId, CrabArmour.HelmId, CrabArmour.LegsId];
+    public static readonly IReadOnlyList<string> Set = [CrabArmour.ChestId, CrabArmour.HelmId, CrabArmour.LegsId, CrabArmour.BootsId];
 
     /// <summary>
     /// The last character told of: its kit is told item by item.

@@ -24,11 +24,19 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
         item.Record == RocketArmour.PackId ? PackLines(item.TagOf(RoboticsMod.Id)) : SuitLines(settings, item.Record, item.Level));
 
     /// <summary>
-    /// What a suit of <paramref name="level"/> gives while it works; none for anything else, or with working exoskeletons off.
+    /// What a suit of <paramref name="level"/> gives while it works, and what the Storm Raider Boots get from a powered Storm Raider Cuirass; none for
+    /// anything else, or with working exoskeletons off.
     /// </summary>
     public static IReadOnlyList<UiItemTooltipLine> SuitLines(RoboticsSettings settings, string record, int level)
     {
-        if (!settings.WorkingExoskeletons || !ExoskeletonSystem.IsSuit(record)) return [];
+        if (!settings.WorkingExoskeletons) return [];
+        if (record == CrabArmour.BootsId)
+        {
+            return [.. ((UiItemTooltipLine[])[new(ModText.Get("[With a powered Storm Raider Cuirass]")), Bonus(ModText.Get("Dodge penalty"), ModText.Get("none"))])
+                .Select(l => l with { After = "Martial arts bonus" })];
+        }
+
+        if (!ExoskeletonSystem.IsSuit(record)) return [];
 
         int grade = ArmourTooltip.GradeOf(level);
         bool rocket = record == RocketArmour.CuirassId, crab = record == CrabArmour.ChestId;
@@ -45,6 +53,7 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
             lines.Add(Bonus(ModText.Get("Swimming"), ModText.Format("+{1}, {2}x speed", ExoskeletonSystem.SwimmingBonus,
                 ExoskeletonSystem.SwimmingFactor.ToString("0.0", CultureInfo.InvariantCulture))));
             lines.Add(Bonus(ModText.Get("Stagger, knockback and extra stun"), ModText.Get("immune")));
+            lines.Add(Bonus(ModText.Get("Storm Raider Boots' dodge penalty"), ModText.Get("none")));
         }
 
         // Right under the game's skill effects, whose last row this is; else they come after the description.

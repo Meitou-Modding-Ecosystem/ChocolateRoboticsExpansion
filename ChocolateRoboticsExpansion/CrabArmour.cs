@@ -53,9 +53,21 @@ public static class CrabArmour
     ];
 
     /// <summary>
-    /// The record ids of the cuirass, the helm and the greaves.
+    /// The record ids of the cuirass, the helm, the greaves and the boots.
     /// </summary>
-    public static readonly string ChestId = RoboticsData.IdOf(4054), HelmId = RoboticsData.IdOf(4056), LegsId = RoboticsData.IdOf(4058);
+    public static readonly string ChestId = RoboticsData.IdOf(4054), HelmId = RoboticsData.IdOf(4056), LegsId = RoboticsData.IdOf(4058),
+        BootsId = RoboticsData.IdOf(Boots);
+
+    /// <summary>
+    /// The Crazaku Storm Raider Boots: the game's Crab Shoes (<see cref="CrabShoes"/>) as they are loaded, look and stats, worth five times as much
+    /// and made like the rest of the set. Their dodge penalty stays, and the powered cuirass gives it back (<see cref="ExoskeletonSystem"/>).
+    /// </summary>
+    const int Boots = 4081;
+
+    /// <summary>
+    /// The game's Crab Shoes (ARMOUR; rebirth.mod changes them).
+    /// </summary>
+    public const string CrabShoes = "64890-Newwworld.mod";
 
     /// <summary>
     /// What each piece is made of, at the plate armour bench, in place of the bench's Armour Plating and Fabrics: Armour Plating and Skeleton
@@ -84,11 +96,13 @@ public static class CrabArmour
     internal static void AddTo(FcsFile file, GameDatabase game)
     {
         foreach (var piece in Pieces) Add(file, piece, Assets);
+        AddBoots(file, game);
+        string[] made = [.. Pieces.Select(p => RoboticsData.IdOf(p.Number)), BootsId];
 
         if (UpgradeData.Change(file, game, PlateBench) is { } bench)
         {
             if (!bench.References.TryGetValue("armour crafts", out var crafts)) bench.References["armour crafts"] = crafts = [];
-            foreach (var piece in Pieces) crafts.Add(new FcsReference(RoboticsData.IdOf(piece.Number), 0, 0, 0));
+            foreach (string id in made) crafts.Add(new FcsReference(id, 0, 0, 0));
         }
 
         var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Get("Powered Armor (Carcinized)"));
@@ -102,8 +116,45 @@ public static class CrabArmour
         foreach (string field in (string[])["money", "repeats", "power increase", "power capacity increase"]) research.Ints[field] = 0;
         research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
         research.References["requirements"] = [new FcsReference(SkeletonArms, 0, 0, 0)];
-        research.References["enable armour"] = [.. Pieces.Select(p => new FcsReference(RoboticsData.IdOf(p.Number), 0, 0, 0))];
+        research.References["enable armour"] = [.. made.Select(id => new FcsReference(id, 0, 0, 0))];
         file.Records.Add(research);
+    }
+
+    /// <summary>
+    /// Adds the boots: a copy of the loaded Crab Shoes, or, without them, plain boots of their stats and no look of their own.
+    /// </summary>
+    static void AddBoots(FcsFile file, GameDatabase game)
+    {
+        var boots = UpgradeData.New(Boots, FcsRecordType.Armour, ModText.Get(ModText.Mark("Crazaku Storm Raider Boots")));
+        if (game.Find(CrabShoes) is { } shoes)
+        {
+            foreach (var (k, v) in shoes.Bools) boots.Bools[k] = v;
+            foreach (var (k, v) in shoes.Floats) boots.Floats[k] = v;
+            foreach (var (k, v) in shoes.Ints) boots.Ints[k] = v;
+            foreach (var (k, v) in shoes.Strings) boots.Strings[k] = v;
+            foreach (var (k, v) in shoes.Filenames) boots.Filenames[k] = v;
+            foreach (string list in (ReadOnlySpan<string>)["material", "part coverage"])
+                boots.References[list] = [.. shoes.GetReferences(list).Select(r => new FcsReference(r.TargetStringId, r.Values.Value0, r.Values.Value1, r.Values.Value2))];
+        }
+        else
+        {
+            foreach (var (field, value) in (ReadOnlySpan<(string, int)>)[("class", 3), ("material type", 3), ("slot", 9), ("value", 100),
+                ("inventory footprint width", 2), ("inventory footprint height", 2), ("level bonus", -10)])
+                boots.Ints[field] = value;
+            foreach (var (field, value) in (ReadOnlySpan<(string, float)>)[("weight kg", 8), ("athletics mult", 1), ("combat speed mult", 1),
+                ("dodge mult", 0.8f), ("stealth mult", 0.2f), ("pierce def mult", 1), ("cut into stun", 0.1f), ("dexterity mult", 1),
+                ("damage output mult", 1), ("relative price mult", 0.5f)])
+                boots.Floats[field] = value;
+            boots.References["part coverage"] = [new FcsReference(LeftLeg, 25, 100, 0), new FcsReference(RightLeg, 25, 100, 0)];
+        }
+
+        boots.Strings["description"] = ModText.Get(ModText.Mark("The Crab Raiders' own iron-shod shoes, refitted to the Storm Raider plate. On their"
+            + " own they make a poor dodger of anyone, but a powered Crazaku Storm Raider Cuirass carries their weight, and then they cost nothing in dodging."));
+        boots.Floats["relative price mult"] = 5 * (boots.Floats.TryGetValue("relative price mult", out float price) ? price : 0.5f);
+        boots.Strings["class name"] = "Heavy";
+        boots.References["ingredients"] = [new FcsReference(ArmourPlating, 100, 0, 0), new FcsReference(SkeletonMuscle, 100, 0, 0)];
+        boots.References.Remove("goes well with");
+        file.Records.Add(boots);
     }
 
     /// <summary>

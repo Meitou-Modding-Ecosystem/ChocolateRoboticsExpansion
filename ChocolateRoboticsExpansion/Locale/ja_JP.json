@@ -295,5 +295,10 @@
   "Boost fires": "ブースト発動",
   "on the first run in each fight": "戦闘ごとに最初に走った時",
   "Fuel use": "燃料消費",
-  "1 in {1} days": "{1}日で1個"
+  "1 in {1} days": "{1}日で1個",
+  "Crazaku Storm Raider Boots": "クラザク・ストームレイダーのブーツ",
+  "The Crab Raiders' own iron-shod shoes, refitted to the Storm Raider plate. On their own they make a poor dodger of anyone, but a powered Crazaku Storm Raider Cuirass carries their weight, and then they cost nothing in dodging.": "クラブレイダーの鉄打ちの靴を、ストームレイダーの鎧に合わせて作り直したもの。単独では誰でも回避が下手になるが、動力の入ったクラザク・ストームレイダーの胸当てがその重さを支え、そのときは回避に何の損もない。",
+  "[With a powered Storm Raider Cuirass]": "[動力の入ったストームレイダーの胸当てと]",
+  "Dodge penalty": "回避ペナルティ",
+  "Storm Raider Boots' dodge penalty": "ストームレイダーのブーツの回避ペナルティ"
 }

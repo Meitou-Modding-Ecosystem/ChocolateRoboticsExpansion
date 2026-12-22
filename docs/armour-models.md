@@ -168,6 +168,10 @@ armour of one class and material type is priced by `relative price mult` times i
 | Crazaku Storm Raider Cuirass (with the ball pauldron and the shoulder plate; the wrists and hands bare) | 4054 | 4053 | body | chest, stomach, arms |
 | Crazaku Storm Raider Helmet | 4056 | 4055 | hat | head |
 | Crazaku Storm Raider Greaves (the feet bare) | 4058 | 4057 | legs | legs, stomach |
+| Crazaku Storm Raider Boots (the game's Crab Shoes) | 4081 | the Crab Shoes' | boots | legs |
+
+The boots are a copy of the loaded Crab Shoes (`64890-Newwworld.mod`, as rebirth.mod changes them): their look, stats and dodge x0.8, worth
+five times as much, made like the rest. A working Storm Raider cuirass gives the dodge they take back ([exoskeletons](exoskeletons.md)).
 
 The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses and its own melee defence by quality, and needs a
 charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
@@ -178,7 +182,7 @@ makes only the helm.
 
 The research Powered Armor (Carcinized) (record 4059: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after the skeleton arms) adds the pieces to the plate armour bench
 (`2296-gamedata.base`). Each is made of Armour Plating and Skeleton Muscle in place of the bench's Armour Plating and Fabrics, each as much
-as the game asks of plate armour (coverage / 100: cuirass 3.65, helm 1, greaves 2.5). A bench draws at most two kinds of material, so Motors
+as the game asks of plate armour (coverage / 100: cuirass 3.65, helm 1, greaves 2.5, boots 0.5). A bench draws at most two kinds of material, so Motors
 cannot be added too. Nothing sells it. Worn boots show under the greaves.
 
 `CrabBosses` puts the whole set on every new boss of the Crab Raiders (faction `62806-rebirth.mod`), in place of what they wear there and at the

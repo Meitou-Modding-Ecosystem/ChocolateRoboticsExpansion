@@ -295,5 +295,10 @@
   "Boost fires": "Schub zündet",
   "on the first run in each fight": "beim ersten Lauf in jedem Kampf",
   "Fuel use": "Treibstoffverbrauch",
-  "1 in {1} days": "1 in {1} Tagen"
+  "1 in {1} days": "1 in {1} Tagen",
+  "Crazaku Storm Raider Boots": "Crazaku-Sturmräuber-Stiefel",
+  "The Crab Raiders' own iron-shod shoes, refitted to the Storm Raider plate. On their own they make a poor dodger of anyone, but a powered Crazaku Storm Raider Cuirass carries their weight, and then they cost nothing in dodging.": "Die eisenbeschlagenen Schuhe der Krabbenräuber, für die Sturmräuber-Rüstung umgearbeitet. Allein machen sie jeden zu einem schlechten Ausweicher, doch ein angetriebener Crazaku-Sturmräuber-Kürass trägt ihr Gewicht, und dann kosten sie beim Ausweichen nichts.",
+  "[With a powered Storm Raider Cuirass]": "[Mit angetriebenem Sturmräuber-Kürass]",
+  "Dodge penalty": "Ausweichmalus",
+  "Storm Raider Boots' dodge penalty": "Ausweichmalus der Sturmräuber-Stiefel"
 }

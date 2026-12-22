@@ -13,7 +13,8 @@ package's or the original mod's), a [Crazaku Storm Raider Cuirass](armour-models
 - +2 strength per level of quality: Prototype 2, Shoddy 4, Standard 6, High 8, Specialist 10, Masterwork 12;
 - the Rocket Plate Cuirass only: 10 more strength and 10 athletics (`RocketBonus`);
 - the Crazaku Storm Raider Cuirass only: melee defence by its own quality (`DefenceOf`): Prototype 6, Shoddy 10, Standard 14, High 18, Specialist 21,
-  Masterwork 25; and 10 swimming, with the race's swimming speed multiplier x1.1 (`SwimmingBonus`, `SwimmingFactor`).
+  Masterwork 25; 10 swimming, with the race's swimming speed multiplier x1.1 (`SwimmingBonus`, `SwimmingFactor`); and with the Crazaku
+  Storm Raider Boots worn, the dodge they take (`BootsDodge`: their `dodge mult`, a multiplier of its inverse on dodge).
 
 It works for everyone who wears one. Two suits do not add up: the better one counts. Each character is looked at every 60 ticks, so putting one on or
 taking it off shows within a few seconds. The bonuses are engine modifiers (key `chocolate.robotics.exoskeleton`) and are never saved.
@@ -22,7 +23,7 @@ taking it off shows within a few seconds. The bonuses are engine modifiers (key 
 
 `ArmourTips`. The game's own tooltip rows show what an item's record holds: resistances, coverage, the skill effects (its penalties too). What our
 systems give is added under them, in the item's own quality: a suit's strength, carrying capacity and own extras, with "needs a charged power core" when
-that setting is on, and nothing with **Working exoskeletons** off; for the Rocket Pack, what it does while it has fuel, its boost, how fast it burns
+that setting is on, and nothing with **Working exoskeletons** off; for the Storm Raider Boots, what a working Storm Raider cuirass gives them; for the Rocket Pack, what it does while it has fuel, its boost, how fast it burns
 fuel and the days left. The game keeps 8 such lines for all mods together, so new abilities should share a line where they can.
 
 ## Power cores
