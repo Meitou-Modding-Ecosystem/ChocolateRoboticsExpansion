@@ -34,6 +34,7 @@ public sealed class RocketPackTests
         var db = new GameDatabase();
         db.Apply(game, "gamedata.base");
         var ours = new FcsFile();
+        PowerArmourBench.AddTo(ours, db);
         RocketArmour.AddTo(ours, db);
         db.Apply(ours, RoboticsData.FileName);
         return db;

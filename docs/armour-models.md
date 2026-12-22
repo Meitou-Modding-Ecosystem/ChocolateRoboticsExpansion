@@ -157,6 +157,22 @@ body shows under such armour.
 The game reads worn plate as metal by the diffuse alpha (MeitouClient docs/character-renderer.md, "Metal"); the import writes the model's metal map
 there.
 
+## Power Armour Bench
+
+`PowerArmourBench`, records 4083 (building), 4084 (part), 4085 (material), 4086 (crafting function) and 4087 (research). The only bench
+that makes the powered armour below; the plate armour bench no longer does.
+
+- In the build menu under `CRAFTING`: 10 Iron Plates, 5 Building Materials, 4 Robotics Components. The Heavy Armour Smithy's numbers otherwise.
+- Its crafting function is a copy of the plate armour bench's (`2296-gamedata.base`: function, skill, what it consumes) with its own lists.
+  Each armour adds its pieces with `PowerArmourBench.Makes`.
+- Unlocked by the research **Pre-Collapse Armor Patterns**: tech level 5, 6 hours, 1 Engineering Research and 8 Books, after Skeleton Arms
+  (`1533521-rebirth.mod`). Each powered armour's research needs it in place of Skeleton Arms.
+- The model is `ChocolateRoboticsExpansion/items/powerbench/`, made from a `.glb` by `tools/StructureImport` (height 2 m, textures
+  2048, `collisionTriangles` 800). The metalness map is then scaled to 0.35 and the material's `specular mult` is 0.5: as imported it shines
+  like chrome.
+- One worker, at a use node on the long side towards +Z, 33 units out: the navmesh is cut to about 30 out there, and a node inside the hole is
+  ignored. The `use range` is 6 (the plate bench's 20 stops the worker short of the node).
+
 ## Crazaku Storm Raider armour
 
 `CrabArmour`, heavy plate in rusted copper and iron. Each piece has the stats of the game's crab raider piece it stands for (rebirth.mod: Crab
@@ -181,8 +197,8 @@ the trunk and arms under it, to inside its cuffs, the greaves the legs to the an
 The cuirass, pauldrons and greaves were placed, weighted and textured by hand in one `.blend` and written with `export.py`; the crab spec now
 makes only the helm.
 
-The research Powered Armor (Carcinized) (record 4059: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after the skeleton arms) adds the pieces to the plate armour bench
-(`2296-gamedata.base`). Each is made of Armour Plating and Skeleton Muscle in place of the bench's Armour Plating and Fabrics, each as much
+The research Powered Armor (Carcinized) (record 4059: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after Pre-Collapse Armor Patterns) adds the pieces to the
+[power armour bench](#power-armour-bench). Each is made of Armour Plating and Skeleton Muscle in place of the bench's Armour Plating and Fabrics, each as much
 as the game asks of plate armour (coverage / 100: cuirass 3.65, helm 1, greaves 2.5, boots 0.5). A bench draws at most two kinds of material, so Motors
 cannot be added too. Nothing sells it. Worn boots show under the greaves.
 
@@ -207,7 +223,7 @@ boots hide nothing and sit off the skin.
 | Powered Spike Greaves | 4065 | 4064 | legs | legs, stomach |
 | Powered Spike Boots | 4067 | 4066 | boots | legs |
 
-The research Powered Armor (Spiked) (record 4068: after Skeleton Arms, the crab research's cost) adds them to the plate armour bench, made of the same materials.
+The research Powered Armor (Spiked) (record 4068: after Pre-Collapse Armor Patterns, the crab research's cost) adds them to the power armour bench, made of the same materials.
 
 ## Rocket plate armour
 
@@ -236,9 +252,9 @@ slot. Its record gives and takes nothing; `RocketPackSystem` (key `chocolate.rob
   modifier, and the set is heavy, so the boost makes up for the load: 30% faster than the wearer would run unloaded.
 - Ditch items leaves the fuel in a worn pack.
 
-The research Powered Armor (Rocket) (record 4079, after Skeleton Arms, the crab research's cost)
-adds the pieces and the pack to the plate armour bench. So does the Rocket Plate Armour Schematic (record 4080), a blueprint-only research with no
-requirements: the game refuses to read a blueprint before its research's requirements are met, so 4079 itself would need Skeleton Arms.
+The research Powered Armor (Rocket) (record 4079, after Pre-Collapse Armor Patterns, the crab research's cost)
+adds the pieces and the pack to the power armour bench. So does the Rocket Plate Armour Schematic (record 4080), a blueprint-only research with no
+requirements: the game refuses to read a blueprint before its research's requirements are met, so 4079 itself would need Pre-Collapse Armor Patterns. The bench still needs that research.
 
 `RocketRaiders` puts the whole set with the pack on 5% of the leaders of new cannibal squads (squad role Leader, faction Cannibals; named ones
 never), at the quality their record's `armour grade` gives. In the base game a raid's leader is an ordinary Cannibal and a village's a Chief, and
