@@ -73,6 +73,13 @@ sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bi
      `Bip01 L UpperArm` / `R UpperArm` to swing with the arm, or `L Clavicle` / `R Clavicle` to stay on the shoulder. Don't use Blender's own
      Ctrl+P > Bone: the export reads weights, and would leave the piece out.
 
+   - **Marked vertices** (Edit Mode, the tab's buttons for the selected vertices): *Hold stiff (on the chest)* puts them on
+     `Bip01 Spine2` alone, so they keep their shape however the arms move (canisters, packs on the chest); *Rigid: on this bone* puts them
+     on the bone picked alone. Mark before binding and every bind keeps them on that bone; mark a bound piece and they move onto it at once,
+     staying where the pose shows them. The marks are vertex groups named `kenshi hold` and `kenshi rigid: <bone>`, which the export
+     skips; *Unmark* drops a mark (the weights stay until the next bind). Mark the whole of a part: a triangle with some corners marked and
+     some not still stretches between them.
+
    A bound piece can be bound again another way, and a part split off one can be bound on its own.
 
    Each piece stays where it is in the pose shown and from then on follows the skeleton. Don't use Blender's Ctrl+P > With Automatic

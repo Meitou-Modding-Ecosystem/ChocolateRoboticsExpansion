@@ -22,11 +22,11 @@ def own_leg(bone, p):
 if bpy.context.object and bpy.context.object.mode != 'OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
 for ob in [o for o in bpy.data.objects if o.type == 'MESH' and 'fit' in o]:
     me = ob.data; me.calc_loop_triangles()
-    names = {g.index: g.name for g in ob.vertex_groups}; uv = me.uv_layers.active.data; cn = me.corner_normals
+    names = {g.index: g.name for g in ob.vertex_groups if not g.name.startswith('kenshi ')}; uv = me.uv_layers.active.data; cn = me.corner_normals
     place = bpy.data.objects['Skeleton'].matrix_world.inverted() @ ob.matrix_world; turn = place.to_3x3().inverted().transposed()
     weights, empty, moved = {}, 0, 0
     for v in me.vertices:
-        ws = sorted(((g.weight, names[g.group].replace('Jaw', 'Head')) for g in v.groups if g.weight > 0.001), reverse=True)[:4]
+        ws = sorted(((g.weight, names[g.group].replace('Jaw', 'Head')) for g in v.groups if g.weight > 0.001 and g.group in names), reverse=True)[:4]
         if not ws: empty += 1; ws = [(1.0, 'Bip01 Spine1')]
         own = {}
         for w, b in ws: b = own_leg(b, place @ v.co); own[b] = own.get(b, 0) + w
