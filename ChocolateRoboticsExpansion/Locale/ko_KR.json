@@ -295,5 +295,10 @@
   "Boost fires": "부스트 발동",
   "on the first run in each fight": "전투마다 처음 달릴 때",
   "Fuel use": "연료 소모",
-  "1 in {1} days": "{1}일에 1개"
+  "1 in {1} days": "{1}일에 1개",
+  "Crazaku Storm Raider Boots": "크라자쿠 폭풍 약탈자 장화",
+  "The Crab Raiders' own iron-shod shoes, refitted to the Storm Raider plate. On their own they make a poor dodger of anyone, but a powered Crazaku Storm Raider Cuirass carries their weight, and then they cost nothing in dodging.": "크랩 레이더의 쇠를 댄 신발을 폭풍 약탈자 갑옷에 맞게 고친 것. 그 자체로는 누구든 회피를 못하게 만들지만, 동력이 들어온 크라자쿠 폭풍 약탈자 흉갑이 무게를 받쳐 주면 회피에 아무 손해가 없다.",
+  "[With a powered Storm Raider Cuirass]": "[동력이 들어온 폭풍 약탈자 흉갑과 함께]",
+  "Dodge penalty": "회피 페널티",
+  "Storm Raider Boots' dodge penalty": "폭풍 약탈자 장화의 회피 페널티"
 }

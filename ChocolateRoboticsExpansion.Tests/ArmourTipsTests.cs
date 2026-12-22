@@ -13,7 +13,8 @@ public sealed class ArmourTipsTests
 
     [Fact]
     public void The_storm_raider_cuirass_lists_all_it_gives_by_its_quality() => Assert.Equal(
-        ["[Exoskeleton]: ", "-Strength: +12", "-Carrying capacity: +20%", "-Melee defence: +25", "-Swimming: +10, 1.1x speed", "-Stagger, knockback and extra stun: immune"],
+        ["[Exoskeleton]: ", "-Strength: +12", "-Carrying capacity: +20%", "-Melee defence: +25", "-Swimming: +10, 1.1x speed", "-Stagger, knockback and extra stun: immune",
+            "-Storm Raider Boots' dodge penalty: none"],
         Suit(CrabArmour.ChestId, 95));
 
     [Fact]
@@ -27,6 +28,13 @@ public sealed class ArmourTipsTests
         Assert.Equal(plain, Suit(SpikeArmour.CuirassId, 20));
         foreach (int klr in (int[])[10, 14, 20]) Assert.All(UpgradeData.IdsOf(klr), id => Assert.Equal(plain, Suit(id, 20)));
         Assert.Empty(Suit(CrabArmour.HelmId, 95));
+    }
+
+    [Fact]
+    public void The_storm_raider_boots_say_what_the_powered_cuirass_gives_back()
+    {
+        Assert.Equal(["[With a powered Storm Raider Cuirass]: ", "-Dodge penalty: none"], Suit(CrabArmour.BootsId, 40));
+        Assert.Empty(Suit(CrabArmour.BootsId, 40, new() { WorkingExoskeletons = false }));
     }
 
     [Fact]

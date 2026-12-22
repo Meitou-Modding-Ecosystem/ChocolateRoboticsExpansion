@@ -10,7 +10,7 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// Worn exoskeletons carry weight and lend strength (docs/exoskeletons.md): +20% carrying capacity, and +2 strength for each level of quality; the Rocket
 /// Plate Cuirass lends 10 more strength and 10 athletics, the Crazaku Storm Raider Cuirass melee defence by its quality,
-/// and swimming. With power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
+/// and swimming, and gives back the dodge its boots take. With power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
 /// out again from what characters wear and carry, so nothing is saved: a core's charge is the item's own.
 /// </summary>
 public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
@@ -73,7 +73,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     /// <summary>
     /// The strength, athletics and melee defence given to each character whose suit works.
     /// </summary>
-    readonly Dictionary<CharacterId, (int Strength, int Athletics, int Defence)> _working = [];
+    readonly Dictionary<CharacterId, (int Strength, int Athletics, int Defence, float Dodge)> _working = [];
 
     /// <summary>
     /// Whether <paramref name="record"/> is a suit that lends strength.
@@ -130,7 +130,8 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         var cuirass = grade >= 0 ? cold.Inventory!.Items.FirstOrDefault(i => i.Section == "armour") : null;
         int rocket = cuirass?.Record == RocketArmour.CuirassId ? RocketBonus : 0;
         int defence = cuirass?.Record == CrabArmour.ChestId ? DefenceOf(ArmourTooltip.GradeOf(cuirass.Level)) : 0;
-        var bonus = grade < 0 ? default : (Strength: StrengthOf(grade) + rocket, Athletics: rocket, Defence: defence);
+        float dodge = defence > 0 ? BootsDodge(cold.Fighter) : 1;
+        var bonus = grade < 0 ? default : (Strength: StrengthOf(grade) + rocket, Athletics: rocket, Defence: defence, Dodge: dodge);
         bool unchanged = bonus == _working.GetValueOrDefault(who);
         if (unchanged && bonus == default) return;
 
@@ -153,12 +154,33 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         Give(StatsEnumerated.Swimming, bonus.Defence > 0 ? SwimmingBonus : 0);
         if (bonus.Defence > 0) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply, SwimmingFactor);
         else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply);
+        if (bonus.Dodge < 1) modifiers.Set(Key, ModifierTarget.Of(StatsEnumerated.Dodge), ModifierOp.Multiply, 1 / bonus.Dodge);
+        else modifiers.Remove(Key, ModifierTarget.Of(StatsEnumerated.Dodge), ModifierOp.Multiply);
 
         void Give(StatsEnumerated stat, int amount)
         {
             if (amount > 0) modifiers.Set(Key, ModifierTarget.Of(stat), ModifierOp.Add, amount);
             else modifiers.Remove(Key, ModifierTarget.Of(stat), ModifierOp.Add);
         }
+    }
+
+    /// <summary>
+    /// The share of dodge that worn Crazaku Storm Raider Boots leave <paramref name="fighter"/>, between a tenth and 1; 1 without them. The powered
+    /// Storm Raider cuirass gives it back.
+    /// </summary>
+    static float BootsDodge(Fighter? fighter)
+    {
+        if (fighter is null) return 1;
+
+        for (int k = 0; k < fighter.Armour.Length && k < fighter.ArmourItems.Count; k++)
+        {
+            if (fighter.ArmourItems[k].Record != CrabArmour.BootsId) continue;
+
+            float mult = fighter.Armour[k].Data.DodgeMult;
+            return float.IsFinite(mult) ? Math.Clamp(mult, 0.1f, 1) : 1;
+        }
+
+        return 1;
     }
 
     /// <summary>

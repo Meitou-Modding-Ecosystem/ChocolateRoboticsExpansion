@@ -2,6 +2,7 @@ using System.Numerics;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Bodies;
+using Meitou.Data.Gameplay.Combat;
 using Meitou.Data.Gameplay.Economy;
 using Meitou.Data.World;
 using Meitou.Simulation;
@@ -9,6 +10,7 @@ using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Population;
 
 namespace ChocolateRoboticsExpansion.Tests;
 
@@ -284,6 +286,55 @@ public sealed class ExoskeletonTests
         Assert.False(EquipmentSlots.NeedsNeck(["LivingWasteland.mod"], ["LivingWastelandMeitou"], null));
         Assert.True(EquipmentSlots.NeedsNeck(["LivingWasteland.mod"], ["Other"], null)); // its code was refused: only its data is there
         Assert.False(EquipmentSlots.NeedsNeck([@"C:\mods\ExtraInventorySections\ExtraInventorySections.mod"], [], null));
+    }
+
+    /// <summary>
+    /// The dodge factor the suit's modifiers give.
+    /// </summary>
+    static float DodgeBack(World world, CharacterId who) => world.Modifiers.ForCharacter(who).All
+        .Where(m => m.Key == ExoskeletonSystem.Key && m.Target == ModifierTarget.Of(StatsEnumerated.Dodge) && m.Op == ModifierOp.Multiply)
+        .Select(m => m.Amount).DefaultIfEmpty(1).Single();
+
+    static CharacterCold ColdOf(World world, CharacterId who)
+    {
+        Assert.True(world.Characters.TryResolveNext(who, out int slot));
+        return world.Characters.Cold(slot)!;
+    }
+
+    [Fact]
+    public void A_working_storm_raider_cuirass_gives_back_the_dodge_its_boots_take()
+    {
+        var db = Loaded(powerCores: false);
+        var items = new PopulationData { Db = db, Sites = [], Factions = [] }.Items;
+        string[] pieces = [CrabArmour.ChestId, CrabArmour.BootsId];
+        var (world, who, inventory) = Scene(new RoboticsSettings { PowerCores = true }, player: true, Suit(Standard, CrabArmour.ChestId, "armour"), Core());
+        using var running = world;
+        ColdOf(world, who).Fighter = new Fighter(null, pieces.Select(p => ArmourPiece.Create(ArmourData.From(db.Find(p)!), 0.4f)), 1)
+        {
+            ArmourItems = [.. pieces.Select(p => items.Create(p, 1, Standard)!)],
+        };
+        Run(world);
+        Assert.Equal(1 / 0.8f, DodgeBack(world, who), 3);
+
+        inventory.Items.RemoveAll(i => i.Record == RoboticsData.IdOf(UpgradeData.PowerCore)); // out of power
+        Run(world);
+        Assert.Equal(1, DodgeBack(world, who));
+    }
+
+    [Fact]
+    public void Another_suit_does_not_carry_the_storm_raider_boots()
+    {
+        var db = Loaded(powerCores: false);
+        var items = new PopulationData { Db = db, Sites = [], Factions = [] }.Items;
+        string[] pieces = [SpikeArmour.CuirassId, CrabArmour.BootsId];
+        var (world, who, _) = Scene(new RoboticsSettings(), player: true, Suit(Standard, SpikeArmour.CuirassId, "armour"));
+        using var running = world;
+        ColdOf(world, who).Fighter = new Fighter(null, pieces.Select(p => ArmourPiece.Create(ArmourData.From(db.Find(p)!), 0.4f)), 1)
+        {
+            ArmourItems = [.. pieces.Select(p => items.Create(p, 1, Standard)!)],
+        };
+        Run(world);
+        Assert.Equal(1, DodgeBack(world, who));
     }
 
     [Fact]

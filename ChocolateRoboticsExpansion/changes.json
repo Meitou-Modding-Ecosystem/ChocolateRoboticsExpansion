@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.33.0",
+    "lines": [
+      "The Crazaku Storm Raider set has boots: the Crab Raiders' shoes, refitted. They cost dodging, but not while a powered Storm Raider cuirass is worn. Make them after the set's research, or take them from Crab Raider bosses who appear from now on."
+    ]
+  },
+  {
     "version": "0.32.1",
     "lines": [
       "Surgery and chip installing use new task numbers, leaving the old ones to Apprenticeship. A surgeon or engineer still at work in an older save may need the order again."

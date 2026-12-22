@@ -69,7 +69,7 @@ public sealed class CrabBossesTests
     static void Wears(Inventory kit)
     {
         Assert.Equal(CrabBosses.Set.Order(), kit.Items.Select(i => i.Record).Order()); // the old cuirass is gone
-        Assert.Equal(["armour", "head", "legs"], kit.Items.Select(i => i.Section).Order(StringComparer.Ordinal));
+        Assert.Equal(["armour", "boots", "head", "legs"], kit.Items.Select(i => i.Section).Order(StringComparer.Ordinal));
         Assert.All(kit.Items, i => Assert.Equal(CharacterGenerator.QualityOfGrade(3), i.Level));
     }
 
