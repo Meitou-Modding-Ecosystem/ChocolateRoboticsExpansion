@@ -22,13 +22,13 @@ permission ([CREDITS.md](CREDITS.md)).
 
 ## Numbers
 
-Block 5400-5499 ([mod number blocks](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md)); `NumbersTests` checks this
+Block 5500-5599 ([mod number blocks](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md)); `NumbersTests` checks this
 section.
 
 | Number | Pool | Use |
 | --- | --- | --- |
-| 5400 | Task type | Operating on a patient (`SurgerySystem.Row`) |
-| 5401 | Task type | Installing a chip (`ChipWork.Row`) |
+| 5500 | Task type | Operating on a patient (`SurgerySystem.Row`) |
+| 5501 | Task type | Installing a chip (`ChipWork.Row`) |
 
 ## Layout
 

@@ -56,7 +56,7 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
     /// <summary>
     /// The task type of the order (README "Numbers").
     /// </summary>
-    public const TaskType Row = (TaskType)5400;
+    public const TaskType Row = (TaskType)5500;
 
     /// <summary>
     /// The random stream of the skill check.
