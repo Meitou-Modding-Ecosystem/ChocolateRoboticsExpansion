@@ -62,7 +62,13 @@ public static class CrabArmour
     /// The Crazaku Storm Raider Boots: the game's Crab Shoes (<see cref="CrabShoes"/>) as they are loaded, look and stats, worth five times as much
     /// and made like the rest of the set. Their dodge penalty stays, and the powered cuirass gives it back (<see cref="ExoskeletonSystem"/>).
     /// </summary>
-    const int Boots = 4081;
+    const int Boots = 4081, BootsLook = 4082;
+
+    /// <summary>
+    /// The boots' own look: the Crab Shoes' material with our copy of its colour map, in which the soles are metal (the diffuse alpha) and steel
+    /// grey; the game's normal map.
+    /// </summary>
+    const string BootsTexture = Assets + "boots_d.dds", ShoesNormal = @".\data\items\armour\textures\Tank_Iron-Clad_NML_HI.dds";
 
     /// <summary>
     /// The game's Crab Shoes (ARMOUR; rebirth.mod changes them).
@@ -133,8 +139,8 @@ public static class CrabArmour
             foreach (var (k, v) in shoes.Ints) boots.Ints[k] = v;
             foreach (var (k, v) in shoes.Strings) boots.Strings[k] = v;
             foreach (var (k, v) in shoes.Filenames) boots.Filenames[k] = v;
-            foreach (string list in (ReadOnlySpan<string>)["material", "part coverage"])
-                boots.References[list] = [.. shoes.GetReferences(list).Select(r => new FcsReference(r.TargetStringId, r.Values.Value0, r.Values.Value1, r.Values.Value2))];
+            boots.References["part coverage"] = [.. shoes.GetReferences("part coverage")
+                .Select(r => new FcsReference(r.TargetStringId, r.Values.Value0, r.Values.Value1, r.Values.Value2))];
         }
         else
         {
@@ -154,7 +160,34 @@ public static class CrabArmour
         boots.Strings["class name"] = "Heavy";
         boots.References["ingredients"] = [new FcsReference(ArmourPlating, 100, 0, 0), new FcsReference(SkeletonMuscle, 100, 0, 0)];
         boots.References.Remove("goes well with");
+        boots.References["material"] = [new FcsReference(AddBootsLook(file, game, game.Find(CrabShoes)), 0, 0, 0)];
         file.Records.Add(boots);
+    }
+
+    /// <summary>
+    /// Adds the boots' look, a copy of <paramref name="shoes"/>' material (if loaded) with our colour map; its string id.
+    /// </summary>
+    static string AddBootsLook(FcsFile file, GameDatabase game, GameRecord? shoes)
+    {
+        var look = UpgradeData.New(BootsLook, FcsRecordType.MaterialSpecsClothing, "Crazaku Storm Raider Boots");
+        if (shoes?.GetReferences("material").FirstOrDefault() is { TargetStringId: { } id } && game.Find(id) is { } theirs)
+        {
+            foreach (var (k, v) in theirs.Floats) look.Floats[k] = v;
+            foreach (var (k, v) in theirs.Ints) look.Ints[k] = v;
+            foreach (var (k, v) in theirs.Filenames) look.Filenames[k] = v;
+        }
+        else
+        {
+            look.Floats["paint factor 1"] = look.Floats["paint factor 2"] = 0;
+            look.Floats["specular mult"] = 1;
+            look.Ints["material type"] = 0;
+            look.Filenames["normal map"] = ShoesNormal;
+            look.Filenames["color map"] = "";
+        }
+
+        look.Filenames["texture map"] = BootsTexture;
+        file.Records.Add(look);
+        return look.StringId;
     }
 
     /// <summary>

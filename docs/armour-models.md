@@ -168,10 +168,11 @@ armour of one class and material type is priced by `relative price mult` times i
 | Crazaku Storm Raider Cuirass (with the ball pauldron and the shoulder plate; the wrists and hands bare) | 4054 | 4053 | body | chest, stomach, arms |
 | Crazaku Storm Raider Helmet | 4056 | 4055 | hat | head |
 | Crazaku Storm Raider Greaves (the feet bare) | 4058 | 4057 | legs | legs, stomach |
-| Crazaku Storm Raider Boots (the game's Crab Shoes) | 4081 | the Crab Shoes' | boots | legs |
+| Crazaku Storm Raider Boots (the game's Crab Shoes) | 4081 | 4082 | boots | legs |
 
 The boots are a copy of the loaded Crab Shoes (`64890-Newwworld.mod`, as rebirth.mod changes them): their look, stats and dodge x0.8, worth
-five times as much, made like the rest. A working Storm Raider cuirass gives the dodge they take back ([exoskeletons](exoskeletons.md)).
+five times as much, made like the rest. Their material (4082) is the Crab Shoes' with our colour map, `items/crab/cre_crab_boots_d.dds`: the
+game's `Tank_Iron-Clad_DIF_HI.dds` at 2048 pixels with the soles (the mesh below 0.05, fading out by 0.10) steel grey and metal (alpha 235). A working Storm Raider cuirass gives the dodge they take back ([exoskeletons](exoskeletons.md)).
 
 The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses and its own melee defence by quality, and needs a
 charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
