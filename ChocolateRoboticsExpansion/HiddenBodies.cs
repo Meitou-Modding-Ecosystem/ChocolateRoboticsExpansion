@@ -17,9 +17,11 @@ public static class HiddenBodies
     public const int Hips = 0x10, Wrists = 0x80, Upper = 0x100, Legs = 0x200;
 
     /// <summary>
-    /// What a cuirass with bracers hides: the trunk and the arms to the hands, with the game's own regions (chest, shoulders, hip band).
+    /// What a cuirass with bracers hides: the trunk and the arms to the hands, with the game's own regions (chest, shoulders, hip band). The
+    /// pelvis (<see cref="Hips"/>) is left to the greaves, so a cuirass worn without them leaves no gap above the legs; a cuirass whose own
+    /// mesh covers the pelvis adds it.
     /// </summary>
-    public const int Cuirass = 7 | Upper | Hips | Wrists;
+    public const int Cuirass = 7 | Upper | Wrists;
 
     /// <summary>
     /// Where a record names the maps from.

@@ -31,6 +31,20 @@ public sealed class PowerArmourBenchTests
         return db;
     }
 
+    /// <summary>
+    /// The pelvis is the greaves' to hide: a cuirass worn without them leaves no gap above the legs, unless its own mesh covers the pelvis (the
+    /// Rocket Plate Cuirass, whose greaves hide nothing).
+    /// </summary>
+    [Fact]
+    public void Only_greaves_and_a_cuirass_over_the_pelvis_hide_it()
+    {
+        var db = Loaded();
+        Assert.Equal(0, db.Find(CrabArmour.ChestId)!.GetInt("hide parts") & HiddenBodies.Hips);
+        Assert.Equal(0, db.Find(SpikeArmour.CuirassId)!.GetInt("hide parts") & HiddenBodies.Hips);
+        Assert.Equal(HiddenBodies.Hips, db.Find(RocketArmour.CuirassId)!.GetInt("hide parts") & HiddenBodies.Hips);
+        Assert.Equal(HiddenBodies.Hips, db.Find(SpikeArmour.GreavesId)!.GetInt("hide parts") & HiddenBodies.Hips);
+    }
+
     [Fact]
     public void Is_a_crafting_bench_like_the_plate_armour_bench_for_the_powered_armour_only()
     {
