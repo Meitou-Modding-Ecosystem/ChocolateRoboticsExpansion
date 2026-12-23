@@ -134,8 +134,42 @@ def from_body(ob, arm):
         if g.name in arm.data.bones: ob.vertex_groups.new(name=g.name)
     dt = ob.modifiers.new('w', 'DATA_TRANSFER'); dt.object = body; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
     dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
-    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
-        bpy.ops.object.modifier_apply(modifier='w')
+    # The transfer reads the body as it shows: with Hide body's masks on, the trunk and upper arms are gone and the nearest skin of a
+    # shoulder is the forearm. Whole for the transfer, then as it was.
+    masks = [(m, m.show_viewport) for m in body.modifiers if m.type == 'MASK']
+    for m, _ in masks: m.show_viewport = False
+    try:
+        with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+            bpy.ops.object.modifier_apply(modifier='w')
+    finally:
+        for m, on in masks: m.show_viewport = on
+
+
+def smooth_weights(ob, arm, radius):
+    """Each vertex's bone weights the mean of every vertex's within about the radius (a Gaussian, in metres, where the piece shows), so
+    the weights change gradually across the piece and not from one vertex to the next: a plate over the shoulder, the cloth under it and
+    the collar beside it bend together instead of tearing where the nearest skin changes bone. Vertices on one spot get one result."""
+    from mathutils.kdtree import KDTree
+    groups = [g for g in ob.vertex_groups if g.name in arm.data.bones]
+    if radius <= 0 or not groups: return
+    col = {g.index: k for k, g in enumerate(groups)}
+    at = [v.co.copy() for v in ob.data.vertices]
+    W = numpy.zeros((len(at), len(groups)))
+    for v in ob.data.vertices:
+        for g in v.groups:
+            if g.group in col: W[v.index, col[g.group]] = g.weight
+    kd = KDTree(len(at))
+    for i, p in enumerate(at): kd.insert(p, i)
+    kd.balance()
+    S = numpy.zeros_like(W)
+    for i, p in enumerate(at):
+        near = kd.find_range(p, 2 * radius)
+        idx = numpy.fromiter((n[1] for n in near), int, len(near)); d = numpy.fromiter((n[2] for n in near), float, len(near))
+        g = numpy.exp(-2 * (d / radius) ** 2); S[i] = g @ W[idx] / g.sum()
+    for k, g in enumerate(groups):
+        keep = S[:, k] > 0.001
+        g.remove(range(len(at)))
+        for i in numpy.nonzero(keep)[0]: g.add([int(i)], float(S[i, k]), 'REPLACE')
 
 
 HEAD = 'Bip01 Head'; NECK = 'Bip01 Neck'; CHEST = 'Bip01 Spine2'
@@ -189,9 +223,10 @@ class KENSHI_OT_bind(bpy.types.Operator):
     TIPS = {
         'body': 'Skin the selected armour meshes to the skeleton: each vertex takes the weights of the man\'s nearest skin. '
                 'The piece stays where the pose shown has it (bind in the T-pose, or with the arms posed into the sleeves). '
-                'Binding again replaces the old weights; marked vertices keep their bone',
+                'The weights are then evened out over Smooth over. Binding again replaces the old weights; marked vertices keep their bone',
         'auto': 'Skin the selected armour meshes with Blender\'s automatic weights (bone heat) for the pose shown. '
-                'Smoother on clean closed meshes; loose or open parts get no weight (it warns: use Weights from body or merge them first)',
+                'Smoother on clean closed meshes; loose or open parts get no weight (it warns: use Weights from body or merge them first). '
+                'Evened out over Smooth over too',
         'rigid': 'Put every vertex of the selected meshes on the bone above at full weight: the piece follows that bone and never bends '
                  '(pauldrons on UpperArm or Clavicle, a helmet on Head). Use this, not Ctrl+P > Bone, which the export can\'t read',
     }
@@ -215,6 +250,7 @@ class KENSHI_OT_bind(bpy.types.Operator):
             if self.how == 'auto' and not ob.vertex_groups:
                 self.report({'WARNING'}, f'{ob.name}: automatic weights found no solution; try From body'); continue
             if self.how != 'rigid' and not context.scene.kenshi_head: drop_head(ob, arm)
+            if self.how != 'rigid': smooth_weights(ob, arm, context.scene.kenshi_smooth / 100)
             put_marks(ob, marked)
             empty = finish(ob, arm)
             if empty: warn.append(f'{ob.name}: {empty} of {len(ob.data.vertices)} vertices got no weight and went on Bip01 Spine1')
@@ -604,6 +640,7 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.operator('kenshi.bind', text='Worn: weights from body').how = 'body'
         c.operator('kenshi.bind', text='Worn: automatic weights').how = 'auto'
         c.prop(context.scene, 'kenshi_head', text='Head and neck move it')
+        c.prop(context.scene, 'kenshi_smooth', text='Smooth over (cm)')
         c.separator()
         c.prop_search(context.scene, 'kenshi_bone', skeleton().data if skeleton() else context.scene, 'bones', text='Bone')
         c.operator('kenshi.bind', text='Rigid: on this bone').how = 'rigid'
@@ -639,6 +676,9 @@ class KENSHI_PT_panel(bpy.types.Panel):
 def register():
     bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm',
         description='The bone Rigid: on this bone puts a piece or the selected vertices on')
+    bpy.types.Scene.kenshi_smooth = bpy.props.FloatProperty(name='Smooth over (cm)', default=10, min=0, max=50, step=100, precision=0,
+        description='Worn binds even out the weights over about this distance, so plates and cloth bend gradually with the arms instead of '
+                    'tearing where the nearest skin changes bone. Larger is smoother but stiffer; 0 keeps each vertex\'s own weights')
     bpy.types.Scene.kenshi_head = bpy.props.BoolProperty(name='Head and neck move it', default=False,
         description='Off (usual): worn binds move all head and neck weight onto Bip01 Spine2, so turning the head moves nothing. '
                     'On: they keep it, for a hood or collar that should turn with the head')

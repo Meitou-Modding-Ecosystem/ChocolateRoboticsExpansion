@@ -68,6 +68,10 @@ sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bi
    makes it its own object. Name each object: its name becomes its file name.
 4. **Bind** in the Kenshi tab, with the pieces selected (not the Body):
    - *Worn: weights from body*: each vertex takes the weights of the man's nearest skin (the fit's way). Use it for the garment.
+   - Both worn binds then even out the weights over *Smooth over* (10 cm by default): each vertex takes the mean of the weights
+     around it, so a pauldron, the cloth under it and the collar beside it bend together instead of tearing where the nearest skin
+     changes bone. Larger is smoother but stiffer; 0 keeps each vertex's own. *Weights from body* reads the whole body, whatever Hide
+     body shows.
    - Both worn binds leave the head and neck out: their weights go onto `Bip01 Spine2`, so turning the head bends nothing. Tick *Head and
      neck move it* to keep them (a hood, a collar that should turn).
    - *Worn: automatic weights*: Blender's own (bone heat). Smoother on clean, closed meshes; Meshy meshes often have loose or open parts,
