@@ -63,7 +63,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     /// cuirasses of our own armour.
     /// </summary>
     static readonly HashSet<string> Suits = [.. new[] { 10, 14, 20 }.SelectMany(UpgradeData.IdsOf), CrabArmour.ChestId, SpikeArmour.CuirassId,
-        RocketArmour.CuirassId];
+        HatamotoArmour.CuirassId, RocketArmour.CuirassId];
 
     /// <summary>
     /// The power core's record.

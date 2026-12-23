@@ -87,6 +87,7 @@ public static class UpgradeData
         SurgicalTable.AddTo(file);
         TentacleArm.AddTo(file);
         PowerArmourBench.AddTo(file, game);
+        HatamotoArmour.AddTo(file, game);
         CrabArmour.AddTo(file, game);
         SpikeArmour.AddTo(file, game);
         RocketArmour.AddTo(file, game);

@@ -192,13 +192,30 @@ that makes the powered armour below; the plate armour bench no longer does.
 - In the build menu under `CRAFTING`: 10 Iron Plates, 5 Building Materials, 4 Robotics Components. The Heavy Armour Smithy's numbers otherwise.
 - Its crafting function is a copy of the plate armour bench's (`2296-gamedata.base`: function, skill, what it consumes) with its own lists.
   Each armour adds its pieces with `PowerArmourBench.Makes`.
-- Unlocked by the research **Pre-Collapse Armor Patterns**: tech level 5, 6 hours, 1 Engineering Research and 8 Books, after Skeleton Arms
+- Unlocked by the research **Pre-Collapse Armor Patterns**, which also unlocks the [Hatamoto armour](#hatamoto-armour) there: tech level 5, 6 hours, 1 Engineering Research and 8 Books, after Skeleton Arms
   (`1533521-rebirth.mod`). Each powered armour's research needs it in place of Skeleton Arms.
 - The model is `ChocolateRoboticsExpansion/items/powerbench/`, made from a `.glb` by `tools/StructureImport` (height 2 m, textures
   2048, `collisionTriangles` 800). The metalness map is then scaled to 0.35 and the material's `specular mult` is 0.5: as imported it shines
   like chrome.
 - One worker, at a use node on the long side towards +Z, 33 units out: the navmesh is cut to about 30 out there, and a node inside the hole is
   ignored. Three spots, along the front only, each turned a quarter back (the node figure faces -X unturned) so the ghost's figures face the bench. The `use range` is 6 (the plate bench's 20 stops the worker short of the node).
+
+## Hatamoto armour
+
+`HatamotoArmour`, the default powered armour: grey steel plate over quilted padding, a cloth sash, and a riveted helm with a bronze face mask
+and two horns. It has no research of its own: Pre-Collapse Armor Patterns unlocks it with the [power armour bench](#power-armour-bench),
+which makes it. The cuirass, helm, greaves and boots are low-poly Meshy models with their high polys' colour baked on, placed on the T-posed
+man and weighted by hand in Blender ([placing and weighting by hand](#placing-and-weighting-by-hand)), the helm rigid on the head, written
+with `export.py` and imported at 2048 (the two boots, one object each, share one item and one texture). The stats are the Berserker pieces'
+for now. The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)) and hides the trunk and arms to the wrists (`hide parts` 0x187),
+leaving the hips to the greaves, which hide the legs to the ankles and the pelvis (0x210); the helm and boots hide nothing.
+
+| Piece | Record | Material | Slot | Covers |
+| --- | --- | --- | --- | --- |
+| Hatamoto Cuirass | 4089 | 4088 | body | chest, stomach, arms |
+| Hatamoto Helm | 4091 | 4090 | hat | head |
+| Hatamoto Greaves | 4093 | 4092 | legs | legs, stomach |
+| Hatamoto Boots | 4095 | 4094 | boots | legs |
 
 ## Crazaku Storm Raider armour
 
