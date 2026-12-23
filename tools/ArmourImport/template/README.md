@@ -16,11 +16,12 @@ The body and the clips are converted from the game's files, so the `.blend` is n
 machine, and again whenever `blender/bind.py` or `blender/rig.py` change:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\ArmourImport\template\Build-ArmourRig.ps1 -Body <kit>\body\greenlander_male.glb
+powershell -ExecutionPolicy Bypass -File tools\ArmourImport\template\Build-ArmourRig.ps1
 ```
 
-- `-Body`: the man as a `.glb` skinned to the `Bip01` skeleton. That is the Meshy kit's `body\greenlander_male.glb`, which is also
-  converted from the game and not in any repo, so ask whoever keeps the kit.
+- The man is read from the game's `human_male.mesh` with [PZA's Kenshi Motion Lab](https://github.com/Meitou-Modding-Ecosystem/PZAKenshiMotionLab)
+  (`-MotionLab <clone>`; by default `PZAKenshiMotionLab` beside this repository, cloned when missing), with the game's skin. Or pass
+  `-Body <kit>\body\greenlander_male.glb`, the Meshy kit's man: the same body and skeleton.
 - The clips are read from the game: `KENSHI_PATH`, or Steam's default path. Pass `-Clips <clips.json>` to use ones you have.
 - The script finds Blender 4.2 or newer under Program Files, or takes `-Blender <blender.exe>`.
 - It writes `tools\ArmourImport\template\armour-rig.blend` (`-Out` for elsewhere) and keeps the one before as `armour-rig.blend.bak`.

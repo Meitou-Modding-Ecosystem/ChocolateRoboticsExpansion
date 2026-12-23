@@ -8,7 +8,11 @@ in the file. The body and clips are converted from the game's files, so the .ble
 again whenever bind.py or rig.py change (git pull, then run this).
 
 .PARAMETER Body
-The man as a .glb skinned to the game's Bip01 skeleton: the Meshy kit's body\greenlander_male.glb (docs/armour-models.md).
+The man as a .glb skinned to the game's Bip01 skeleton, such as the Meshy kit's body\greenlander_male.glb (docs/armour-models.md). Left
+out, the game's own human_male.mesh is read with PZA's Kenshi Motion Lab and given the game's skin.
+
+.PARAMETER MotionLab
+A clone of PZA's Kenshi Motion Lab, used when -Body is left out. Default: PZAKenshiMotionLab beside this repository, cloned when missing.
 
 .PARAMETER Clips
 A clips.json written by `ArmourImport clips`. Left out, it is written from the game (KENSHI_PATH, or Steam's default path).
@@ -20,7 +24,8 @@ Where to write the .blend. Default: armour-rig.blend beside this script (git-ign
 blender.exe. Default: the newest under Program Files\Blender Foundation, or blender on the PATH.
 #>
 param(
-    [Parameter(Mandatory)][string]$Body,
+    [string]$Body,
+    [string]$MotionLab,
     [string]$Clips,
     [string]$Out,
     [string]$Blender
@@ -28,7 +33,19 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $Out) { $Out = Join-Path $PSScriptRoot 'armour-rig.blend' }
 $tools = Split-Path $PSScriptRoot
-$Body = (Resolve-Path $Body).Path
+$game = if ($env:KENSHI_PATH) { $env:KENSHI_PATH } else { "${env:ProgramFiles(x86)}\Steam\steamapps\common\Kenshi" }
+
+if ($Body) { $Body = (Resolve-Path $Body).Path }
+else {
+    $Body = Join-Path $game 'data\character\meshes\human\human_male.mesh'
+    if (-not (Test-Path $Body)) { throw "No game body at ${Body}: set KENSHI_PATH, or pass -Body" }
+    if (-not $MotionLab) { $MotionLab = Join-Path (Split-Path (Split-Path (Split-Path $tools))) 'PZAKenshiMotionLab' }
+    if (-not (Test-Path (Join-Path $MotionLab 'motionlab'))) {
+        git clone https://github.com/Meitou-Modding-Ecosystem/PZAKenshiMotionLab $MotionLab
+        if ($LASTEXITCODE) { throw 'Cloning Motion Lab failed' }
+    }
+    $env:MOTIONLAB = (Resolve-Path $MotionLab).Path
+}
 
 if (-not $Blender) {
     $Blender = Get-ChildItem "$env:ProgramFiles\Blender Foundation\*\blender.exe" -ErrorAction SilentlyContinue |
@@ -37,7 +54,6 @@ if (-not $Blender) {
 }
 
 if (-not $Clips) {
-    $game = if ($env:KENSHI_PATH) { $env:KENSHI_PATH } else { "${env:ProgramFiles(x86)}\Steam\steamapps\common\Kenshi" }
     $skeleton = Join-Path $game 'data\character\meshes\male_skeleton\male_skeleton.skeleton'
     if (-not (Test-Path $skeleton)) { throw "No game skeleton at ${skeleton}: set KENSHI_PATH, or pass -Clips" }
     $Clips = Join-Path ([IO.Path]::GetTempPath()) 'armour-rig-clips.json'
