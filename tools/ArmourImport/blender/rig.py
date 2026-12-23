@@ -3,6 +3,8 @@
 # the empty file to place and bind new ones in ("Placing and weighting by hand"): its first action is the T-pose, and bind.py's Kenshi tab
 # is stored in it.
 #   blender -b --python rig.py -- <kit body .glb> <clips.json> <out.blend> [<fit.json> <model.glb>...]
+# The body may instead be the game's own man, <Kenshi>/data/character/meshes/human/human_male.mesh: then MOTIONLAB names a clone of
+# PZA's Kenshi Motion Lab (Meitou-Modding-Ecosystem/PZAKenshiMotionLab), whose readers turn it into a .glb, and his skin is the game's.
 import bpy, sys, json, os
 from mathutils import Matrix, Quaternion, Vector
 
@@ -10,6 +12,35 @@ a = sys.argv[sys.argv.index('--') + 1:]
 body_glb, clips_path, out = a[:3]
 pieces = list(zip(a[3::2], a[4::2]))
 
+
+
+def from_game(mesh):
+    """The game's man as a skinned .glb beside the output, read from his .mesh and his skeleton with Motion Lab."""
+    lab = os.environ.get('MOTIONLAB')
+    if not lab: sys.exit('MOTIONLAB must name a clone of PZA\'s Kenshi Motion Lab to read a .mesh')
+    sys.path.insert(0, lab)
+    from motionlab.ogre.load import load_mesh
+    from motionlab.gltf import write_glb
+    meshes = os.path.dirname(os.path.dirname(os.path.abspath(mesh)))
+    model = load_mesh(mesh, os.path.join(meshes, 'male_skeleton', 'male_skeleton.skeleton'))
+    glb = os.path.splitext(os.path.abspath(out))[0] + '-body.glb'
+    write_glb(glb, model)
+    return glb
+
+
+def game_skin(body, mesh):
+    """The game's own body diffuse on the man (Blender reads .dds), when the install has it."""
+    name = os.path.splitext(os.path.basename(mesh))[0]
+    dds = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(mesh)))), 'skins', name, name + '_body_diffuse.dds')
+    if not os.path.exists(dds): return
+    mat = bpy.data.materials.new('skin'); mat.use_nodes = True
+    tex = mat.node_tree.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(dds); tex.image.pack()
+    mat.node_tree.links.new(tex.outputs['Color'], mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+    body.data.materials.clear(); body.data.materials.append(mat)
+
+
+game_mesh = body_glb if body_glb.lower().endswith('.mesh') else None
+if game_mesh: body_glb = from_game(game_mesh)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=body_glb)
 arm = [o for o in bpy.context.scene.objects if o.type == 'ARMATURE'][0]
@@ -17,6 +48,7 @@ arm.name = 'Skeleton'
 for o in bpy.context.scene.objects:
     if o.type == 'MESH': o.name = 'Body'; o.hide_select = True
 body = bpy.data.objects['Body']
+if game_mesh: game_skin(body, game_mesh); os.remove(body_glb)
 
 
 import importlib.util

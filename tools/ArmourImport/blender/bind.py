@@ -185,6 +185,17 @@ def automatic(ob, arm, context):
 
 class KENSHI_OT_bind(bpy.types.Operator):
     bl_idname = 'kenshi.bind'; bl_label = 'Bind'; bl_options = {'REGISTER', 'UNDO'}
+    TIPS = {
+        'body': 'Skin the selected pieces to the skeleton with the weights of the man\'s nearest skin, keeping them where the pose shows them.'
+                ' Replaces their old weights; marks are kept. Best for garments',
+        'auto': 'Skin the selected pieces with Blender\'s automatic (bone heat) weights for where they sit in the pose shown. Smooth on'
+                ' clean closed meshes; gives no weight to loose or open parts (merge them, or use weights from body)',
+        'rigid': 'Put the whole of each selected piece on the bone above alone, so it follows that bone and never bends'
+                 ' (helmets on the head, pauldrons on an upper arm or clavicle)',
+    }
+
+    @classmethod
+    def description(cls, context, properties): return cls.TIPS.get(properties.how, '')
     how: bpy.props.StringProperty()
 
     def execute(self, context):
@@ -214,6 +225,18 @@ class KENSHI_OT_bind(bpy.types.Operator):
 
 class KENSHI_OT_mark(bpy.types.Operator):
     bl_idname = 'kenshi.mark'; bl_label = 'Mark vertices'; bl_options = {'REGISTER', 'UNDO'}
+    TIPS = {
+        'hold': 'Put the selected vertices on Bip01 Spine2 alone and keep them there through every bind, so they keep their shape'
+                ' however the arms move (canisters, packs on the chest)',
+        'rigid': 'Put the selected vertices on the bone above alone and keep them there through every bind. A bound piece\'s vertices'
+                 ' move onto it at once, staying where the pose shows them',
+        'clear': 'Drop the selected vertices\' hold or rigid mark; their weights stay until the next bind',
+        'neighbours': 'Give the selected vertices the mean weights of the unselected vertices around them (twins on one spot get one'
+                      ' result). They stay where the pose shows them, so click it in the T-pose, then pose to check',
+    }
+
+    @classmethod
+    def description(cls, context, properties): return cls.TIPS.get(properties.how, '')
     how: bpy.props.StringProperty()
 
     @classmethod
@@ -354,6 +377,8 @@ def other_side(name):
 
 class KENSHI_OT_blend(bpy.types.Operator):
     bl_idname = 'kenshi.blend'; bl_label = 'Blend on bones'; bl_options = {'REGISTER', 'UNDO'}
+    bl_description = ('Give every selected vertex (and its twins on the same spot) the same mix of the bones above, staying where the'
+                      ' pose shows it. Select a whole part with L so it moves as one piece and does not stretch')
 
     @classmethod
     def poll(cls, context): return context.mode == 'EDIT_MESH'
@@ -378,6 +403,7 @@ class KENSHI_OT_blend(bpy.types.Operator):
 
 class KENSHI_OT_swap(bpy.types.Operator):
     bl_idname = 'kenshi.swap_sides'; bl_label = 'Swap L/R'; bl_options = {'REGISTER', 'UNDO'}
+    bl_description = 'Swap the blend\'s bones to the other side (L UpperArm to R UpperArm and so on), for the other shoulder'
 
     def execute(self, context):
         for k in range(1, MIX + 1):
@@ -454,6 +480,8 @@ def shown_positions(ob, context):
 
 class KENSHI_OT_restore(bpy.types.Operator, ImportHelper):
     bl_idname = 'kenshi.restore_glb'; bl_label = 'Restore selection to .glb'; bl_options = {'REGISTER', 'UNDO'}
+    bl_description = ('Pick the piece\'s source .glb: the selected vertices go back to the shape and place they had on import (matched'
+                      ' by UVs, lined up on the rest of the piece), held stiff on the chest')
     filename_ext = '.glb'
     filter_glob: bpy.props.StringProperty(default='*.glb;*.gltf', options={'HIDDEN'})
 
@@ -526,6 +554,8 @@ def hidden_regions(body):
 
 class KENSHI_OT_hide(bpy.types.Operator):
     bl_idname = 'kenshi.hide_body'; bl_label = 'Hide body as in game'; bl_options = {'REGISTER', 'UNDO'}
+    bl_description = ('Hide the man\'s body where the game hides it under armour (upper: trunk and arms; lower: legs), with a switch'
+                      ' for each below')
 
     def execute(self, context):
         body = bpy.data.objects.get('Body')
@@ -535,6 +565,7 @@ class KENSHI_OT_hide(bpy.types.Operator):
 
 class KENSHI_OT_mirror(bpy.types.Operator):
     bl_idname = 'kenshi.mirror'; bl_label = 'Mirror pose'; bl_options = {'REGISTER', 'UNDO'}
+    bl_description = 'Copy the pose of one side\'s bones onto the other side, mirrored (Blender\'s X mirror cannot pair the game\'s bone names)'
     src: bpy.props.StringProperty(default='L')
 
     def execute(self, context):
@@ -596,12 +627,15 @@ class KENSHI_PT_panel(bpy.types.Panel):
 
 
 def register():
-    bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm')
+    bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm',
+        description='The bone Rigid: on this bone puts the selected pieces or vertices on')
     bpy.types.Scene.kenshi_head = bpy.props.BoolProperty(name='Head and neck move it', default=False,
         description='Worn binds keep the head\'s and neck\'s weights (else they go onto Bip01 Spine2, so turning the head bends nothing)')
     for k, (b, w) in enumerate((('Bip01 Spine2', 0.7), ('Bip01 L UpperArm', 0.2), ('Bip01 L Clavicle', 0.1)), 1):
-        setattr(bpy.types.Scene, f'kenshi_mix_bone_{k}', bpy.props.StringProperty(name='Bone', default=b))
-        setattr(bpy.types.Scene, f'kenshi_mix_weight_{k}', bpy.props.FloatProperty(name='Weight', default=w, min=0, max=1))
+        setattr(bpy.types.Scene, f'kenshi_mix_bone_{k}', bpy.props.StringProperty(name='Bone', default=b,
+            description='A bone of the blend (leave empty for fewer than three)'))
+        setattr(bpy.types.Scene, f'kenshi_mix_weight_{k}', bpy.props.FloatProperty(name='Weight', default=w, min=0, max=1,
+            description='This bone\'s share of the blend; the shares are scaled to add up to 1'))
     for c in (KENSHI_OT_bind, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
 
 
