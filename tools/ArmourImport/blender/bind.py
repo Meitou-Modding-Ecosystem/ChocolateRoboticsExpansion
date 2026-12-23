@@ -11,6 +11,8 @@
 #   vertices onto the bone at once, where they show. Unmark drops the mark (the weights stay until the next bind).
 #   Weights from neighbours: each selected vertex takes the mean of its nearest unselected neighbours' weights (across the mesh's edges)
 #   and keeps where the pose shows it, so it moves as the surface round it does; its mark is dropped.
+#   Blend on bones: every selected vertex on the same mix of up to three bones (Swap L/R flips their sides), staying where the pose shows
+#   it, so a part moves as one piece part of the way with each bone and doesn't stretch inside; its mark is dropped.
 #   Restore selection to .glb: puts the selected vertices back where the piece's source .glb has them (a fit or a stray edit warped them),
 #   matched by their triangles' UVs and lined up on the rest of the piece as the pose shows it, then holds them stiff as Hold stiff does.
 # Each bound mesh is marked for export.py, under its object name.
@@ -105,7 +107,7 @@ def finish(ob, arm):
     """Weights trimmed to the game's four a vertex and normalised, the mesh moved back to the bind pose, then skinned to the skeleton."""
     for b in arm.data.bones:
         if b.name not in ob.vertex_groups: ob.vertex_groups.new(name=b.name)
-    names = {g.index: g.name for g in ob.vertex_groups if not is_mark(g.name)}
+    names = {g.index: g.name for g in ob.vertex_groups if g.name in arm.data.bones}
     P = pose_matrices(arm); empty = 0
     for v in ob.data.vertices:
         ws = sorted(((g.weight, g.group) for g in v.groups if g.weight > 0.001 and g.group in names), reverse=True)
@@ -126,8 +128,10 @@ def finish(ob, arm):
 
 
 def from_body(ob, arm):
+    """Each vertex takes the bone weights of the man's nearest skin; the body's other groups (Hide body's masks) stay on the body."""
     body = bpy.data.objects['Body']
-    for g in body.vertex_groups: ob.vertex_groups.new(name=g.name)
+    for g in body.vertex_groups:
+        if g.name in arm.data.bones: ob.vertex_groups.new(name=g.name)
     dt = ob.modifiers.new('w', 'DATA_TRANSFER'); dt.object = body; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
     dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
     with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
@@ -221,7 +225,7 @@ class KENSHI_OT_mark(bpy.types.Operator):
         for ob in obs:
             idx = [v.index for v in ob.data.vertices if v.select]
             if not idx: continue
-            n = take_neighbours(ob, arm, idx, context)
+            n = set_weights(ob, arm, neighbour_weights(ob, idx), context)
             if n is None: self.report({'ERROR'}, f'{ob.name}: a modifier changes the vertex count'); continue
             done += n; asked += len(idx)
         bpy.ops.object.mode_set(mode='EDIT')
@@ -263,12 +267,11 @@ def mean_weights(given):
     return {b: x / s for b, x in top}
 
 
-def take_neighbours(ob, arm, idx, context):
-    """The vertices on their neighbours' weights, where the pose shows them; the count given, or None where a modifier changes the vertex
-    count."""
+def set_weights(ob, arm, got, context):
+    """Each vertex given on its weights alone (bone name to weight), out of every other group and mark, staying where the pose shows it;
+    the count set, or None where a modifier changes the vertex count."""
     shown = shown_positions(ob, context)
     if shown is None: return None
-    got = neighbour_weights(ob, idx)
     for g in ob.vertex_groups: g.remove(list(got))
     P = pose_matrices(arm) if arm and bound(ob, arm) else None
     for i, ws in got.items():
@@ -279,6 +282,57 @@ def take_neighbours(ob, arm, idx, context):
         if P: ob.data.vertices[i].co = ob.matrix_world.inverted() @ M.inverted() @ shown[i]
     ob.data.update()
     return len(got)
+
+
+MIX = 3
+
+
+def mix(scene):
+    """The blend set in the tab, bone name to weight, normalised; the bones left empty or at 0 dropped."""
+    ws = {}
+    for k in range(1, MIX + 1):
+        b, w = getattr(scene, f'kenshi_mix_bone_{k}'), getattr(scene, f'kenshi_mix_weight_{k}')
+        if b and w > 0: ws[b] = ws.get(b, 0) + w
+    total = sum(ws.values())
+    return {b: w / total for b, w in ws.items()}
+
+
+def other_side(name):
+    for a, b in ((' L ', ' R '), (' R ', ' L ')):
+        if a in name + ' ': return (name + ' ').replace(a, b, 1).rstrip()
+    return name
+
+
+class KENSHI_OT_blend(bpy.types.Operator):
+    bl_idname = 'kenshi.blend'; bl_label = 'Blend on bones'; bl_options = {'REGISTER', 'UNDO'}
+
+    @classmethod
+    def poll(cls, context): return context.mode == 'EDIT_MESH'
+
+    def execute(self, context):
+        arm = skeleton(); ws = mix(context.scene)
+        bad = [b for b in ws if not arm or b not in arm.data.bones]
+        if not ws or bad: self.report({'ERROR'}, f'No skeleton bone named {", ".join(bad)}' if bad else 'Give a bone some weight'); return {'CANCELLED'}
+        obs = [o for o in context.objects_in_mode if o.name != 'Body']
+        bpy.ops.object.mode_set(mode='OBJECT')
+        done = 0
+        for ob in obs:
+            idx = [v.index for v in ob.data.vertices if v.select]
+            n = set_weights(ob, arm, {i: ws for i in idx}, context) if idx else 0
+            if n is None: self.report({'ERROR'}, f'{ob.name}: a modifier changes the vertex count'); continue
+            done += n
+        bpy.ops.object.mode_set(mode='EDIT')
+        self.report({'INFO'}, f'Put {done} vertices on ' + ', '.join(f'{b} {w:.2f}' for b, w in ws.items()))
+        return {'FINISHED'}
+
+
+class KENSHI_OT_swap(bpy.types.Operator):
+    bl_idname = 'kenshi.swap_sides'; bl_label = 'Swap L/R'; bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        for k in range(1, MIX + 1):
+            n = f'kenshi_mix_bone_{k}'; setattr(context.scene, n, other_side(getattr(context.scene, n)))
+        return {'FINISHED'}
 
 
 def uv_of(uv, li): return round(uv[li].uv.x, 5), round(uv[li].uv.y, 5)
@@ -479,16 +533,27 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.operator('kenshi.mark', text='Unmark').how = 'clear'
         c.operator('kenshi.mark', text='Weights from neighbours').how = 'neighbours'
         c.separator()
+        c.label(text='Blend on bones:')
+        bones = skeleton().data if skeleton() else context.scene
+        for k in range(1, MIX + 1):
+            r = c.row(align=True)
+            r.prop_search(context.scene, f'kenshi_mix_bone_{k}', bones, 'bones', text='')
+            r.prop(context.scene, f'kenshi_mix_weight_{k}', text='')
+        r = c.row(); r.operator('kenshi.blend', text='Blend on bones'); r.operator('kenshi.swap_sides', text='Swap L/R')
+        c.separator()
         c.operator('kenshi.restore_glb', text='Restore selection to .glb')
 
 
 def register():
     bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm')
-    for c in (KENSHI_OT_bind, KENSHI_OT_mark, KENSHI_OT_restore, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
+    for k, (b, w) in enumerate((('Bip01 Spine2', 0.7), ('Bip01 L UpperArm', 0.2), ('Bip01 L Clavicle', 0.1)), 1):
+        setattr(bpy.types.Scene, f'kenshi_mix_bone_{k}', bpy.props.StringProperty(name='Bone', default=b))
+        setattr(bpy.types.Scene, f'kenshi_mix_weight_{k}', bpy.props.FloatProperty(name='Weight', default=w, min=0, max=1))
+    for c in (KENSHI_OT_bind, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
 
 
 def unregister():
-    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_mark, KENSHI_OT_restore, KENSHI_OT_bind): bpy.utils.unregister_class(c)
+    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_bind): bpy.utils.unregister_class(c)
 
 
 if __name__ == '__main__':
