@@ -58,10 +58,12 @@ click Run Script, or tick Preferences > Save & Load > Auto Run Python Scripts. E
 
 | Button | What it does |
 | --- | --- |
-| Worn: weights from body | Each vertex takes the weights of the man's nearest skin. Use it for most pieces. |
+| Worn: weights from body | Each vertex takes the weights of the man's nearest skin on its own limb: a sleeve only its arm's, the trunk only the trunk's and legs'. Use it for most pieces. |
 | Worn: automatic weights | Blender's bone heat for the pose shown. Smoother on clean, closed meshes; loose parts get no weight (it warns). |
 | Head and neck move it | Off by default: both worn binds move all head and neck weight onto `Bip01 Spine2`, so turning the head moves nothing. Tick it for a hood or collar that should turn. |
 | Smooth over (cm) | 10 by default: both worn binds even out the weights over about this distance, so plates and cloth bend gradually with the arms instead of tearing where the nearest skin changes bone. Larger is smoother but stiffer; 0 keeps each vertex's own weights. |
+
+Both worn binds keep weights to their limb: whatever a vertex is nearest (an arm or the trunk, by how thick the man is round each bone), it ends with no other limb's bones, except within about 10 cm of the shoulder joint, where the trunk and the arm share the clavicle, the spine and the upper arm. A sleeve hanging close to the side (the A-pose) takes no weight from the trunk or the hips, and the trunk none from the arms.
 | Bone + Rigid: on this bone | The whole piece on one bone at full weight: it follows the bone and never bends (pauldrons on `UpperArm` or `Clavicle`, a helmet on `Head`). |
 | Mirror pose L to R / R to L | Copies one side's pose to the other. Blender's own X mirror can't pair the game's bone names. |
 | Hide body as in game | Masks the Body as the game hides it: *upper* (trunk and arms, under a cuirass), *hips* (the pelvis and waist, under greaves) and *lower* (thighs and shins, under greaves), each switched by its box. |
@@ -104,4 +106,6 @@ part to keep (the T-pose, frame 1), not with an arm lowered.
 - Never save over a person's working `.blend`: write a new file (`save_as_mainfile(filepath=..., copy=True)`), and say which.
 - Check a change by evaluating the mesh (`evaluated_get(depsgraph).to_mesh()`) in the T-pose (nothing should move) and with bones turned:
   compare edge lengths to find stretching.
+- After changing `bind.py`, run its check on a built template: `blender -b armour-rig.blend --python tools\ArmourImport\blender\test_bind.py`
+  binds a shell of the man's trunk and arms in the T-pose and the A-pose and fails if anything moves or a sleeve carries the trunk's weight.
 - Images: render with Cycles or EEVEE from an orthographic camera; don't describe what you didn't render.

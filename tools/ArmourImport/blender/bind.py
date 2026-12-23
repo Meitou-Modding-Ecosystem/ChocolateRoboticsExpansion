@@ -127,28 +127,157 @@ def finish(ob, arm):
     return empty
 
 
-def from_body(ob, arm):
-    """Each vertex takes the bone weights of the man's nearest skin; the body's other groups (Hide body's masks) stay on the body."""
+ARM = ('UpperArm', 'Forearm', 'Hand', 'Finger')
+
+
+def side_of(bone):
+    """'L' or 'R' for a bone of that arm from the upper arm down, else None (the trunk, the collarbones, the legs)."""
+    for side in 'LR':
+        if bone.startswith(f'Bip01 {side} ') and any(k in bone for k in ARM): return side
+    return None
+
+
+def posed_body(arm):
+    """The man's skin as the pose shows it, whole (Hide body's masks off), with each vertex's heaviest bone."""
     body = bpy.data.objects['Body']
-    for g in body.vertex_groups:
-        if g.name in arm.data.bones: ob.vertex_groups.new(name=g.name)
-    dt = ob.modifiers.new('w', 'DATA_TRANSFER'); dt.object = body; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
-    dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
-    # The transfer reads the body as it shows: with Hide body's masks on, the trunk and upper arms are gone and the nearest skin of a
-    # shoulder is the forearm. Whole for the transfer, then as it was.
     masks = [(m, m.show_viewport) for m in body.modifiers if m.type == 'MASK']
     for m, _ in masks: m.show_viewport = False
     try:
-        with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
-            bpy.ops.object.modifier_apply(modifier='w')
+        bpy.context.view_layer.update()
+        ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh()
+        at = [body.matrix_world @ v.co for v in me.vertices]; ev.to_mesh_clear()
+    finally:
+        for m, on in masks: m.show_viewport = on
+    names = {g.index: g.name for g in body.vertex_groups if g.name in arm.data.bones}
+    heavy = [max(((g.weight, names[g.group]) for g in v.groups if g.group in names), default=(0, None))[1] for v in body.data.vertices]
+    return at, heavy
+
+
+def limb_segments(arm):
+    """The posed bones as line segments, each with the bones whose skin it stands for: both arms' upper arm, forearm and hand, the spine
+    from the pelvis to the neck, and both legs."""
+    W = arm.matrix_world; P = {pb.name: pb for pb in arm.pose.bones}
+
+    def at(n): return W @ P[n].head
+
+    seg = [((at('Bip01 Pelvis'), at('Bip01 Neck')), ('Pelvis', 'Spine'))]
+    for side in 'LR':
+        b = f'Bip01 {side} '
+        hand = at(b + 'Hand'); hand_end = hand + (hand - at(b + 'Forearm')).normalized() * 0.09
+        seg += [((at(b + 'UpperArm'), at(b + 'Forearm')), (b + 'UpperArm',)), ((at(b + 'Forearm'), hand), (b + 'Forearm',)),
+                ((hand, hand_end), (b + 'Hand', b + 'Finger')),
+                ((at(b + 'Thigh'), at(b + 'Calf')), (b + 'Thigh',)), ((at(b + 'Calf'), at(b + 'Foot')), (b + 'Calf',))]
+    return seg
+
+
+def to_segment(p, a, b):
+    """The distance from p to the segment a-b."""
+    ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-12)))
+    return (p - (a + ab * t)).length
+
+
+def limbs(ob, arm):
+    """Each vertex's limb, 'L' or 'R' on that arm, None on the trunk or a leg: the nearest of capsules round the posed bones, each as thick
+    as the man's skin is round it. A sleeve close to the body (arms at the sides, an A-pose) is on its arm though the nearest skin is the
+    trunk's or the hips'. Also each shoulder's reach: how far from the shoulder joint the trunk and the arm may share bones."""
+    at, heavy = posed_body(arm)
+    try: seg = limb_segments(arm)
+    except KeyError: return [None] * len(ob.data.vertices), None, at, heavy      # not the game's skeleton: one limb
+    radius = []
+    for (a, b), bones in seg:
+        d = [to_segment(p, a, b) for p, h in zip(at, heavy) if h and any(k in h for k in bones)]
+        radius.append(float(numpy.median(d)) if d else 0.05)
+    owner = [side_of(bones[0]) for _, bones in seg]
+    cls = []
+    for v in ob.data.vertices:
+        k = min(range(len(seg)), key=lambda i: to_segment(v.co, *seg[i][0]) - radius[i])
+        cls.append(owner[k])
+    reach = {side: 2 * radius[[i for i, (_, bones) in enumerate(seg) if bones == (f'Bip01 {side} UpperArm',)][0]] for side in 'LR'}
+    return cls, reach, at, heavy
+
+
+def near_shoulder(arm, p, reach):
+    """The side whose shoulder joint p lies within reach of, else None."""
+    W = arm.matrix_world
+    for side in 'LR':
+        if (p - W @ arm.pose.bones[f'Bip01 {side} UpperArm'].head).length < reach[side]: return side
+    return None
+
+
+def from_body(ob, arm, cls, reach, skin):
+    """Each vertex takes the bone weights of the man's nearest skin on its own limb (limbs): a sleeve only the arm's, the trunk only the
+    trunk's and the legs'. The body's other groups (Hide body's masks) stay on the body."""
+    body = bpy.data.objects['Body']; at, heavy = skin
+    for g in body.vertex_groups:
+        if g.name in arm.data.bones: ob.vertex_groups.new(name=g.name)
+    # The transfer reads the body as it shows: with Hide body's masks on, the trunk and upper arms are gone and the nearest skin of a
+    # shoulder is the forearm. Whole for the transfer, but for one limb at a time; then as it was.
+    masks = [(m, m.show_viewport) for m in body.modifiers if m.type == 'MASK']
+    for m, _ in masks: m.show_viewport = False
+    try:
+        for side in (None, 'L', 'R'):
+            mine = [i for i, c in enumerate(cls) if c == side]
+            skin = [i for i, h in enumerate(heavy) if h and (reach is None or side_of(h) == side)]
+            if mine: transfer(ob, body, mine, skin)
     finally:
         for m, on in masks: m.show_viewport = on
 
 
-def smooth_weights(ob, arm, radius):
+def transfer(ob, body, dst, src):
+    """The body's weights onto the piece's vertices dst from its nearest skin among the body's vertices src."""
+    if not src: return
+    SRC, DST = 'kenshi limb skin', 'kenshi limb'
+    body.vertex_groups.new(name=SRC).add(src, 1.0, 'REPLACE')
+    ob.vertex_groups.new(name=DST).add(dst, 1.0, 'REPLACE')
+    keep = body.modifiers.new(SRC, 'MASK'); keep.vertex_group = SRC
+    try:
+        dt = ob.modifiers.new('w', 'DATA_TRANSFER'); dt.object = body; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
+        dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
+        dt.vertex_group = DST
+        with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+            bpy.ops.object.modifier_apply(modifier='w')
+    finally:
+        body.modifiers.remove(keep)
+        for o, n in ((body, SRC), (ob, DST), (ob, SRC)):
+            if n in o.vertex_groups: o.vertex_groups.remove(o.vertex_groups[n])
+
+
+def keep_to_limbs(ob, arm, cls, reach):
+    """No weight across limbs: a sleeve keeps only its arm's bones and the collarbone's, the trunk and legs no forearm or hand, and either
+    shares the spine or the upper arm only within reach of that shoulder (the joint they really share). What is left is normalised; a
+    vertex left with none takes its limb's nearest bone. Whatever the weights came from (nearest skin, bone heat, smoothing)."""
+    if not reach: return
+    names = {g.index: g.name for g in ob.vertex_groups if g.name in arm.data.bones}
+    seg = limb_segments(arm)
+    for v in ob.data.vertices:
+        side = cls[v.index]; shoulder = near_shoulder(arm, v.co, reach)
+        ws = [(g.group, g.weight) for g in v.groups if g.group in names]
+        if not ws: continue
+
+        def allowed(bone):
+            limb = side_of(bone)
+            if side:
+                if limb == side or bone == f'Bip01 {side} Clavicle': return True
+                return limb is None and shoulder == side and ('Spine' in bone or 'Clavicle' in bone)
+            if limb is None: return True
+            return 'UpperArm' in bone and shoulder == limb
+        keep = [(gi, w) for gi, w in ws if allowed(names[gi])]
+        if len(keep) == len(ws): continue
+        for gi, _ in ws: ob.vertex_groups[gi].remove([v.index])
+        total = sum(w for _, w in keep)
+        if total <= 0:
+            near = min((s for s in seg if side_of(s[1][0]) == side), key=lambda s: to_segment(v.co, *s[0]))
+            bone = near[1][0] if side else 'Bip01 Spine1'
+            (ob.vertex_groups.get(bone) or ob.vertex_groups.new(name=bone)).add([v.index], 1.0, 'REPLACE'); continue
+        for gi, w in keep: ob.vertex_groups[gi].add([v.index], w / total, 'REPLACE')
+
+
+def smooth_weights(ob, arm, radius, cls=None, reach=None):
     """Each vertex's bone weights the mean of every vertex's within about the radius (a Gaussian, in metres, where the piece shows), so
     the weights change gradually across the piece and not from one vertex to the next: a plate over the shoulder, the cloth under it and
-    the collar beside it bend together instead of tearing where the nearest skin changes bone. Vertices on one spot get one result."""
+    the collar beside it bend together instead of tearing where the nearest skin changes bone. Vertices on one spot get one result. With
+    limbs (cls, reach), a vertex takes none of another limb's, but at the shoulder where they meet: a sleeve close to the side is not
+    pulled to the trunk."""
     from mathutils.kdtree import KDTree
     groups = [g for g in ob.vertex_groups if g.name in arm.data.bones]
     if radius <= 0 or not groups: return
@@ -162,8 +291,10 @@ def smooth_weights(ob, arm, radius):
     for i, p in enumerate(at): kd.insert(p, i)
     kd.balance()
     S = numpy.zeros_like(W)
+    side = [near_shoulder(arm, p, reach) for p in at] if reach else None
     for i, p in enumerate(at):
         near = kd.find_range(p, 2 * radius)
+        if reach: near = [n for n in near if cls[n[1]] == cls[i] or side[n[1]] is not None and side[n[1]] == side[i]]
         idx = numpy.fromiter((n[1] for n in near), int, len(near)); d = numpy.fromiter((n[2] for n in near), float, len(near))
         g = numpy.exp(-2 * (d / radius) ** 2); S[i] = g @ W[idx] / g.sum()
     for k, g in enumerate(groups):
@@ -221,7 +352,8 @@ class KENSHI_OT_bind(bpy.types.Operator):
     bl_idname = 'kenshi.bind'; bl_label = 'Bind'; bl_options = {'REGISTER', 'UNDO'}
     how: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
     TIPS = {
-        'body': 'Skin the selected armour meshes to the skeleton: each vertex takes the weights of the man\'s nearest skin. '
+        'body': 'Skin the selected armour meshes to the skeleton: each vertex takes the weights of the man\'s nearest skin on its own limb '
+                '(a sleeve only its arm\'s, the trunk only the trunk\'s). '
                 'The piece stays where the pose shown has it (bind in the T-pose, or with the arms posed into the sleeves). '
                 'The weights are then evened out over Smooth over. Binding again replaces the old weights; marked vertices keep their bone',
         'auto': 'Skin the selected armour meshes with Blender\'s automatic weights (bone heat) for the pose shown. '
@@ -244,13 +376,15 @@ class KENSHI_OT_bind(bpy.types.Operator):
         for ob in obs:
             marked = marks(ob)
             prepare(ob)
-            if self.how == 'body': from_body(ob, arm)
+            cls, reach, *skin = limbs(ob, arm) if self.how != 'rigid' else (None, None)
+            if self.how == 'body': from_body(ob, arm, cls, reach, skin)
             elif self.how == 'auto': automatic(ob, arm, context)
             else: ob.vertex_groups.new(name=bone).add([v.index for v in ob.data.vertices], 1.0, 'REPLACE')
             if self.how == 'auto' and not ob.vertex_groups:
                 self.report({'WARNING'}, f'{ob.name}: automatic weights found no solution; try From body'); continue
             if self.how != 'rigid' and not context.scene.kenshi_head: drop_head(ob, arm)
-            if self.how != 'rigid': smooth_weights(ob, arm, context.scene.kenshi_smooth / 100)
+            if self.how != 'rigid':
+                smooth_weights(ob, arm, context.scene.kenshi_smooth / 100, cls, reach); keep_to_limbs(ob, arm, cls, reach)
             put_marks(ob, marked)
             empty = finish(ob, arm)
             if empty: warn.append(f'{ob.name}: {empty} of {len(ob.data.vertices)} vertices got no weight and went on Bip01 Spine1')
