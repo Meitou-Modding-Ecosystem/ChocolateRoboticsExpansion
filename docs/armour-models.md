@@ -206,8 +206,8 @@ that makes the powered armour below; the plate armour bench no longer does.
 and two horns. It has no research of its own: Pre-Collapse Armor Patterns unlocks it with the [power armour bench](#power-armour-bench),
 which makes it. The cuirass, helm, greaves and boots are low-poly Meshy models with their high polys' colour baked on, placed on the T-posed
 man and weighted by hand in Blender ([placing and weighting by hand](#placing-and-weighting-by-hand)), the helm rigid on the head, written
-with `export.py` and imported at 2048 (the two boots, one object each, share one item and one texture). The stats are the Berserker pieces'
-for now. The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)) and hides the trunk and arms to the wrists (`hide parts` 0x187),
+with `export.py` and imported at 2048 (the two boots, one object each, share one item and one texture). The stats are the Crazaku Storm Raider
+pieces' for now, the boots the Berserker boots'. The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)) and hides the trunk and arms to the wrists (`hide parts` 0x187),
 leaving the hips to the greaves, which hide the legs to the ankles and the pelvis (0x210); the helm and boots hide nothing.
 
 | Piece | Record | Material | Slot | Covers |

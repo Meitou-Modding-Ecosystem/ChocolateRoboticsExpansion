@@ -14,23 +14,23 @@ public static class HatamotoArmour
 {
     const string Assets = @".\mods\ChocolateRoboticsExpansion\items\hatamoto\cre_hatamoto_";
 
-    // Placeholders: the Berserker pieces' stats (the crab raider pieces', the boots taking the shoes' share of the crab greaves).
+    // Placeholders: the Crazaku Storm Raider pieces' stats (CrabArmour); the boots the Berserker boots' (the shoes' share of the crab greaves).
     static readonly Piece[] Pieces =
     [
-        new(4089, 4088, ModText.Mark("Hatamoto Cuirass"), "cuirass", 5, (4, 6), 26, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
+        new(4089, 4088, ModText.Mark("Hatamoto Cuirass"), "cuirass", 5, (4, 6), 24, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
             [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
-                ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
-            [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
+                ("cut into stun", 0.1f), ("dexterity mult", 0.75f), ("relative price mult", 5 * 0.8f)],
+            [("level bonus", 0), ("combat attk bonus", 0), ("combat skill bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("A grey steel breastplate with twin vents below the collar and broad plates over the shoulders, worn over a quilted brown coat"
             + " and tied at the waist with a cloth sash.")),
-        new(4091, 4090, ModText.Mark("Hatamoto Helm"), "helmet", 3, (3, 3), 7, [(Head, 100)], -19.4f, 2,
+        new(4091, 4090, ModText.Mark("Hatamoto Helm"), "helmet", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
             [("level bonus", 5), ("combat skill bonus", -5)],
             ModText.Mark("A riveted steel helm with a bronze face mask, a narrow slit to see through and two long horns swept back from the brow.")),
-        new(4093, 4092, ModText.Mark("Hatamoto Greaves"), "greaves", 6, (4, 5), 14, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
-            [("combat speed mult", 0.97f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
-                ("dexterity mult", 1), ("relative price mult", 5 * 0.8f)],
+        new(4093, 4092, ModText.Mark("Hatamoto Greaves"), "greaves", 6, (4, 5), 18, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
+            [("combat speed mult", 0.96f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
+                ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
             [("level bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("Quilted breeches under riveted steel thigh plates and shin guards, with copper springs braced across each knee."),
             Hide: HiddenBodies.Legs | HiddenBodies.Hips),
