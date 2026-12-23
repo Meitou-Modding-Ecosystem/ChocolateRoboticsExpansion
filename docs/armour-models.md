@@ -225,23 +225,25 @@ quality their record's `armour grade` gives: the Crab Queen, the captains of Uni
 Treasurer, and any other leader (squad role Leader) of a squad of theirs without `vendors`, except the ranks Crab Raider, Crab Raider Civilian and
 Crab Patron. The base game gives their patrols no leader, so there only the Queen has it.
 
-## Powered spike armour
+## Berserker armour
 
-`SpikeArmour`: blackened plate with fuel cells and hoses, and a spiked ball helm (`specs/powered-spike.json`; Meshy models made on the man,
-arms hanging, except the cuirass: made in a T-pose, scaled 0.83 and raised 1.267 m onto the T-posed man, its sleeves moved onto the arm line
-with `blender\raisearms.py`, its front skirt copied to the open back with `blender\backskirt.py` (`0.97 -0.03`), then cut with
-`split.py ... chest=0.33 below=0 hinges=0 cuffs=1` so the spiked bracers and upper sleeves are rigid on their bones, centred by their cuffs). The cuirass, helm and greaves have the game's crab raider pieces' stats, without the athletics and dodge penalties; the boots take the shoes' share of the crab greaves. The
-cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and upper arms; the greaves and
-boots hide nothing and sit off the skin.
+`SpikeArmour` (the powered spike armour until it was renamed): blackened plate with green fuel cells, and a spiked ball helm
+(`specs/powered-spike.json` for the helm and boots: Meshy models made on the man, arms hanging). The cuirass and greaves are low-poly Meshy models
+with their high polys' colour baked on, placed on the T-posed man and weighted by hand in Blender ([placing and weighting by
+hand](#placing-and-weighting-by-hand)), written with `export.py`: the cuirass's shoulder cells on one even blend from the collar's Clavicle out to
+the sleeve's UpperArm, so they move with the arm without tearing. The cuirass, helm and greaves have the game's crab raider pieces' stats,
+without the athletics and dodge penalties; the boots take the shoes' share of the crab greaves. The cuirass is an exoskeleton
+([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and arms to the wrists (`hide parts` 0x197); the greaves hide
+the legs to the ankles and the pelvis (0x210); the boots hide nothing.
 
 | Piece | Record | Material | Slot | Covers |
 | --- | --- | --- | --- | --- |
-| Powered Spike Cuirass | 4061 | 4060 | body | chest, stomach, arms |
-| Powered Spike Helm | 4063 | 4062 | hat | head |
-| Powered Spike Greaves | 4065 | 4064 | legs | legs, stomach |
-| Powered Spike Boots | 4067 | 4066 | boots | legs |
+| Berserker Cuirass | 4061 | 4060 | body | chest, stomach, arms |
+| Berserker Helm | 4063 | 4062 | hat | head |
+| Berserker Greaves | 4065 | 4064 | legs | legs, stomach |
+| Berserker Boots | 4067 | 4066 | boots | legs |
 
-The research Powered Armor (Spiked) (record 4068: after Pre-Collapse Armor Patterns, the crab research's cost) adds them to the power armour bench, made of the same materials.
+The research Powered Armor (Berserker) (record 4068: after Pre-Collapse Armor Patterns, the crab research's cost) adds them to the power armour bench, made of the same materials.
 
 ## Rocket plate armour
 

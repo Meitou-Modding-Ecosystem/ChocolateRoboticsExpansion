@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.34.2",
+    "lines": [
+      "The powered spike armour is now the Berserker armour, with a new cuirass and greaves. The cuirass carries its fuel cells on the shoulders and belly, and the greaves hide the legs under them."
+    ]
+  },
+  {
     "version": "0.34.1",
     "lines": [
       "The standing figures shown while placing the Power Armour Bench now face the bench."

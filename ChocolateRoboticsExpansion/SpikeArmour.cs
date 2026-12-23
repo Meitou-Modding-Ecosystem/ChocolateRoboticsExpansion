@@ -6,7 +6,8 @@ using static ChocolateRoboticsExpansion.CrabArmour;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// The powered spike armour (docs/armour-models.md): blackened riveted plate driven by green fuel cells and hoses, with a spiked ball for a helm.
+/// The Berserker armour, once the powered spike armour (docs/armour-models.md): blackened riveted plate driven by green fuel cells, with a spiked
+/// ball for a helm.
 /// The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>). Made at the power armour bench after its research, which follows the crab
 /// raider armour's; nothing sells it yet.
 /// </summary>
@@ -17,23 +18,24 @@ public static class SpikeArmour
     // The crab raider pieces' stats, the boots taking the shoes' share of the crab greaves.
     static readonly Piece[] Pieces =
     [
-        new(4061, 4060, ModText.Mark("Powered Spike Cuirass"), "cuirass", 5, (4, 6), 26, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
+        new(4061, 4060, ModText.Mark("Berserker Cuirass"), "cuirass", 5, (4, 6), 26, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
             [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
                 ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
             [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
-            ModText.Mark("Blackened plate riveted over a padded coat, hung with hoses and green fuel cells that feed pistons along both arms, and spiked down"
-            + " the flanks.")),
-        new(4063, 4062, ModText.Mark("Powered Spike Helm"), "helmet", 3, (3, 3), 7, [(Head, 100)], -19.4f, 2,
+            ModText.Mark("Blackened plate riveted over a padded coat, with green fuel cells racked on the shoulders and across the belly that feed"
+            + " pistons along both arms, and spikes down the sleeves.")),
+        new(4063, 4062, ModText.Mark("Berserker Helm"), "helmet", 3, (3, 3), 7, [(Head, 100)], -19.4f, 2,
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
             [("level bonus", 5), ("combat skill bonus", -5)],
             ModText.Mark("An iron ball bristling with spikes, three holes to see and breathe through. Nobody headbutts its wearer twice.")),
-        new(4065, 4064, ModText.Mark("Powered Spike Greaves"), "greaves", 6, (4, 5), 14, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
+        new(4065, 4064, ModText.Mark("Berserker Greaves"), "greaves", 6, (4, 5), 14, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
             [("combat speed mult", 0.97f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 0.8f)],
             [("level bonus", -5), ("unarmed bonus", -10)],
-            ModText.Mark("Plated breeches with domed knee cops and brass pistons down each leg that take some of the weight off the knees."), Hide: 0),
-        new(4067, 4066, ModText.Mark("Powered Spike Boots"), "boots", 9, (3, 3), 4, [(LeftLeg, 20), (RightLeg, 20)], -3, 1.6f,
+            ModText.Mark("Plated breeches with domed knee cops and brass pistons down each leg that take some of the weight off the knees."),
+            Hide: HiddenBodies.Legs | HiddenBodies.Hips),
+        new(4067, 4066, ModText.Mark("Berserker Boots"), "boots", 9, (3, 3), 4, [(LeftLeg, 20), (RightLeg, 20)], -3, 1.6f,
             [("combat speed mult", 0.99f), ("stealth mult", 0.5f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0),
                 ("dexterity mult", 1), ("relative price mult", 5 * 0.2f)],
             [],
@@ -47,7 +49,7 @@ public static class SpikeArmour
         BootsId = RoboticsData.IdOf(4067);
 
     /// <summary>
-    /// The research that unlocks crafting them, Powered Armor (Spiked): after Pre-Collapse Armor Patterns, for what the crab armour's costs.
+    /// The research that unlocks crafting them, Powered Armor (Berserker): after Pre-Collapse Armor Patterns, for what the crab armour's costs.
     /// </summary>
     public static readonly string ResearchId = RoboticsData.IdOf(Research);
 
@@ -63,9 +65,9 @@ public static class SpikeArmour
 
         PowerArmourBench.Makes(file, "armour crafts", Pieces.Select(p => RoboticsData.IdOf(p.Number)));
 
-        var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Get("Powered Armor (Spiked)"));
+        var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Get("Powered Armor (Berserker)"));
         research.Strings["category"] = "Crafting";
-        research.Strings["description"] = ModText.Get("Powered spike armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass"
+        research.Strings["description"] = ModText.Get("Berserker armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass"
             + " works as an exoskeleton.");
         research.Bools["blueprint only"] = research.Bools["is level upgrade"] = false;
         research.Floats["production mult"] = research.Floats["repeat mult"] = 1;
