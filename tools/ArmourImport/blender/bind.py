@@ -17,8 +17,8 @@
 #   matched by their triangles' UVs and lined up on the rest of the piece as the pose shows it, then holds them stiff as Hold stiff does.
 # Each bound mesh is marked for export.py, under its object name.
 # Hide body masks the Body as the game hides it under the armour (docs/armour-models.md, "Hidden bodies"): `hidden upper` (trunk and arms
-# to inside the crab cuirass's cuffs) on, `hidden lower` (thighs, and shins to the ankles, under the crab greaves) off; each a Mask modifier to
-# switch.
+# to inside the crab cuirass's cuffs) on, `hidden hips` (the pelvis, under greaves) and `hidden lower` (thighs, and shins to the ankles, under
+# the crab greaves) off; each a Mask modifier to switch.
 # Mirror pose copies one side's pose to the other, mirrored across the middle: Blender's own X mirror and X-flipped paste cannot pair the
 # game's bone names (`Bip01 L UpperArm`, the side in the middle).
 import bpy, numpy
@@ -567,13 +567,19 @@ class KENSHI_OT_restore(bpy.types.Operator, ImportHelper):
     def fail(self, text): self.report({'ERROR'}, text); return {'CANCELLED'}
 
 
+REGIONS = ('hidden upper', 'hidden hips', 'hidden lower')
+"""
+The Body's masks, as PartMaps.Region marks the game's: Upper (a cuirass), Hips (greaves; a cuirass over the pelvis too) and Legs (greaves).
+"""
+
+
 def hidden_regions(body):
     """The two regions as vertex groups and Mask modifiers on the body, by each vertex's heaviest bone as PartMaps.Region marks them."""
-    for n in ('hidden upper', 'hidden lower'):
+    for n in REGIONS:
         if n in body.modifiers: body.modifiers.remove(body.modifiers[n])
         if n in body.vertex_groups: body.vertex_groups.remove(body.vertex_groups[n])
     names = {g.index: g.name for g in body.vertex_groups}
-    up = body.vertex_groups.new(name='hidden upper'); low = body.vertex_groups.new(name='hidden lower')
+    up, hips, low = (body.vertex_groups.new(name=n) for n in REGIONS)
     bones = skeleton().data.bones
 
     def along(v, bone, end):
@@ -587,16 +593,16 @@ def hidden_regions(body):
         b = max(ws)[1]
         if any(k in b for k in ('Head', 'Neck', 'Jaw', 'Hand', 'Finger', 'Foot', 'Toe')): continue
         if 'Forearm' in b and along(v, b, b.replace('Forearm', 'Hand')) > 0.6 or 'Calf' in b and along(v, b, b.replace('Calf', 'Foot')) > 0.85: continue
-        (low if any(k in b for k in ('Calf', 'Thigh')) else up).add([v.index], 1.0, 'REPLACE')
-    for g, on in ((up, True), (low, False)):
+        (low if any(k in b for k in ('Calf', 'Thigh')) else hips if 'Pelvis' in b else up).add([v.index], 1.0, 'REPLACE')
+    for g, on in ((up, True), (hips, False), (low, False)):
         m = body.modifiers.new(g.name, 'MASK'); m.vertex_group = g.name; m.invert_vertex_group = True
         m.show_viewport = m.show_render = on
 
 
 class KENSHI_OT_hide(bpy.types.Operator):
     bl_idname = 'kenshi.hide_body'; bl_label = 'Hide body as in game'; bl_options = {'REGISTER', 'UNDO'}
-    bl_description = ('Mask the Body as the game hides it under armour: "upper" is the trunk and arms (under a cuirass), "lower" the thighs '
-                      'and shins (under greaves); switch each with the boxes below')
+    bl_description = ('Mask the Body as the game hides it under armour: "upper" is the trunk and arms (under a cuirass), "hips" the pelvis '
+                      '(under greaves), "lower" the thighs and shins (under greaves); switch each with the boxes below')
 
     def execute(self, context):
         body = bpy.data.objects.get('Body')
@@ -649,7 +655,7 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.separator()
         c.operator('kenshi.hide_body', text='Hide body as in game')
         body = bpy.data.objects.get('Body')
-        for n in ('hidden upper', 'hidden lower'):
+        for n in REGIONS:
             if body and n in body.modifiers: c.prop(body.modifiers[n], 'show_viewport', text=f'Hide {n[7:]} body')
 
     def draw_marks(self, c, context):

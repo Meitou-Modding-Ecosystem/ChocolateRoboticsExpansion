@@ -61,7 +61,7 @@ click Run Script, or tick Preferences > Save & Load > Auto Run Python Scripts. E
 | Smooth over (cm) | 10 by default: both worn binds even out the weights over about this distance, so plates and cloth bend gradually with the arms instead of tearing where the nearest skin changes bone. Larger is smoother but stiffer; 0 keeps each vertex's own weights. |
 | Bone + Rigid: on this bone | The whole piece on one bone at full weight: it follows the bone and never bends (pauldrons on `UpperArm` or `Clavicle`, a helmet on `Head`). |
 | Mirror pose L to R / R to L | Copies one side's pose to the other. Blender's own X mirror can't pair the game's bone names. |
-| Hide body as in game | Masks the Body as the game hides it: *upper* (trunk and arms, under a cuirass) and *lower* (thighs and shins, under greaves), each switched by its box. |
+| Hide body as in game | Masks the Body as the game hides it: *upper* (trunk and arms, under a cuirass), *hips* (the pelvis, under greaves) and *lower* (thighs and shins, under greaves), each switched by its box. |
 
 Binding a bound piece again redoes it, in the pose showing. Every bind keeps each piece where it shows, trims to the game's four bones a
 vertex, and marks the piece for `export.py`.

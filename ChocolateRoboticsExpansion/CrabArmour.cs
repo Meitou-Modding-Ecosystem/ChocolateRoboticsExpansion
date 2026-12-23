@@ -35,7 +35,7 @@ public static class CrabArmour
             [("level bonus", 0), ("combat attk bonus", 0), ("combat skill bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("Riveted iron bands under a rusted copper mantle, with quilted sleeves and riveted copper cuffs. The left shoulder wears a spiked ball"
             + " pauldron, the right a plate strapped down the upper arm: a storm raider holds the plate up like a shield."),
-            Hide: 7 | HiddenBodies.Upper | HiddenBodies.Hips), // the cuffs leave the wrists bare
+            Hide: 7 | HiddenBodies.Upper), // the cuffs leave the wrists bare
         new(4056, 4055, ModText.Mark("Crazaku Storm Raider Helmet"), "helmet", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
             // Crab Helmet
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),

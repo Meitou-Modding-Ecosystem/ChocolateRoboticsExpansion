@@ -54,7 +54,7 @@ For a piece the spec cannot fit well, place it and weight it yourself in Blender
 template `tools\ArmourImport\template\armour-rig.blend`: build it with `tools\ArmourImport\template\Build-ArmourRig.ps1`, and again after
 `bind.py` or `rig.py` change ([its README](../tools/ArmourImport/template/README.md): building it, every Kenshi tab button, notes for agents).
 It holds the man, his skeleton (`Skeleton`) posed in the T-pose action, the game's clips as actions, his body hidden as the game hides it
-under a cuirass (the Kenshi tab's *Hide body as in game* and its two switches: upper, under the crab cuirass, on; lower, under the crab greaves,
+under a cuirass (the Kenshi tab's *Hide body as in game* and its three switches: upper, under the crab cuirass, on; hips and lower, under the crab greaves,
 off), and a **Kenshi** tab in the 3D view's
 sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bind.py` in the Text Editor and click Run Script.
 
@@ -164,7 +164,7 @@ body mesh we have a map for, at ours in `items/partmaps`: the game's map with re
 
 | Bit | Region | Hidden by |
 | --- | --- | --- |
-| 0x10 | the pelvis | cuirasses, crab greaves |
+| 0x10 | the pelvis | greaves, the Rocket Plate Cuirass (a cuirass leaves it to the greaves) |
 | 0x80 | the last 40% of the forearm | cuirasses with bracers; the crab cuirass leaves it bare, so the skin starts inside its cuffs |
 | 0x100 | the rest of the trunk and the arms | cuirasses |
 | 0x200 | the thighs, and the shins to the ankles | crab greaves (closed trousers; a hidden thigh shows through gaps between thigh plates) |
@@ -218,7 +218,7 @@ game's `Tank_Iron-Clad_DIF_HI.dds` at 2048 pixels with the soles (the mesh below
 The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses and its own melee defence by quality, and needs a
 charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
 (Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands. The pieces keep their models' own size: the cuirass hides
-the trunk and arms under it, to inside its cuffs, the greaves the legs to the ankles ([hidden bodies](#hidden-bodies); `hide parts` 0x117 and 0x210).
+the trunk and arms under it, to inside its cuffs, the greaves the legs to the ankles ([hidden bodies](#hidden-bodies); `hide parts` 0x107 and 0x210).
 The cuirass, pauldrons and greaves were placed, weighted and textured by hand in one `.blend` and written with `export.py`; the crab spec now
 makes only the helm.
 
@@ -240,7 +240,7 @@ with their high polys' colour baked on, placed on the T-posed man and weighted b
 hand](#placing-and-weighting-by-hand)), written with `export.py`: the cuirass's shoulder cells on one even blend from the collar's Clavicle out to
 the sleeve's UpperArm, so they move with the arm without tearing. The cuirass, helm and greaves have the game's crab raider pieces' stats,
 without the athletics and dodge penalties; the boots take the shoes' share of the crab greaves. The cuirass is an exoskeleton
-([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and arms to the wrists (`hide parts` 0x197); the greaves hide
+([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and arms to the wrists (`hide parts` 0x187); the greaves hide
 the legs to the ankles and the pelvis (0x210); the boots hide nothing.
 
 | Piece | Record | Material | Slot | Covers |

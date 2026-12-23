@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.34.4",
+    "lines": [
+      "The Crazaku Storm Raider and Berserker cuirasses no longer hide the hips, so wearing one without greaves or trousers leaves no gap above the legs."
+    ]
+  },
+  {
     "version": "0.34.3",
     "lines": [
       "The Power Armour Bench has a new paint job."
