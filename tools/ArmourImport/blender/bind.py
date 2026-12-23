@@ -138,6 +138,29 @@ def from_body(ob, arm):
         bpy.ops.object.modifier_apply(modifier='w')
 
 
+HEAD = 'Bip01 Head'; NECK = 'Bip01 Neck'; CHEST = 'Bip01 Spine2'
+
+
+def head_bones(arm):
+    """The neck, the head and every bone under it: a turned head moves them."""
+    head = arm.data.bones.get(HEAD)
+    return {NECK, HEAD} | ({b.name for b in head.children_recursive} if head else set())
+
+
+def drop_head(ob, arm):
+    """The head's and neck's weights moved onto the chest, so a worn piece doesn't bend when the head turns (it seldom should)."""
+    gone = [g for g in ob.vertex_groups if g.name in head_bones(arm)]
+    if not gone: return
+    chest = ob.vertex_groups.get(CHEST) or ob.vertex_groups.new(name=CHEST)
+    idx = {g.index for g in gone}
+    for v in ob.data.vertices:
+        w = sum(g.weight for g in v.groups if g.group in idx)
+        if w <= 0: continue
+        own = next((g.weight for g in v.groups if g.group == chest.index), 0)
+        chest.add([v.index], own + w, 'REPLACE')
+    for g in gone: ob.vertex_groups.remove(g)
+
+
 def automatic(ob, arm, context):
     """Bone heat on a copy of the skeleton whose rest is the pose shown, so the weights are for where the piece sits."""
     posed = {pb.name: pb.matrix.copy() for pb in arm.pose.bones}
@@ -179,6 +202,7 @@ class KENSHI_OT_bind(bpy.types.Operator):
             else: ob.vertex_groups.new(name=bone).add([v.index for v in ob.data.vertices], 1.0, 'REPLACE')
             if self.how == 'auto' and not ob.vertex_groups:
                 self.report({'WARNING'}, f'{ob.name}: automatic weights found no solution; try From body'); continue
+            if self.how != 'rigid' and not context.scene.kenshi_head: drop_head(ob, arm)
             put_marks(ob, marked)
             empty = finish(ob, arm)
             if empty: warn.append(f'{ob.name}: {empty} of {len(ob.data.vertices)} vertices got no weight and went on Bip01 Spine1')
@@ -538,6 +562,7 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.label(text='Select armour meshes, then:')
         c.operator('kenshi.bind', text='Worn: weights from body').how = 'body'
         c.operator('kenshi.bind', text='Worn: automatic weights').how = 'auto'
+        c.prop(context.scene, 'kenshi_head', text='Head and neck move it')
         c.separator()
         c.prop_search(context.scene, 'kenshi_bone', skeleton().data if skeleton() else context.scene, 'bones', text='Bone')
         c.operator('kenshi.bind', text='Rigid: on this bone').how = 'rigid'
@@ -572,6 +597,8 @@ class KENSHI_PT_panel(bpy.types.Panel):
 
 def register():
     bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm')
+    bpy.types.Scene.kenshi_head = bpy.props.BoolProperty(name='Head and neck move it', default=False,
+        description='Worn binds keep the head\'s and neck\'s weights (else they go onto Bip01 Spine2, so turning the head bends nothing)')
     for k, (b, w) in enumerate((('Bip01 Spine2', 0.7), ('Bip01 L UpperArm', 0.2), ('Bip01 L Clavicle', 0.1)), 1):
         setattr(bpy.types.Scene, f'kenshi_mix_bone_{k}', bpy.props.StringProperty(name='Bone', default=b))
         setattr(bpy.types.Scene, f'kenshi_mix_weight_{k}', bpy.props.FloatProperty(name='Weight', default=w, min=0, max=1))
