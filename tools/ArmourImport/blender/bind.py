@@ -290,15 +290,21 @@ def transfer(ob, body, dst, src):
 
 def on_limb(ws, side, shoulder, p, seg):
     """The weights (bone name to weight) with no other limb's bones: a sleeve keeps only its arm's and the collarbone's, the trunk and legs
-    no forearm or hand, and either shares the spine or the upper arm only within reach of that shoulder (the joint they really share).
+    no forearm or hand, and either shares the spine or the upper arm only within reach of that shoulder (the joint they really share), the
+    trunk the upper arm only over the joint, not under it: a vertex split between the chest and an arm that swings is pulled in towards
+    the bones, the more the further out it lies, and the side under the arm sank into the man's own skin in walk and run.
     What is left is normalised; with none left, its limb's nearest bone (to p) at full weight."""
+    def over(limb):
+        joint = next(s[0][0] for s in seg if s[1] == (f'Bip01 {limb} UpperArm',))
+        return p[2] >= joint[2] + 0.03      # the top of the shoulder; the back and front beside the armpit stay the chest's
+
     def allowed(bone):
         limb = side_of(bone)
         if side:
             if limb == side or bone == f'Bip01 {side} Clavicle': return True
             return limb is None and shoulder == side and ('Spine' in bone or 'Clavicle' in bone)
         if limb is None: return True
-        return 'UpperArm' in bone and shoulder == limb
+        return 'UpperArm' in bone and shoulder == limb and over(limb)
     keep = {b: w for b, w in ws.items() if allowed(b)}
     total = sum(keep.values())
     if total > 0: return {b: w / total for b, w in keep.items()}
