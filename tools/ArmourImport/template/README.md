@@ -1,0 +1,102 @@
+# Armour rig template
+
+`armour-rig.blend` is the Blender file to place new armour on the game's man, weight it to his skeleton and export it for
+`ArmourImport`. Copy it for each new piece or set and work in the copy. It holds:
+
+- **Skeleton**: the game's 30-bone `Bip01` skeleton. Its rest (Edit Mode) is the game's bind pose, arms hanging.
+- **Body**: the man, skinned to it, masked as the game hides him under armour.
+- **Actions**: `T-pose` (active, frame 1) and the game's clips: jog, run, walk, crouch walk, sitting chair, idle_stand_normal.
+- **The Kenshi tab** in the 3D view's sidebar (N): `bind.py`, stored in the file, runs when the file opens.
+
+The steps here are short. [docs/armour-models.md](../../../docs/armour-models.md) ("Placing and weighting by hand") has the long form.
+
+## Build it
+
+The body and the clips are converted from the game's files, so the `.blend` is never committed (`.gitignore`). Build it on your own
+machine, and again whenever `blender/bind.py` or `blender/rig.py` change:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\ArmourImport\template\Build-ArmourRig.ps1 -Body <kit>\body\greenlander_male.glb
+```
+
+- `-Body`: the man as a `.glb` skinned to the `Bip01` skeleton. That is the Meshy kit's `body\greenlander_male.glb`, which is also
+  converted from the game and not in any repo, so ask whoever keeps the kit.
+- The clips are read from the game: `KENSHI_PATH`, or Steam's default path. Pass `-Clips <clips.json>` to use ones you have.
+- The script finds Blender 4.2 or newer under Program Files, or takes `-Blender <blender.exe>`.
+- It writes `tools\ArmourImport\template\armour-rig.blend` (`-Out` for elsewhere) and keeps the one before as `armour-rig.blend.bak`.
+
+An older copy of the template keeps the `bind.py` it was built with. To bring an older working file up to date, open the new `bind.py` in its
+Text Editor (Text > Open, or paste over the old text), tick Register, save and reopen the file.
+
+## Open it
+
+Open the `.blend` and allow its scripts if Blender asks. Without that, the Kenshi tab is missing: open `bind.py` in the Text Editor and
+click Run Script, or tick Preferences > Save & Load > Auto Run Python Scripts. Every button and setting in the tab has a tooltip: hover over it.
+
+## The steps
+
+1. **Import** the model: File > Import > glTF 2.0. Use the low poly with its textures baked on.
+2. **Fit** it on the man in Object Mode (G, R, S), or pose the man's arms into the sleeves in Pose Mode (R on `Bip01 L UpperArm`,
+   `L Forearm`; never G). Pose one side, then use *Mirror pose L to R*. Never edit the skeleton in Edit Mode.
+3. **Split** parts that must not bend into their own objects: in Edit Mode, L over the part, then P > Selection. Name every object, because
+   its name becomes its file name.
+4. **Bind**: select the pieces (not the Body), then click a bind button in the Kenshi tab. The bind uses the pose showing, so don't change frame
+   or action between posing and binding.
+5. **Fix** stretching in Edit Mode with the vertex buttons (below). Check with the clips: Dope Sheet > Action Editor, pick one, Space.
+6. **Export**: `blender -b <file>.blend --python tools\ArmourImport\blender\export.py -- <out folder>` writes `<object>.json` and
+   `<object>.glb` for every bound piece.
+7. **Import into the mod**: `dotnet run --project tools\ArmourImport -c Release -- <item name> <mod items folder> 2048 <out>\<piece>.json <out>\<piece>.glb`
+   (needs the game; set `MeitouEngineDir` only to this repo's own `engine\`).
+
+## The Kenshi tab
+
+### Object Mode: select armour meshes
+
+| Button | What it does |
+| --- | --- |
+| Worn: weights from body | Each vertex takes the weights of the man's nearest skin. Use it for most pieces. |
+| Worn: automatic weights | Blender's bone heat for the pose shown. Smoother on clean, closed meshes; loose parts get no weight (it warns). |
+| Head and neck move it | Off by default: both worn binds move all head and neck weight onto `Bip01 Spine2`, so turning the head moves nothing. Tick it for a hood or collar that should turn. |
+| Bone + Rigid: on this bone | The whole piece on one bone at full weight: it follows the bone and never bends (pauldrons on `UpperArm` or `Clavicle`, a helmet on `Head`). |
+| Mirror pose L to R / R to L | Copies one side's pose to the other. Blender's own X mirror can't pair the game's bone names. |
+| Hide body as in game | Masks the Body as the game hides it: *upper* (trunk and arms, under a cuirass) and *lower* (thighs and shins, under greaves), each switched by its box. |
+
+Binding a bound piece again redoes it, in the pose showing. Every bind keeps each piece where it shows, trims to the game's four bones a
+vertex, and marks the piece for `export.py`.
+
+### Edit Mode: select vertices of a piece
+
+| Button | What it does |
+| --- | --- |
+| Hold stiff (on the chest) | The vertices on `Bip01 Spine2` alone (group `kenshi hold`): they keep their shape and ride the chest. |
+| Bone + Rigid: on this bone | The vertices on the bone picked alone (group `kenshi rigid: <bone>`). |
+| Unmark | Drops their marks; the weights stay until the next bind. |
+| Weights from neighbours | Each takes the mean weights of its nearest unselected neighbours, for stray vertices that stretch. |
+| Blend on bones (three bones and weights) + Swap L/R | Every selected vertex on the same mix of up to three bones, so a whole part (a canister and its hose) moves as one and doesn't stretch inside. Swap L/R flips the bones to the other side. |
+| Restore selection to .glb | Pick the piece's source `.glb`: the vertices go back to its shape, lined up on the rest of the piece, and are held stiff. |
+
+Marks survive every bind. On a bound piece, every vertex button keeps each vertex where it shows now, so click them in the pose you want the
+part to keep (the T-pose, frame 1), not with an arm lowered.
+
+## Pitfalls
+
+- **Back to the T-pose**: step a frame (← or →) or pick `T-pose` in the Action Editor. Alt+R in Pose Mode clears to the rest pose (arms
+  down), not the T-pose.
+- **Seams**: a `.glb` is split along its UV seams, so one spot can hold several vertices that aren't joined. Weights from neighbours and
+  Blend on bones treat them as one; painting by hand doesn't. Mesh > Clean Up > Merge by Distance (0.0001 m) welds them, but check the
+  shading after.
+- **Select whole parts** with L (and X-ray for the far side). A triangle with some corners on a mark and some not still stretches.
+- Don't use Ctrl+P > With Automatic Weights or Ctrl+P > Bone: the first treats the rest pose as the place, the second leaves no weights
+  for the export.
+
+## For agents
+
+- Run Blender headless: `blender -b <file>.blend --python <script.py> -- <args>`. The tab's buttons are operators you can call there:
+  `bpy.ops.kenshi.bind(how='body'|'auto'|'rigid')` with the pieces selected, and in Edit Mode `bpy.ops.kenshi.mark(how='hold'|'rigid'|'clear'|'neighbours')`
+  and `bpy.ops.kenshi.blend()`. The bone for `rigid` is `scene.kenshi_bone`; the blend's are `scene.kenshi_mix_bone_1..3` and
+  `scene.kenshi_mix_weight_1..3`; the head switch is `scene.kenshi_head`.
+- Set the frame first (`scene.frame_set(1)` for the T-pose): every operator uses the pose showing.
+- Never save over a person's working `.blend`: write a new file (`save_as_mainfile(filepath=..., copy=True)`), and say which.
+- Check a change by evaluating the mesh (`evaluated_get(depsgraph).to_mesh()`) in the T-pose (nothing should move) and with bones turned:
+  compare edge lengths to find stretching.
+- Images: render with Cycles or EEVEE from an orthographic camera; don't describe what you didn't render.
