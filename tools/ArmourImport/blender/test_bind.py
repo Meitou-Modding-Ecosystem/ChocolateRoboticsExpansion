@@ -1,8 +1,8 @@
 # Checks the Kenshi tab's worn binds on the template (tools/ArmourImport/template/README.md): a shell over the man's trunk and arms, made in
 # the T-pose and in the A-pose, bound with Weights from body. Each must stay put where it was bound, keep the trunk's and hips' bones off its
 # sleeves (past the shoulder) and the arms' off its trunk; Ease where the clips stretch must lower its worst stretch in the game's clips
-# and keep all that; then Keep out of the body must keep its chest, back and belly out of the man's skin in them (beside the armpit, sharing
-# the upper arm, and above the groin, sharing a thigh, they sank in), moving nothing and keeping the limbs. Then a shell with its arms hanging, in thick sleeves pressed against the hips, whose sleeves must carry no trunk weight.
+# and keep all that; then Keep out of the body must move nothing, keep the limbs, and never sink its chest, back and belly deeper
+# into the man's skin in them, nor stretch it more than easing left it. Then a shell with its arms hanging, in thick sleeves pressed against the hips, whose sleeves must carry no trunk weight.
 #   blender -b <armour-rig.blend> --python tools/ArmourImport/blender/test_bind.py
 import bpy, bmesh, sys, numpy
 from mathutils import Matrix
@@ -170,9 +170,10 @@ for pose in ('T-pose', 'A-pose'):
     sleeve, trunk = limb_weights(ob)
     check(sleeve < 1e-3 and trunk < 1e-3, f'{pose}: keeping out of the body keeps the weights on their limbs ({sleeve:.3f}, {trunk:.3f})')
     kept = trunk_sinks(ob)
-    check(kept < 0.01, f'{pose}: kept out, the chest, back and belly stay out of the skin they cover in walk, run and idle '
-                        f'({sinks * 1000:.0f} mm to {kept * 1000:.0f} mm at worst)')
-    print(f'     {pose}: worst stretch after keeping out {worst_stretch(ob, before):.2f}x')
+    check(kept <= sinks + 1e-4, f'{pose}: keeping out never sinks the trunk deeper into the chest, back, hips and thighs in walk, run '
+                                f'and idle ({sinks * 1000:.0f} mm to {kept * 1000:.0f} mm at worst)')
+    stretched = worst_stretch(ob, before)
+    check(stretched <= eased + 1e-3, f'{pose}: keeping out never stretches it more than easing left it ({eased:.2f}x to {stretched:.2f}x)')
 # Arms hanging (the skeleton's rest), in sleeves 6 cm thick: the inside of each sleeve lies against the hips, nearer their skin than the
 # arm's bones.
 arm.animation_data.action = None

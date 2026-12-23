@@ -905,6 +905,12 @@ How far under the man's skin a vertex may go in a clip before Keep out of the bo
 """
 
 
+HANG = 0.04
+"""
+How far off the man's skin a vertex may lie where it was bound and still be kept out of him: further off, it hangs (a skirt).
+"""
+
+
 RINGS = 4
 """
 How many rings of neighbours round a sinking vertex Keep out of the body moves too, each half as far as the one inside it.
@@ -957,8 +963,9 @@ def keep_out(ob, arm, context, rounds=8):
     and the shoulder's sharing (a coat beside the armpit on the upper arm, a belly on a thigh) are undone only where they sank it, and
     less over a few rings round it, so the piece doesn't stretch between a vertex kept out and its neighbours. Only
     the trunk and legs move (cls None): under the arm a sleeve's inside is caught between the arm and the chest as the arm comes down,
-    whatever its weights, as cloth there bunches. Vertices already under the skin where the pose shows them (a lining), and marked
-    ones, are left as they are; every vertex stays where the pose shown has it. The deepest sink before and after, and the vertices
+    whatever its weights, as cloth there bunches. A round never leaves a vertex's worst stretch in the clips above what Ease left it
+    (those vertices are taken back) nor the worst sinking deeper (the round is taken back and it stops). Vertices already under the
+    skin where the pose shows them (a lining), more than HANG off it (a skirt), and marked ones, are left as they are; every vertex stays where the pose shown has it. The deepest sink before and after, and the vertices
     still sinking."""
     at = shown_positions(ob, context)
     if at is None: return None
@@ -982,7 +989,8 @@ def keep_out(ob, arm, context, rounds=8):
     held = set(marks(ob))
     heads = [h for h in set(of) if h not in held and not (reach and cls[h])]
     start = depths(ob, context, heads)
-    heads = [h for h in heads if h in start and start[h][0] < SINK]       # outside where it was bound
+    # Outside where it was bound, and on the skin: cloth hanging well off it (a skirt, a loose sleeve) swings on its own and is left be.
+    heads = [h for h in heads if h in start and -HANG < start[h][0] < SINK]
     # What each follows: the skin under it where it was bound, whichever limb that is, kept to its own limb.
     under = {}
     for h in heads:
@@ -994,6 +1002,9 @@ def keep_out(ob, arm, context, rounds=8):
     near = {}
     for x, y in E:
         if of[x] != of[y]: near.setdefault(of[x], set()).add(of[y]); near.setdefault(of[y], set()).add(of[x])
+    E = numpy.array(E).reshape(-1, 2)
+    A = numpy.array(at); L0 = numpy.linalg.norm(A[E[:, 0]] - A[E[:, 1]], axis=1); ok = L0 > 1e-5; E, L0 = E[ok], L0[ok]
+    eased = clip_stretch(ob, arm, context, E, L0)       # each vertex's worst stretch as Ease left it: no round may raise it
 
     def deepest():
         worst = {}
@@ -1010,11 +1021,9 @@ def keep_out(ob, arm, context, rounds=8):
             arm.animation_data.action = keep[0]; context.scene.frame_set(keep[1])
         return worst
 
-    first = None
+    worst = deepest()
+    first = top = max((d for d, _ in worst.values()), default=0.0)
     for _ in range(rounds):
-        worst = deepest()
-        top = max((d for d, _ in worst.values()), default=0.0)
-        first = top if first is None else first
         bad = [h for h, (d, _) in worst.items() if d > SINK and h in under]
         if not bad: break
         # Halfway at each sinking vertex, and less round it (half as far a ring out), so the weights don't change sharply and stretch
@@ -1029,7 +1038,9 @@ def keep_out(ob, arm, context, rounds=8):
         own = {}
         for v in ob.data.vertices:
             if of[v.index] in far and of[v.index] not in own:
-                own[of[v.index]] = {names[g.group]: g.weight for g in v.groups if g.group in names and g.weight > 0.001}
+                w = {names[g.group]: g.weight for g in v.groups if g.group in names and g.weight > 0.001}
+                total = sum(w.values())     # normalised: put back as they are, they must leave the vertex where it is
+                own[of[v.index]] = {b: x / total for b, x in w.items()} if total else w
         got = {}
         for h, t in far.items():
             if not own.get(h): continue
@@ -1038,8 +1049,20 @@ def keep_out(ob, arm, context, rounds=8):
             if max(abs(w.get(b, 0) - own[h].get(b, 0)) for b in set(w) | set(own[h])) > 0.005: got[h] = w
         if not got: break
         set_weights(ob, arm, {i: got[of[i]] for i in range(len(at)) if of[i] in got}, context)
-    worst = deepest()
-    return float(first or 0.0), max((d for d, _ in worst.values()), default=0.0), sum(d > SINK for d, _ in worst.values())
+        # Take back what stretches the piece more than Ease left it, then the whole round if the worst sinking got deeper.
+        now = clip_stretch(ob, arm, context, E, L0)
+        back = {of[i] for i in numpy.nonzero(now > eased + 1e-3)[0] if of[i] in got}
+        if back:
+            set_weights(ob, arm, {i: own[of[i]] for i in range(len(at)) if of[i] in back}, context)
+            for h in back: got.pop(h)
+            under = {h: w for h, w in under.items() if h not in back}
+        if not got: break
+        after = deepest(); deeper = max((d for d, _ in after.values()), default=0.0)
+        if deeper > top + 1e-4:
+            set_weights(ob, arm, {i: own[of[i]] for i in range(len(at)) if of[i] in got}, context)
+            break
+        worst, top = after, deeper
+    return float(first), float(top), sum(d > SINK for d, _ in worst.values())
 
 
 class KENSHI_OT_keep_out(bpy.types.Operator):
