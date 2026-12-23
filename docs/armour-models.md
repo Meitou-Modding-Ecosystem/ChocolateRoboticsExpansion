@@ -81,6 +81,9 @@ sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bi
      some not still stretches between them.
    - *Weights from neighbours* (Edit Mode): each selected vertex takes the mean weights of its nearest unselected neighbours and stays where
      the pose shows it, so a few stray stiff or loose vertices move with the surface round them again (and lose any mark).
+   - *Blend on bones* (Edit Mode): every selected vertex gets the same mix of up to three bones (by default Spine2 0.7, L UpperArm 0.2,
+     L Clavicle 0.1; *Swap L/R* flips the sides) and stays where the pose shows it. A whole part on one mix moves as one piece, part of the
+     way with each bone, so it doesn't stretch inside: select a canister and its hose with L, then blend. A bind redoes them from the body.
    - *Restore selection to .glb* (Edit Mode): pick the piece's source `.glb`, and the selected vertices go back to where it has them, in
      the shape and place they had on import (a fit or an edit warped them), marked *Hold stiff*. Vertices are matched by their triangles'
      UVs, and the `.glb` is lined up on the rest of the piece as the pose shows it; the report gives how closely (a few hundredths of a mm
