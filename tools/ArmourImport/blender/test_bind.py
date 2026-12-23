@@ -1,6 +1,7 @@
 # Checks the Kenshi tab's worn binds on the template (tools/ArmourImport/template/README.md): a shell over the man's trunk and arms, made in
 # the T-pose and in the A-pose, bound with Weights from body. Each must stay put where it was bound, keep the trunk's and hips' bones off its
-# sleeves (past the shoulder) and the arms' off its trunk. It prints how far each stretches in the game's clips.
+# sleeves (past the shoulder) and the arms' off its trunk; Ease where the clips stretch must lower its worst stretch in the game's clips
+# and keep all that.
 #   blender -b <armour-rig.blend> --python tools/ArmourImport/blender/test_bind.py
 import bpy, bmesh, sys, numpy
 
@@ -94,4 +95,13 @@ for pose in ('T-pose', 'A-pose'):
     check(trunk < 1e-3, f'{pose}: the trunk carries no forearm or hand weight ({trunk:.3f})')
     result[pose] = worst_stretch(ob, before)
     print(f'     {pose}: worst stretch in walk, idle and run {result[pose]:.2f}x')
+    arm.animation_data.action = bpy.data.actions[pose]; bpy.context.scene.frame_set(1)
+    bpy.ops.kenshi.ease()
+    arm.animation_data.action = bpy.data.actions[pose]; bpy.context.scene.frame_set(1)
+    moved = float(numpy.abs(shown(ob) - before).max())
+    check(moved < 1e-4, f'{pose}: easing moves nothing where it was bound ({moved * 1000:.3f} mm)')
+    sleeve, trunk = limb_weights(ob)
+    check(sleeve < 1e-3 and trunk < 1e-3, f'{pose}: easing keeps the weights on their limbs ({sleeve:.3f}, {trunk:.3f})')
+    eased = worst_stretch(ob, before)
+    check(eased < result[pose], f'{pose}: easing lowers the worst stretch ({result[pose]:.2f}x to {eased:.2f}x)')
 sys.exit(1 if FAIL else 0)
