@@ -28,13 +28,27 @@ def from_game(mesh):
 
 
 def game_skin(body, mesh):
-    """The game's own body diffuse on the man (Blender reads .dds), when the install has it."""
+    """The game's own diffuses on the man (Blender reads .dds), when the install has them: the body's where his UVs' v is below 1, the
+    head's above (the game draws the head from its own texture). Their alpha is a mask, not transparency, so it is kept out of the colour."""
     name = os.path.splitext(os.path.basename(mesh))[0]
-    dds = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(mesh)))), 'skins', name, name + '_body_diffuse.dds')
-    if not os.path.exists(dds): return
-    mat = bpy.data.materials.new('skin'); mat.use_nodes = True
-    tex = mat.node_tree.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(dds); tex.image.pack()
-    mat.node_tree.links.new(tex.outputs['Color'], mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+    skins = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(mesh)))), 'skins', name)
+    def image(file):
+        path = os.path.join(skins, file)
+        if not os.path.exists(path): return None
+        im = bpy.data.images.load(path); im.alpha_mode = 'CHANNEL_PACKED'; im.pack(); return im
+    body_im, head_im = image(name + '_body_diffuse.dds'), image(name + '_head_diffuse_HI.dds')
+    if not body_im: return
+    mat = bpy.data.materials.new('skin'); nt = mat.node_tree or (setattr(mat, 'use_nodes', True) or mat.node_tree)
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = body_im; colour = tex.outputs['Color']
+    if head_im:
+        head = nt.nodes.new('ShaderNodeTexImage'); head.image = head_im           # repeats, so v 1..2 reads it as 0..1
+        uv = nt.nodes.new('ShaderNodeUVMap'); xyz = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(uv.outputs['UV'], xyz.inputs[0])
+        above = nt.nodes.new('ShaderNodeMath'); above.operation = 'GREATER_THAN'; above.inputs[1].default_value = 1.0
+        nt.links.new(xyz.outputs['Y'], above.inputs[0])
+        mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'
+        nt.links.new(above.outputs[0], mix.inputs['Factor']); nt.links.new(tex.outputs['Color'], mix.inputs['A'])
+        nt.links.new(head.outputs['Color'], mix.inputs['B']); colour = mix.outputs['Result']
+    nt.links.new(colour, nt.nodes['Principled BSDF'].inputs['Base Color'])
     body.data.materials.clear(); body.data.materials.append(mat)
 
 
