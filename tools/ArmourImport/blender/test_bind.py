@@ -299,4 +299,47 @@ mod.UNDERARM = keep
 before = trunk_sinks(plain)
 check(sinks <= before + 1e-3, f'loose coat, deep-cut sleeves: sharing the wall round the armpit sinks the trunk no deeper in walk, run and '
       f'idle ({before * 1000:.0f} mm without, {sinks * 1000:.0f} mm with)')
+# A bound piece whose Armature modifier is switched off in the viewport, the man's spine then bent (lower forward, upper back) until his back
+# sits in it, bound again: it keeps that one modifier and takes the bend out of its rest shape, sitting 2 cm off the unbent man's back as it
+# did off the bent one's (applied as the old bind did, the switched-off modifier posed it again and the bend stayed in).
+import math
+from mathutils import Vector
+from mathutils.kdtree import KDTree
+arm.animation_data.action = None
+
+
+def spine_bend(on):
+    for pb in arm.pose.bones: pb.matrix_basis = Matrix()
+    if on:
+        for n, deg in (('Bip01 Spine', 10), ('Bip01 Spine2', -10)):
+            pb = arm.pose.bones[n]
+            side = (pb.bone.matrix_local.to_3x3().inverted() @ arm.matrix_world.to_3x3().inverted() @ Vector((1, 0, 0))).normalized()
+            pb.matrix_basis = Matrix.Rotation(math.radians(deg), 4, side)
+    bpy.context.view_layer.update()
+
+
+def off_back(ob):
+    """How far, on average, the piece's spine-weighted vertices lie from 2 cm off the man's skin as the pose shows both (metres)."""
+    body = bpy.data.objects['Body']
+    ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh(); W = body.matrix_world
+    P = [W @ v.co for v in me.vertices]; N = [(W.to_3x3() @ v.normal).normalized() for v in me.vertices]; ev.to_mesh_clear()
+    kd = KDTree(len(P))
+    for i, q in enumerate(P): kd.insert(q, i)
+    kd.balance()
+    names = {g.index: g.name for g in ob.vertex_groups}; d = []
+    for v, q in zip(ob.data.vertices, shown(ob)):
+        if 'Spine' not in max(((g.weight, names[g.group]) for g in v.groups), default=(0, ''))[1]: continue
+        _, j, _ = kd.find(Vector(q)); d.append(abs((Vector(q) - P[j]).dot(N[j]) - 0.02))
+    return float(numpy.mean(d))
+
+
+spine_bend(True); bent = shell('test spine bent'); spine_bend(False); bind(bent)
+for m in bent.modifiers:
+    if m.type == 'ARMATURE': m.show_viewport = False
+spine_bend(True); before = off_back(bent); bind(bent)
+skins = [m for m in bent.modifiers if m.type == 'ARMATURE']
+check(len(skins) == 1 and skins[0].show_viewport, f'bent spine, armature off: bound again, the piece keeps one armature, switched on ({len(skins)})')
+spine_bend(False); after = off_back(bent)
+check(after < 0.008, f'bent spine, armature off: bound again, it sits on the unbent man\'s back as on the bent one\'s '
+      f'({before * 1000:.1f} mm bent before, {after * 1000:.1f} mm unbent after)')
 sys.exit(1 if FAIL else 0)

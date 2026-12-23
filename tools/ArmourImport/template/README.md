@@ -41,7 +41,10 @@ click Run Script, or tick Preferences > Save & Load > Auto Run Python Scripts. E
    clips hold the upper arm 60 to 80° below the T-pose (walk 62 to 76°, idle 81°, sitting 59°), so a piece bound in the A-pose turns about
    half as far, and its shoulders stretch far less.
 3. **Fit** it on the man in Object Mode (G, R, S), or pose the man's arms into the sleeves in Pose Mode (R on `Bip01 L UpperArm`,
-   `L Forearm`; never G). Pose one side, then use *Mirror pose L to R*. Never edit the skeleton in Edit Mode.
+   `L Forearm`; never G). Pose one side, then use *Mirror pose L to R*. Never edit the skeleton in Edit Mode. The spine poses the same way: a
+   piece made for a hunched back fits once `Bip01 Spine` turns forward and `Bip01 Spine2` back (R, about 10° each); the bind takes the bend
+   out of its shape, so in the game it fits the unbent man. Spine2 carries the chest, the neck and the arms too, so check the chest and put the
+   arms back into the sleeves before binding.
 4. **Split** parts that must not bend into their own objects: in Edit Mode, L over the part, then P > Selection. Name every object, because
    its name becomes its file name.
 5. **Bind**: select the pieces (not the Body), then click a bind button in the Kenshi tab. The bind uses the pose showing, so don't change frame
@@ -70,7 +73,8 @@ Both worn binds keep weights to their limb, and each vertex ends with no other l
 | Mirror pose L to R / R to L | Copies one side's pose to the other. Blender's own X mirror can't pair the game's bone names. |
 | Hide body as in game | Masks the Body as the game hides it: *upper* (trunk and arms, under a cuirass), *hips* (the pelvis and waist, under greaves) and *lower* (thighs and shins, under greaves), each switched by its box. |
 
-Binding a bound piece again redoes it, in the pose showing. Every bind keeps each piece where it shows, trims to the game's four bones a
+Binding a bound piece again redoes it, in the pose showing. To pose the man under a bound piece first, switch off the piece's Armature
+modifier in the viewport (the monitor icon) so it stays put; the bind drops that modifier and binds the piece as it shows. Every bind keeps each piece where it shows, trims to the game's four bones a
 vertex, and marks the piece for `export.py`.
 
 ### Edit Mode: select vertices of a piece
