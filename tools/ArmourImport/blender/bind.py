@@ -225,9 +225,10 @@ class KENSHI_OT_mark(bpy.types.Operator):
         for ob in obs:
             idx = [v.index for v in ob.data.vertices if v.select]
             if not idx: continue
-            n = set_weights(ob, arm, neighbour_weights(ob, idx), context)
+            at = shown_positions(ob, context)
+            n = set_weights(ob, arm, neighbour_weights(ob, idx, at), context) if at else None
             if n is None: self.report({'ERROR'}, f'{ob.name}: a modifier changes the vertex count'); continue
-            done += n; asked += len(idx)
+            done += n; asked += len(with_twins(idx, stacks(at)))
         bpy.ops.object.mode_set(mode='EDIT')
         missed = asked - done
         self.report({'WARNING' if missed else 'INFO'}, f'Gave {done} vertices their neighbours\' weights'
@@ -235,26 +236,50 @@ class KENSHI_OT_mark(bpy.types.Operator):
         return {'FINISHED'}
 
 
-def neighbour_weights(ob, idx):
-    """For each of the vertices, the mean of the bone weights of its nearest neighbours that have some, outward from the unselected ones
-    across the mesh's edges; one no such neighbour reaches is left out."""
+STACK = 1e-4
+
+
+def stacks(at):
+    """Each vertex's stack: the lowest index of the vertices shown at its place (within 0.1 mm). A mesh split along its UV seams has
+    several vertices on one spot, each joined to its own faces; they are one point of the surface and must move as one."""
+    first, of = {}, []
+    for i, p in enumerate(at):
+        of.append(first.setdefault(tuple(round(c / STACK) for c in p), i))
+    return of
+
+
+def with_twins(idx, of):
+    """The vertices with every other vertex of their stacks."""
+    heads = {of[i] for i in idx}
+    return [i for i, h in enumerate(of) if h in heads]
+
+
+def neighbour_weights(ob, idx, at):
+    """For each of the vertices and their stacks' twins, the mean of the bone weights of its stack's nearest neighbouring stacks that
+    have some, outward from the unselected ones across the mesh's edges; one no such neighbour reaches is left out. Twins get one
+    result: each joined to other faces, they averaged other neighbours and came apart as the bones moved."""
     names = {g.index: g.name for g in ob.vertex_groups if not is_mark(g.name)}
+    of = stacks(at)
     near = {}
     for e in ob.data.edges:
-        a, b = e.vertices; near.setdefault(a, []).append(b); near.setdefault(b, []).append(a)
-    pending = set(idx)
-    known = {v.index: {names[g.group]: g.weight for g in v.groups if g.group in names and g.weight > 0.001}
-             for v in ob.data.vertices if v.index not in pending}
-    known = {i: w for i, w in known.items() if w}
+        a, b = (of[i] for i in e.vertices)
+        if a != b: near.setdefault(a, set()).add(b); near.setdefault(b, set()).add(a)
+    pending = {of[i] for i in idx}
+    own = {}
+    for v in ob.data.vertices:
+        if of[v.index] in pending: continue
+        w = {names[g.group]: g.weight for g in v.groups if g.group in names and g.weight > 0.001}
+        if w: own.setdefault(of[v.index], []).append(w)
+    known = {h: mean_weights(ws) for h, ws in own.items()}
     got = {}
     while pending:
         ring = {}
-        for i in pending:
-            given = [known[n] for n in near.get(i, ()) if n in known]
-            if given: ring[i] = mean_weights(given)
+        for h in pending:
+            given = [known[n] for n in near.get(h, ()) if n in known]
+            if given: ring[h] = mean_weights(given)
         if not ring: break
         known.update(ring); got.update(ring); pending -= set(ring)
-    return got
+    return {i: got[of[i]] for i in with_twins(idx, of) if of[i] in got}
 
 
 def mean_weights(given):
@@ -318,7 +343,8 @@ class KENSHI_OT_blend(bpy.types.Operator):
         done = 0
         for ob in obs:
             idx = [v.index for v in ob.data.vertices if v.select]
-            n = set_weights(ob, arm, {i: ws for i in idx}, context) if idx else 0
+            at = shown_positions(ob, context) if idx else []
+            n = set_weights(ob, arm, {i: ws for i in with_twins(idx, stacks(at))}, context) if at else (None if idx else 0)
             if n is None: self.report({'ERROR'}, f'{ob.name}: a modifier changes the vertex count'); continue
             done += n
         bpy.ops.object.mode_set(mode='EDIT')
