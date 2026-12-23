@@ -164,13 +164,15 @@ body mesh we have a map for, at ours in `items/partmaps`: the game's map with re
 
 | Bit | Region | Hidden by |
 | --- | --- | --- |
-| 0x10 | the pelvis | greaves, the Rocket Plate Cuirass (a cuirass leaves it to the greaves) |
+| 0x10 | the pelvis, and the trunk below the Spine1 bone (the waist) | greaves, the Rocket Plate Cuirass (a cuirass leaves it to the greaves) |
 | 0x80 | the last 40% of the forearm | cuirasses with bracers; the crab cuirass leaves it bare, so the skin starts inside its cuffs |
 | 0x100 | the rest of the trunk and the arms | cuirasses |
 | 0x200 | the thighs, and the shins to the ankles | crab greaves (closed trousers; a hidden thigh shows through gaps between thigh plates) |
 
 The head, neck, hands, ankles and feet are never marked, so they show. A triangle with one hidden corner is hidden whole, so a region must end
-inside the armour's edge. No installed mod's item hides those four bits (some use 8, 32 and 64, which the game's maps leave unmarked).
+inside the armour's edge. The waist belongs to the hips so that the hidden trunk ends inside a short cuirass's hem
+(the Hatamoto's, 8.5 cm above the pelvis bone; the man's waist rows are 5 to 6 cm apart): `PartMaps.Waist`, and bind.py's `WAIST` to match.
+The Berserker cuirass's hem rides higher at the back, so a sliver of the hidden trunk still shows there under it without greaves. No installed mod's item hides those four bits (some use 8, 32 and 64, which the game's maps leave unmarked).
 
 ```powershell
 dotnet run --project tools\ArmourImport -- partmaps ChocolateRoboticsExpansion\items\partmaps "<Kenshi>\data\character\skins\masks\MaleMask_Default.png" "<Kenshi>\data\character\meshes\human\human_male.mesh" ...

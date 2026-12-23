@@ -17,7 +17,7 @@
 #   matched by their triangles' UVs and lined up on the rest of the piece as the pose shows it, then holds them stiff as Hold stiff does.
 # Each bound mesh is marked for export.py, under its object name.
 # Hide body masks the Body as the game hides it under the armour (docs/armour-models.md, "Hidden bodies"): `hidden upper` (trunk and arms
-# to inside the crab cuirass's cuffs) on, `hidden hips` (the pelvis, under greaves) and `hidden lower` (thighs, and shins to the ankles, under
+# to inside the crab cuirass's cuffs) on, `hidden hips` (the pelvis and waist, under greaves) and `hidden lower` (thighs, and shins to the ankles, under
 # the crab greaves) off; each a Mask modifier to switch.
 # Mirror pose copies one side's pose to the other, mirrored across the middle: Blender's own X mirror and X-flipped paste cannot pair the
 # game's bone names (`Bip01 L UpperArm`, the side in the middle).
@@ -571,10 +571,15 @@ REGIONS = ('hidden upper', 'hidden hips', 'hidden lower')
 """
 The Body's masks, as PartMaps.Region marks the game's: Upper (a cuirass), Hips (greaves; a cuirass over the pelvis too) and Legs (greaves).
 """
+WAIST = 0.95
+"""
+Trunk below this far from the pelvis to Spine1 (in the bind pose) counts as the hips, so a short cuirass's hem covers the trunk's edge.
+PartMaps.Waist: keep the two in step.
+"""
 
 
 def hidden_regions(body):
-    """The two regions as vertex groups and Mask modifiers on the body, by each vertex's heaviest bone as PartMaps.Region marks them."""
+    """The three regions as vertex groups and Mask modifiers on the body, by each vertex's heaviest bone as PartMaps.Region marks them."""
     for n in REGIONS:
         if n in body.modifiers: body.modifiers.remove(body.modifiers[n])
         if n in body.vertex_groups: body.vertex_groups.remove(body.vertex_groups[n])
@@ -587,13 +592,16 @@ def hidden_regions(body):
         a = bones[bone].head_local; way = bones[end].head_local - a
         return (v.co - a).dot(way) / way.length_squared
 
+    def hip(v, b):
+        return 'Pelvis' in b or 'Spine' in b and along(v, 'Bip01 Pelvis', 'Bip01 Spine1') < WAIST
+
     for v in body.data.vertices:
         ws = [(g.weight, names[g.group]) for g in v.groups if g.group in names]
         if not ws: continue
         b = max(ws)[1]
         if any(k in b for k in ('Head', 'Neck', 'Jaw', 'Hand', 'Finger', 'Foot', 'Toe')): continue
         if 'Forearm' in b and along(v, b, b.replace('Forearm', 'Hand')) > 0.6 or 'Calf' in b and along(v, b, b.replace('Calf', 'Foot')) > 0.85: continue
-        (low if any(k in b for k in ('Calf', 'Thigh')) else hips if 'Pelvis' in b else up).add([v.index], 1.0, 'REPLACE')
+        (low if any(k in b for k in ('Calf', 'Thigh')) else hips if hip(v, b) else up).add([v.index], 1.0, 'REPLACE')
     for g, on in ((up, True), (hips, False), (low, False)):
         m = body.modifiers.new(g.name, 'MASK'); m.vertex_group = g.name; m.invert_vertex_group = True
         m.show_viewport = m.show_render = on

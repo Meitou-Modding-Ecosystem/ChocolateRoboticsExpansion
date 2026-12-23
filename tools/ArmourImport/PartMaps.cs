@@ -21,6 +21,13 @@ static class PartMaps
     /// </summary>
     const float Wrist = 0.6f, Ankle = 0.85f;
 
+    /// <summary>
+    /// How far from the pelvis to Spine1 the trunk's own region begins: the trunk below it is <see cref="Hips"/>, so the edge of the hidden
+    /// trunk lies inside a short cuirass's hem (the Hatamoto's, 8.5 cm above the pelvis bone; the game man's waist rows are 5 to 6 cm apart, so all of them below Spine1) and the hips show under it. bind.py's
+    /// WAIST: keep the two in step.
+    /// </summary>
+    const float Waist = 0.95f;
+
     static readonly Dictionary<int, (byte R, byte G, byte B)> Colours = new()
     {
         [0x1] = (255, 255, 255), [0x2] = (255, 0, 0), [0x4] = (0, 255, 0), [0x8] = (0, 0, 255), [Hips] = (255, 255, 0), [0x20] = (255, 0, 255),
@@ -115,7 +122,7 @@ static class PartMaps
     /// <summary>
     /// The region of a vertex by its heaviest bone: none for the head, neck, hands and feet; <see cref="Legs"/> for the thighs and the shins to
     /// the ankle; <see cref="Wrists"/> for the forearm's end, which one cuirass's cuffs leave bare and another's bracers cover;
-    /// <see cref="Hips"/> for the pelvis, which a cuirass and trousers both cover; else <see cref="Upper"/>.
+    /// <see cref="Hips"/> for the pelvis and the trunk below <see cref="Waist"/>, which greaves cover and a long cuirass may; else <see cref="Upper"/>.
     /// </summary>
     static int Region(string bone, Vector3 at, Dictionary<string, Vector3> bones)
     {
@@ -133,6 +140,8 @@ static class PartMaps
             : bone.Contains("Thigh") ? Legs
             : bone.Contains("Forearm") ? Along("Forearm", "Hand") > Wrist ? Wrists : Upper
             : bone.Contains("Pelvis") ? Hips
+            : bone.Contains("Spine") && bones.ContainsKey("Bip01 Pelvis") && bones.ContainsKey("Bip01 Spine1") && Vector3.Dot(at - bones["Bip01 Pelvis"], bones["Bip01 Spine1"] - bones["Bip01 Pelvis"])
+                < Waist * (bones["Bip01 Spine1"] - bones["Bip01 Pelvis"]).LengthSquared() ? Hips
             : Upper;
     }
 
