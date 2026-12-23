@@ -4,7 +4,8 @@
 # and keep all that; then Keep out of the body must move nothing, keep the limbs, and never sink its chest, back and belly deeper
 # into the man's skin in them, nor stretch it more than easing left it. Then a shell with its arms hanging, in thick sleeves pressed
 # against the hips, whose sleeves must carry no trunk weight; and a loose coat with sleeves cut deep into its sides, whose side under the
-# armpit must carry no arm weight, and whose sleeves share the chest's spine only at the seam with that side, never the hips.
+# armpit must carry no arm weight, and whose sleeves share the chest's spine only at the seam with that side and in their wall round the
+# armpit (a third at most, with some clavicle), never further down nor the hips, sinking the trunk no deeper for it.
 #   blender -b <armour-rig.blend> --python tools/ArmourImport/blender/test_bind.py
 import bpy, bmesh, sys, numpy
 from mathutils import Matrix
@@ -77,9 +78,27 @@ def worst_stretch(ob, rest):
     return worst
 
 
+UNDERARM = 0.35   # the most of the chest's spine the bind gives a sleeve's wall round the armpit (bind.UNDERARM)
+
+
+def along_upper_arm(p, arm=None):
+    """How far down its upper arm point p lies (0 at the shoulder joint, 1 at the elbow), on the side it is on, and how far off that bone."""
+    arm = arm or bpy.data.objects['Skeleton']; W = arm.matrix_world; s = 'L' if p[0] > 0 else 'R'
+    a = numpy.array(W @ arm.pose.bones[f'Bip01 {s} UpperArm'].head); b = numpy.array(W @ arm.pose.bones[f'Bip01 {s} Forearm'].head)
+    ab = b - a; t = float(numpy.dot(p - a, ab) / numpy.dot(ab, ab))
+    return t, float(numpy.linalg.norm(p - (a + ab * min(1.0, max(0.0, t))))), a, ab
+
+
+def spine_allowed(p):
+    """The most of the spine a sleeve vertex at p may carry for the wall round the armpit: UNDERARM down to four fifths of the upper arm,
+    with the arms bound raised; none further down."""
+    t, off, _, _ = along_upper_arm(p)
+    return UNDERARM + 1e-3 if t <= 0.8 and off < 0.2 else 0.0
+
+
 def limb_weights(ob):
-    """The most weight any sleeve vertex past the shoulder has on the trunk's, hips' or legs' bones, and any trunk vertex past the shoulder
-    on an arm's."""
+    """The most weight any sleeve vertex past the shoulder has on the trunk's, hips' or legs' bones (past what the wall round the armpit
+    may carry, spine_allowed), and any trunk vertex past the shoulder on an arm's."""
     arm = bpy.data.objects['Skeleton']; W = arm.matrix_world
     shoulders = [W @ arm.pose.bones[f'Bip01 {s} UpperArm'].head for s in 'LR']
     names = {g.index: g.name for g in ob.vertex_groups}
@@ -90,7 +109,9 @@ def limb_weights(ob):
         if min((p - numpy.array(s)).__abs__().sum() for s in shoulders) < 0.25: continue
         ws = {names[g.group]: g.weight for g in v.groups}
         on_arm = sum(w for b, w in ws.items() if any(k in b for k in ('UpperArm', 'Forearm', 'Hand', 'Finger')))
-        if on_arm >= 0.5: sleeve = max(sleeve, sum(w for b, w in ws.items() if any(k in b for k in ('Spine', 'Pelvis', 'Thigh'))))
+        if on_arm >= 0.5:
+            spine = sum(w for b, w in ws.items() if 'Spine' in b)
+            sleeve = max(sleeve, sum(w for b, w in ws.items() if any(k in b for k in ('Pelvis', 'Thigh'))) + max(0.0, spine - spine_allowed(p)))
         else: trunk = max(trunk, sum(w for b, w in ws.items() if any(k in b for k in ('Forearm', 'Hand', 'Finger'))))
     return sleeve, trunk
 
@@ -125,7 +146,8 @@ def on_arm(ob):
 def sleeve_on_trunk(ob, sleeve):
     """The most weight any vertex of the arms' skin past the shoulder has on the trunk's, hips' or legs' bones: none at all on the hips'
     or legs', and none on the spine's but in the few centimetres where the sleeve joins the trunk (the seam the two may share), counted
-    from where the bind put the join: the vertices mostly on the arm's bones are its sleeve."""
+    from where the bind put the join (the vertices mostly on the arm's bones are its sleeve), and past what the wall round the armpit may
+    carry (spine_allowed)."""
     arm = bpy.data.objects['Skeleton']; W = arm.matrix_world
     shoulders = [W @ arm.pose.bones[f'Bip01 {s} UpperArm'].head for s in 'LR']
     names = {g.index: g.name for g in ob.vertex_groups}
@@ -134,7 +156,7 @@ def sleeve_on_trunk(ob, sleeve):
         if v.index not in sleeve: continue
         hips = sum(g.weight for g in v.groups if any(k in names[g.group] for k in ('Pelvis', 'Thigh')))
         if v.index in seam or min((rest[v.index] - numpy.array(s)).__abs__().sum() for s in shoulders) < 0.25: worst = max(worst, hips); continue
-        worst = max(worst, hips + sum(g.weight for g in v.groups if 'Spine' in names[g.group]))
+        worst = max(worst, hips + max(0.0, sum(g.weight for g in v.groups if 'Spine' in names[g.group]) - spine_allowed(rest[v.index])))
     return worst
 
 
@@ -249,4 +271,32 @@ shared = sorted(spine(i) for i in near); stray = sleeve_on_trunk(ob, sleeve)
 check(near and 0.1 < shared[-1] <= 0.4 + 1e-3 and stray < 0.01, f'loose coat, deep-cut sleeves: the sleeve shares a little '
       f'of the chest at its seam under the armpit ({shared[0] if near else 0:.2f} to {shared[-1] if near else 0:.2f}, {len(near)} vertices), '
       f'and nowhere else, nor the hips ({stray:.3f})')
+# The sleeve's wall round the armpit, facing the trunk, takes part of the chest's spine (bind UNDERARM) and of its clavicle, the arm
+# keeping half; nothing past four fifths of the upper arm. Past the seam (seam_band), whose share is the bigger near the join.
+def facing(p):
+    t, _, a, ab = along_upper_arm(p); axis = ab / numpy.linalg.norm(ab); off = p - (a + ab * t)
+    inward = numpy.array([-1.0 if p[0] > 0 else 1.0, 0.0, 0.0]); inward = inward - axis * numpy.dot(inward, axis)
+    return t, float(numpy.dot(off / numpy.linalg.norm(off), inward / numpy.linalg.norm(inward)))
+clav = lambda i: sum(g.weight for g in ob.data.vertices[i].groups if 'Clavicle' in names[g.group])
+kept, joined = on_arm(ob), seam_band(ob, on_arm(ob))
+wall = [i for i in kept - joined if 0.15 <= facing(P[i])[0] <= 0.65 and facing(P[i])[1] > 0.0]
+down = [i for i in kept - joined if facing(P[i])[0] > 0.85]
+least = min((spine(i) for i in wall), default=0.0); most = max((spine(i) for i in wall), default=0.0)
+lent = max((clav(i) for i in wall), default=0.0)
+check(wall and 0.25 < least and most <= UNDERARM + 1e-3 and 0.05 < lent <= 0.2,
+      f'loose coat, deep-cut sleeves: all the sleeve\'s wall round the armpit shares the chest (spine {least:.2f} to {most:.2f}, clavicle up '
+      f'to {lent:.2f}, {len(wall)} vertices past the seam)')
+check(down and max(spine(i) for i in down) < 1e-3, f'loose coat, deep-cut sleeves: nothing further down the sleeve shares the chest '
+      f'({max((spine(i) for i in down), default=0):.3f}, {len(down)} vertices)')
+# With that wall on the chest, the coat's trunk sinks no deeper into the chest, back and hips than without it.
+op = next(c for c in bpy.types.Operator.__subclasses__() if getattr(c, 'bl_idname', '') == 'kenshi.bind')
+mod = sys.modules[op.__module__]
+sinks = trunk_sinks(ob)
+arm.animation_data.action = bpy.data.actions['A-pose']; bpy.context.scene.frame_set(1)
+mod.UNDERARM, keep = 0.0, mod.UNDERARM
+plain = shell('test kimono plain', sleeve_out=0.06, weld=True, trunk_out=0.06, inner=0.06); bind(plain)
+mod.UNDERARM = keep
+before = trunk_sinks(plain)
+check(sinks <= before + 1e-3, f'loose coat, deep-cut sleeves: sharing the wall round the armpit sinks the trunk no deeper in walk, run and '
+      f'idle ({before * 1000:.0f} mm without, {sinks * 1000:.0f} mm with)')
 sys.exit(1 if FAIL else 0)
