@@ -23,9 +23,9 @@
 # the crab greaves) off; each a Mask modifier to switch.
 # Mirror pose copies one side's pose to the other, mirrored across the middle: Blender's own X mirror and X-flipped paste cannot pair the
 # game's bone names (`Bip01 L UpperArm`, the side in the middle).
-import bpy, numpy
+import bpy, math, numpy
 from bpy_extras.io_utils import ImportHelper
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 SKELETON = 'Skeleton'
 HOLD = 'kenshi hold'
@@ -195,6 +195,10 @@ def limbs(ob, arm, where=None):
     up = {side: radius[[i for i, (_, bones) in enumerate(seg) if bones == (f'Bip01 {side} UpperArm',)][0]] for side in 'LR'}
     below = {side: next(s[0][0] for s in seg if s[1] == (f'Bip01 {side} UpperArm',))[2] - up[side] for side in 'LR'}
     reach['seam'] = seam(ob, pos, cls, at, heavy, below)
+    reach['underarm'] = {}
+    for i, (side, d, t, share) in underarm(pos, cls, seg, up, below).items():
+        reach['underarm'][i] = side, share
+        if i not in reach['seam'] or d < reach['seam'][i][1]: reach['seam'][i] = side, d, t
     return cls, reach, at, heavy
 
 
@@ -206,6 +210,44 @@ SHARE = 0.4
 """
 The most of the chest's spine a sleeve carries, where it joins the trunk under the armpit; less the further from there, none at SEAM.
 """
+UNDERARM = 0.35
+"""
+The most of the chest's spine (the upper chest's, Spine2) the sleeve's wall under the armpit carries (underarm()); its arm gives up
+UNDERARM_CLAVICLE more to its clavicle there, so the arm keeps just over half (and the vertex stays the sleeve's).
+"""
+UNDERARM_CLAVICLE = 0.14
+
+
+def underarm(pos, cls, seg, up, below):
+    """The sleeve's wall round the armpit, between the arm and the chest: the half of the sleeve facing the trunk (its front, bottom and
+    back), up to half an arm's thickness above the armpit (below[side]), from a tenth to four fifths down the upper arm. Each vertex gets a
+    share of the chest's spine, as seam() gives it (its side, the distance along the seam that share stands for, and the trunk's vertex
+    nearest it), and the share of its own clavicle it takes (reach['underarm']): all of UNDERARM and UNDERARM_CLAVICLE where it faces the
+    trunk or straight ahead or behind, and lies two thirds of the way down the upper arm or less, fading to none where it faces away from the
+    trunk and at four fifths. A thick sleeve bound with the arms out swings that wall into the chest as the arm comes down; half on the
+    chest, it follows the arm part way only. Only where the piece was bound with the arm raised 35 degrees or more from hanging (the A-pose,
+    the T-pose), none at 20 or less: a sleeve bound hanging stays the arm's. Nothing further down the sleeve, never the hips."""
+    from mathutils.kdtree import KDTree
+    trunk = [i for i, c in enumerate(cls) if c is None]
+    got = {}
+    if not trunk: return got
+    kt = KDTree(len(trunk))
+    for k, i in enumerate(trunk): kt.insert(pos[i], k)
+    kt.balance()
+    for i, side in enumerate(cls):
+        if side is None or pos[i][2] >= below[side] + up[side] / 2: continue
+        (a, b), _ = next(s for s in seg if s[1] == (f'Bip01 {side} UpperArm',))
+        ab = b - a; t = (pos[i] - a).dot(ab) / ab.length_squared
+        if not 0.1 <= t <= 0.8: continue
+        axis = ab.normalized(); off = pos[i] - (a + ab * t)
+        raised = min(1.0, max(0.0, (math.degrees(math.acos(min(1.0, max(-1.0, -axis.z)))) - 20) / 15))
+        inward = Vector((-1.0 if side == 'L' else 1.0, 0.0, 0.0)); inward = inward - axis * inward.dot(axis)
+        if off.length < 1e-6 or inward.length < 1e-6: continue
+        facing = off.normalized().dot(inward.normalized())
+        share = raised * min(1.0, max(0.0, (facing + 0.4) / 0.4)) * min(1.0, max(0.0, (0.8 - t) / (0.8 - 0.65)))
+        if share <= 0: continue
+        got[i] = side, SEAM * (1 - UNDERARM * share / SHARE), trunk[kt.find(pos[i])[1]], share
+    return got
 
 
 def seam(ob, pos, cls, at, heavy, below):
@@ -403,7 +445,16 @@ def blend_seams(ob, arm, cls, reach):
         share = SHARE * max(0.0, 1 - d / SEAM)
         if not total or not mine or share <= 0: continue
         w = {b: x * (1 - share) / mine for b, x in own.items()}
+        side, part = reach.get('underarm', {}).get(i, (None, 0.0))
+        if part > 0 and 'Bip01 Spine2' in arm.data.bones: spine, total = {'Bip01 Spine2': 1.0}, 1.0
         for b, x in spine.items(): w[b] = w.get(b, 0) + x * share / total
+        clav = f'Bip01 {side} Clavicle'
+        if part > 0 and clav in arm.data.bones:
+            arms = {b: x for b, x in w.items() if 'Spine' not in b and b != clav}; held = sum(arms.values())
+            give = min(UNDERARM_CLAVICLE * part, held - (1 - UNDERARM - UNDERARM_CLAVICLE))
+            if give > 0:
+                for b, x in arms.items(): w[b] = x * (1 - give / held)
+                w[clav] = w.get(clav, 0) + give
         new[i] = w
     for i, w in new.items():
         for g in ob.vertex_groups:
