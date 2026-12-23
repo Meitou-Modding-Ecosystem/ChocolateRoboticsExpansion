@@ -5,6 +5,8 @@
 #   Bind worn, from the body: each vertex takes the weights of the man's nearest skin (as fit.py does).
 #   Bind worn, automatic: Blender's automatic weights (bone heat) for the pose shown.
 #   Bind rigid: every vertex on one bone at full weight, so the piece follows it and never bends.
+#   Ease where the clips stretch / Keep out of the body: after a bind, play the game's clips and move weights where the piece stretches,
+#   or goes into the man (towards the skin it goes into), leaving it where the pose shows it.
 # In Edit Mode the tab marks the selected vertices instead, in vertex groups that are no bone's (`kenshi hold`, `kenshi rigid: <bone>`):
 #   Hold stiff: on Bip01 Spine2 alone, so they keep their shape and ride the chest. Rigid: on this bone: on the bone picked alone.
 #   A bind keeps each mark and gives its vertices that one bone, whatever weights the rest of the piece gets; marking a bound piece moves its
@@ -897,6 +899,171 @@ def ease(ob, arm, context, limit, rounds=8):
     return float(first), float(clip_stretch(ob, arm, context, E, L0).max())
 
 
+SINK = 0.003
+"""
+How far under the man's skin a vertex may go in a clip before Keep out of the body moves its weights (3 mm).
+"""
+
+
+RINGS = 4
+"""
+How many rings of neighbours round a sinking vertex Keep out of the body moves too, each half as far as the one inside it.
+"""
+
+
+def towards(a, b, t):
+    """Weights a moved the fraction t of the way to weights b, each normalised first, kept to the four heaviest bones and normalised."""
+    sa, sb = sum(a.values()), sum(b.values()); out = {}
+    for k, x in a.items(): out[k] = out.get(k, 0) + (1 - t) * x / sa
+    for k, x in b.items(): out[k] = out.get(k, 0) + t * x / sb
+    top = sorted(out.items(), key=lambda kx: -kx[1])[:4]; s = sum(x for _, x in top)
+    return {k: x / s for k, x in top}
+
+
+def skin_shown(context):
+    """The man's skin as the pose shows it, whole (Hide body's masks off): positions and normals, in world space."""
+    body = bpy.data.objects['Body']
+    masks = [(m, m.show_viewport) for m in body.modifiers if m.type == 'MASK']
+    for m, _ in masks: m.show_viewport = False
+    try:
+        context.view_layer.update()
+        ev = body.evaluated_get(context.evaluated_depsgraph_get()); me = ev.to_mesh(); W = body.matrix_world; R = W.to_3x3()
+        out = [W @ v.co for v in me.vertices], [(R @ v.normal).normalized() for v in me.vertices]
+        ev.to_mesh_clear()
+    finally:
+        for m, on in masks: m.show_viewport = on
+    return out
+
+
+def depths(ob, context, heads):
+    """For each stack head, how far under the man's skin it lies as the pose shows it (below 0: outside), and that skin vertex: the
+    nearest one, measured along its normal."""
+    from mathutils.kdtree import KDTree
+    shown = shown_positions(ob, context); P, N = skin_shown(context)
+    kd = KDTree(len(P))
+    for j, p in enumerate(P): kd.insert(p, j)
+    kd.balance()
+    out = {}
+    for h in heads:
+        _, j, _ = kd.find(shown[h])
+        if j is not None: out[h] = (-(shown[h] - P[j]).dot(N[j]), j)
+    return out
+
+
+def keep_out(ob, arm, context, rounds=8):
+    """Where a clip takes the piece more than SINK under the man's skin of its own limb, each vertex that does moves its weights halfway
+    to those of the skin under it where it was bound, kept to its own limb by on_limb, round after round, until none sinks, none has
+    further to go or the rounds run out: a vertex weighted as the skin it covers moves with that skin and stays outside it. Smoothing
+    and the shoulder's sharing (a coat beside the armpit on the upper arm, a belly on a thigh) are undone only where they sank it, and
+    less over a few rings round it, so the piece doesn't stretch between a vertex kept out and its neighbours. Only
+    the trunk and legs move (cls None): under the arm a sleeve's inside is caught between the arm and the chest as the arm comes down,
+    whatever its weights, as cloth there bunches. Vertices already under the skin where the pose shows them (a lining), and marked
+    ones, are left as they are; every vertex stays where the pose shown has it. The deepest sink before and after, and the vertices
+    still sinking."""
+    at = shown_positions(ob, context)
+    if at is None: return None
+    of = stacks(at); cls, reach, *_ = limbs(ob, arm, at)
+    seg = limb_segments(arm) if reach else None
+    body = bpy.data.objects['Body']
+    bn = {g.index: g.name for g in body.vertex_groups if g.name in arm.data.bones}
+    skin_w = [{bn[g.group]: g.weight for g in v.groups if g.group in bn and g.weight > 0.001} for v in body.data.vertices]
+    heavy = [max(w, key=w.get) if w else None for w in skin_w]
+    shoulder = {}; fits = {}
+
+    def ours(h, j):
+        """Whether skin vertex j is the piece's own to follow at h: its heaviest bone one h's limb may have (a sleeve pressed into the
+        hip is the arm's, and the arm's skin is what it must keep out of)."""
+        if not reach or not heavy[j]: return bool(heavy[j])
+        key = (h, heavy[j])
+        if key not in fits:
+            if h not in shoulder: shoulder[h] = near_shoulder(arm, at[h], reach)
+            fits[key] = heavy[j] in on_limb({heavy[j]: 1.0}, cls[h], shoulder[h], at[h], seg)
+        return fits[key]
+    held = set(marks(ob))
+    heads = [h for h in set(of) if h not in held and not (reach and cls[h])]
+    start = depths(ob, context, heads)
+    heads = [h for h in heads if h in start and start[h][0] < SINK]       # outside where it was bound
+    # What each follows: the skin under it where it was bound, whichever limb that is, kept to its own limb.
+    under = {}
+    for h in heads:
+        w = skin_w[start[h][1]]
+        if w: under[h] = on_limb(w, cls[h], near_shoulder(arm, at[h], reach), at[h], seg) if reach else w
+    names = {g.index: g.name for g in ob.vertex_groups if g.name in arm.data.bones}
+    keep = (arm.animation_data.action, context.scene.frame_current)
+    E = [e.vertices[:] for e in ob.data.edges]
+    near = {}
+    for x, y in E:
+        if of[x] != of[y]: near.setdefault(of[x], set()).add(of[y]); near.setdefault(of[y], set()).add(of[x])
+
+    def deepest():
+        worst = {}
+        try:
+            for name in EASE_CLIPS:
+                act = bpy.data.actions.get(name)
+                if not act: continue
+                arm.animation_data.action = act
+                for f in range(int(act.frame_range[0]), int(act.frame_range[1]) + 1, 2):
+                    context.scene.frame_set(f)
+                    for h, (d, j) in depths(ob, context, heads).items():
+                        if d > worst.get(h, (-1, None))[0] and ours(h, j): worst[h] = (d, j)
+        finally:
+            arm.animation_data.action = keep[0]; context.scene.frame_set(keep[1])
+        return worst
+
+    first = None
+    for _ in range(rounds):
+        worst = deepest()
+        top = max((d for d, _ in worst.values()), default=0.0)
+        first = top if first is None else first
+        bad = [h for h, (d, _) in worst.items() if d > SINK and h in under]
+        if not bad: break
+        # Halfway at each sinking vertex, and less round it (half as far a ring out), so the weights don't change sharply and stretch
+        # the piece between a vertex kept out and its neighbours.
+        far = {h: 1.0 for h in bad}; ring = list(bad)
+        for _ in range(RINGS):
+            out = []
+            for h in ring:
+                for n in near.get(h, ()):
+                    if n in under and far[h] / 2 > far.get(n, 0): far[n] = far[h] / 2; out.append(n)
+            ring = out
+        own = {}
+        for v in ob.data.vertices:
+            if of[v.index] in far and of[v.index] not in own:
+                own[of[v.index]] = {names[g.group]: g.weight for g in v.groups if g.group in names and g.weight > 0.001}
+        got = {}
+        for h, t in far.items():
+            if not own.get(h): continue
+            w = towards(own[h], under[h], t / 2)
+            if reach: w = on_limb(w, cls[h], near_shoulder(arm, at[h], reach), at[h], seg)
+            if max(abs(w.get(b, 0) - own[h].get(b, 0)) for b in set(w) | set(own[h])) > 0.005: got[h] = w
+        if not got: break
+        set_weights(ob, arm, {i: got[of[i]] for i in range(len(at)) if of[i] in got}, context)
+    worst = deepest()
+    return float(first or 0.0), max((d for d, _ in worst.values()), default=0.0), sum(d > SINK for d, _ in worst.values())
+
+
+class KENSHI_OT_keep_out(bpy.types.Operator):
+    bl_idname = 'kenshi.keep_out'; bl_label = 'Keep out of the body'; bl_options = {'REGISTER', 'UNDO'}
+    bl_description = ('Play the walk, jog, run, idle, crouch walk and sitting clips on the selected bound pieces and, wherever a vertex '
+                      'goes into the man (a coat beside the armpit as the arm swings, a belly as the knee comes up), move its weights '
+                      'towards those of the skin it goes into, round after round, so it moves with that skin. Run it in the pose you bound '
+                      'in, after Ease where the clips stretch: every vertex stays where that pose shows it. Marked vertices are left alone')
+
+    def execute(self, context):
+        arm = skeleton(); obs = [o for o in pieces(context) if arm and bound(o, arm)]
+        if not obs: self.report({'ERROR'}, 'Select one or more bound armour meshes'); return {'CANCELLED'}
+        if not bpy.data.objects.get('Body'): self.report({'ERROR'}, 'No object named Body'); return {'CANCELLED'}
+        if context.mode != 'OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
+        said = []
+        for ob in obs:
+            got = keep_out(ob, arm, context)
+            said.append(f'{ob.name}: a modifier changes its vertex count' if got is None else
+                        f'{ob.name}: deepest {got[0] * 1000:.0f} mm into the body to {got[1] * 1000:.0f} mm'
+                        + (f', {got[2]} vertices still past {SINK * 1000:.0f} mm' if got[2] else ''))
+        self.report({'INFO'}, '; '.join(said))
+        return {'FINISHED'}
+
+
 class KENSHI_OT_ease(bpy.types.Operator):
     bl_idname = 'kenshi.ease'; bl_label = 'Ease where the clips stretch'; bl_options = {'REGISTER', 'UNDO'}
     bl_description = ('Play the walk, jog, run, idle, crouch walk and sitting clips on the selected bound pieces and, wherever an edge '
@@ -928,6 +1095,7 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.prop(context.scene, 'kenshi_head', text='Head and neck move it')
         c.prop(context.scene, 'kenshi_smooth', text='Smooth over (cm)')
         r = c.row(); r.operator('kenshi.ease', text='Ease where the clips stretch'); r.prop(context.scene, 'kenshi_ease', text='Limit')
+        c.operator('kenshi.keep_out', text='Keep out of the body')
         c.separator()
         c.prop_search(context.scene, 'kenshi_bone', skeleton().data if skeleton() else context.scene, 'bones', text='Bone')
         c.operator('kenshi.bind', text='Rigid: on this bone').how = 'rigid'
@@ -977,11 +1145,11 @@ def register():
             description=f'Bone {k} of Blend on bones (empty to leave it out)'))
         setattr(bpy.types.Scene, f'kenshi_mix_weight_{k}', bpy.props.FloatProperty(name='Weight', default=w, min=0, max=1,
             description=f'How much bone {k} moves the blended vertices; the weights are scaled to add up to 1'))
-    for c in (KENSHI_OT_bind, KENSHI_OT_ease, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
+    for c in (KENSHI_OT_bind, KENSHI_OT_ease, KENSHI_OT_keep_out, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
 
 
 def unregister():
-    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_ease, KENSHI_OT_bind): bpy.utils.unregister_class(c)
+    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_keep_out, KENSHI_OT_ease, KENSHI_OT_bind): bpy.utils.unregister_class(c)
 
 
 if __name__ == '__main__':

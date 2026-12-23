@@ -1,7 +1,8 @@
 # Checks the Kenshi tab's worn binds on the template (tools/ArmourImport/template/README.md): a shell over the man's trunk and arms, made in
 # the T-pose and in the A-pose, bound with Weights from body. Each must stay put where it was bound, keep the trunk's and hips' bones off its
 # sleeves (past the shoulder) and the arms' off its trunk; Ease where the clips stretch must lower its worst stretch in the game's clips
-# and keep all that, and its chest and back must not sink into the man's skin in them (as they did beside the armpit, sharing the upper arm). Then a shell with its arms hanging, in thick sleeves pressed against the hips, whose sleeves must carry no trunk weight.
+# and keep all that; then Keep out of the body must keep its chest, back and belly out of the man's skin in them (beside the armpit, sharing
+# the upper arm, and above the groin, sharing a thigh, they sank in), moving nothing and keeping the limbs. Then a shell with its arms hanging, in thick sleeves pressed against the hips, whose sleeves must carry no trunk weight.
 #   blender -b <armour-rig.blend> --python tools/ArmourImport/blender/test_bind.py
 import bpy, bmesh, sys, numpy
 from mathutils import Matrix
@@ -106,8 +107,9 @@ def sleeve_on_trunk(ob, sleeve):
 
 
 def trunk_sinks(ob):
-    """The deepest any trunk vertex of the shell (mostly off the arms' bones) goes under the man's chest and back skin in walk, run and
-    idle: the depth of a shell vertex under the nearest skin, along that skin's normal, where that skin is mostly the spine's."""
+    """The deepest any trunk vertex of the shell (mostly off the arms' bones) goes under the man's chest, back, hips and thighs in walk,
+    run and idle: the depth of a shell vertex under the nearest skin, along that skin's normal, where that skin is mostly the spine's, the
+    pelvis's or a thigh's."""
     from mathutils import Vector
     from mathutils.kdtree import KDTree
     arm = bpy.data.objects['Skeleton']; body = bpy.data.objects['Body']
@@ -116,7 +118,7 @@ def trunk_sinks(ob):
              for v in ob.data.vertices]
     bn = {g.index: g.name for g in body.vertex_groups if g.name.startswith('Bip01')}
     heavy = [max(((g.weight, bn[g.group]) for g in v.groups if g.group in bn), default=(0, ''))[1] for v in body.data.vertices]
-    skin = ['Spine' in h for h in heavy]
+    skin = [any(k in h for k in ('Spine', 'Pelvis', 'Thigh')) for h in heavy]
     deepest = 0.0
     for name in ('walk', 'run', 'idle_stand_normal'):
         act = bpy.data.actions.get(name)
@@ -159,7 +161,18 @@ for pose in ('T-pose', 'A-pose'):
     eased = worst_stretch(ob, before)
     check(eased < result[pose], f'{pose}: easing lowers the worst stretch ({result[pose]:.2f}x to {eased:.2f}x)')
     sinks = trunk_sinks(ob)
-    check(sinks < 0.01, f'{pose}: the chest and back stay out of the skin they cover in walk, run and idle ({sinks * 1000:.0f} mm at worst)')
+    print(f'     {pose}: after easing, the trunk goes {sinks * 1000:.0f} mm at worst into the chest, back, hips and thighs in walk, run and idle')
+    arm.animation_data.action = bpy.data.actions[pose]; bpy.context.scene.frame_set(1)
+    bpy.ops.kenshi.keep_out()
+    arm.animation_data.action = bpy.data.actions[pose]; bpy.context.scene.frame_set(1)
+    moved = float(numpy.abs(shown(ob) - before).max())
+    check(moved < 1e-4, f'{pose}: keeping out of the body moves nothing where it was bound ({moved * 1000:.3f} mm)')
+    sleeve, trunk = limb_weights(ob)
+    check(sleeve < 1e-3 and trunk < 1e-3, f'{pose}: keeping out of the body keeps the weights on their limbs ({sleeve:.3f}, {trunk:.3f})')
+    kept = trunk_sinks(ob)
+    check(kept < 0.01, f'{pose}: kept out, the chest, back and belly stay out of the skin they cover in walk, run and idle '
+                        f'({sinks * 1000:.0f} mm to {kept * 1000:.0f} mm at worst)')
+    print(f'     {pose}: worst stretch after keeping out {worst_stretch(ob, before):.2f}x')
 # Arms hanging (the skeleton's rest), in sleeves 6 cm thick: the inside of each sleeve lies against the hips, nearer their skin than the
 # arm's bones.
 arm.animation_data.action = None
