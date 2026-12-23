@@ -58,6 +58,7 @@ click Run Script, or tick Preferences > Save & Load > Auto Run Python Scripts. E
 | Worn: weights from body | Each vertex takes the weights of the man's nearest skin. Use it for most pieces. |
 | Worn: automatic weights | Blender's bone heat for the pose shown. Smoother on clean, closed meshes; loose parts get no weight (it warns). |
 | Head and neck move it | Off by default: both worn binds move all head and neck weight onto `Bip01 Spine2`, so turning the head moves nothing. Tick it for a hood or collar that should turn. |
+| Smooth over (cm) | 10 by default: both worn binds even out the weights over about this distance, so plates and cloth bend gradually with the arms instead of tearing where the nearest skin changes bone. Larger is smoother but stiffer; 0 keeps each vertex's own weights. |
 | Bone + Rigid: on this bone | The whole piece on one bone at full weight: it follows the bone and never bends (pauldrons on `UpperArm` or `Clavicle`, a helmet on `Head`). |
 | Mirror pose L to R / R to L | Copies one side's pose to the other. Blender's own X mirror can't pair the game's bone names. |
 | Hide body as in game | Masks the Body as the game hides it: *upper* (trunk and arms, under a cuirass) and *lower* (thighs and shins, under greaves), each switched by its box. |
