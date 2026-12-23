@@ -5,7 +5,7 @@
 
 - **Skeleton**: the game's 30-bone `Bip01` skeleton. Its rest (Edit Mode) is the game's bind pose, arms hanging.
 - **Body**: the man, skinned to it, masked as the game hides him under armour.
-- **Actions**: `T-pose` (active, frame 1) and the game's clips: jog, run, walk, crouch walk, sitting chair, idle_stand_normal.
+- **Actions**: `T-pose` (active, frame 1), `A-pose` (the upper arms 45° down from straight out and 10° forward) and the game's clips: jog, run, walk, crouch walk, sitting chair, idle_stand_normal.
 - **The Kenshi tab** in the 3D view's sidebar (N): `bind.py`, stored in the file, runs when the file opens.
 
 The steps here are short. [docs/armour-models.md](../../../docs/armour-models.md) ("Placing and weighting by hand") has the long form.
@@ -37,16 +37,19 @@ click Run Script, or tick Preferences > Save & Load > Auto Run Python Scripts. E
 ## The steps
 
 1. **Import** the model: File > Import > glTF 2.0. Use the low poly with its textures baked on.
-2. **Fit** it on the man in Object Mode (G, R, S), or pose the man's arms into the sleeves in Pose Mode (R on `Bip01 L UpperArm`,
+2. **Pick the pose** the model was made in: `T-pose` or `A-pose` in the Action Editor (Dope Sheet). Make new pieces in the A-pose: the game's
+   clips hold the upper arm 60 to 80° below the T-pose (walk 62 to 76°, idle 81°, sitting 59°), so a piece bound in the A-pose turns about
+   half as far, and its shoulders stretch far less.
+3. **Fit** it on the man in Object Mode (G, R, S), or pose the man's arms into the sleeves in Pose Mode (R on `Bip01 L UpperArm`,
    `L Forearm`; never G). Pose one side, then use *Mirror pose L to R*. Never edit the skeleton in Edit Mode.
-3. **Split** parts that must not bend into their own objects: in Edit Mode, L over the part, then P > Selection. Name every object, because
+4. **Split** parts that must not bend into their own objects: in Edit Mode, L over the part, then P > Selection. Name every object, because
    its name becomes its file name.
-4. **Bind**: select the pieces (not the Body), then click a bind button in the Kenshi tab. The bind uses the pose showing, so don't change frame
+5. **Bind**: select the pieces (not the Body), then click a bind button in the Kenshi tab. The bind uses the pose showing, so don't change frame
    or action between posing and binding.
-5. **Fix** stretching in Edit Mode with the vertex buttons (below). Check with the clips: Dope Sheet > Action Editor, pick one, Space.
-6. **Export**: `blender -b <file>.blend --python tools\ArmourImport\blender\export.py -- <out folder>` writes `<object>.json` and
+6. **Fix** stretching in Edit Mode with the vertex buttons (below). Check with the clips: Dope Sheet > Action Editor, pick one, Space.
+7. **Export**: `blender -b <file>.blend --python tools\ArmourImport\blender\export.py -- <out folder>` writes `<object>.json` and
    `<object>.glb` for every bound piece.
-7. **Import into the mod**: `dotnet run --project tools\ArmourImport -c Release -- <item name> <mod items folder> 2048 <out>\<piece>.json <out>\<piece>.glb`
+8. **Import into the mod**: `dotnet run --project tools\ArmourImport -c Release -- <item name> <mod items folder> 2048 <out>\<piece>.json <out>\<piece>.glb`
    (needs the game; set `MeitouEngineDir` only to this repo's own `engine\`).
 
 ## The Kenshi tab
@@ -55,10 +58,12 @@ click Run Script, or tick Preferences > Save & Load > Auto Run Python Scripts. E
 
 | Button | What it does |
 | --- | --- |
-| Worn: weights from body | Each vertex takes the weights of the man's nearest skin. Use it for most pieces. |
+| Worn: weights from body | Each vertex takes the weights of the man's nearest skin on its own limb: a sleeve only its arm's, the trunk only the trunk's and legs'. Use it for most pieces. |
 | Worn: automatic weights | Blender's bone heat for the pose shown. Smoother on clean, closed meshes; loose parts get no weight (it warns). |
 | Head and neck move it | Off by default: both worn binds move all head and neck weight onto `Bip01 Spine2`, so turning the head moves nothing. Tick it for a hood or collar that should turn. |
 | Smooth over (cm) | 10 by default: both worn binds even out the weights over about this distance, so plates and cloth bend gradually with the arms instead of tearing where the nearest skin changes bone. Larger is smoother but stiffer; 0 keeps each vertex's own weights. |
+
+Both worn binds keep weights to their limb: whatever a vertex is nearest (an arm or the trunk, by how thick the man is round each bone), it ends with no other limb's bones, except within about 10 cm of the shoulder joint, where the trunk and the arm share the clavicle, the spine and the upper arm. A sleeve hanging close to the side (the A-pose) takes no weight from the trunk or the hips, and the trunk none from the arms.
 | Bone + Rigid: on this bone | The whole piece on one bone at full weight: it follows the bone and never bends (pauldrons on `UpperArm` or `Clavicle`, a helmet on `Head`). |
 | Mirror pose L to R / R to L | Copies one side's pose to the other. Blender's own X mirror can't pair the game's bone names. |
 | Hide body as in game | Masks the Body as the game hides it: *upper* (trunk and arms, under a cuirass), *hips* (the pelvis and waist, under greaves) and *lower* (thighs and shins, under greaves), each switched by its box. |
@@ -82,7 +87,7 @@ part to keep (the T-pose, frame 1), not with an arm lowered.
 
 ## Pitfalls
 
-- **Back to the T-pose**: step a frame (← or →) or pick `T-pose` in the Action Editor. Alt+R in Pose Mode clears to the rest pose (arms
+- **Back to the T-pose** (or the A-pose): step a frame (← or →) or pick its action in the Action Editor. Alt+R in Pose Mode clears to the rest pose (arms
   down), not the T-pose.
 - **Seams**: a `.glb` is split along its UV seams, so one spot can hold several vertices that aren't joined. Weights from neighbours and
   Blend on bones treat them as one; painting by hand doesn't. Mesh > Clean Up > Merge by Distance (0.0001 m) welds them, but check the
@@ -101,4 +106,6 @@ part to keep (the T-pose, frame 1), not with an arm lowered.
 - Never save over a person's working `.blend`: write a new file (`save_as_mainfile(filepath=..., copy=True)`), and say which.
 - Check a change by evaluating the mesh (`evaluated_get(depsgraph).to_mesh()`) in the T-pose (nothing should move) and with bones turned:
   compare edge lengths to find stretching.
+- After changing `bind.py`, run its check on a built template: `blender -b armour-rig.blend --python tools\ArmourImport\blender\test_bind.py`
+  binds a shell of the man's trunk and arms in the T-pose and the A-pose and fails if anything moves or a sleeve carries the trunk's weight.
 - Images: render with Cycles or EEVEE from an orthographic camera; don't describe what you didn't render.
