@@ -1,9 +1,10 @@
 # Checks the Kenshi tab's worn binds on the template (tools/ArmourImport/template/README.md): a shell over the man's trunk and arms, made in
 # the T-pose and in the A-pose, bound with Weights from body. Each must stay put where it was bound, keep the trunk's and hips' bones off its
 # sleeves (past the shoulder) and the arms' off its trunk; Ease where the clips stretch must lower its worst stretch in the game's clips
-# and keep all that.
+# and keep all that. Then a shell with its arms hanging, in thick sleeves pressed against the hips, whose sleeves must carry no trunk weight.
 #   blender -b <armour-rig.blend> --python tools/ArmourImport/blender/test_bind.py
 import bpy, bmesh, sys, numpy
+from mathutils import Matrix
 
 FAIL = []
 
@@ -13,9 +14,9 @@ def check(ok, what):
     if not ok: FAIL.append(what)
 
 
-def shell(name):
-    """The trunk and arms of the man as the pose shows them, 2 cm out from the skin, as a mesh: in the A-pose its sleeves hang within a
-    few centimetres of the trunk and the hips."""
+def shell(name, sleeve_out=0.02, weld=False):
+    """The trunk and arms of the man as the pose shows them, 2 cm out from the skin (the arms' outer side sleeve_out), as a mesh: in the A-pose its
+    sleeves hang within a few centimetres of the trunk and the hips. Its vertices from the arms' skin are in the group 'test sleeve' (the bind clears it)."""
     body = bpy.data.objects['Body']
     for m in body.modifiers:
         if m.type == 'MASK': m.show_viewport = False
@@ -26,12 +27,21 @@ def shell(name):
     keep = [('Spine' in h or 'Pelvis' in h or 'Clavicle' in h or 'UpperArm' in h or 'Forearm' in h) for h in heavy]
     bm = bmesh.new(); bm.from_mesh(me); ev.to_mesh_clear()
     bm.verts.ensure_lookup_table()
+    on_arm = lambda h: 'UpperArm' in h or 'Forearm' in h
+    tag = bm.verts.layers.int.new('arm')
+    for v in bm.verts: v[tag] = on_arm(heavy[v.index])
     gone = [f for f in bm.faces if not all(keep[v.index] for v in f.verts)]
     bmesh.ops.delete(bm, geom=gone, context='FACES')
-    bm.verts.ensure_lookup_table(); bm.normal_update()
-    for v in bm.verts: v.co = v.co + v.normal * 0.02
+    # The game's mesh splits its vertices along UV seams; welded, the shell moves out as one surface, as a modelled sleeve is one.
+    if weld: bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.verts.index_update(); bm.verts.ensure_lookup_table(); bm.normal_update()
+    sleeve = [v.index for v in bm.verts if v[tag]]
+    # A thick sleeve stands out from the arm but not into the trunk: its inside stays 2 cm off the arm's skin.
+    out = lambda v: sleeve_out if v[tag] and v.normal.x * v.co.x > 0 else 0.02
+    for v in bm.verts: v.co = v.co + v.normal * out(v)
     out = bpy.data.meshes.new(name); bm.to_mesh(out); bm.free()
     ob = bpy.data.objects.new(name, out); bpy.context.collection.objects.link(ob); ob.matrix_world = body.matrix_world.copy()
+    ob.vertex_groups.new(name='test sleeve').add(sleeve, 1.0, 'REPLACE')
     return ob
 
 
@@ -82,6 +92,19 @@ def limb_weights(ob):
     return sleeve, trunk
 
 
+def sleeve_on_trunk(ob, sleeve):
+    """The most weight any vertex of the arms' skin past the shoulder has on the trunk's, hips' or legs' bones."""
+    arm = bpy.data.objects['Skeleton']; W = arm.matrix_world
+    shoulders = [W @ arm.pose.bones[f'Bip01 {s} UpperArm'].head for s in 'LR']
+    names = {g.index: g.name for g in ob.vertex_groups}
+    rest = shown(ob); worst = 0.0
+    for v in ob.data.vertices:
+        if v.index not in sleeve: continue
+        if min((rest[v.index] - numpy.array(s)).__abs__().sum() for s in shoulders) < 0.25: continue
+        worst = max(worst, sum(g.weight for g in v.groups if any(k in names[g.group] for k in ('Spine', 'Pelvis', 'Thigh'))))
+    return worst
+
+
 arm = bpy.data.objects['Skeleton']; result = {}
 for pose in ('T-pose', 'A-pose'):
     arm.animation_data.action = bpy.data.actions[pose]; bpy.context.scene.frame_set(1)
@@ -104,4 +127,15 @@ for pose in ('T-pose', 'A-pose'):
     check(sleeve < 1e-3 and trunk < 1e-3, f'{pose}: easing keeps the weights on their limbs ({sleeve:.3f}, {trunk:.3f})')
     eased = worst_stretch(ob, before)
     check(eased < result[pose], f'{pose}: easing lowers the worst stretch ({result[pose]:.2f}x to {eased:.2f}x)')
+# Arms hanging (the skeleton's rest), in sleeves 6 cm thick: the inside of each sleeve lies against the hips, nearer their skin than the
+# arm's bones.
+arm.animation_data.action = None
+for pb in arm.pose.bones: pb.matrix_basis = Matrix()
+bpy.context.view_layer.update()
+ob = shell('test hanging', sleeve_out=0.06, weld=True)
+mark = ob.vertex_groups['test sleeve'].index
+sleeve = {v.index for v in ob.data.vertices if any(g.group == mark for g in v.groups)}
+bind(ob)
+worst = sleeve_on_trunk(ob, sleeve)
+check(worst < 1e-3, f'hanging, thick sleeves: the sleeves carry no trunk, hip or leg weight past the shoulder ({worst:.3f})')
 sys.exit(1 if FAIL else 0)
