@@ -5,7 +5,7 @@
 
 - **Skeleton**: the game's 30-bone `Bip01` skeleton. Its rest (Edit Mode) is the game's bind pose, arms hanging.
 - **Body**: the man, skinned to it, masked as the game hides him under armour.
-- **Actions**: `T-pose` (active, frame 1) and the game's clips: jog, run, walk, crouch walk, sitting chair, idle_stand_normal.
+- **Actions**: `T-pose` (active, frame 1), `A-pose` (the upper arms 45° down from straight out and 10° forward) and the game's clips: jog, run, walk, crouch walk, sitting chair, idle_stand_normal.
 - **The Kenshi tab** in the 3D view's sidebar (N): `bind.py`, stored in the file, runs when the file opens.
 
 The steps here are short. [docs/armour-models.md](../../../docs/armour-models.md) ("Placing and weighting by hand") has the long form.
@@ -37,16 +37,19 @@ click Run Script, or tick Preferences > Save & Load > Auto Run Python Scripts. E
 ## The steps
 
 1. **Import** the model: File > Import > glTF 2.0. Use the low poly with its textures baked on.
-2. **Fit** it on the man in Object Mode (G, R, S), or pose the man's arms into the sleeves in Pose Mode (R on `Bip01 L UpperArm`,
+2. **Pick the pose** the model was made in: `T-pose` or `A-pose` in the Action Editor (Dope Sheet). Make new pieces in the A-pose: the game's
+   clips hold the upper arm 60 to 80° below the T-pose (walk 62 to 76°, idle 81°, sitting 59°), so a piece bound in the A-pose turns about
+   half as far, and its shoulders stretch far less.
+3. **Fit** it on the man in Object Mode (G, R, S), or pose the man's arms into the sleeves in Pose Mode (R on `Bip01 L UpperArm`,
    `L Forearm`; never G). Pose one side, then use *Mirror pose L to R*. Never edit the skeleton in Edit Mode.
-3. **Split** parts that must not bend into their own objects: in Edit Mode, L over the part, then P > Selection. Name every object, because
+4. **Split** parts that must not bend into their own objects: in Edit Mode, L over the part, then P > Selection. Name every object, because
    its name becomes its file name.
-4. **Bind**: select the pieces (not the Body), then click a bind button in the Kenshi tab. The bind uses the pose showing, so don't change frame
+5. **Bind**: select the pieces (not the Body), then click a bind button in the Kenshi tab. The bind uses the pose showing, so don't change frame
    or action between posing and binding.
-5. **Fix** stretching in Edit Mode with the vertex buttons (below). Check with the clips: Dope Sheet > Action Editor, pick one, Space.
-6. **Export**: `blender -b <file>.blend --python tools\ArmourImport\blender\export.py -- <out folder>` writes `<object>.json` and
+6. **Fix** stretching in Edit Mode with the vertex buttons (below). Check with the clips: Dope Sheet > Action Editor, pick one, Space.
+7. **Export**: `blender -b <file>.blend --python tools\ArmourImport\blender\export.py -- <out folder>` writes `<object>.json` and
    `<object>.glb` for every bound piece.
-7. **Import into the mod**: `dotnet run --project tools\ArmourImport -c Release -- <item name> <mod items folder> 2048 <out>\<piece>.json <out>\<piece>.glb`
+8. **Import into the mod**: `dotnet run --project tools\ArmourImport -c Release -- <item name> <mod items folder> 2048 <out>\<piece>.json <out>\<piece>.glb`
    (needs the game; set `MeitouEngineDir` only to this repo's own `engine\`).
 
 ## The Kenshi tab
@@ -82,7 +85,7 @@ part to keep (the T-pose, frame 1), not with an arm lowered.
 
 ## Pitfalls
 
-- **Back to the T-pose**: step a frame (← or →) or pick `T-pose` in the Action Editor. Alt+R in Pose Mode clears to the rest pose (arms
+- **Back to the T-pose** (or the A-pose): step a frame (← or →) or pick its action in the Action Editor. Alt+R in Pose Mode clears to the rest pose (arms
   down), not the T-pose.
 - **Seams**: a `.glb` is split along its UV seams, so one spot can hold several vertices that aren't joined. Weights from neighbours and
   Blend on bones treat them as one; painting by hand doesn't. Mesh > Clean Up > Merge by Distance (0.0001 m) welds them, but check the

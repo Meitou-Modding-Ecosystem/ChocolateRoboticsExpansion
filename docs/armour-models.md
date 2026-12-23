@@ -127,7 +127,7 @@ file is not used: the game moves worn armour with the wearer's bones, and the fi
 
 `tools/ArmourImport/specs/<set>.json`, one entry per piece under `pieces`; `fit.py`'s header describes the kinds and steps.
 
-Make new body armour in a T-pose, on the Meshy kit's T-posed man (`body/greenlander_male_tpose.glb`, its `kenshi-armour` skill says how) and
+Make new body armour in the A-pose (the template README, "The steps": its shoulders stretch far less), or in a T-pose on the Meshy kit's T-posed man (`body/greenlander_male_tpose.glb`, its `kenshi-armour` skill says how) and
 leave `arms out` at its default. Hard arm plates on a T-pose model (pistons, bracers) are better cut off
 and worn rigidly: `blender\split.py` (`-- <kit body .glb> <in.glb> <out.glb>`) cuts the crab cuirass (`chest-v4`) into a chest and rigid
 upper arms and forearms (its header says how to set the bounds for another model). A model whose metal map Meshy left empty (the rocket greaves) (or only faintly metal: the rocket boots) is dull in game: `blender\metalize.py`
