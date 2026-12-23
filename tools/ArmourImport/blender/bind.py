@@ -105,7 +105,7 @@ def finish(ob, arm):
     """Weights trimmed to the game's four a vertex and normalised, the mesh moved back to the bind pose, then skinned to the skeleton."""
     for b in arm.data.bones:
         if b.name not in ob.vertex_groups: ob.vertex_groups.new(name=b.name)
-    names = {g.index: g.name for g in ob.vertex_groups if not is_mark(g.name)}
+    names = {g.index: g.name for g in ob.vertex_groups if g.name in arm.data.bones}
     P = pose_matrices(arm); empty = 0
     for v in ob.data.vertices:
         ws = sorted(((g.weight, g.group) for g in v.groups if g.weight > 0.001 and g.group in names), reverse=True)
@@ -126,8 +126,10 @@ def finish(ob, arm):
 
 
 def from_body(ob, arm):
+    """Each vertex takes the bone weights of the man's nearest skin; the body's other groups (Hide body's masks) stay on the body."""
     body = bpy.data.objects['Body']
-    for g in body.vertex_groups: ob.vertex_groups.new(name=g.name)
+    for g in body.vertex_groups:
+        if g.name in arm.data.bones: ob.vertex_groups.new(name=g.name)
     dt = ob.modifiers.new('w', 'DATA_TRANSFER'); dt.object = body; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
     dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
     with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
