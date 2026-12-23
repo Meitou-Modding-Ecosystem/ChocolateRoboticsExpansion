@@ -176,10 +176,11 @@ def to_segment(p, a, b):
     return (p - (a + ab * t)).length
 
 
-def limbs(ob, arm):
+def limbs(ob, arm, where=None):
     """Each vertex's limb, 'L' or 'R' on that arm, None on the trunk or a leg: the nearest of capsules round the posed bones, each as thick
     as the man's skin is round it. A sleeve close to the body (arms at the sides, an A-pose) is on its arm though the nearest skin is the
-    trunk's or the hips'. Also each shoulder's reach: how far from the shoulder joint the trunk and the arm may share bones."""
+    trunk's or the hips'. Also each shoulder's reach: how far from the shoulder joint the trunk and the arm may share bones. The vertices
+    are where the mesh has them (an unbound piece where it shows), or where given."""
     at, heavy = posed_body(arm)
     try: seg = limb_segments(arm)
     except KeyError: return [None] * len(ob.data.vertices), None, at, heavy      # not the game's skeleton: one limb
@@ -189,8 +190,8 @@ def limbs(ob, arm):
         radius.append(float(numpy.median(d)) if d else 0.05)
     owner = [side_of(bones[0]) for _, bones in seg]
     cls = []
-    for v in ob.data.vertices:
-        k = min(range(len(seg)), key=lambda i: to_segment(v.co, *seg[i][0]) - radius[i])
+    for p in where or [v.co for v in ob.data.vertices]:
+        k = min(range(len(seg)), key=lambda i: to_segment(p, *seg[i][0]) - radius[i])
         cls.append(owner[k])
     reach = {side: 2 * radius[[i for i, (_, bones) in enumerate(seg) if bones == (f'Bip01 {side} UpperArm',)][0]] for side in 'LR'}
     return cls, reach, at, heavy
@@ -242,34 +243,38 @@ def transfer(ob, body, dst, src):
             if n in o.vertex_groups: o.vertex_groups.remove(o.vertex_groups[n])
 
 
+def on_limb(ws, side, shoulder, p, seg):
+    """The weights (bone name to weight) with no other limb's bones: a sleeve keeps only its arm's and the collarbone's, the trunk and legs
+    no forearm or hand, and either shares the spine or the upper arm only within reach of that shoulder (the joint they really share).
+    What is left is normalised; with none left, its limb's nearest bone (to p) at full weight."""
+    def allowed(bone):
+        limb = side_of(bone)
+        if side:
+            if limb == side or bone == f'Bip01 {side} Clavicle': return True
+            return limb is None and shoulder == side and ('Spine' in bone or 'Clavicle' in bone)
+        if limb is None: return True
+        return 'UpperArm' in bone and shoulder == limb
+    keep = {b: w for b, w in ws.items() if allowed(b)}
+    total = sum(keep.values())
+    if total > 0: return {b: w / total for b, w in keep.items()}
+    if not side: return {'Bip01 Spine1': 1.0}
+    near = min((s for s in seg if side_of(s[1][0]) == side), key=lambda s: to_segment(p, *s[0]))
+    return {near[1][0]: 1.0}
+
+
 def keep_to_limbs(ob, arm, cls, reach):
-    """No weight across limbs: a sleeve keeps only its arm's bones and the collarbone's, the trunk and legs no forearm or hand, and either
-    shares the spine or the upper arm only within reach of that shoulder (the joint they really share). What is left is normalised; a
-    vertex left with none takes its limb's nearest bone. Whatever the weights came from (nearest skin, bone heat, smoothing)."""
+    """No weight across limbs (on_limb), whatever the weights came from (nearest skin, bone heat, smoothing), on an unbound piece."""
     if not reach: return
     names = {g.index: g.name for g in ob.vertex_groups if g.name in arm.data.bones}
     seg = limb_segments(arm)
     for v in ob.data.vertices:
-        side = cls[v.index]; shoulder = near_shoulder(arm, v.co, reach)
-        ws = [(g.group, g.weight) for g in v.groups if g.group in names]
+        ws = {names[g.group]: g.weight for g in v.groups if g.group in names}
         if not ws: continue
-
-        def allowed(bone):
-            limb = side_of(bone)
-            if side:
-                if limb == side or bone == f'Bip01 {side} Clavicle': return True
-                return limb is None and shoulder == side and ('Spine' in bone or 'Clavicle' in bone)
-            if limb is None: return True
-            return 'UpperArm' in bone and shoulder == limb
-        keep = [(gi, w) for gi, w in ws if allowed(names[gi])]
-        if len(keep) == len(ws): continue
-        for gi, _ in ws: ob.vertex_groups[gi].remove([v.index])
-        total = sum(w for _, w in keep)
-        if total <= 0:
-            near = min((s for s in seg if side_of(s[1][0]) == side), key=lambda s: to_segment(v.co, *s[0]))
-            bone = near[1][0] if side else 'Bip01 Spine1'
-            (ob.vertex_groups.get(bone) or ob.vertex_groups.new(name=bone)).add([v.index], 1.0, 'REPLACE'); continue
-        for gi, w in keep: ob.vertex_groups[gi].add([v.index], w / total, 'REPLACE')
+        kept = on_limb(ws, cls[v.index], near_shoulder(arm, v.co, reach), v.co, seg)
+        if kept == ws: continue
+        for g in ob.vertex_groups:
+            if g.name in ws: g.remove([v.index])
+        for b, w in kept.items(): (ob.vertex_groups.get(b) or ob.vertex_groups.new(name=b)).add([v.index], w, 'REPLACE')
 
 
 def smooth_weights(ob, arm, radius, cls=None, reach=None):
@@ -778,6 +783,88 @@ class KENSHI_OT_mirror(bpy.types.Operator):
         return {'FINISHED'}
 
 
+EASE_CLIPS = ('walk', 'jog', 'run', 'idle_stand_normal', 'crouch walk', 'sitting chair')
+"""
+The clips Ease where the clips stretch plays: the template's.
+"""
+
+
+def clip_stretch(ob, arm, context, E, L0):
+    """Each vertex's worst stretch over the clips: the most any of its edges grows or shrinks against the pose shown (1.5 = by half)."""
+    keep = (arm.animation_data.action, context.scene.frame_current)
+    worst = numpy.ones(len(ob.data.vertices))
+    try:
+        for name in EASE_CLIPS:
+            act = bpy.data.actions.get(name)
+            if not act: continue
+            arm.animation_data.action = act
+            for f in range(int(act.frame_range[0]), int(act.frame_range[1]) + 1, 2):
+                context.scene.frame_set(f)
+                P = numpy.array(shown_positions(ob, context))
+                r = numpy.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1) / L0
+                r = numpy.maximum(r, 1 / numpy.maximum(r, 1e-6))
+                numpy.maximum.at(worst, E[:, 0], r); numpy.maximum.at(worst, E[:, 1], r)
+    finally:
+        arm.animation_data.action = keep[0]; context.scene.frame_set(keep[1])
+    return worst
+
+
+def ease(ob, arm, context, limit, rounds=8):
+    """Where the clips stretch the piece past the limit, each vertex's weights move halfway to its neighbours' across the mesh (on its own
+    limb), round after round, until none does or the rounds run out; every vertex stays where the pose shown has it. The worst stretch
+    before and after."""
+    at = shown_positions(ob, context)
+    if at is None: return None
+    of = stacks(at); cls, reach, *_ = limbs(ob, arm, at)
+    E = numpy.array([e.vertices[:] for e in ob.data.edges])
+    A = numpy.array(at); L0 = numpy.linalg.norm(A[E[:, 0]] - A[E[:, 1]], axis=1); ok = L0 > 1e-5; E, L0 = E[ok], L0[ok]
+    near = {}
+    for a, b in E:
+        if of[a] == of[b]: continue
+        if cls[a] == cls[b] or reach and near_shoulder(arm, at[a], reach) == near_shoulder(arm, at[b], reach) is not None:
+            near.setdefault(of[a], set()).add(of[b]); near.setdefault(of[b], set()).add(of[a])
+    names = {g.index: g.name for g in ob.vertex_groups if g.name in arm.data.bones}
+    seg = limb_segments(arm) if reach else None
+    first = None
+    for _ in range(rounds):
+        worst = clip_stretch(ob, arm, context, E, L0)
+        first = worst.max() if first is None else first
+        bad = {of[i] for i in numpy.nonzero(worst > limit)[0]}
+        if not bad: break
+        own = {}
+        for v in ob.data.vertices:
+            w = {names[g.group]: g.weight for g in v.groups if g.group in names and g.weight > 0.001}
+            if w: own.setdefault(of[v.index], w)
+        got = {}
+        for h in bad:
+            ring = [own[n] for n in near.get(h, ()) if n in own]
+            if ring and h in own:
+                got[h] = mean_weights([own[h], mean_weights(ring)])
+                if reach: got[h] = on_limb(got[h], cls[h], near_shoulder(arm, at[h], reach), at[h], seg)
+        if not got: break
+        set_weights(ob, arm, {i: got[of[i]] for i in range(len(at)) if of[i] in got}, context)
+    return float(first), float(clip_stretch(ob, arm, context, E, L0).max())
+
+
+class KENSHI_OT_ease(bpy.types.Operator):
+    bl_idname = 'kenshi.ease'; bl_label = 'Ease where the clips stretch'; bl_options = {'REGISTER', 'UNDO'}
+    bl_description = ('Play the walk, jog, run, idle, crouch walk and sitting clips on the selected bound pieces and, wherever an edge '
+                      'stretches or squashes past the limit, even out its vertices\' weights with their neighbours\' on the same limb, round '
+                      'after round. Run it in the pose you bound in (the T-pose or the A-pose): every vertex stays where that pose shows it. '
+                      'Marked vertices are eased too; mark them again after if they must stay stiff')
+
+    def execute(self, context):
+        arm = skeleton(); obs = [o for o in pieces(context) if arm and bound(o, arm)]
+        if not obs: self.report({'ERROR'}, 'Select one or more bound armour meshes'); return {'CANCELLED'}
+        if context.mode != 'OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
+        said = []
+        for ob in obs:
+            got = ease(ob, arm, context, context.scene.kenshi_ease)
+            said.append(f'{ob.name}: a modifier changes its vertex count' if got is None else f'{ob.name}: worst {got[0]:.1f}x to {got[1]:.1f}x')
+        self.report({'INFO'}, '; '.join(said))
+        return {'FINISHED'}
+
+
 class KENSHI_PT_panel(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'; bl_region_type = 'UI'; bl_category = 'Kenshi'; bl_label = 'Bind armour'
 
@@ -789,6 +876,7 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.operator('kenshi.bind', text='Worn: automatic weights').how = 'auto'
         c.prop(context.scene, 'kenshi_head', text='Head and neck move it')
         c.prop(context.scene, 'kenshi_smooth', text='Smooth over (cm)')
+        r = c.row(); r.operator('kenshi.ease', text='Ease where the clips stretch'); r.prop(context.scene, 'kenshi_ease', text='Limit')
         c.separator()
         c.prop_search(context.scene, 'kenshi_bone', skeleton().data if skeleton() else context.scene, 'bones', text='Bone')
         c.operator('kenshi.bind', text='Rigid: on this bone').how = 'rigid'
@@ -827,6 +915,9 @@ def register():
     bpy.types.Scene.kenshi_smooth = bpy.props.FloatProperty(name='Smooth over (cm)', default=10, min=0, max=50, step=100, precision=0,
         description='Worn binds even out the weights over about this distance, so plates and cloth bend gradually with the arms instead of '
                     'tearing where the nearest skin changes bone. Larger is smoother but stiffer; 0 keeps each vertex\'s own weights')
+    bpy.types.Scene.kenshi_ease = bpy.props.FloatProperty(name='Limit', default=2, min=1.1, max=10,
+        description='Ease where the clips stretch evens out the weights wherever an edge grows or shrinks more than this many times in a clip '
+                    '(2: to double or half its length). Lower eases more, and makes the piece stiffer')
     bpy.types.Scene.kenshi_head = bpy.props.BoolProperty(name='Head and neck move it', default=False,
         description='Off (usual): worn binds move all head and neck weight onto Bip01 Spine2, so turning the head moves nothing. '
                     'On: they keep it, for a hood or collar that should turn with the head')
@@ -835,11 +926,11 @@ def register():
             description=f'Bone {k} of Blend on bones (empty to leave it out)'))
         setattr(bpy.types.Scene, f'kenshi_mix_weight_{k}', bpy.props.FloatProperty(name='Weight', default=w, min=0, max=1,
             description=f'How much bone {k} moves the blended vertices; the weights are scaled to add up to 1'))
-    for c in (KENSHI_OT_bind, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
+    for c in (KENSHI_OT_bind, KENSHI_OT_ease, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
 
 
 def unregister():
-    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_bind): bpy.utils.unregister_class(c)
+    for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_ease, KENSHI_OT_bind): bpy.utils.unregister_class(c)
 
 
 if __name__ == '__main__':
