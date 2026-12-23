@@ -192,13 +192,79 @@ def limbs(ob, arm, where=None):
     pos = list(where) if where else [v.co.copy() for v in ob.data.vertices]
     cls = sleeves(ob, arm, pos, seg, radius, at, heavy)
     reach = {side: 2 * radius[[i for i, (_, bones) in enumerate(seg) if bones == (f'Bip01 {side} UpperArm',)][0]] for side in 'LR'}
+    up = {side: radius[[i for i, (_, bones) in enumerate(seg) if bones == (f'Bip01 {side} UpperArm',)][0]] for side in 'LR'}
+    below = {side: next(s[0][0] for s in seg if s[1] == (f'Bip01 {side} UpperArm',))[2] - up[side] for side in 'LR'}
+    reach['seam'] = seam(ob, pos, cls, at, heavy, below)
     return cls, reach, at, heavy
 
 
+SEAM = 0.05
+"""
+How far along the mesh from where a sleeve joins the trunk under the armpit the sleeve shares the chest's spine (5 cm).
+"""
+SHARE = 0.4
+"""
+The most of the chest's spine a sleeve carries, where it joins the trunk under the armpit; less the further from there, none at SEAM.
+"""
+
+
+def seam(ob, pos, cls, at, heavy, below):
+    """The sleeve's vertices within SEAM of where it meets the trunk under the armpit, along the mesh: each its side, that distance and
+    the trunk's vertex it meets there.
+    There the sleeve may carry a little of the chest's spine (shares, at most SHARE, fading to none at SEAM), so a sleeve cut deep into
+    a coat's side doesn't swing into the chest on the arm alone. Only under the armpit (below the shoulder joint by an arm's thickness,
+    below[side]), and only where the trunk side lies on the chest's skin (its nearest skin a spine bone's), never the hips'."""
+    import heapq
+    from mathutils.kdtree import KDTree
+    kd = KDTree(len(at))
+    for j, p in enumerate(at): kd.insert(p, j)
+    kd.balance()
+    chest = lambda i: bool(heavy[kd.find(pos[i])[1]]) and 'Spine' in heavy[kd.find(pos[i])[1]]
+    near = [set() for _ in pos]
+    for e in ob.data.edges: a, b = e.vertices; near[a].add(b); near[b].add(a)
+    spot = {}
+    for i, p in enumerate(pos): spot.setdefault(tuple(round(c, 4) for c in p), []).append(i)
+    for group in spot.values():
+        for i in group: near[i].update(j for j in group if j != i)
+    heap = []
+    for i in range(len(pos)):
+        if cls[i] is not None: continue
+        for j in near[i]:
+            if cls[j] is not None and pos[j][2] < below[cls[j]] and chest(i): heap.append((0.0, j, cls[j], i))
+    heapq.heapify(heap); got = {}
+    while heap:
+        d, i, side, t = heapq.heappop(heap)
+        if i in got: continue
+        got[i] = side, d, t
+        for j in near[i]:
+            step = d + (pos[i] - pos[j]).length
+            if j not in got and cls[j] == side and step < SEAM: heapq.heappush(heap, (step, j, side, t))
+    return got
+
+
+def at_seam(w, i, reach):
+    """The weights w of vertex i, with no more of the spine than its place on a sleeve's seam allows (seam): SHARE at the seam, fading to
+    none at SEAM. What the spine gives up goes to the rest, in proportion."""
+    side, d, _ = reach.get('seam', {}).get(i, (None, SEAM, None)) if reach else (None, SEAM, None)
+    if side is None: return w
+    most = SHARE * max(0.0, 1 - d / SEAM); spine = sum(x for b, x in w.items() if 'Spine' in b); rest = sum(w.values()) - spine
+    if spine <= most or rest <= 0: return w
+    return {b: (x * most / spine if 'Spine' in b else x * (1 - most) / rest) for b, x in w.items()}
+
+
+def shares(arm, i, p, reach):
+    """The side whose bones vertex i may share with the trunk: the shoulder p lies within reach of (near_shoulder), else the sleeve whose
+    seam it lies on (seam), else None."""
+    side = near_shoulder(arm, p, reach)
+    return side if side is not None else reach.get('seam', {}).get(i, (None,))[0]
+
+
 def sleeves(ob, arm, pos, seg, radius, at, heavy):
-    """Each vertex's arm, 'L' or 'R', if it is sleeve, else None. What is plainly sleeve (along the upper arm, near its bones and an
-    arm's thickness or more off the trunk's skin) and what is plainly trunk (three arm's thicknesses or more from either arm's bones,
-    near the trunk's skin) each spread along the mesh, and each vertex goes to whichever reaches it first, the sleeve only over what lies
+    """Each vertex's arm, 'L' or 'R', if it is sleeve, else None. What is plainly sleeve (along the upper arm, near its bones, an arm's
+    thickness or more off the trunk's skin and nearer the arm's skin than the trunk's) and what is plainly trunk (near the trunk's skin, and three arm's
+    thicknesses or more from either arm's bones, or nearer the trunk's skin than the arm's, an arm's thickness or more off the arm's,
+    where the arm's skin is clear of the trunk's: the side of a coat under a sleeve cut deep into it, kimono-style, but not a sleeve
+    hanging against the hips) each spread along the mesh, and each vertex goes to whichever reaches it first, the sleeve only over what lies
     near its arm or stands out over it (a pauldron). So the inside of a sleeve hanging against the hips, nearer the trunk's skin than the
     arm's, is reached round the sleeve and is sleeve; the trunk under it, reached from the rest of the trunk sooner than round through
     the armhole, is not. A hanging forearm lies over the hips, where a coat's hem stands off the skin: the sleeve starts from the upper
@@ -210,20 +276,28 @@ def sleeves(ob, arm, pos, seg, radius, at, heavy):
     kt = KDTree(max(1, len(trunk)))
     for k, p in enumerate(trunk): kt.insert(p, k)
     kt.balance()
+    ka = {}
+    for s in 'LR':
+        skin = [p for p, h in zip(at, heavy) if h and side_of(h) == s]
+        ka[s] = KDTree(max(1, len(skin)))
+        for k, p in enumerate(skin): ka[s].insert(p, k)
+        ka[s].balance()
     owner = [side_of(bones[0]) for _, bones in seg]
     arms = {s: [k for k, o in enumerate(owner) if o == s] for s in 'LR'}
     upper = {s: [k for k in arms[s] if seg[k][1] == (f'Bip01 {s} UpperArm',)][0] for s in 'LR'}
     n = len(pos); arm_of = [None] * n; reach = [False] * n; seed = [False] * n; capsule = [None] * n
     for i, p in enumerate(pos):
         capsule[i] = owner[min(range(len(seg)), key=lambda k: to_segment(p, *seg[k][0]) - radius[k])]
-        dt = kt.find(p)[2] if trunk else 1e9
+        qt, _, dt = kt.find(p) if trunk else (None, None, 1e9)
         d, s = min((min(to_segment(p, *seg[k][0]) for k in arms[s]), s) for s in 'LR')
         (a, b), r = seg[upper[s]][0], radius[upper[s]]
         t = (p - a).dot(b - a) / max((b - a).length_squared, 1e-12)
         arm_of[i] = s
         reach[i] = t > 0.1 and (d < 3 * r or (d < 5 * r and dt > 2 * r))
-        if 0.3 < t < 0.9 and d < 3 * r and dt > r: seed[i] = s
-        elif d >= 3 * r and dt < 2 * r: seed[i] = None
+        qa, _, da = ka[s].find(p)
+        apart = qt is not None and qa is not None and (qt - qa).length > 1.5 * r      # the arm's skin there clear of the trunk's
+        if 0.3 < t < 0.9 and d < 3 * r and dt > r and (dt > da or dt > 2 * r): seed[i] = s
+        elif dt < 2 * r and (d >= 3 * r or (dt < da and da > r and apart)): seed[i] = None
     # Edges, with the corners at one place joined (a model's seams split its vertices).
     near = [set() for _ in pos]
     for e in ob.data.edges: a, b = e.vertices; near[a].add(b); near[b].add(a)
@@ -315,6 +389,28 @@ def on_limb(ws, side, shoulder, p, seg):
     return {near[1][0]: 1.0}
 
 
+def blend_seams(ob, arm, cls, reach):
+    """On a sleeve's seam under the armpit (seam), the sleeve takes the chest's spine as the trunk has it where they meet: SHARE of it at
+    the join, fading to none at SEAM, the rest its own arm's. The sleeve's edge then follows the coat's side part way when the arm
+    swings, instead of swinging into the chest."""
+    if not reach or not reach.get('seam'): return
+    names = {g.index: g.name for g in ob.vertex_groups if g.name in arm.data.bones}
+    weights = lambda v: {names[g.group]: g.weight for g in v.groups if g.group in names}
+    V = ob.data.vertices; new = {}
+    for i, (side, d, t) in reach['seam'].items():
+        spine = {b: x for b, x in weights(V[t]).items() if 'Spine' in b}; total = sum(spine.values())
+        own = {b: x for b, x in weights(V[i]).items() if 'Spine' not in b}; mine = sum(own.values())
+        share = SHARE * max(0.0, 1 - d / SEAM)
+        if not total or not mine or share <= 0: continue
+        w = {b: x * (1 - share) / mine for b, x in own.items()}
+        for b, x in spine.items(): w[b] = w.get(b, 0) + x * share / total
+        new[i] = w
+    for i, w in new.items():
+        for g in ob.vertex_groups:
+            if g.name in arm.data.bones: g.remove([i])
+        for b, x in w.items(): (ob.vertex_groups.get(b) or ob.vertex_groups.new(name=b)).add([i], x, 'REPLACE')
+
+
 def keep_to_limbs(ob, arm, cls, reach):
     """No weight across limbs (on_limb), whatever the weights came from (nearest skin, bone heat, smoothing), on an unbound piece."""
     if not reach: return
@@ -323,7 +419,7 @@ def keep_to_limbs(ob, arm, cls, reach):
     for v in ob.data.vertices:
         ws = {names[g.group]: g.weight for g in v.groups if g.group in names}
         if not ws: continue
-        kept = on_limb(ws, cls[v.index], near_shoulder(arm, v.co, reach), v.co, seg)
+        kept = at_seam(on_limb(ws, cls[v.index], shares(arm, v.index, v.co, reach), v.co, seg), v.index, reach)
         if kept == ws: continue
         for g in ob.vertex_groups:
             if g.name in ws: g.remove([v.index])
@@ -349,7 +445,7 @@ def smooth_weights(ob, arm, radius, cls=None, reach=None):
     for i, p in enumerate(at): kd.insert(p, i)
     kd.balance()
     S = numpy.zeros_like(W)
-    side = [near_shoulder(arm, p, reach) for p in at] if reach else None
+    side = [shares(arm, i, p, reach) for i, p in enumerate(at)] if reach else None
     for i, p in enumerate(at):
         near = kd.find_range(p, 2 * radius)
         if reach: near = [n for n in near if cls[n[1]] == cls[i] or side[n[1]] is not None and side[n[1]] == side[i]]
@@ -443,6 +539,7 @@ class KENSHI_OT_bind(bpy.types.Operator):
             if self.how != 'rigid' and not context.scene.kenshi_head: drop_head(ob, arm)
             if self.how != 'rigid':
                 smooth_weights(ob, arm, context.scene.kenshi_smooth / 100, cls, reach); keep_to_limbs(ob, arm, cls, reach)
+                blend_seams(ob, arm, cls, reach)
             put_marks(ob, marked)
             empty = finish(ob, arm)
             if empty: warn.append(f'{ob.name}: {empty} of {len(ob.data.vertices)} vertices got no weight and went on Bip01 Spine1')
@@ -874,7 +971,7 @@ def ease(ob, arm, context, limit, rounds=8):
     near = {}
     for a, b in E:
         if of[a] == of[b]: continue
-        if cls[a] == cls[b] or reach and near_shoulder(arm, at[a], reach) == near_shoulder(arm, at[b], reach) is not None:
+        if cls[a] == cls[b] or reach and shares(arm, a, at[a], reach) == shares(arm, b, at[b], reach) is not None:
             near.setdefault(of[a], set()).add(of[b]); near.setdefault(of[b], set()).add(of[a])
     names = {g.index: g.name for g in ob.vertex_groups if g.name in arm.data.bones}
     seg = limb_segments(arm) if reach else None
@@ -893,7 +990,7 @@ def ease(ob, arm, context, limit, rounds=8):
             ring = [own[n] for n in near.get(h, ()) if n in own]
             if ring and h in own:
                 got[h] = mean_weights([own[h], mean_weights(ring)])
-                if reach: got[h] = on_limb(got[h], cls[h], near_shoulder(arm, at[h], reach), at[h], seg)
+                if reach: got[h] = at_seam(on_limb(got[h], cls[h], shares(arm, h, at[h], reach), at[h], seg), h, reach)
         if not got: break
         set_weights(ob, arm, {i: got[of[i]] for i in range(len(at)) if of[i] in got}, context)
     return float(first), float(clip_stretch(ob, arm, context, E, L0).max())
@@ -983,7 +1080,7 @@ def keep_out(ob, arm, context, rounds=8):
         if not reach or not heavy[j]: return bool(heavy[j])
         key = (h, heavy[j])
         if key not in fits:
-            if h not in shoulder: shoulder[h] = near_shoulder(arm, at[h], reach)
+            if h not in shoulder: shoulder[h] = shares(arm, h, at[h], reach)
             fits[key] = heavy[j] in on_limb({heavy[j]: 1.0}, cls[h], shoulder[h], at[h], seg)
         return fits[key]
     held = set(marks(ob))
@@ -995,7 +1092,7 @@ def keep_out(ob, arm, context, rounds=8):
     under = {}
     for h in heads:
         w = skin_w[start[h][1]]
-        if w: under[h] = on_limb(w, cls[h], near_shoulder(arm, at[h], reach), at[h], seg) if reach else w
+        if w: under[h] = at_seam(on_limb(w, cls[h], shares(arm, h, at[h], reach), at[h], seg), h, reach) if reach else w
     names = {g.index: g.name for g in ob.vertex_groups if g.name in arm.data.bones}
     keep = (arm.animation_data.action, context.scene.frame_current)
     E = [e.vertices[:] for e in ob.data.edges]
@@ -1045,7 +1142,7 @@ def keep_out(ob, arm, context, rounds=8):
         for h, t in far.items():
             if not own.get(h): continue
             w = towards(own[h], under[h], t / 2)
-            if reach: w = on_limb(w, cls[h], near_shoulder(arm, at[h], reach), at[h], seg)
+            if reach: w = at_seam(on_limb(w, cls[h], shares(arm, h, at[h], reach), at[h], seg), h, reach)
             if max(abs(w.get(b, 0) - own[h].get(b, 0)) for b in set(w) | set(own[h])) > 0.005: got[h] = w
         if not got: break
         set_weights(ob, arm, {i: got[of[i]] for i in range(len(at)) if of[i] in got}, context)
