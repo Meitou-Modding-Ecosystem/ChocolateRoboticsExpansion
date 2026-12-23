@@ -177,10 +177,9 @@ def to_segment(p, a, b):
 
 
 def limbs(ob, arm, where=None):
-    """Each vertex's limb, 'L' or 'R' on that arm, None on the trunk or a leg: the nearest of capsules round the posed bones, each as thick
-    as the man's skin is round it. A sleeve close to the body (arms at the sides, an A-pose) is on its arm though the nearest skin is the
-    trunk's or the hips'. Also each shoulder's reach: how far from the shoulder joint the trunk and the arm may share bones. The vertices
-    are where the mesh has them (an unbound piece where it shows), or where given."""
+    """Each vertex's limb, 'L' or 'R' on that arm, None on the trunk or a leg (sleeves()). Also each shoulder's reach: how far from the
+    shoulder joint the trunk and the arm may share bones. The vertices are where the mesh has them (an unbound piece where it shows), or
+    where given."""
     at, heavy = posed_body(arm)
     try: seg = limb_segments(arm)
     except KeyError: return [None] * len(ob.data.vertices), None, at, heavy      # not the game's skeleton: one limb
@@ -188,13 +187,59 @@ def limbs(ob, arm, where=None):
     for (a, b), bones in seg:
         d = [to_segment(p, a, b) for p, h in zip(at, heavy) if h and any(k in h for k in bones)]
         radius.append(float(numpy.median(d)) if d else 0.05)
-    owner = [side_of(bones[0]) for _, bones in seg]
-    cls = []
-    for p in where or [v.co for v in ob.data.vertices]:
-        k = min(range(len(seg)), key=lambda i: to_segment(p, *seg[i][0]) - radius[i])
-        cls.append(owner[k])
+    pos = list(where) if where else [v.co.copy() for v in ob.data.vertices]
+    cls = sleeves(ob, arm, pos, seg, radius, at, heavy)
     reach = {side: 2 * radius[[i for i, (_, bones) in enumerate(seg) if bones == (f'Bip01 {side} UpperArm',)][0]] for side in 'LR'}
     return cls, reach, at, heavy
+
+
+def sleeves(ob, arm, pos, seg, radius, at, heavy):
+    """Each vertex's arm, 'L' or 'R', if it is sleeve, else None. What is plainly sleeve (along the upper arm, near its bones and an
+    arm's thickness or more off the trunk's skin) and what is plainly trunk (three arm's thicknesses or more from either arm's bones,
+    near the trunk's skin) each spread along the mesh, and each vertex goes to whichever reaches it first, the sleeve only over what lies
+    near its arm or stands out over it (a pauldron). So the inside of a sleeve hanging against the hips, nearer the trunk's skin than the
+    arm's, is reached round the sleeve and is sleeve; the trunk under it, reached from the rest of the trunk sooner than round through
+    the armhole, is not. A hanging forearm lies over the hips, where a coat's hem stands off the skin: the sleeve starts from the upper
+    arm only. What neither reaches (a loose plate) goes to the nearest of capsules round the posed bones, each as thick as the man's
+    skin round it."""
+    import heapq
+    from mathutils.kdtree import KDTree
+    trunk = [p for p, h in zip(at, heavy) if h and side_of(h) is None]
+    kt = KDTree(max(1, len(trunk)))
+    for k, p in enumerate(trunk): kt.insert(p, k)
+    kt.balance()
+    owner = [side_of(bones[0]) for _, bones in seg]
+    arms = {s: [k for k, o in enumerate(owner) if o == s] for s in 'LR'}
+    upper = {s: [k for k in arms[s] if seg[k][1] == (f'Bip01 {s} UpperArm',)][0] for s in 'LR'}
+    n = len(pos); arm_of = [None] * n; reach = [False] * n; seed = [False] * n; capsule = [None] * n
+    for i, p in enumerate(pos):
+        capsule[i] = owner[min(range(len(seg)), key=lambda k: to_segment(p, *seg[k][0]) - radius[k])]
+        dt = kt.find(p)[2] if trunk else 1e9
+        d, s = min((min(to_segment(p, *seg[k][0]) for k in arms[s]), s) for s in 'LR')
+        (a, b), r = seg[upper[s]][0], radius[upper[s]]
+        t = (p - a).dot(b - a) / max((b - a).length_squared, 1e-12)
+        arm_of[i] = s
+        reach[i] = t > 0.1 and (d < 3 * r or (d < 5 * r and dt > 2 * r))
+        if 0.3 < t < 0.9 and d < 3 * r and dt > r: seed[i] = s
+        elif d >= 3 * r and dt < 2 * r: seed[i] = None
+    # Edges, with the corners at one place joined (a model's seams split its vertices).
+    near = [set() for _ in pos]
+    for e in ob.data.edges: a, b = e.vertices; near[a].add(b); near[b].add(a)
+    spot = {}
+    for i, p in enumerate(pos): spot.setdefault(tuple(round(c, 4) for c in p), []).append(i)
+    for group in spot.values():
+        for i in group: near[i].update(j for j in group if j != i)
+    PART = (None, 'L', 'R')
+    got = [False] * n; heap = [(0.0, i, PART.index(seed[i])) for i in range(n) if seed[i] is not False]
+    heapq.heapify(heap)
+    while heap:
+        dist, i, k = heapq.heappop(heap)
+        if got[i] is not False: continue
+        got[i] = part = PART[k]
+        for j in near[i]:
+            if got[j] is False and (part is None or (reach[j] and arm_of[j] == part)):
+                heapq.heappush(heap, (dist + (pos[i] - pos[j]).length, j, k))
+    return [capsule[i] if g is False else g for i, g in enumerate(got)]
 
 
 def near_shoulder(arm, p, reach):
