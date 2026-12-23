@@ -185,18 +185,19 @@ def automatic(ob, arm, context):
 
 class KENSHI_OT_bind(bpy.types.Operator):
     bl_idname = 'kenshi.bind'; bl_label = 'Bind'; bl_options = {'REGISTER', 'UNDO'}
+    how: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
     TIPS = {
-        'body': 'Skin the selected pieces to the skeleton with the weights of the man\'s nearest skin, keeping them where the pose shows them.'
-                ' Replaces their old weights; marks are kept. Best for garments',
-        'auto': 'Skin the selected pieces with Blender\'s automatic (bone heat) weights for where they sit in the pose shown. Smooth on'
-                ' clean closed meshes; gives no weight to loose or open parts (merge them, or use weights from body)',
-        'rigid': 'Put the whole of each selected piece on the bone above alone, so it follows that bone and never bends'
-                 ' (helmets on the head, pauldrons on an upper arm or clavicle)',
+        'body': 'Skin the selected armour meshes to the skeleton: each vertex takes the weights of the man\'s nearest skin. '
+                'The piece stays where the pose shown has it (bind in the T-pose, or with the arms posed into the sleeves). '
+                'Binding again replaces the old weights; marked vertices keep their bone',
+        'auto': 'Skin the selected armour meshes with Blender\'s automatic weights (bone heat) for the pose shown. '
+                'Smoother on clean closed meshes; loose or open parts get no weight (it warns: use Weights from body or merge them first)',
+        'rigid': 'Put every vertex of the selected meshes on the bone above at full weight: the piece follows that bone and never bends '
+                 '(pauldrons on UpperArm or Clavicle, a helmet on Head). Use this, not Ctrl+P > Bone, which the export can\'t read',
     }
 
     @classmethod
-    def description(cls, context, properties): return cls.TIPS.get(properties.how, '')
-    how: bpy.props.StringProperty()
+    def description(cls, context, props): return cls.TIPS.get(props.how, 'Bind the selected armour meshes to the skeleton')
 
     def execute(self, context):
         arm = skeleton(); obs = pieces(context)
@@ -225,19 +226,21 @@ class KENSHI_OT_bind(bpy.types.Operator):
 
 class KENSHI_OT_mark(bpy.types.Operator):
     bl_idname = 'kenshi.mark'; bl_label = 'Mark vertices'; bl_options = {'REGISTER', 'UNDO'}
+    how: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
     TIPS = {
-        'hold': 'Put the selected vertices on Bip01 Spine2 alone and keep them there through every bind, so they keep their shape'
-                ' however the arms move (canisters, packs on the chest)',
-        'rigid': 'Put the selected vertices on the bone above alone and keep them there through every bind. A bound piece\'s vertices'
-                 ' move onto it at once, staying where the pose shows them',
-        'clear': 'Drop the selected vertices\' hold or rigid mark; their weights stay until the next bind',
-        'neighbours': 'Give the selected vertices the mean weights of the unselected vertices around them (twins on one spot get one'
-                      ' result). They stay where the pose shows them, so click it in the T-pose, then pose to check',
+        'hold': 'Put the selected vertices on Bip01 Spine2 alone (vertex group "kenshi hold"), so they keep their shape and ride the chest '
+                'however the arms move. On a bound piece they move onto it at once, staying where they show; every later bind keeps the mark. '
+                'Mark the whole part (L selects it), or the triangles between marked and unmarked vertices still stretch',
+        'rigid': 'Put the selected vertices on the bone above alone (vertex group "kenshi rigid: <bone>"), so that part follows it without '
+                 'bending. On a bound piece they move onto it at once, staying where they show; every later bind keeps the mark',
+        'clear': 'Drop the selected vertices\' marks (Hold stiff, Rigid). Their weights stay as they are until the next bind',
+        'neighbours': 'Give each selected vertex the mean weights of its nearest unselected neighbours, keeping it where the pose shows it, '
+                      'so stray stiff or loose vertices move with the surface round them. Vertices on one spot (UV seam copies) get one '
+                      'result. Drops their marks',
     }
 
     @classmethod
-    def description(cls, context, properties): return cls.TIPS.get(properties.how, '')
-    how: bpy.props.StringProperty()
+    def description(cls, context, props): return cls.TIPS.get(props.how, 'Mark the selected vertices')
 
     @classmethod
     def poll(cls, context): return context.mode == 'EDIT_MESH'
@@ -377,8 +380,9 @@ def other_side(name):
 
 class KENSHI_OT_blend(bpy.types.Operator):
     bl_idname = 'kenshi.blend'; bl_label = 'Blend on bones'; bl_options = {'REGISTER', 'UNDO'}
-    bl_description = ('Give every selected vertex (and its twins on the same spot) the same mix of the bones above, staying where the'
-                      ' pose shows it. Select a whole part with L so it moves as one piece and does not stretch')
+    bl_description = ('Give every selected vertex the same mix of the bones above (weights normalised; a bone at 0 is left out), keeping it '
+                      'where the pose shows it. A whole part on one mix moves as one piece, part of the way with each bone, and does not '
+                      'stretch inside: select a canister and its hose with L, then blend. Vertices on one spot get one result. Drops marks')
 
     @classmethod
     def poll(cls, context): return context.mode == 'EDIT_MESH'
@@ -403,7 +407,7 @@ class KENSHI_OT_blend(bpy.types.Operator):
 
 class KENSHI_OT_swap(bpy.types.Operator):
     bl_idname = 'kenshi.swap_sides'; bl_label = 'Swap L/R'; bl_options = {'REGISTER', 'UNDO'}
-    bl_description = 'Swap the blend\'s bones to the other side (L UpperArm to R UpperArm and so on), for the other shoulder'
+    bl_description = 'Swap the blend\'s bones to the other side (L UpperArm becomes R UpperArm), to do the other half of the piece the same way'
 
     def execute(self, context):
         for k in range(1, MIX + 1):
@@ -480,8 +484,9 @@ def shown_positions(ob, context):
 
 class KENSHI_OT_restore(bpy.types.Operator, ImportHelper):
     bl_idname = 'kenshi.restore_glb'; bl_label = 'Restore selection to .glb'; bl_options = {'REGISTER', 'UNDO'}
-    bl_description = ('Pick the piece\'s source .glb: the selected vertices go back to the shape and place they had on import (matched'
-                      ' by UVs, lined up on the rest of the piece), held stiff on the chest')
+    bl_description = ('Pick the piece\'s source .glb: the selected vertices go back to the shape it has them in (an edit or a bad fit warped '
+                      'them), lined up on the rest of the piece as the pose shows it, and are marked Hold stiff. Vertices are matched by '
+                      'their triangles\' UVs; the report says how closely it lined up')
     filename_ext = '.glb'
     filter_glob: bpy.props.StringProperty(default='*.glb;*.gltf', options={'HIDDEN'})
 
@@ -554,8 +559,8 @@ def hidden_regions(body):
 
 class KENSHI_OT_hide(bpy.types.Operator):
     bl_idname = 'kenshi.hide_body'; bl_label = 'Hide body as in game'; bl_options = {'REGISTER', 'UNDO'}
-    bl_description = ('Hide the man\'s body where the game hides it under armour (upper: trunk and arms; lower: legs), with a switch'
-                      ' for each below')
+    bl_description = ('Mask the Body as the game hides it under armour: "upper" is the trunk and arms (under a cuirass), "lower" the thighs '
+                      'and shins (under greaves); switch each with the boxes below')
 
     def execute(self, context):
         body = bpy.data.objects.get('Body')
@@ -565,8 +570,13 @@ class KENSHI_OT_hide(bpy.types.Operator):
 
 class KENSHI_OT_mirror(bpy.types.Operator):
     bl_idname = 'kenshi.mirror'; bl_label = 'Mirror pose'; bl_options = {'REGISTER', 'UNDO'}
-    bl_description = 'Copy the pose of one side\'s bones onto the other side, mirrored (Blender\'s X mirror cannot pair the game\'s bone names)'
-    src: bpy.props.StringProperty(default='L')
+    src: bpy.props.StringProperty(default='L', options={'HIDDEN', 'SKIP_SAVE'})
+
+    @classmethod
+    def description(cls, context, props):
+        a, b = ('left', 'right') if props.src == 'L' else ('right', 'left')
+        return (f'Copy the {a} side\'s pose onto the {b} side, mirrored across the middle (Blender\'s own X mirror cannot pair the game\'s '
+                f'bone names). Pose one arm into its sleeve, then mirror it, before binding')
 
     def execute(self, context):
         arm = skeleton()
@@ -628,14 +638,15 @@ class KENSHI_PT_panel(bpy.types.Panel):
 
 def register():
     bpy.types.Scene.kenshi_bone = bpy.props.StringProperty(name='Bone', default='Bip01 L UpperArm',
-        description='The bone Rigid: on this bone puts the selected pieces or vertices on')
+        description='The bone Rigid: on this bone puts a piece or the selected vertices on')
     bpy.types.Scene.kenshi_head = bpy.props.BoolProperty(name='Head and neck move it', default=False,
-        description='Worn binds keep the head\'s and neck\'s weights (else they go onto Bip01 Spine2, so turning the head bends nothing)')
+        description='Off (usual): worn binds move all head and neck weight onto Bip01 Spine2, so turning the head moves nothing. '
+                    'On: they keep it, for a hood or collar that should turn with the head')
     for k, (b, w) in enumerate((('Bip01 Spine2', 0.7), ('Bip01 L UpperArm', 0.2), ('Bip01 L Clavicle', 0.1)), 1):
         setattr(bpy.types.Scene, f'kenshi_mix_bone_{k}', bpy.props.StringProperty(name='Bone', default=b,
-            description='A bone of the blend (leave empty for fewer than three)'))
+            description=f'Bone {k} of Blend on bones (empty to leave it out)'))
         setattr(bpy.types.Scene, f'kenshi_mix_weight_{k}', bpy.props.FloatProperty(name='Weight', default=w, min=0, max=1,
-            description='This bone\'s share of the blend; the shares are scaled to add up to 1'))
+            description=f'How much bone {k} moves the blended vertices; the weights are scaled to add up to 1'))
     for c in (KENSHI_OT_bind, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
 
 

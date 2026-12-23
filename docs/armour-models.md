@@ -50,8 +50,9 @@ A painted piece's JSON is its source from then on. Fitting it from the spec agai
 
 ## Placing and weighting by hand
 
-For a piece the spec cannot fit well, place it and weight it yourself in Blender, then hand over the `.blend`. Work in
-`armour-rig.blend` (build it from your install with `tools\ArmourImport\blender\make-template.ps1`; tools/ArmourImport/blender/README.md).
+For a piece the spec cannot fit well, place it and weight it yourself in Blender, then hand over the `.blend`. Work in a copy of the
+template `tools\ArmourImport\template\armour-rig.blend`: build it with `tools\ArmourImport\template\Build-ArmourRig.ps1`, and again after
+`bind.py` or `rig.py` change ([its README](../tools/ArmourImport/template/README.md): building it, every Kenshi tab button, notes for agents).
 It holds the man, his skeleton (`Skeleton`) posed in the T-pose action, the game's clips as actions, his body hidden as the game hides it
 under a cuirass (the Kenshi tab's *Hide body as in game* and its two switches: upper, under the crab cuirass, on; lower, under the crab greaves,
 off), and a **Kenshi** tab in the 3D view's

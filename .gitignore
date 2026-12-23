@@ -543,6 +543,7 @@ deps/
 !/ChocolateRoboticsExpansion/items/**/*.png
 !/ChocolateRoboticsExpansion/items/**/*.dds
 
-# Built from the game by tools/ArmourImport/blender/make-template.ps1
-tools/ArmourImport/blender/armour-rig*.blend
-tools/ArmourImport/blender/*-body.glb
+# The armour template (tools/ArmourImport/template): the game's body and clips, converted on your own machine, never committed.
+/tools/ArmourImport/template/*.blend
+/tools/ArmourImport/template/*.blend[0-9]
+/tools/ArmourImport/template/*.bak

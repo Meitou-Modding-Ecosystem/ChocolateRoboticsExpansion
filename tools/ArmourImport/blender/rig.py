@@ -13,7 +13,6 @@ body_glb, clips_path, out = a[:3]
 pieces = list(zip(a[3::2], a[4::2]))
 
 
-
 def from_game(mesh):
     """The game's man as a skinned .glb beside the output, read from his .mesh and his skeleton with Motion Lab."""
     lab = os.environ.get('MOTIONLAB')
@@ -135,6 +134,8 @@ for name, clip in d['clips'].items():
     first = first or (act, n)
 arm.animation_data.action = first[0]
 sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = first[1]; sc.render.fps = int(d['clips'][next(iter(d['clips']))]['fps'])
-text = bpy.data.texts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bind.py')); text.use_module = True
+# bind.py's text kept in the file itself, not linked to this checkout's copy, so a copy of the .blend anywhere still has its tab.
+text = bpy.data.texts.new('bind.py'); text.write(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bind.py'), encoding='utf-8').read())
+text.use_module = True
 bpy.ops.wm.save_as_mainfile(filepath=out)
 print('saved', out)
