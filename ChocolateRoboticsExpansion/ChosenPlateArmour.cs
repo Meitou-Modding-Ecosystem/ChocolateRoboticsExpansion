@@ -24,7 +24,7 @@ public static class ChosenPlateArmour
             [("level bonus", 0), ("combat attk bonus", 0), ("combat skill bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("An ivory breastplate stamped with a bronze sigil, over a ribbed grey bodysuit with plated sleeves to the wrists, belted with"
             + " bronze buckles above a skull-faced plate."),
-            HideBody: "trunk, left upper arm, right upper arm, left forearm, right forearm"),
+            HideBody: HiddenBodies.CuirassRegions),
         new(4099, 4098, ModText.Mark("Chosen Plate Helm"), "helm", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],

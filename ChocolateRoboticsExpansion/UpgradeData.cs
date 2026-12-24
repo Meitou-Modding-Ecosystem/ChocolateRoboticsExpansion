@@ -89,6 +89,7 @@ public static class UpgradeData
         PowerArmourBench.AddTo(file, game);
         HatamotoArmour.AddTo(file, game);
         ChosenPlateArmour.AddTo(file, game);
+        RedeemerArmour.AddTo(file, game);
         CrabArmour.AddTo(file, game);
         SpikeArmour.AddTo(file, game);
         RocketArmour.AddTo(file, game);

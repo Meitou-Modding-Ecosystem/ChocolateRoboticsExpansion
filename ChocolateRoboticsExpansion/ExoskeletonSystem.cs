@@ -65,20 +65,22 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
     /// cuirasses of our own armour.
     /// </summary>
     static readonly HashSet<string> Suits = [.. new[] { 10, 14, 20 }.SelectMany(UpgradeData.IdsOf), CrabArmour.ChestId, SpikeArmour.CuirassId,
-        HatamotoArmour.CuirassId, ChosenPlateArmour.CuirassId, RocketArmour.CuirassId];
+        HatamotoArmour.CuirassId, ChosenPlateArmour.CuirassId, RocketArmour.CuirassId, RedeemerArmour.RedeemerCuirassId, RedeemerArmour.DefilerCuirassId];
 
     /// <summary>
     /// The cuirasses of the powered armour sets.
     /// </summary>
     static readonly HashSet<string> ArmourCuirasses = [CrabArmour.ChestId, SpikeArmour.CuirassId, HatamotoArmour.CuirassId, ChosenPlateArmour.CuirassId,
-        RocketArmour.CuirassId];
+        RocketArmour.CuirassId, RedeemerArmour.RedeemerCuirassId, RedeemerArmour.DefilerCuirassId];
 
     /// <summary>
     /// The pieces of the powered armour sets, which a powered cuirass of any of them carries.
     /// </summary>
     static readonly HashSet<string> ArmourPieces = [.. ArmourCuirasses, CrabArmour.HelmId, CrabArmour.LegsId, CrabArmour.BootsId, SpikeArmour.HelmId,
         SpikeArmour.GreavesId, SpikeArmour.BootsId, HatamotoArmour.HelmId, HatamotoArmour.GreavesId, HatamotoArmour.BootsId, ChosenPlateArmour.HelmId,
-        ChosenPlateArmour.GreavesId, ChosenPlateArmour.BootsId, RocketArmour.HelmId, RocketArmour.GreavesId, RocketArmour.BootsId];
+        ChosenPlateArmour.GreavesId, ChosenPlateArmour.BootsId, RocketArmour.HelmId, RocketArmour.GreavesId, RocketArmour.BootsId,
+        RedeemerArmour.RedeemerHelmId, RedeemerArmour.RedeemerGreavesId, RedeemerArmour.RedeemerBootsId, RedeemerArmour.DefilerHelmId,
+        RedeemerArmour.DefilerGreavesId, RedeemerArmour.DefilerBootsId];
 
     /// <summary>
     /// The power core's record.

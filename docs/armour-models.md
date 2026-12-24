@@ -238,6 +238,33 @@ keeps the spine and clavicle weights. The split follows the mesh's own parts (no
 | Chosen Plate Greaves | 4101 | 4100 | legs | legs, stomach |
 | Chosen Plate Boots | 4103 | 4102 | boots | legs |
 
+## Holy Redeemer and Unholy Defiler armour
+
+`RedeemerArmour`: one set in two finishes with the same stats. The Holy Redeemer is grey steel plate edged in brass over quilted brown padding,
+with a cream flame on a brown shield at the breast and a closed great helm; the Unholy Defiler is the same in darker gunmetal, its flame upside
+down. Made and unlocked as the [Hatamoto armour](#hatamoto-armour) is (also a placeholder). The pieces are low-poly Meshy models with their high
+polys' colour baked on, placed and weighted by hand in one `.blend`, written with `export.py` and imported at 2048. Each cuirass carries its two
+pauldrons, rigid on `Bip01 L UpperArm` and `R UpperArm` (one model, so they share one place in the cuirass's 4096 by 2048 texture); the Defiler's
+cuirass is a model of its own, its pauldrons the Redeemer's mesh in its own material. The helms are rigid on `Bip01 Head`. The boots wear the
+Hatamoto boots' meshes and normal map (`Piece.Shape`) with a colour map of their own: the Hatamoto boots' metal recoloured to match the set's
+cuirass (colour, roughness and metal, mean and spread), the leather and soles left as they are. The stats are placeholders: the matching Hatamoto
+pieces'. Both cuirasses are exoskeletons.
+
+- `hide parts`: the cuirasses 0x187 (`HiddenBodies.Cuirass`), the greaves, helms and boots 0: neither set hides the hips.
+- `hide body`: the cuirasses `trunk` and both upper arms and forearms (`HiddenBodies.CuirassRegions`), the greaves both thighs and shins
+  (`HiddenBodies.Legs`). The helms hide hair and beard.
+
+| Piece | Record | Material | Slot | Covers |
+| --- | --- | --- | --- | --- |
+| Holy Redeemer Cuirass | 4105 | 4104 | body | chest, stomach, arms |
+| Holy Redeemer Helm | 4107 | 4106 | hat | head |
+| Holy Redeemer Greaves | 4109 | 4108 | legs | legs, stomach |
+| Holy Redeemer Boots | 4111 | 4110 | boots | legs |
+| Unholy Defiler Cuirass | 4113 | 4112 | body | chest, stomach, arms |
+| Unholy Defiler Helm | 4115 | 4114 | hat | head |
+| Unholy Defiler Greaves | 4117 | 4116 | legs | legs, stomach |
+| Unholy Defiler Boots | 4119 | 4118 | boots | legs |
+
 ## Crazaku Storm Raider armour
 
 `CrabArmour`, heavy plate in rusted copper and iron. Each piece has the stats of the game's crab raider piece it stands for (rebirth.mod: Crab

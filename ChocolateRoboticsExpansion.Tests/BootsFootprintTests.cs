@@ -8,7 +8,7 @@ namespace ChocolateRoboticsExpansion.Tests;
 /// </summary>
 public sealed class BootsFootprintTests
 {
-    public static TheoryData<string> Boots => new() { "hatamoto", "spike", "rocket", "chosen" };
+    public static TheoryData<string> Boots => new() { "hatamoto", "spike", "rocket", "chosen", "redeemer", "defiler" };
 
     [Theory]
     [MemberData(nameof(Boots))]
@@ -22,7 +22,9 @@ public sealed class BootsFootprintTests
             case "hatamoto": HatamotoArmour.AddTo(file, new GameDatabase()); id = HatamotoArmour.BootsId; break;
             case "spike": SpikeArmour.AddTo(file, new GameDatabase()); id = SpikeArmour.BootsId; break;
             case "rocket": RocketArmour.AddTo(file, new GameDatabase()); id = RocketArmour.BootsId; break;
-            default: ChosenPlateArmour.AddTo(file, new GameDatabase()); id = ChosenPlateArmour.BootsId; break;
+            case "chosen": ChosenPlateArmour.AddTo(file, new GameDatabase()); id = ChosenPlateArmour.BootsId; break;
+            case "redeemer": RedeemerArmour.AddTo(file, new GameDatabase()); id = RedeemerArmour.RedeemerBootsId; break;
+            default: RedeemerArmour.AddTo(file, new GameDatabase()); id = RedeemerArmour.DefilerBootsId; break;
         }
         var db = new GameDatabase();
         db.Apply(file, RoboticsData.FileName);

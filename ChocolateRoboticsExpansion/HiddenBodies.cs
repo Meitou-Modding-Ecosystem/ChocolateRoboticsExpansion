@@ -23,10 +23,20 @@ public static class HiddenBodies
     public const int KenshiRacesHatParts = 0x200;
 
     /// <summary>
-    /// What greaves hide by name (<c>hide body</c>, MeitouClient docs/characters.md "Hidden body regions"): the pelvis, the thighs and the shins.
-    /// An engine without named regions ignores the key and shows the legs inside the greaves.
+    /// The thighs and shins by name (<c>hide body</c>, MeitouClient docs/characters.md "Hidden body regions"): what greaves that leave the hips
+    /// to show hide. An engine without named regions ignores the key and shows the legs inside the greaves.
     /// </summary>
-    public const string LegRegions = "pelvis, left thigh, right thigh, left shin, right shin";
+    public const string Legs = "left thigh, right thigh, left shin, right shin";
+
+    /// <summary>
+    /// What greaves hide by name: the pelvis and the <see cref="Legs"/>.
+    /// </summary>
+    public const string LegRegions = "pelvis, " + Legs;
+
+    /// <summary>
+    /// What a cuirass with sleeves to the wrists hides by name: the trunk and both upper arms and forearms (the hands show).
+    /// </summary>
+    public const string CuirassRegions = "trunk, left upper arm, right upper arm, left forearm, right forearm";
 
     /// <summary>
     /// What a cuirass with bracers hides: the trunk and the arms to the hands, with the game's own regions (chest, shoulders, hip band). The

@@ -16,7 +16,8 @@ public sealed class ArmourNeckWeightTests
     public static TheoryData<string> Meshes => new()
     {
         "spike/cre_spike_cuirass", "spike/cre_spike_greaves", "hatamoto/cre_hatamoto_cuirass", "hatamoto/cre_hatamoto_greaves",
-        "chosenplate/cre_chosenplate_cuirass", "chosenplate/cre_chosenplate_greaves",
+        "chosenplate/cre_chosenplate_cuirass", "chosenplate/cre_chosenplate_greaves", "holyredeemer/cre_holyredeemer_cuirass",
+        "holyredeemer/cre_holyredeemer_greaves", "holyredeemer/cre_unholydefiler_cuirass", "holyredeemer/cre_unholydefiler_greaves",
     };
 
     [Theory]

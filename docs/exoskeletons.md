@@ -16,7 +16,7 @@ package's or the original mod's), a [Crazaku Storm Raider Cuirass](armour-models
   Masterwork 25; 10 swimming, with the race's swimming speed multiplier x1.1 (`SwimmingBonus`, `SwimmingFactor`); and with the Crazaku
   Storm Raider Boots worn, the dodge they take (`BootsDodge`: their `dodge mult`, a multiplier of its inverse on dodge).
 
-A working **powered armour** cuirass (Crazaku Storm Raider, Berserker, Rocket Plate, Hatamoto or Chosen Plate) also carries the armour: the worn
+A working **powered armour** cuirass (Crazaku Storm Raider, Berserker, Rocket Plate, Hatamoto, Chosen Plate, Holy Redeemer or Unholy Defiler) also carries the armour: the worn
 pieces of those sets add their own weight to the carrying capacity, and what they take from running and from the speed of attacks and blocks is given
 back. Bonuses and penalties written on their records stay. The KLR Exoskeletons do not do this.
 
