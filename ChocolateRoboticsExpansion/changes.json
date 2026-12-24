@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.37.1",
+    "lines": [
+      "The Holy Redeemer and Unholy Defiler cuirasses now have a cloth tabard hanging from the belt. With LEAF it swings as cloth when its wearer walks and runs."
+    ]
+  },
+  {
     "version": "0.37.0",
     "lines": [
       "New Holy Redeemer and Unholy Defiler armour: grey steel plate with a flame on the breast and a closed great helm, and the same in darker gunmetal with the flame upside down. Researching Pre-Collapse Armor Patterns unlocks both sets with the Power Armour Bench, which makes all eight pieces. The cuirasses work as exoskeletons. Their stats copy the Hatamoto armour for now."

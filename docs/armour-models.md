@@ -247,8 +247,11 @@ keeps the spine and clavicle weights. The split follows the mesh's own parts (no
 with a cream flame on a brown shield at the breast and a closed great helm; the Unholy Defiler is the same in darker gunmetal, its flame upside
 down. Made and unlocked as the [Hatamoto armour](#hatamoto-armour) is (also a placeholder). The pieces are low-poly Meshy models with their high
 polys' colour baked on, placed and weighted by hand in one `.blend`, written with `export.py` and imported at 2048. Each cuirass carries its two
-pauldrons, rigid on `Bip01 L UpperArm` and `R UpperArm` (one model, so they share one place in the cuirass's 4096 by 2048 texture); the Defiler's
-cuirass is a model of its own, its pauldrons the Redeemer's mesh in its own material. The helms are rigid on `Bip01 Head`. The boots wear the
+pauldrons, rigid on `Bip01 L UpperArm` and `R UpperArm` (one model, so they share one place in the cuirass's 6144 by 2048 texture), and the same
+tabard; the Defiler's cuirass is a model of its own, its pauldrons the Redeemer's mesh in its own material. The tabard is a cloth panel hung from
+the belt, its top tucked under the belt plate on `Bip01 Pelvis`, a little of both thighs blended across its hem (`spans legs`). Without LEAF
+(`pza.leaf`) it hangs with the hips and the belt plate cuts into its top mid-run; with LEAF it swings as cloth: LEAF moves a piece of armour at
+least 2.5 times as tall as it is wide and under a third of the mesh as a strip, with no `leaf.json`, so the tabard must not get wider. The helms are rigid on `Bip01 Head`. The boots wear the
 Hatamoto boots' meshes and normal map (`Piece.Shape`) with a colour map of their own: the Hatamoto boots' metal recoloured to match the set's
 cuirass (colour, roughness and metal, mean and spread), the leather and soles left as they are. The stats are placeholders: the matching Hatamoto
 pieces'. Both cuirasses are exoskeletons.
