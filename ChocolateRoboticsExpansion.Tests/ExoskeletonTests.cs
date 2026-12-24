@@ -132,6 +132,32 @@ public sealed class ExoskeletonTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Only_a_powered_cuirass_carries_its_set(bool powered)
+    {
+        var db = Loaded(powerCores: false);
+        var items = new PopulationData { Db = db, Sites = [], Factions = [] }.Items;
+        string[] pieces = [HatamotoArmour.CuirassId, HatamotoArmour.HelmId, HatamotoArmour.GreavesId, HatamotoArmour.BootsId];
+        var (world, who, _) = Scene(new RoboticsSettings { WorkingExoskeletons = powered }, player: false,
+            Suit(Standard, HatamotoArmour.CuirassId, "armour"));
+        using var running = world;
+        ItemInstance[] worn = [.. pieces.Select(p => items.Create(p, 1, Standard)!)];
+        ColdOf(world, who).Fighter = new Fighter(null, pieces.Select(p => ArmourPiece.Create(ArmourData.From(db.Find(p)!), 0.4f)), 1)
+        {
+            ArmourItems = [.. worn],
+        };
+        Run(world);
+
+        var mine = world.Modifiers.ForCharacter(who).All.Where(m => m.Key == ExoskeletonSystem.Key).ToList();
+        float weight = mine.Where(m => m.Target == ModifierTarget.Of(BodyNumber.Carry) && m.Op == ModifierOp.Add).Sum(m => m.Amount);
+        var run = mine.Where(m => m.Target == ModifierTarget.Of(BodyNumber.RunSpeed)).ToList();
+        Assert.Equal(powered ? worn.Sum(i => i.UnitWeight) : 0, weight);
+        if (powered) Assert.True(Assert.Single(run).Amount > 1);
+        else Assert.Empty(run);
+    }
+
+    [Theory]
     [InlineData(1f)]
     [InlineData(0.3f)]
     public void The_boost_makes_up_for_the_load(float load)

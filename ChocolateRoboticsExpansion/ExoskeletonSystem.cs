@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
@@ -10,10 +11,11 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// Worn exoskeletons carry weight and lend strength (docs/exoskeletons.md): +20% carrying capacity, and +2 strength for each level of quality; the Rocket
 /// Plate Cuirass lends 10 more strength and 10 athletics, the Crazaku Storm Raider Cuirass melee defence by its quality,
-/// and swimming, and gives back the dodge its boots take. With power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
+/// and swimming, and gives back the dodge its boots take. A powered armour cuirass also carries its set: the worn pieces neither
+/// weigh on their wearer nor slow their running or their blows; what their records write as a bonus or penalty stays. With power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
 /// out again from what characters wear and carry, so nothing is saved: a core's charge is the item's own.
 /// </summary>
-public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
+public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, ICombatSpeedFilter
 {
     /// <summary>
     /// The key of the suits' modifiers.
@@ -66,6 +68,19 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         HatamotoArmour.CuirassId, ChosenPlateArmour.CuirassId, RocketArmour.CuirassId];
 
     /// <summary>
+    /// The cuirasses of the powered armour sets.
+    /// </summary>
+    static readonly HashSet<string> ArmourCuirasses = [CrabArmour.ChestId, SpikeArmour.CuirassId, HatamotoArmour.CuirassId, ChosenPlateArmour.CuirassId,
+        RocketArmour.CuirassId];
+
+    /// <summary>
+    /// The pieces of the powered armour sets, which a powered cuirass of any of them carries.
+    /// </summary>
+    static readonly HashSet<string> ArmourPieces = [.. ArmourCuirasses, CrabArmour.HelmId, CrabArmour.LegsId, CrabArmour.BootsId, SpikeArmour.HelmId,
+        SpikeArmour.GreavesId, SpikeArmour.BootsId, HatamotoArmour.HelmId, HatamotoArmour.GreavesId, HatamotoArmour.BootsId, ChosenPlateArmour.HelmId,
+        ChosenPlateArmour.GreavesId, ChosenPlateArmour.BootsId, RocketArmour.HelmId, RocketArmour.GreavesId, RocketArmour.BootsId];
+
+    /// <summary>
     /// The power core's record.
     /// </summary>
     static readonly string Core = RoboticsData.IdOf(UpgradeData.PowerCore);
@@ -73,7 +88,18 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
     /// <summary>
     /// The strength, athletics and melee defence given to each character whose suit works.
     /// </summary>
-    readonly Dictionary<CharacterId, (int Strength, int Athletics, int Defence, float Dodge)> _working = [];
+    readonly Dictionary<CharacterId, (int Strength, int Athletics, int Defence, float Dodge, float Weight, float Run)> _working = [];
+
+    /// <summary>
+    /// The share of the speed of blows that the armour each wearer's cuirass carries would take; read from any thread.
+    /// </summary>
+    readonly ConcurrentDictionary<CharacterId, float> _blows = new();
+
+    /// <summary>
+    /// Whether this system carries the armour <paramref name="who"/> wears, so nothing else should give back what it takes from running and blows.
+    /// </summary>
+    internal static bool Carries(World world, CharacterId who) =>
+        world.Modifiers.ForCharacter(who).All.Any(m => m.Key == Key && m.Target == ModifierTarget.Of(BodyNumber.Carry) && m.Op == ModifierOp.Add);
 
     /// <summary>
     /// Whether <paramref name="record"/> is a suit that lends strength.
@@ -106,7 +132,11 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
 
         if (world.Tick % (Interval * 60) == 0)
         {
-            foreach (var gone in _working.Keys.Where(id => !table.TryResolveNext(id, out _)).ToList()) _working.Remove(gone);
+            foreach (var gone in _working.Keys.Where(id => !table.TryResolveNext(id, out _)).ToList())
+            {
+                _working.Remove(gone);
+                _blows.TryRemove(gone, out _);
+            }
         }
     }
 
@@ -131,7 +161,18 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         int rocket = cuirass?.Record == RocketArmour.CuirassId ? RocketBonus : 0;
         int defence = cuirass?.Record == CrabArmour.ChestId ? DefenceOf(ArmourTooltip.GradeOf(cuirass.Level)) : 0;
         float dodge = defence > 0 ? BootsDodge(cold.Fighter) : 1;
-        var bonus = grade < 0 ? default : (Strength: StrengthOf(grade) + rocket, Athletics: rocket, Defence: defence, Dodge: dodge);
+        var (weight, run, blows) = (0f, 1f, 1f);
+        if (cuirass is not null && ArmourCuirasses.Contains(cuirass.Record))
+        {
+            weight = WeightOf(cold);
+            var taken = RocketPackSystem.PenaltiesOf(cold.Fighter, ArmourPieces);
+            (run, blows) = (RunFactor(world, who, cold, taken.Running), taken.Blows);
+        }
+
+        if (blows < 1) _blows[who] = blows;
+        else _blows.TryRemove(who, out _);
+        var bonus = grade < 0 ? default
+            : (Strength: StrengthOf(grade) + rocket, Athletics: rocket, Defence: defence, Dodge: dodge, Weight: weight, Run: run);
         bool unchanged = bonus == _working.GetValueOrDefault(who);
         if (unchanged && bonus == default) return;
 
@@ -156,6 +197,10 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
         else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply);
         if (bonus.Dodge < 1) modifiers.Set(Key, ModifierTarget.Of(StatsEnumerated.Dodge), ModifierOp.Multiply, 1 / bonus.Dodge);
         else modifiers.Remove(Key, ModifierTarget.Of(StatsEnumerated.Dodge), ModifierOp.Multiply);
+        if (bonus.Weight > 0) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Add, bonus.Weight);
+        else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Add);
+        if (bonus.Run != 1) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.RunSpeed), ModifierOp.Multiply, bonus.Run);
+        else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.RunSpeed), ModifierOp.Multiply);
 
         void Give(StatsEnumerated stat, int amount)
         {
@@ -163,6 +208,34 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem
             else modifiers.Remove(Key, ModifierTarget.Of(stat), ModifierOp.Add);
         }
     }
+
+    /// <summary>
+    /// The weight of the powered armour <paramref name="cold"/> wears, the rocket pack's own included.
+    /// </summary>
+    static float WeightOf(CharacterCold cold)
+    {
+        float weight = cold.Fighter?.ArmourItems.Where(i => ArmourPieces.Contains(i.Record)).Sum(i => i.UnitWeight) ?? 0;
+        return cold.Inventory?.Backpack is { } pack && pack.Record == RocketArmour.PackId ? weight + pack.UnitWeight : weight;
+    }
+
+    /// <summary>
+    /// What the running speed is multiplied by so that armour leaving <paramref name="share"/> of it (0 to 1) takes nothing.
+    /// </summary>
+    static float RunFactor(World world, CharacterId who, CharacterCold cold, float share)
+    {
+        if (share >= 1 || cold is not { Race: { } race, Stats: { } stats }) return 1;
+
+        float held = 1;
+        foreach (var m in world.Modifiers.ForCharacter(who).All)
+            if (m.Key == Key && m.Target == ModifierTarget.Of(BodyNumber.RunSpeed) && m.Op == ModifierOp.Multiply) held = m.Amount;
+        // the race carries our own factor
+        return MathF.Round(1 + RocketPackSystem.ScaleFor(Speed.RunValue(race, stats) / held, share, 0), 3);
+    }
+
+    /// <summary>
+    /// Blows as fast as without the carried armour, within the game's caps.
+    /// </summary>
+    public float Rate(World world, in CombatSpeedAsk ask) => _blows.TryGetValue(ask.Character, out float left) ? RocketPackSystem.Unslowed(ask, left) : ask.Rate;
 
     /// <summary>
     /// The share of dodge that worn Crazaku Storm Raider Boots leave <paramref name="fighter"/>, between a tenth and 1; 1 without them. The powered

@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.36.2",
+    "lines": [
+      "A powered armour cuirass now carries its set: the worn pieces no longer weigh on their wearer or slow their running, attacks or blocks. Bonuses and penalties written on the pieces stay."
+    ]
+  },
+  {
     "version": "0.36.1",
     "lines": [
       "The Chosen Plate helm now turns with the head; its gorget stays on the shoulders."

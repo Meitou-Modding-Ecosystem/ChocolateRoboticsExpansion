@@ -99,7 +99,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     /// <summary>
     /// <see cref="ScaleFor(RaceData, CharacterStats, float, float)"/> from the run speed value itself.
     /// </summary>
-    static float ScaleFor(float value, float load, float boost)
+    internal static float ScaleFor(float value, float load, float boost)
     {
         if (value <= Speed.Minimum) return boost;
 
@@ -107,10 +107,11 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     }
 
     /// <summary>
-    /// What the rocket pieces <paramref name="fighter"/> wears take: points of attack, defence and unarmed skill, and the shares they leave of
+    /// What the rocket pieces <paramref name="fighter"/> wears (or the pieces in <paramref name="of"/>) take: points of attack, defence and unarmed skill, and the shares they leave of
     /// dexterity, dodge, the speed of blows and running. Only what they take: a bonus stays.
     /// </summary>
-    static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running) PenaltiesOf(Fighter? fighter)
+    internal static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running) PenaltiesOf(Fighter? fighter,
+        HashSet<string>? of = null)
     {
         var p = (Attack: 0, Defence: 0, Unarmed: 0, Dexterity: 1f, Dodge: 1f, Blows: 1f, Running: 1f);
         if (fighter is null) return p;
@@ -119,7 +120,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         for (int k = 0; k < fighter.Armour.Length && k < fighter.ArmourItems.Count; k++)
         {
             var piece = fighter.Armour[k];
-            if (!Pieces.Contains(fighter.ArmourItems[k].Record))
+            if (!(of ?? Pieces).Contains(fighter.ArmourItems[k].Record))
             {
                 (most, least) = (MathF.Max(most, piece.Athletics), MathF.Min(least, piece.Athletics));
                 continue;
@@ -216,7 +217,8 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
                 Hold(modifiers, ModifierTarget.Of(stat), op, back);
             }
 
-            _blows[who] = taken.Blows;
+            if (ExoskeletonSystem.Carries(world, who)) _blows.TryRemove(who, out _); // the powered cuirass already gives it back
+            else _blows[who] = taken.Blows;
         }
         else
         {
@@ -240,7 +242,8 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         if (state.Fuelled && cold is { Race: { } race, Stats: { } stats })
         {
             bool boosting = state.Until != 0;
-            float load = PenaltiesOf(cold.Fighter).Running * (boosting ? cold.Fighter?.EncumbranceFactor ?? 1 : 1);
+            float running = ExoskeletonSystem.Carries(world, who) ? 1 : PenaltiesOf(cold.Fighter).Running;
+            float load = running * (boosting ? cold.Fighter?.EncumbranceFactor ?? 1 : 1);
             float value = Speed.RunValue(race, stats) / (Held(modifiers, target, ModifierOp.Multiply) ?? 1); // the race carries our own factor
             factor = 1 + ScaleFor(value, load, boosting ? BoostSpeed : 0);
         }
@@ -334,9 +337,14 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     /// <summary>
     /// Blows as fast as without the armour, within the game's caps.
     /// </summary>
-    public float Rate(World world, in CombatSpeedAsk ask)
+    public float Rate(World world, in CombatSpeedAsk ask) => _blows.TryGetValue(ask.Character, out float left) ? Unslowed(ask, left) : ask.Rate;
+
+    /// <summary>
+    /// The rate of an attack or a block without the share <paramref name="left"/> that armour leaves of it, within the game's caps.
+    /// </summary>
+    internal static float Unslowed(in CombatSpeedAsk ask, float left)
     {
-        if (ask.Kind is not (CombatSpeedKind.Attack or CombatSpeedKind.Block) || !_blows.TryGetValue(ask.Character, out float left)) return ask.Rate;
+        if (ask.Kind is not (CombatSpeedKind.Attack or CombatSpeedKind.Block)) return ask.Rate;
 
         return MathF.Max(MathF.Min(ask.Rate / left, ask.Kind == CombatSpeedKind.Attack ? AttackCap : BlockCap), ask.Rate);
     }
