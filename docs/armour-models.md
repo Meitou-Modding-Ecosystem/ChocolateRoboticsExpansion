@@ -222,7 +222,8 @@ leaving the hips to the greaves, which hide the legs to the ankles and the pelvi
 `ChosenPlateArmour`: ivory plate over a ribbed grey bodysuit, a skull-faced plate below the belt, and an ivory helm with six horns on a gorget
 closed over the neck. Made and unlocked as the [Hatamoto armour](#hatamoto-armour) is (also a placeholder), placed, weighted and textured by hand
 in one `.blend` (the template's), written with `export.py` and imported at 2048; the two boots, one object each, are one item and one texture
-(both fits name the same `.glb`). The stats are placeholders: the matching Hatamoto pieces'. The cuirass is an exoskeleton.
+(both fits name the same `.glb`). The helmet and horns are rigid on `Bip01 Head`, so they turn with the head; the gorget below them
+keeps the spine and clavicle weights. The split follows the mesh's own parts (no edge joins the two), so it can't tear. The stats are placeholders: the matching Hatamoto pieces'. The cuirass is an exoskeleton.
 
 - `hide parts`: the cuirass 0x187 (`HiddenBodies.Cuirass`), the greaves 0x210 (legs and hips), the helm and boots 0; the helm hides hair and beard.
 - `hide body` (body regions, MeitouClient docs/characters.md "Hidden body regions"; an engine without it ignores the key): the cuirass `trunk`
