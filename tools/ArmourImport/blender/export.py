@@ -12,10 +12,10 @@ os.makedirs(out, exist_ok=True)
 def game(p): return [round(10 * p.x, 5), round(10 * p.z, 5), round(-10 * p.y, 5)]   # Blender metres -> the game's units and axes
 
 
-def own_leg(bone, p):
+def own_leg(bone, p, spans):
     """The bone, or its pair where a vertex below the crotch follows the other leg: the nearest skin to the inside of a greave can be that leg's,
-    and the plate then stretches from leg to leg."""
-    if p.z > 0.8 or abs(p.x) < 0.002 or not any(n in bone for n in ('Thigh', 'Calf', 'Foot', 'Toe')): return bone
+    and the plate then stretches from leg to leg. A piece that hangs in front of both legs (custom property 'spans legs', a tabard) keeps both."""
+    if spans or p.z > 0.8 or abs(p.x) < 0.002 or not any(n in bone for n in ('Thigh', 'Calf', 'Foot', 'Toe')): return bone
     return bone.replace(' R ', ' L ') if p.x > 0 else bone.replace(' L ', ' R ')
 
 
@@ -24,12 +24,12 @@ for ob in [o for o in bpy.data.objects if o.type == 'MESH' and 'fit' in o]:
     me = ob.data; me.calc_loop_triangles()
     names = {g.index: g.name for g in ob.vertex_groups if not g.name.startswith('kenshi ')}; uv = me.uv_layers.active.data; cn = me.corner_normals
     place = bpy.data.objects['Skeleton'].matrix_world.inverted() @ ob.matrix_world; turn = place.to_3x3().inverted().transposed()
-    weights, empty, moved = {}, 0, 0
+    weights, empty, moved, spans = {}, 0, 0, bool(ob.get('spans legs'))
     for v in me.vertices:
         ws = sorted(((g.weight, names[g.group].replace('Jaw', 'Head')) for g in v.groups if g.weight > 0.001 and g.group in names), reverse=True)[:4]
         if not ws: empty += 1; ws = [(1.0, 'Bip01 Spine1')]
         own = {}
-        for w, b in ws: b = own_leg(b, place @ v.co); own[b] = own.get(b, 0) + w
+        for w, b in ws: b = own_leg(b, place @ v.co, spans); own[b] = own.get(b, 0) + w
         moved += set(own) != {b for _, b in ws}
         total = sum(own.values()); weights[v.index] = [[b, round(w / total, 4)] for b, w in own.items()]
     tris = []
