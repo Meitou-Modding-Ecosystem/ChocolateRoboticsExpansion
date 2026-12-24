@@ -39,6 +39,12 @@ public static class HiddenBodies
     public const string CuirassRegions = "trunk, left upper arm, right upper arm, left forearm, right forearm";
 
     /// <summary>
+    /// What a cuirass whose cuffs stop short of the wrists hides by name: the trunk and both upper arms. A forearm hidden by name is hidden
+    /// whole, so its hidden part is left to the part map (<see cref="Upper"/>).
+    /// </summary>
+    public const string UpperArmRegions = "trunk, left upper arm, right upper arm";
+
+    /// <summary>
     /// What a cuirass with bracers hides: the trunk and the arms to the hands, with the game's own regions (chest, shoulders, hip band). The
     /// pelvis (<see cref="Hips"/>) is left to the greaves, so a cuirass worn without them leaves no gap above the legs; a cuirass whose own
     /// mesh covers the pelvis adds it.

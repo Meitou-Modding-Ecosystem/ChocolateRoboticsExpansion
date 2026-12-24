@@ -92,7 +92,8 @@ public static class RedeemerArmour
     /// <summary>
     /// One set's four pieces, numbered from <paramref name="first"/> (each piece's material, then the piece) and its files named from
     /// <paramref name="set"/>, with the names and descriptions in <paramref name="texts"/> in the pieces' order. The stats are placeholders for
-    /// both sets: the Hatamoto pieces' (<see cref="HatamotoArmour"/>). The cuirass hides the trunk and arms, the greaves the thighs and shins:
+    /// both sets: the Hatamoto pieces' (<see cref="HatamotoArmour"/>). The cuirass hides the trunk and the arms but the ends of the
+    /// forearms, which its cuffs stop short of; the greaves the thighs and shins:
     /// neither hides the hips.
     /// </summary>
     static Piece[] Set(int first, string set, (string Name, string Description)[] texts) =>
@@ -101,7 +102,7 @@ public static class RedeemerArmour
             [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
                 ("cut into stun", 0.1f), ("dexterity mult", 0.75f), ("relative price mult", 5 * 0.8f)],
             [("level bonus", 0), ("combat attk bonus", 0), ("combat skill bonus", -5), ("unarmed bonus", -10)],
-            texts[0].Description, HideBody: HiddenBodies.CuirassRegions),
+            texts[0].Description, Hide: HiddenBodies.Cuirass & ~HiddenBodies.Wrists, HideBody: HiddenBodies.UpperArmRegions),
         new(first + 3, first + 2, texts[1].Name, set + "_helm", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
