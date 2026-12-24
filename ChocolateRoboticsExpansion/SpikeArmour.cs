@@ -35,7 +35,7 @@ public static class SpikeArmour
             [("level bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("Plated breeches with domed knee cops and brass pistons down each leg that take some of the weight off the knees."),
             Hide: HiddenBodies.Legs | HiddenBodies.Hips),
-        new(4067, 4066, ModText.Mark("Berserker Boots"), "boots", 9, (3, 3), 4, [(LeftLeg, 20), (RightLeg, 20)], -3, 1.6f,
+        new(4067, 4066, ModText.Mark("Berserker Boots"), "boots", 9, (4, 2), 4, [(LeftLeg, 20), (RightLeg, 20)], -3, 1.6f,
             [("combat speed mult", 0.99f), ("stealth mult", 0.5f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0),
                 ("dexterity mult", 1), ("relative price mult", 5 * 0.2f)],
             [],
