@@ -30,6 +30,17 @@ section.
 | 5500 | Task type | Operating on a patient (`SurgerySystem.Row`) |
 | 5501 | Task type | Installing a chip (`ChipWork.Row`) |
 
+## Equipment slots
+
+Primary equipment slot numbers are claimed among every loaded mod like the numbers above, listed in GutenStructure's registry
+([equipment slots](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md#equipment-slots)); `EquipmentSlotTests` checks
+this section. The neck slot (11) is the game's own and is added only when no other mod adds it.
+
+| Slot | Section | Use |
+| --- | --- | --- |
+| 8141 | `cre_exohands` | Exohands (`EquipmentSlots.Hands`) |
+| 8142 | `cre_exoboots` | Exoboots (`EquipmentSlots.Boots`) |
+
 ## Layout
 
 - `engine/`: MeitouClient as a git submodule, pinned to the engine commit the mod builds against. `git pull` does not move it: after
