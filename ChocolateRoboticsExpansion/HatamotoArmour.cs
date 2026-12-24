@@ -33,7 +33,7 @@ public static class HatamotoArmour
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
             [("level bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("Quilted breeches under riveted steel thigh plates and shin guards, with copper springs braced across each knee."),
-            Hide: HiddenBodies.Legs | HiddenBodies.Hips),
+            Hide: HiddenBodies.Hips, HideBody: HiddenBodies.LegRegions),
         new(4095, 4094, ModText.Mark("Hatamoto Boots"), "boots", 9, (4, 2), 4, [(LeftLeg, 20), (RightLeg, 20)], -3, 1.6f,
             [("combat speed mult", 0.99f), ("stealth mult", 0.5f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0),
                 ("dexterity mult", 1), ("relative price mult", 5 * 0.2f)],

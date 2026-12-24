@@ -77,7 +77,8 @@ public sealed class HatamotoArmourTests
     {
         var db = Loaded();
         Assert.Equal(HiddenBodies.Cuirass, db.Find(HatamotoArmour.CuirassId)!.GetInt("hide parts"));
-        Assert.Equal(HiddenBodies.Legs | HiddenBodies.Hips, db.Find(HatamotoArmour.GreavesId)!.GetInt("hide parts"));
+        Assert.Equal(HiddenBodies.Hips, db.Find(HatamotoArmour.GreavesId)!.GetInt("hide parts"));
+        Assert.Equal(HiddenBodies.LegRegions, db.Find(HatamotoArmour.GreavesId)!.GetString("hide body"));
         Assert.Equal(0, db.Find(HatamotoArmour.HelmId)!.GetInt("hide parts"));
         Assert.Equal(0, db.Find(HatamotoArmour.BootsId)!.GetInt("hide parts"));
     }

@@ -6,15 +6,27 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// The body hidden under powered armour, which keeps its model's own size (docs/armour-models.md, "Hidden bodies"): each race whose part map is
 /// still the game's gets ours for its body mesh (items/partmaps, made by <c>ArmourImport partmaps</c>), which adds <see cref="Upper"/> (trunk and
-/// arms), <see cref="Hips"/>, <see cref="Wrists"/> (the forearms' ends) and <see cref="Legs"/> (thighs and shins) to the game's regions. The head,
-/// neck, hands, ankles and feet are never hidden.
+/// arms), <see cref="Hips"/> and <see cref="Wrists"/> (the forearms' ends) to the game's regions. The head, neck, hands, legs and feet are never
+/// marked: the legs are hidden by name (<see cref="LegRegions"/>), as the map's last free colour, teal (0x200), is Kenshi Races' head parts, which
+/// it has every hat hide.
 /// </summary>
 public static class HiddenBodies
 {
     /// <summary>
     /// The part bits our maps add.
     /// </summary>
-    public const int Hips = 0x10, Wrists = 0x80, Upper = 0x100, Legs = 0x200;
+    public const int Hips = 0x10, Wrists = 0x80, Upper = 0x100;
+
+    /// <summary>
+    /// The <c>hide parts</c> bit Kenshi Races paints its races' ears and horns with and sets on every hat: never one of ours, or every hat hides it.
+    /// </summary>
+    public const int KenshiRacesHatParts = 0x200;
+
+    /// <summary>
+    /// What greaves hide by name (<c>hide body</c>, MeitouClient docs/characters.md "Hidden body regions"): the pelvis, the thighs and the shins.
+    /// An engine without named regions ignores the key and shows the legs inside the greaves.
+    /// </summary>
+    public const string LegRegions = "pelvis, left thigh, right thigh, left shin, right shin";
 
     /// <summary>
     /// What a cuirass with bracers hides: the trunk and the arms to the hands, with the game's own regions (chest, shoulders, hip band). The

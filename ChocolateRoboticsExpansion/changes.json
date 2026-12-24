@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.36.4",
+    "lines": [
+      "With Kenshi Races loaded, a hat no longer hides the legs of humans, Shek, Hive and Skeletons. Powered greaves now hide the legs under them by body region, which needs a Meitou version with hidden body regions. On an older one the legs show inside the greaves."
+    ]
+  },
+  {
     "version": "0.36.3",
     "lines": [
       "Powered armour boots now take four by two squares in the inventory, the shape of the boots slot, instead of three by three."

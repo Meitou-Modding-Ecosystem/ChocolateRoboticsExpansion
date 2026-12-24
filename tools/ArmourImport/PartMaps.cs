@@ -5,21 +5,22 @@ using Meitou.Data.Textures;
 /// <summary>
 /// <c>ArmourImport partmaps</c>: a race's part map (the image whose colours mark the body regions a worn item's <c>hide parts</c> hide) with
 /// regions added for armour worn over a hidden body (docs/armour-models.md, "Hidden bodies"): <see cref="Upper"/> on the trunk and arms,
-/// <see cref="Hips"/> on the pelvis, <see cref="Wrists"/> on the end of the forearms, <see cref="Legs"/> on the thighs and shins. The head, neck,
-/// hands, ankles and feet stay unmarked, and a texel the game's map marks keeps its colour.
+/// <see cref="Hips"/> on the pelvis, <see cref="Wrists"/> on the end of the forearms. The head, neck, hands, legs and feet stay unmarked (greaves
+/// hide the legs by name, <c>HiddenBodies.LegRegions</c>), and a texel the game's map marks keeps its colour.
 /// </summary>
 static class PartMaps
 {
     /// <summary>
-    /// The part bits the maps add (the engine's colour table: yellow, orange, purple and teal). No other installed mod's item hides them.
+    /// The part bits the maps add (the engine's colour table: yellow, orange and purple). Teal (0x200) is left to Kenshi Races, which paints its
+    /// races' ears and horns with it and has every hat hide it.
     /// </summary>
-    public const int Hips = 0x10, Wrists = 0x80, Upper = 0x100, Legs = 0x200;
+    public const int Hips = 0x10, Wrists = 0x80, Upper = 0x100;
 
     /// <summary>
-    /// How far along the forearm the wrist begins, and along the shin the ankle: inside the end of a cuff or a greave, so that the skin it
-    /// leaves bare starts under it. A triangle with one hidden corner is hidden whole.
+    /// How far along the forearm the wrist begins: inside the end of a cuff, so that the skin it leaves bare starts under it. A triangle with one
+    /// hidden corner is hidden whole.
     /// </summary>
-    const float Wrist = 0.6f, Ankle = 0.85f;
+    const float Wrist = 0.6f;
 
     /// <summary>
     /// How far from the pelvis to Spine1 the trunk's own region begins: the trunk below it is <see cref="Hips"/>, so the edge of the hidden
@@ -31,7 +32,7 @@ static class PartMaps
     static readonly Dictionary<int, (byte R, byte G, byte B)> Colours = new()
     {
         [0x1] = (255, 255, 255), [0x2] = (255, 0, 0), [0x4] = (0, 255, 0), [0x8] = (0, 0, 255), [Hips] = (255, 255, 0), [0x20] = (255, 0, 255),
-        [0x40] = (0, 255, 255), [Wrists] = (255, 128, 0), [Upper] = (128, 0, 255), [Legs] = (0, 128, 128),
+        [0x40] = (0, 255, 255), [Wrists] = (255, 128, 0), [Upper] = (128, 0, 255), [0x200] = (0, 128, 128),
     };
 
     /// <summary>
@@ -100,7 +101,7 @@ static class PartMaps
             }
 
             claimed[texel] = bit;
-            if (bit is Hips or Wrists or Upper or Legs)
+            if (bit is Hips or Wrists or Upper)
             {
                 var (r, g, b) = Colours[bit];
                 (rgba[texel * 4], rgba[texel * 4 + 1], rgba[texel * 4 + 2], rgba[texel * 4 + 3]) = (r, g, b, 255);
@@ -120,9 +121,8 @@ static class PartMaps
     }
 
     /// <summary>
-    /// The region of a vertex by its heaviest bone: none for the head, neck, hands and feet; <see cref="Legs"/> for the thighs and the shins to
-    /// the ankle; <see cref="Wrists"/> for the forearm's end, which one cuirass's cuffs leave bare and another's bracers cover;
-    /// <see cref="Hips"/> for the pelvis and the trunk below <see cref="Waist"/>, which greaves cover and a long cuirass may; else <see cref="Upper"/>.
+    /// The region of a vertex by its heaviest bone: none for the head, neck, hands, legs and feet; <see cref="Wrists"/> for the forearm's end,
+    /// which one cuirass's cuffs leave bare and another's bracers cover; <see cref="Hips"/> for the pelvis and the trunk below <see cref="Waist"/>, which greaves cover and a long cuirass may; else <see cref="Upper"/>.
     /// </summary>
     static int Region(string bone, Vector3 at, Dictionary<string, Vector3> bones)
     {
@@ -135,9 +135,7 @@ static class PartMaps
         }
 
         return bone.Contains("Head") || bone.Contains("Neck") || bone.Contains("Jaw") || bone.Contains("Hand") || bone.Contains("Finger")
-                || bone.Contains("Foot") || bone.Contains("Toe") ? 0
-            : bone.Contains("Calf") ? Along("Calf", "Foot") > Ankle ? 0 : Legs
-            : bone.Contains("Thigh") ? Legs
+                || bone.Contains("Foot") || bone.Contains("Toe") || bone.Contains("Calf") || bone.Contains("Thigh") ? 0
             : bone.Contains("Forearm") ? Along("Forearm", "Hand") > Wrist ? Wrists : Upper
             : bone.Contains("Pelvis") ? Hips
             : bone.Contains("Spine") && bones.ContainsKey("Bip01 Pelvis") && bones.ContainsKey("Bip01 Spine1") && Vector3.Dot(at - bones["Bip01 Pelvis"], bones["Bip01 Spine1"] - bones["Bip01 Pelvis"])

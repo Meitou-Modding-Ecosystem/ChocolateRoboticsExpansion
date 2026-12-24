@@ -140,7 +140,8 @@ public sealed class CrabArmourTests
     {
         var db = Loaded();
         Assert.Equal(HiddenBodies.Cuirass & ~HiddenBodies.Wrists, db.Find(CrabArmour.ChestId)!.GetInt("hide parts"));
-        Assert.Equal(HiddenBodies.Legs | HiddenBodies.Hips, db.Find(CrabArmour.LegsId)!.GetInt("hide parts"));
+        Assert.Equal(HiddenBodies.Hips, db.Find(CrabArmour.LegsId)!.GetInt("hide parts"));
+        Assert.Equal(HiddenBodies.LegRegions, db.Find(CrabArmour.LegsId)!.GetString("hide body"));
         Assert.Equal(0, db.Find(CrabArmour.HelmId)!.GetInt("hide parts"));
     }
 
