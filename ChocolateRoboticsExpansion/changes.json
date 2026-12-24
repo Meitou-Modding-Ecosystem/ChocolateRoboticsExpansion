@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.36.5",
+    "lines": [
+      "The Berserker cuirass no longer bends at the collar when its wearer turns their head."
+    ]
+  },
+  {
     "version": "0.36.4",
     "lines": [
       "With Kenshi Races loaded, a hat no longer hides the legs of humans, Shek, Hive and Skeletons. Powered greaves now hide the legs under them by body region, which needs a Meitou version with hidden body regions. On an older one the legs show inside the greaves."
