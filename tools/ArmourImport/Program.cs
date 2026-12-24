@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Meitou.Data.Ogre;
 using StructureImport;
 
@@ -21,14 +22,15 @@ int size = int.Parse(args[2]);
 string game = Environment.GetEnvironmentVariable("KENSHI_PATH") is { Length: > 0 } set ? set
     : @"C:\Program Files (x86)\Steam\steamapps\common\Kenshi";
 // Pieces fitted from one model (its several objects share its texture) share a place in the atlas.
-var pieces = new List<(Corner[][] Triangles, int Slot)>();
+var pieces = new List<(Corner[][] Triangles, int Slot, bool SpansLegs)>();
 var models = new List<string>();
 var looks = new List<SurfaceLook>();
 for (int i = 3; i < args.Length; i += 2)
 {
     string model = Path.GetFullPath(args[i + 1]);
     if (!models.Contains(model)) { models.Add(model); looks.Add(GlbScene.Load(model).First().Look); }
-    pieces.Add((JsonSerializer.Deserialize<Fit>(File.ReadAllText(args[i]), Fit.Options)!.Tris, models.IndexOf(model)));
+    var fit = JsonSerializer.Deserialize<Fit>(File.ReadAllText(args[i]), Fit.Options)!;
+    pieces.Add((fit.Tris, models.IndexOf(model), fit.SpansLegs));
 }
 
 Directory.CreateDirectory(folder);
@@ -49,7 +51,10 @@ foreach (var (skeleton, sex) in new[] { (male, "male"), (female, "female") })
                 var normal = Vector3.Normalize(Vector3.TransformNormal(corner.Normal, move));
                 var uv = new Vector2((pieces[p].Slot + corner.Uv[0]) / looks.Count, corner.Uv[1]);
                 var at = Vector3.Transform(corner.Position, move);
-                at += Clearance(corner.Position, at, sex, corner.Bones);
+                var clear = Clearance(corner.Position, at, sex, corner.Bones);
+                // A piece hanging in front of both legs (a tabard) moves out only forward: pushed out across the body too, its top grew wider
+                // than LEAF swings as a strip (docs/armour-models.md).
+                at += pieces[p].SpansLegs ? clear with { X = 0 } : clear;
                 var vertex = new MeshVertex(at, normal, uv);
                 string key = $"{vertex}";
                 if (!known.TryGetValue(key, out int index))
@@ -142,7 +147,7 @@ static Rgba Atlas(Rgba[] images)
 /// <summary>
 /// A fitted piece as Blender writes it: triangles of corners, in the game's units and the man's bind pose.
 /// </summary>
-sealed record Fit(Corner[][] Tris)
+sealed record Fit(Corner[][] Tris, [property: JsonPropertyName("spans legs")] bool SpansLegs = false)
 {
     public static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
 }

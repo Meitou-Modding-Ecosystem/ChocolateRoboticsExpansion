@@ -116,7 +116,7 @@ sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bi
    - A plate that must not bend takes one bone at 1; something between the legs takes the pelvis, not the thighs.
    - Below the crotch the export moves a vertex's weight on the other leg's bones onto its own leg's, so a greave never stretches from leg
      to leg. A piece that hangs in front of both legs (a tabard) keeps both: give its object the custom property `spans legs` (Object
-     properties > Custom Properties, a checkbox) before exporting.
+     properties > Custom Properties, a checkbox) before exporting. The import then moves it out of a woman's body only forward, never wider.
 7. **Hand over** the `.blend` with its textures packed (File > External Data > Pack Resources), or write the pieces yourself:
    `blender -b <file>.blend --python tools\ArmourImport\blender\export.py -- <out>` writes `<piece>.json` and, with the textures as they are in
    the file, `<piece>.glb` for the import. Each is named as its object is, and stands where the object was moved after it was bound.

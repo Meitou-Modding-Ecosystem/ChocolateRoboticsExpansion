@@ -41,7 +41,7 @@ for ob in [o for o in bpy.data.objects if o.type == 'MESH' and 'fit' in o]:
                         'w': weights[vi]})
         tris.append(tri)
     path = os.path.join(out, ob.name + '.json')
-    json.dump({'tris': tris}, open(path, 'w'))
+    json.dump({'tris': tris, **({'spans legs': True} if spans else {})}, open(path, 'w'))
     print('wrote', path, len(tris), 'triangles' + (f', {empty} vertices with no weight put on Bip01 Spine1' if empty else '')
           + (f', {moved} vertices taken off the other leg' if moved else ''))
     ob.hide_set(False)
