@@ -195,12 +195,14 @@ public sealed class RedeemerArmourTests
                 var part = Assert.Single(OgreMeshReader.ReadFile(Shipped(db.Find(id)!.GetPath(field))).SubMeshes);
                 var at = part.VertexData!.ReadPositions()!;
                 var bones = part.BoneAssignments.Where(b => b.Weight > 0).ToLookup(b => b.VertexIndex, b => b.BoneIndex);
-                // The tabard is the piece that hangs lowest; LEAF swings a piece of an armour as a strip (with no leaf.json, the plates staying
-                // still) when it is at least 2.5 times as tall as it is wide and under a third of the mesh.
+                // The tabard is the piece that hangs lowest. LEAF (AutoRig.h, Loosen) swings a piece of an armour as a strip, the plates staying
+                // still with no leaf.json, when its bind-pose box is at least 0.6 tall and 2.5 times as tall as its larger side across, its
+                // thinner side under 0.8, and it has under a third of the mesh's vertices; kept here with 3% to spare.
                 var tabard = Islands(at, part.Indices.Indices).MinBy(p => p.Min(v => at[v].Y))!;
                 float bottom = tabard.Min(v => at[v].Y), height = tabard.Max(v => at[v].Y) - bottom;
-                float width = tabard.Max(v => at[v].X) - tabard.Min(v => at[v].X);
-                Assert.True(height >= 2.5f * width, $"{id} {field}: the tabard is {height:0.00} tall and {width:0.00} wide");
+                float wide = tabard.Max(v => at[v].X) - tabard.Min(v => at[v].X), deep = tabard.Max(v => at[v].Z) - tabard.Min(v => at[v].Z);
+                Assert.True(height >= 0.6f && height >= 2.5f * 1.03f * MathF.Max(wide, deep) && MathF.Min(wide, deep) < 0.8f,
+                    $"{id} {field}: the tabard is {height:0.000} tall, {wide:0.000} wide and {deep:0.000} deep");
                 Assert.True(tabard.Count * 3 < at.Length, $"{id} {field}: the tabard has {tabard.Count} of {at.Length} vertices");
                 // Its top rides the pelvis (LEAF pins it there), and its hem blends both thighs across the middle instead of tearing between them.
                 Assert.All(tabard.Where(v => at[v].Y > bottom + 0.96f * height), v => Assert.Contains(Pelvis, bones[v]));

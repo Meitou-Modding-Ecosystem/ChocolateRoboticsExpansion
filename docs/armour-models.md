@@ -251,7 +251,8 @@ pauldrons, rigid on `Bip01 L UpperArm` and `R UpperArm` (one model, so they shar
 tabard; the Defiler's cuirass is a model of its own, its pauldrons the Redeemer's mesh in its own material. The tabard is a cloth panel hung from
 the belt, its top tucked under the belt plate on `Bip01 Pelvis`, a little of both thighs blended across its hem (`spans legs`). Without LEAF
 (`pza.leaf`) it hangs with the hips and the belt plate cuts into its top mid-run; with LEAF it swings as cloth: LEAF moves a piece of armour at
-least 2.5 times as tall as it is wide and under a third of the mesh as a strip, with no `leaf.json`, so the tabard must not get wider. The helms are rigid on `Bip01 Head`. The boots wear the
+least 2.5 times as tall as it is wide, under 0.8 deep and under a third of the mesh as a strip, with no `leaf.json` (`AutoRig.h`), so the
+tabard must not get wider or deeper; the tests keep 3% to spare. The helms are rigid on `Bip01 Head`. The boots wear the
 Hatamoto boots' meshes and normal map (`Piece.Shape`) with a colour map of their own: the Hatamoto boots' metal recoloured to match the set's
 cuirass (colour, roughness and metal, mean and spread), the leather and soles left as they are. The stats are placeholders: the matching Hatamoto
 pieces'. Both cuirasses are exoskeletons.
