@@ -57,6 +57,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         var install = ChipInstall.Add(c, work);
         c.AddUi(new ArmourTips(Settings));
         LimbBench.AddRow(c);
+        ArmSpread.Add(c);
         var console = new LimbConsole();
         console.Add(c);
         FurnaceControls.Add(c);
