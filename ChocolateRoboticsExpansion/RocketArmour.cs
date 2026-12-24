@@ -35,7 +35,7 @@ public static class RocketArmour
                 ("dexterity mult", 1), ("relative price mult", 5 * 0.8f)],
             [("level bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("Padded trousers under plated thighs and shins, a small thruster strapped to the outside of each shin."), Hide: 0),
-        new(4076, 4075, ModText.Mark("Rocket Plate Boots"), "boots", 9, (3, 3), 4, [(LeftLeg, 20), (RightLeg, 20)], -3, 1.6f,
+        new(4076, 4075, ModText.Mark("Rocket Plate Boots"), "boots", 9, (4, 2), 4, [(LeftLeg, 20), (RightLeg, 20)], -3, 1.6f,
             [("combat speed mult", 0.99f), ("stealth mult", 0.5f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0),
                 ("dexterity mult", 1), ("relative price mult", 5 * 0.2f)],
             [],
