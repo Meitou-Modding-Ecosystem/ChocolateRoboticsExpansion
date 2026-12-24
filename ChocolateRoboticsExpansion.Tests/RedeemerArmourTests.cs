@@ -2,6 +2,7 @@ using Meitou.Data;
 using Meitou.Data.Characters;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Combat;
+using System.Numerics;
 using Meitou.Data.Ogre;
 
 namespace ChocolateRoboticsExpansion.Tests;
@@ -177,6 +178,60 @@ public sealed class RedeemerArmourTests
         // No research of their own: nothing else unlocks them.
         Assert.DoesNotContain(db.OfType(FcsRecordType.Research).Where(r => r.StringId != PowerArmourBench.ResearchId),
             r => r.GetReferences("enable armour").Any(e => All.Contains(e.TargetStringId)));
+    }
+
+    /// <summary>
+    /// The handles of the pelvis and the thighs, the same in the game's male and female skeletons.
+    /// </summary>
+    const ushort Pelvis = 1, LeftThigh = 2, RightThigh = 7;
+
+    [Fact]
+    public void Each_cuirass_s_tabard_hangs_as_a_strip_LEAF_swings_pinned_on_the_pelvis_with_both_thighs_at_its_hem()
+    {
+        var db = Loaded();
+        foreach (string id in (ReadOnlySpan<string>)[RedeemerArmour.RedeemerCuirassId, RedeemerArmour.DefilerCuirassId])
+            foreach (string field in (ReadOnlySpan<string>)["mesh", "mesh female"])
+            {
+                var part = Assert.Single(OgreMeshReader.ReadFile(Shipped(db.Find(id)!.GetPath(field))).SubMeshes);
+                var at = part.VertexData!.ReadPositions()!;
+                var bones = part.BoneAssignments.Where(b => b.Weight > 0).ToLookup(b => b.VertexIndex, b => b.BoneIndex);
+                // The tabard is the piece that hangs lowest. LEAF (AutoRig.h, Loosen) swings a piece of an armour as a strip, the plates staying
+                // still with no leaf.json, when its bind-pose box is at least 0.6 tall and 2.5 times as tall as its larger side across, its
+                // thinner side under 0.8, and it has under a third of the mesh's vertices; kept here with 3% to spare.
+                var tabard = Islands(at, part.Indices.Indices).MinBy(p => p.Min(v => at[v].Y))!;
+                float bottom = tabard.Min(v => at[v].Y), height = tabard.Max(v => at[v].Y) - bottom;
+                float wide = tabard.Max(v => at[v].X) - tabard.Min(v => at[v].X), deep = tabard.Max(v => at[v].Z) - tabard.Min(v => at[v].Z);
+                Assert.True(height >= 0.6f && height >= 2.5f * 1.03f * MathF.Max(wide, deep) && MathF.Min(wide, deep) < 0.8f,
+                    $"{id} {field}: the tabard is {height:0.000} tall, {wide:0.000} wide and {deep:0.000} deep");
+                Assert.True(tabard.Count * 3 < at.Length, $"{id} {field}: the tabard has {tabard.Count} of {at.Length} vertices");
+                // Its top rides the pelvis (LEAF pins it there), and its hem blends both thighs across the middle instead of tearing between them.
+                Assert.All(tabard.Where(v => at[v].Y > bottom + 0.96f * height), v => Assert.Contains(Pelvis, bones[v]));
+                Assert.Contains(tabard.Where(v => at[v].Y < bottom + 0.2f * height), v => bones[v].Contains(LeftThigh) && bones[v].Contains(RightThigh));
+            }
+    }
+
+    /// <summary>
+    /// The mesh's separate pieces, as their vertices: triangles sharing a corner's position (a mesh splits its vertices along UV seams) are one piece.
+    /// </summary>
+    static List<List<uint>> Islands(Vector3[] at, uint[] indices)
+    {
+        var place = new Dictionary<(int, int, int), uint>();
+        var root = new uint[at.Length];
+        for (uint v = 0; v < at.Length; v++)
+        {
+            var key = ((int)MathF.Round(at[v].X * 1e4f), (int)MathF.Round(at[v].Y * 1e4f), (int)MathF.Round(at[v].Z * 1e4f));
+            root[v] = place.TryGetValue(key, out uint first) ? first : place[key] = v;
+        }
+
+        uint Find(uint v) => root[v] == v ? v : root[v] = Find(root[v]);
+        for (int i = 0; i < indices.Length; i += 3)
+        {
+            uint a = Find(indices[i]);
+            root[Find(indices[i + 1])] = a;
+            root[Find(indices[i + 2])] = a;
+        }
+
+        return [.. Enumerable.Range(0, at.Length).Select(v => (uint)v).GroupBy(Find).Select(g => g.ToList())];
     }
 
     [Fact]
