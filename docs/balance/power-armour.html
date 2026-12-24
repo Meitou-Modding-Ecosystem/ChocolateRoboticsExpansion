@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power armour balance</title>
+<style>
+:root{--bg:#faf9f6;--fg:#1d1c19;--mute:#6b675e;--line:#dcd8ce;--head:#efece4;--yours:#d8ecff;--mod:#e5f2dc;--accent:#8a4b12}
+@media(prefers-color-scheme:dark){:root{--bg:#171613;--fg:#ece9e1;--mute:#a29e93;--line:#3a3731;--head:#24221e;--yours:#173a57;--mod:#263d20;--accent:#e0a15a}}
+:root[data-theme=dark]{--bg:#171613;--fg:#ece9e1;--mute:#a29e93;--line:#3a3731;--head:#24221e;--yours:#173a57;--mod:#263d20;--accent:#e0a15a}
+:root[data-theme=light]{--bg:#faf9f6;--fg:#1d1c19;--mute:#6b675e;--line:#dcd8ce;--head:#efece4;--yours:#d8ecff;--mod:#e5f2dc;--accent:#8a4b12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}
+header{padding:12px 16px}
+h1{font-size:18px;margin:0 0 4px}
+header p{margin:2px 0;color:var(--mute);max-width:90ch}
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.key{display:inline-block;width:12px;height:12px;border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
+button{font:inherit;padding:5px 12px;border:1px solid var(--accent);background:none;color:var(--accent);border-radius:4px;cursor:pointer}
+.wrap{overflow:auto;flex:1;border-top:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--head);padding:6px 8px;text-align:left;z-index:2;font-weight:600}
+th.first{position:sticky;left:0;background:var(--head);z-index:1;padding:4px 8px;text-align:left;min-width:120px}
+thead th.first{z-index:3}
+input{font:inherit;color:inherit;background:transparent;border:0;padding:5px 8px;width:100%;min-width:74px;font-variant-numeric:tabular-nums}
+input:focus{outline:2px solid var(--accent);outline-offset:-2px}
+td.yours{background:var(--yours)} td.mod{background:var(--mod)}
+tr.set td{background:var(--head);border-right:0}
+tr.set .name{position:sticky;left:0;display:flex;gap:8px;align-items:center;padding:4px 8px;width:max-content}
+tr.set input{font-weight:700;width:220px}
+tr.total td,tr.total th{color:var(--mute);font-style:italic;padding:5px 8px}
+#status{color:var(--mute)}
+#filter{position:relative}
+#filter summary{cursor:pointer;list-style:none;padding:5px 12px;border:1px solid var(--line);border-radius:4px}
+#filter summary::after{content:" \25BE"}
+.pop{position:absolute;top:calc(100% + 4px);left:0;z-index:10;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px;width:240px;box-shadow:0 6px 18px #0004}
+.pop #find{border:1px solid var(--line);border-radius:4px;margin-bottom:6px}
+#chips{max-height:260px;overflow:auto}
+#chips label{display:flex;gap:8px;align-items:center;padding:4px 6px;cursor:pointer}
+#chips input{width:auto;min-width:0}
+#chips p{margin:4px 6px;color:var(--mute)}
+#research{margin-bottom:16px}
+thead th{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+#tip{position:fixed;z-index:20;width:280px;background:var(--bg);color:var(--fg);border:1px solid var(--accent);border-radius:4px;padding:8px 10px;box-shadow:0 6px 18px #0004;pointer-events:none}
+#tip .ex{margin-top:6px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+<h1>Power armour balance</h1>
+<p>Values apply while the armour is powered, or with power cores off. Weight then costs no movement or combat speed. Written bonuses and penalties still apply.</p>
+<p>Write <b>+3</b> or <b>x1.1</b>, or both as <b>+3, x1.1</b>. <b>[+3], [+6]</b> is worst to best quality; six brackets set each grade. Editing this table does not change the mod. <b>Save</b> writes <code>power-armour.data.js</code> next to this page; commit that file.</p>
+<div class="bar">
+<button id="save">Save</button>
+<button id="add">Add set</button>
+<span><span class="key" style="background:var(--yours)"></span>Your entry</span>
+<span><span class="key" style="background:var(--mod)"></span>In the mod today</span>
+<span><span class="key"></span>Samurai placeholder</span>
+<details id="filter"><summary>Sets</summary><div class="pop"><input id="find" type="search" placeholder="Search sets" aria-label="Search sets"><div id="chips"></div></div></details>
+<span id="status" role="status">Loading…</span>
+</div>
+</header>
+<div class="wrap"><table id="research"><thead></thead><tbody></tbody></table><table id="pieces"><thead></thead><tbody></tbody></table></div>
+<script src="power-armour.data.js"></script>
+<script>
+"use strict";
+(()=>{
+const TEMPLATE=[{"v": {"weight": "20", "price": "[448], [32524]", "coverage": "Chest 100 | Stomach 85 | Arms 85", "stun": "10%", "attack": "-4", "defence": "0", "ma": "-10", "dex": "x1", "dodge": "x1", "xbow": "x1", "perception": "0", "damage": "x0.85", "assassin": "x0.5", "stealth": "x0.1", "athletics": "x1", "speed": "x1", "indoors": "0", "strength": "0", "carry": "x1", "note": "", "cut": "[14%], [81%]", "blunt": "[3%], [62%]", "harpoon": "[4], [86]", "materials": "4.05 Armour Plating, 4.05 Skeleton Muscle", "hours": "[4.9], [19.4]"}, "src": {"weight": "samurai", "price": "samurai", "coverage": "samurai", "stun": "samurai", "attack": "yours", "defence": "samurai", "ma": "samurai", "dex": "samurai", "dodge": "samurai", "xbow": "samurai", "perception": "samurai", "damage": "samurai", "assassin": "samurai", "stealth": "yours", "athletics": "samurai", "speed": "samurai", "indoors": "samurai", "strength": "samurai", "carry": "samurai", "note": "samurai", "cut": "samurai", "blunt": "samurai", "harpoon": "samurai", "materials": "mod", "hours": "samurai"}, "r": {"name": "Pre-Collapse Armor Patterns (no research of its own)", "cost": "1 Engineering Research, 8 Books", "time": "6 h", "level": "5", "requires": "Skeleton Arms"}}, {"v": {"weight": "9", "price": "[134], [9757]", "coverage": "Head 100", "stun": "30%", "attack": "0", "defence": "0", "ma": "0", "dex": "x1", "dodge": "x1", "xbow": "x0.9", "perception": "+2", "damage": "x1", "assassin": "x1", "stealth": "x1", "athletics": "x1", "speed": "x1", "indoors": "0", "strength": "0", "carry": "x1", "note": "", "cut": "[23%], [90%]", "blunt": "[9%], [63%]", "harpoon": "[14], [94]", "materials": "1 Armour Plating, 1 Skeleton Muscle", "hours": "[0.7], [2.9]"}, "src": {"weight": "samurai", "price": "samurai", "coverage": "samurai", "stun": "samurai", "attack": "samurai", "defence": "samurai", "ma": "samurai", "dex": "samurai", "dodge": "samurai", "xbow": "yours", "perception": "yours", "damage": "samurai", "assassin": "samurai", "stealth": "samurai", "athletics": "samurai", "speed": "samurai", "indoors": "samurai", "strength": "samurai", "carry": "samurai", "note": "samurai", "cut": "samurai", "blunt": "samurai", "harpoon": "samurai", "materials": "mod", "hours": "samurai"}}, {"v": {"weight": "20", "price": "[224], [16262]", "coverage": "Legs 100 | Stomach 50", "stun": "10%", "attack": "0", "defence": "0", "ma": "-10", "dex": "x1", "dodge": "x0.9", "xbow": "x1", "perception": "0", "damage": "x1", "assassin": "x1", "stealth": "x1", "athletics": "x1", "speed": "x1", "indoors": "0", "strength": "0", "carry": "x1", "note": "", "cut": "[14%], [81%]", "blunt": "[3%], [62%]", "harpoon": "[4], [86]", "materials": "2.5 Armour Plating, 2.5 Skeleton Muscle", "hours": "[1.4], [5.4]"}, "src": {"weight": "samurai", "price": "samurai", "coverage": "samurai", "stun": "samurai", "attack": "samurai", "defence": "samurai", "ma": "samurai", "dex": "samurai", "dodge": "yours", "xbow": "samurai", "perception": "samurai", "damage": "samurai", "assassin": "samurai", "stealth": "samurai", "athletics": "samurai", "speed": "samurai", "indoors": "samurai", "strength": "samurai", "carry": "samurai", "note": "samurai", "cut": "samurai", "blunt": "samurai", "harpoon": "samurai", "materials": "mod", "hours": "samurai"}}, {"v": {"weight": "5", "price": "[89], [6504]", "coverage": "Legs 40", "stun": "0%", "attack": "0", "defence": "0", "ma": "-5", "dex": "x1", "dodge": "x1", "xbow": "x1", "perception": "0", "damage": "x1", "assassin": "x1", "stealth": "x1", "athletics": "x1", "speed": "x1", "indoors": "0", "strength": "0", "carry": "x1", "note": "", "cut": "[14%], [81%]", "blunt": "[3%], [62%]", "harpoon": "[4], [86]", "materials": "0.8 Armour Plating, 0.8 Skeleton Muscle", "hours": "[0.5], [1.9]"}, "src": {"weight": "samurai", "price": "samurai", "coverage": "samurai", "stun": "samurai", "attack": "samurai", "defence": "samurai", "ma": "samurai", "dex": "samurai", "dodge": "samurai", "xbow": "samurai", "perception": "samurai", "damage": "samurai", "assassin": "samurai", "stealth": "samurai", "athletics": "samurai", "speed": "samurai", "indoors": "samurai", "strength": "samurai", "carry": "samurai", "note": "samurai", "cut": "samurai", "blunt": "samurai", "harpoon": "samurai", "materials": "mod", "hours": "samurai"}}];
+const SLOTS=["Cuirass","Helm","Greaves","Boots","Pack"];
+const COLS=[["cut","Cut resist"],["blunt","Blunt resist"],["harpoon","Harpoon resist"],["coverage","Coverage"],["price","Price, cats","sum"],["materials","Crafting materials","mat"],["hours","Craft hours","sum"],
+["weight","Weight, kg","sum"],["stun","Cut to stun"],
+["attack","Attack","t"],["defence","Defence","t"],["ma","Martial arts","t"],["dex","Dexterity","t"],["dodge","Dodge","t"],["xbow","Crossbows","t"],["perception","Perception","t"],
+["damage","Attack damage","t"],["assassin","Assassination","t"],["stealth","Stealth","t"],["athletics","Athletics","t"],["speed","Combat speed","t"],["indoors","Indoors (new)","t"],
+["strength","Strength","t"],["carry","Carrying","t"],["note","Abilities and notes"]];
+const RCOLS=[["name","Research"],["cost","Research cost"],["time","Research time"],["level","Tech level"],["requires","Requires"]];
+const $=s=>document.querySelector(s), status=$("#status"), body=$("#pieces tbody"), rbody=$("#research tbody");
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const TIPS={
+piece:["One worn item. Set total adds up the four pieces and the pack: flat numbers add and x values multiply (athletics is the exception).","Attack: -4 and +2 total -2. Dodge: x0.9 and x0.9 total x0.81."],
+cut:["Share of cut damage the piece removes when it covers the hit. Layers stack on what is left.","100 cut against 60% leaves 40. A second 50% layer leaves 20."],
+blunt:["Share of blunt damage the piece removes when it covers the hit. Layers stack on what is left.","100 blunt against 40% leaves 60. A second 50% layer leaves 30."],
+harpoon:["Flat pierce damage absorbed from bolts and harpoons. Covering pieces add together. A negative value adds damage.","A 100 pierce harpoon against 86 does 14."],
+coverage:["Percent chance the piece protects each body part when that part is hit. Arms or Legs means both.","Chest 90: of 10 hits to the chest, about 9 meet this armour."],
+price:["Base value of one item, worst to best grade, before shop markups. It rises with the square of quality, times 0.6, the item's multiplier and its slot.","Crazaku cuirass, Prototype: 748 x 0.6 x 4 (item) x 1 (cuirass) = 1792."],
+materials:["Units of each material, from total coverage / 100. Chest counts 1.5 times, arms and legs twice.","Chest 90, Stomach 80, Arms 75: (135 + 80 + 150) / 100 = 3.65 of each."],
+hours:["Bench time, worst to best grade: coverage units x (1 + 4 x quality), at least 1, then x 1 cuirass, 0.6 helm, 0.45 greaves, 0.5 boots.","3.65 units at Prototype (quality 0.05): 3.65 x 1.2 = 4.4 h."],
+weight:["Weight of the item. A powered cuirass carries its own set, so it costs no speed.","A 24 kg cuirass and 18 kg greaves, powered: 42 kg that does not slow the wearer."],
+stun:["Share of the stopped cut damage that comes back as stun. Lower is better. The game shows 100% minus this as Cut resistance efficiency.","100 cut, 60% resist, 10% cut to stun: 40 cut, 6 stun, 54 blocked."],
+attack:["Added to melee attack with a weapon.","Attack 50 with -4 fights as 46."],
+defence:["Added to melee defence, the block skill.","Melee defence 50 with +25 blocks as 75."],
+ma:["Added to martial arts, for fighting bare-handed.","Martial arts 50 with -10 fights as 40."],
+dex:["Multiplies dexterity.","Dexterity 60 with x0.75 counts as 45."],
+dodge:["Multiplies dodge.","Dodge 50 with x0.9 counts as 45."],
+xbow:["Multiplies crossbow skill, including the care taken not to hit friends.","Crossbows 50 with x0.9 shoots as 45."],
+perception:["Added to perception.","Perception 40 with +2 counts as 42."],
+damage:["Multiplies the damage of your weapon hits.","A 100 damage hit with x0.85 does 85."],
+assassin:["Multiplies the assassination skill.","Assassination 60 with x0.5 counts as 30."],
+stealth:["Multiplies stealth. A helm never lowers it.","Stealth 50 with x0.1 counts as 5."],
+athletics:["+ adds to the athletics skill. x scales running speed: only the worst piece counts, times the best bonus above 1. A powered set ignores the penalties from armour weight class.","Athletics 40 with +10 counts as 50. Pieces at x0.8 and x0.9 give x0.8, not x0.72."],
+speed:["Multiplies the speed of your attacks and blocks. Pieces multiply together.","x0.9 and x0.9 swing at 81% speed."],
+indoors:["A planned effect that applies only indoors. It is not in the mod yet, so nothing is calculated.","An entry of -5 would be a note for the design only."],
+strength:["Added to strength while the suit is powered, set by the cuirass's grade.","Strength 40 with [+2], [+12]: 42 in a Prototype suit, 52 in a Masterwork one."],
+carry:["Multiplies carrying capacity.","A capacity of 75 kg with x1.2 becomes 90 kg."],
+note:["Abilities that do not fit a number column.","Swimming +10: a swimming skill of 20 counts as 30."],
+name:["The research that unlocks crafting this set.","Crazaku needs Powered Armor (Carcinized)."],
+cost:["Items used up to start the research.","8 Books means eight must be in storage."],
+time:["Research time set in the mod data.","18 h is three times as long as 6 h."],
+level:["Research bench tier needed.","Level 5 cannot be started on a level 4 bench."],
+requires:["Research that must be finished first.","Pre-Collapse Armor Patterns itself needs Skeleton Arms."]};
+const tip=el("div",{id:"tip",role:"tooltip",hidden:true});document.body.append(tip);
+function header(key,label,cls){
+  const th=el("th",{textContent:label,tabIndex:0,className:cls??""});th.setAttribute("aria-describedby","tip");
+  const show=()=>{const [what,example]=TIPS[key];tip.textContent="";tip.append(el("div",{textContent:what}),el("div",{className:"ex",textContent:"Example: "+example}));tip.hidden=false;
+    const r=th.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=Math.min(r.bottom+4,innerHeight-tip.offsetHeight-8)+"px"};
+  th.onmouseenter=th.onfocus=th.onclick=show;th.onmouseleave=th.onblur=()=>tip.hidden=true;
+  return th;
+}
+$("#pieces thead").append(el("tr",{},header("piece","Piece","first"),...COLS.map(c=>header(c[0],c[1]))));
+$("#research thead").append(el("tr",{},el("th",{className:"first",textContent:"Set"}),...RCOLS.map(c=>header(c[0],c[1]))));
+const hidden=new Set();
+let draft=location.hash==="#draft";
+const shown=(order,name)=>draft?["Crazaku Storm Raider","Hatamoto"].includes(name):!hidden.has(order);
+
+let docs=new Map(Object.entries(structuredClone(window.BALANCE_DATA??{}))), shape="", file=null, dirty=false;
+const changed=()=>{dirty=true;status.textContent="Unsaved changes"};
+
+function parse(s){
+  const g=[...String(s).matchAll(/\[([^\]]*)\]/g)].map(m=>m[1]);
+  return (g.length?g:[String(s)]).map(t=>{let add=0,mul=1;for(let p of t.split(",")){p=p.trim();if(!p)continue;
+    if(/^x\s*-?[\d.]+$/i.test(p))mul*=+p.slice(1);else if(/^[+-]?[\d.]+$/.test(p))add+=+p;else return null}return{add,mul}});
+}
+function at(list,i,n){const x=list.length===1?0:i*(list.length-1)/(n-1),a=Math.floor(x),b=Math.ceil(x),f=x-a;
+  return{add:list[a].add+(list[b].add-list[a].add)*f,mul:list[a].mul+(list[b].mul-list[a].mul)*f}}
+const num=n=>String(+n.toFixed(2));
+function total(values,kind,key){
+  if(kind==="mat"){const m=new Map();for(const v of values)for(const p of v.split(",")){if(!p.trim())continue;const x=p.trim().match(/^([\d.]+)\s+(.+)$/);if(!x)return"?";m.set(x[2],(m.get(x[2])??0)+ +x[1])}
+    return[...m].map(([n,q])=>num(q)+" "+n).join(", ")}
+  const all=values.filter(v=>v!=="").map(parse);
+  if(all.some(l=>l.some(x=>!x)))return"?";
+  const n=Math.max(1,...all.map(l=>l.length));
+  const out=Array.from({length:n},(_,i)=>{let add=0,mul=1;for(const l of all){const x=at(l,i,n);add+=x.add;mul*=x.mul}
+    if(key==="athletics"&&all.length){const f=all.map(l=>at(l,i,n).mul);mul=Math.max(1,...f)*Math.min(...f)}
+    const timesOnly=["dex","dodge","xbow","damage","assassin","stealth","athletics","speed","carry"].includes(key);
+    const parts=[];if(kind==="sum")return num(add);
+    if(add)parts.push((add>0?"+":"")+num(add));if(mul!==1||(!add&&timesOnly))parts.push("x"+num(mul));return parts.join(", ")||"0"});
+  return n===1?out[0]:out.map(s=>"["+s+"]").join(", ");
+}
+
+const allSets=()=>{const m=new Map();for(const [id,d] of [...docs].sort((a,b)=>a[1].order-b[1].order||a[1].slot-b[1].slot)){if(!m.has(d.order))m.set(d.order,[]);m.get(d.order).push([id,d])}return m};
+
+const sets=()=>new Map([...allSets()].filter(([o,r])=>shown(o,r[0][1].set)));
+const boxes=new Map();
+function chips(){
+  const box=$("#chips"), list=[...allSets()].map(([o,r])=>[o,r[0][1].set]), q=$("#find").value.trim().toLowerCase();
+  for(const [o,name] of list){
+    let row=boxes.get(o);
+    if(!row){
+      const c=el("input",{type:"checkbox",onchange:()=>{if(draft){for(const [k,x] of allSets())if(!shown(k,x[0][1].set))hidden.add(k);draft=false}c.checked?hidden.delete(o):hidden.add(o);paint()}});
+      const text=el("span");row=el("label",{},c,text);row.box=c;row.text=text;boxes.set(o,row);box.append(row);
+    }
+    row.box.checked=shown(o,name);row.text.textContent=name;row.style.display=name.toLowerCase().includes(q)?"":"none";
+  }
+  for(const [o,row] of boxes)if(!list.some(x=>x[0]===o)){row.remove();boxes.delete(o)}
+  $("#none")?.remove();
+  if(list.length&&!list.some(x=>x[1].toLowerCase().includes(q)))box.append(el("p",{id:"none",textContent:"No sets match"}));
+  $("#filter summary").textContent="Sets: "+list.filter(x=>shown(...x)).length+" of "+list.length;
+}
+$("#find").oninput=chips;
+const filter=$("#filter");
+filter.ontoggle=()=>{if(filter.open)$("#find").focus()};
+addEventListener("pointerdown",e=>{if(!filter.contains(e.target))filter.open=false});
+addEventListener("keydown",e=>{if(e.key==="Escape")tip.hidden=true});
+$(".wrap").addEventListener("scroll",()=>tip.hidden=true);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&filter.open){filter.open=false;$("#filter summary").focus()}});
+addEventListener("hashchange",()=>{draft=location.hash==="#draft";paint()});
+function save(id,change){const d=structuredClone(docs.get(id));change(d);docs.set(id,d);changed();paint()}
+
+function build(){
+  body.textContent="";rbody.textContent="";
+  for(const [order,rows] of sets()){
+    const name=el("input",{id:"n"+order,ariaLabel:"Set name",onchange:()=>rows.forEach(([id])=>save(id,d=>d.set=name.value))});
+    const rm=el("button",{textContent:"Remove set",onclick:async()=>{
+      if(rm.textContent==="Remove set"){rm.textContent="Click again to remove";setTimeout(()=>rm.textContent="Remove set",4000);return}
+      for(const [id] of rows)docs.delete(id);changed();paint()}});
+    body.append(el("tr",{className:"set"},el("td",{colSpan:COLS.length+1},el("div",{className:"name"},name,rm))));
+    const [rid]=rows[0];
+    rbody.append(el("tr",{},el("th",{className:"first",id:"rn"+order}),...RCOLS.map(([k,label])=>{
+      const inp=el("input",{id:"r"+order+"."+k,ariaLabel:label,onchange:()=>save(rid,x=>{x.r={...x.r,[k]:inp.value.trim()}})});
+      return el("td",{},inp)})));
+    for(const [id,d] of rows){
+      body.append(el("tr",{},el("th",{className:"first",textContent:SLOTS[d.slot]}),...COLS.map(([k,label])=>{
+        const inp=el("input",{id:id+"."+k,ariaLabel:d.set+" "+SLOTS[d.slot]+" "+label,onchange:()=>save(id,x=>{x.v[k]=inp.value.trim();x.src[k]="yours"})});
+        return el("td",{},inp)})));
+    }
+    body.append(el("tr",{className:"total",id:"t"+order},el("th",{className:"first",textContent:"Set total"}),...COLS.map(()=>el("td"))));
+  }
+}
+function paint(){
+  chips();
+  const s=JSON.stringify([...sets()].map(([o,r])=>[o,r.map(x=>x[0])]));
+  if(s!==shape){shape=s;build()}
+  const put=(i,v)=>{if(i&&document.activeElement!==i){i.value=v;i.style.minWidth=Math.min(String(v).length+3,48)+"ch"}};
+  for(const [order,rows] of sets()){
+    put(document.getElementById("n"+order),rows[0][1].set);
+    for(const [id,d] of rows)for(const [k] of COLS){const i=document.getElementById(id+"."+k);put(i,d.v[k]??"");i.parentElement.className=d.src[k]==="samurai"?"":d.src[k]}
+    document.getElementById("rn"+order).textContent=rows[0][1].set;
+    for(const [k] of RCOLS)put(document.getElementById("r"+order+"."+k),rows[0][1].r?.[k]??"");
+    const cells=document.getElementById("t"+order).querySelectorAll("td");
+    COLS.forEach(([k,,kind],n)=>cells[n].textContent=kind?total(rows.map(r=>r[1].v[k]??""),kind,k):"");
+  }
+}
+
+$("#add").onclick=()=>{
+  const order=Math.max(0,...[...docs.values()].map(d=>d.order))+1, key="s"+Date.now().toString(36);
+  TEMPLATE.forEach((t,i)=>docs.set(key+"-p"+i,structuredClone({set:"New set",order,slot:i,v:t.v,src:t.src,...(t.r?{r:t.r}:{})})));
+  if(draft){for(const [k,x] of allSets())if(!shown(k,x[0][1].set))hidden.add(k);draft=false}
+  changed();paint();document.getElementById("n"+order)?.select();
+};
+
+// One row per line with sorted keys, so a commit shows only the pieces that changed.
+const sorted=v=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):v;
+const text=()=>"// Power armour balance values, written by the Save button in power-armour.html. One row per armour piece.\nwindow.BALANCE_DATA = {\n"
+  +[...docs.keys()].sort().map(id=>"  "+JSON.stringify(id)+": "+JSON.stringify(sorted(docs.get(id)))).join(",\n")+"\n};\n";
+
+async function write(){
+  // Let the cell being typed in take its value first.
+  document.activeElement?.blur();
+  const out=text();
+  if(!window.showSaveFilePicker){
+    const a=el("a",{href:URL.createObjectURL(new Blob([out],{type:"text/javascript"})),download:"power-armour.data.js"});a.click();URL.revokeObjectURL(a.href);
+    status.textContent="Downloaded power-armour.data.js. Move it into docs/balance, replacing the old one.";return}
+  try{
+    file??=await showSaveFilePicker({id:"balance",suggestedName:"power-armour.data.js",types:[{description:"Balance data",accept:{"text/javascript":[".js"]}}]});
+    if(file.name!=="power-armour.data.js"){const name=file.name;file=null;status.textContent="Not saved: pick power-armour.data.js, not "+name+".";return}
+    const w=await file.createWritable();await w.write(out);await w.close();
+    if(out===text()){dirty=false;status.textContent="Saved to power-armour.data.js"}
+  }catch(e){if(e.name!=="AbortError"){file=null;status.textContent="Could not save. Try again."}}
+}
+$("#save").onclick=write;
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();write()}});
+addEventListener("beforeunload",e=>{if(dirty)e.preventDefault()});
+
+if(window.BALANCE_DATA){paint();status.textContent=""}
+else{status.textContent="power-armour.data.js did not load. Keep it next to this page.";$("#save").disabled=$("#add").disabled=true}
+})();
+</script>
+</body>
+</html>
