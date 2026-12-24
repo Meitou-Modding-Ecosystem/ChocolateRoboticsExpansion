@@ -73,7 +73,7 @@ const COLS=[["cut","Cut resist"],["blunt","Blunt resist"],["harpoon","Harpoon re
 ["attack","Attack","t"],["defence","Defence","t"],["ma","Martial arts","t"],["dex","Dexterity","t"],["dodge","Dodge","t"],["xbow","Crossbows","t"],["perception","Perception","t"],
 ["damage","Attack damage","t"],["assassin","Assassination","t"],["stealth","Stealth","t"],["athletics","Athletics","t"],["speed","Combat speed","t"],["indoors","Indoors (new)","t"],
 ["strength","Strength","t"],["carry","Carrying","t"],["note","Abilities and notes"]];
-const RCOLS=[["faction","Faction armor"],["name","Research"],["cost","Research cost"],["time","Research time"],["level","Tech level"],["requires","Requires"]];
+const RCOLS=[["faction","Faction armor"],["wornBy","Worn by"],["name","Research"],["cost","Research cost"],["time","Research time"],["level","Tech level"],["requires","Requires"]];
 const $=s=>document.querySelector(s), status=$("#status"), body=$("#pieces tbody"), rbody=$("#research tbody");
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const TIPS={
@@ -103,7 +103,8 @@ indoors:["A planned effect that applies only indoors. It is not in the mod yet, 
 strength:["Added to strength while the suit is powered, set by the cuirass's grade.","Strength 40 with [+2], [+12]: 42 in a Prototype suit, 52 in a Masterwork one."],
 carry:["Multiplies carrying capacity.","A capacity of 75 kg with x1.2 becomes 90 kg."],
 note:["Abilities that do not fit a number column.","Swimming +10: a swimming skill of 20 counts as 30."],
-faction:["The faction whose squads wear this set. None means only the player gets it. Meant for the future squads mod, separate from the item data.","Crab Raiders (bosses): their leaders spawn in the Crazaku set."],
+faction:["The faction whose uniform this set counts as, for disguises. None means it disguises nobody.","A set marked Holy Nation helps its wearer pass as one of theirs."],
+wornBy:["Whose squads wear this set in the world. Meant for the future squads mod, separate from the item data.","Crab Raiders (bosses): their leaders spawn in the Crazaku set."],
 name:["The research that unlocks crafting this set.","Crazaku needs Powered Armor (Carcinized)."],
 cost:["Items used up to start the research.","8 Books means eight must be in storage."],
 time:["Research time set in the mod data.","18 h is three times as long as 6 h."],
