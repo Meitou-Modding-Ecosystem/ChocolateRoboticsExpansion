@@ -257,8 +257,9 @@ Hatamoto boots' meshes and normal map (`Piece.Shape`) with a colour map of their
 cuirass (colour, roughness and metal, mean and spread), the leather and soles left as they are. The stats are placeholders: the matching Hatamoto
 pieces'. Both cuirasses are exoskeletons.
 
-- `hide parts`: the cuirasses 0x187 (`HiddenBodies.Cuirass`), the greaves, helms and boots 0: neither set hides the hips.
-- `hide body`: the cuirasses `trunk` and both upper arms and forearms (`HiddenBodies.CuirassRegions`), the greaves both thighs and shins
+- `hide parts`: the cuirasses 0x107 (`HiddenBodies.Cuirass` without the wrists, as the cuffs stop short of them), the greaves, helms and boots
+  0: neither set hides the hips.
+- `hide body`: the cuirasses `trunk` and both upper arms (`HiddenBodies.UpperArmRegions`), the greaves both thighs and shins
   (`HiddenBodies.Legs`). The helms hide hair and beard.
 
 | Piece | Record | Material | Slot | Covers |

@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.37.2",
+    "lines": [
+      "The Holy Redeemer and Unholy Defiler cuirasses no longer leave a gap between cuff and hand: the wrists show."
+    ]
+  },
+  {
     "version": "0.37.1",
     "lines": [
       "The Holy Redeemer and Unholy Defiler cuirasses now have a cloth tabard hanging from the belt. With LEAF it swings as cloth when its wearer walks and runs."

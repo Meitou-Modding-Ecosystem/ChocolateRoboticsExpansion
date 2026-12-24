@@ -125,8 +125,8 @@ public sealed class RedeemerArmourTests
 
         foreach (string cuirass in new[] { RedeemerArmour.RedeemerCuirassId, RedeemerArmour.DefilerCuirassId })
         {
-            Assert.Equal(HiddenBodies.Cuirass, db.Find(cuirass)!.GetInt("hide parts"));
-            Assert.Equal("trunk, left upper arm, right upper arm, left forearm, right forearm", db.Find(cuirass)!.GetString("hide body"));
+            Assert.Equal(HiddenBodies.Cuirass & ~HiddenBodies.Wrists, db.Find(cuirass)!.GetInt("hide parts"));
+            Assert.Equal("trunk, left upper arm, right upper arm", db.Find(cuirass)!.GetString("hide body"));
         }
 
         foreach (string greaves in new[] { RedeemerArmour.RedeemerGreavesId, RedeemerArmour.DefilerGreavesId })
