@@ -183,17 +183,18 @@ public static class CrabArmour
     }
 
     /// <summary>
-    /// Adds one piece and its material, its files named from <paramref name="prefix"/> and the piece's file name.
+    /// Adds one piece and its material, its files named from <paramref name="prefix"/> and the piece's file name (its meshes and normal map from
+    /// its <see cref="Piece.Shape"/>, when it has one).
     /// </summary>
     internal static void Add(FcsFile file, Piece piece, string prefix)
     {
-        string assets = prefix + piece.File;
+        string assets = prefix + piece.File, shape = piece.Shape ?? assets;
         var look = UpgradeData.New(piece.Material, FcsRecordType.MaterialSpecsClothing, piece.Name);
         look.Floats["paint factor 1"] = look.Floats["paint factor 2"] = 0;
         look.Floats["specular mult"] = 1;
         look.Ints["material type"] = 0;
         look.Filenames["texture map"] = assets + "_d.dds";
-        look.Filenames["normal map"] = assets + "_n.dds";
+        look.Filenames["normal map"] = shape + "_n.dds";
         look.Filenames["color map"] = "";
         file.Records.Add(look);
 
@@ -222,8 +223,8 @@ public static class CrabArmour
         armour.Strings["description"] = ModText.Get(piece.Description);
         if (piece.HideBody is { } regions) armour.Strings["hide body"] = regions;   // body regions a newer engine hides; an older one ignores it
         armour.Strings["class name"] = "Heavy";
-        armour.Filenames["mesh"] = assets + "_male.mesh";
-        armour.Filenames["mesh female"] = assets + "_female.mesh";
+        armour.Filenames["mesh"] = shape + "_male.mesh";
+        armour.Filenames["mesh female"] = shape + "_female.mesh";
         foreach (string field in (ReadOnlySpan<string>)["ground mesh", "icon", "overlap mesh", "overlap mesh female", "physics file", "vest colormap",
             "vest colormap female", "vest normalmap", "vest normalmap female", "vest texture", "vest texture female"])
             armour.Filenames[field] = "";
@@ -234,9 +235,10 @@ public static class CrabArmour
     }
 
     /// <summary>
-    /// One piece of the set.
+    /// One piece of the set. <see cref="Shape"/>: the files (path and name, without the ending) of another piece whose meshes and normal map this
+    /// one wears with its own colour map, for a piece that is another's in a new colour.
     /// </summary>
     internal sealed record Piece(int Number, int Material, string Name, string File, int Slot, (int Width, int Height) Footprint, float Weight,
         (string Part, int Percent)[] Coverage, float IconHeight, float IconZoom, (string Field, float Value)[] Stats, (string Field, int Value)[] Bonuses,
-        string Description, int? Hide = null, string? HideBody = null);
+        string Description, int? Hide = null, string? HideBody = null, string? Shape = null);
 }

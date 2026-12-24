@@ -22,6 +22,7 @@ public sealed class HiddenBodiesTests
         RocketArmour.AddTo(file, new GameDatabase());
         HatamotoArmour.AddTo(file, new GameDatabase());
         ChosenPlateArmour.AddTo(file, new GameDatabase());
+        RedeemerArmour.AddTo(file, new GameDatabase());
         var db = new GameDatabase();
         db.Apply(file, RoboticsData.FileName);
         return db;
