@@ -49,7 +49,7 @@ public static class CrabArmour
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
             [("level bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("Plated breeches with domed knee cops and pistons along each leg that take some of the weight off the knees. They leave the feet bare."),
-            Hide: HiddenBodies.Legs | HiddenBodies.Hips),
+            Hide: HiddenBodies.Hips, HideBody: HiddenBodies.LegRegions),
     ];
 
     /// <summary>

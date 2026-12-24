@@ -167,12 +167,14 @@ body mesh we have a map for, at ours in `items/partmaps`: the game's map with re
 | 0x10 | the pelvis, and the trunk below the Spine1 bone (the waist) | greaves, the Rocket Plate Cuirass (a cuirass leaves it to the greaves) |
 | 0x80 | the last 40% of the forearm | cuirasses with bracers; the crab cuirass leaves it bare, so the skin starts inside its cuffs |
 | 0x100 | the rest of the trunk and the arms | cuirasses |
-| 0x200 | the thighs, and the shins to the ankles | crab greaves (closed trousers; a hidden thigh shows through gaps between thigh plates) |
 
-The head, neck, hands, ankles and feet are never marked, so they show. A triangle with one hidden corner is hidden whole, so a region must end
-inside the armour's edge. The waist belongs to the hips so that the hidden trunk ends inside a short cuirass's hem
+The head, neck, hands, legs and feet are never marked. Teal (0x200), the last colour, is Kenshi Races': it paints its races' ears and horns
+with it and has every hat hide it, so on our maps a hat would hide whatever it marked. Greaves hide the thighs and shins by name instead, with
+the pelvis (`hide body` `HiddenBodies.LegRegions`, MeitouClient docs/characters.md "Hidden body regions"); an engine without named regions
+ignores the key and shows the legs inside the greaves. A triangle with one hidden corner is hidden whole, so a region must end inside the
+armour's edge. The waist belongs to the hips so that the hidden trunk ends inside a short cuirass's hem
 (the Hatamoto's, 8.5 cm above the pelvis bone; the man's waist rows are 5 to 6 cm apart): `PartMaps.Waist`, and bind.py's `WAIST` to match.
-The Berserker cuirass's hem rides higher at the back, so a sliver of the hidden trunk still shows there under it without greaves. No installed mod's item hides those four bits (some use 8, 32 and 64, which the game's maps leave unmarked).
+The Berserker cuirass's hem rides higher at the back, so a sliver of the hidden trunk still shows there under it without greaves. No other installed mod's item hides those three bits (some use 8, 32 and 64, which the game's maps leave unmarked).
 
 ```powershell
 dotnet run --project tools\ArmourImport -- partmaps ChocolateRoboticsExpansion\items\partmaps "<Kenshi>\data\character\skins\masks\MaleMask_Default.png" "<Kenshi>\data\character\meshes\human\human_male.mesh" ...
@@ -208,7 +210,7 @@ which makes it. The cuirass, helm, greaves and boots are low-poly Meshy models w
 man and weighted by hand in Blender ([placing and weighting by hand](#placing-and-weighting-by-hand)), the helm rigid on the head, written
 with `export.py` and imported at 2048 (the two boots, one object each, share one item and one texture). The stats are the Crazaku Storm Raider
 pieces' for now, the boots the Berserker boots'. The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)) and hides the trunk and arms to the wrists (`hide parts` 0x187),
-leaving the hips to the greaves, which hide the legs to the ankles and the pelvis (0x210); the helm and boots hide nothing.
+leaving the hips to the greaves, which hide the pelvis (0x10) and the thighs and shins (by name); the helm and boots hide nothing.
 
 | Piece | Record | Material | Slot | Covers |
 | --- | --- | --- | --- | --- |
@@ -225,7 +227,7 @@ in one `.blend` (the template's), written with `export.py` and imported at 2048;
 (both fits name the same `.glb`). The helmet and horns are rigid on `Bip01 Head`, so they turn with the head; the gorget below them
 keeps the spine and clavicle weights. The split follows the mesh's own parts (no edge joins the two), so it can't tear. The stats are placeholders: the matching Hatamoto pieces'. The cuirass is an exoskeleton.
 
-- `hide parts`: the cuirass 0x187 (`HiddenBodies.Cuirass`), the greaves 0x210 (legs and hips), the helm and boots 0; the helm hides hair and beard.
+- `hide parts`: the cuirass 0x187 (`HiddenBodies.Cuirass`), the greaves 0x10 (hips), the helm and boots 0; the helm hides hair and beard.
 - `hide body` (body regions, MeitouClient docs/characters.md "Hidden body regions"; an engine without it ignores the key): the cuirass `trunk`
   and both upper arms and forearms, the helm `head, neck`, the greaves `pelvis` and both thighs and shins, the boots `feet`.
 
@@ -256,7 +258,7 @@ game's `Tank_Iron-Clad_DIF_HI.dds` at 2048 pixels with the soles (the mesh below
 The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses and its own melee defence by quality, and needs a
 charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
 (Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands. The pieces keep their models' own size: the cuirass hides
-the trunk and arms under it, to inside its cuffs, the greaves the legs to the ankles ([hidden bodies](#hidden-bodies); `hide parts` 0x107 and 0x210).
+the trunk and arms under it, to inside its cuffs, the greaves the pelvis, thighs and shins ([hidden bodies](#hidden-bodies); `hide parts` 0x107 and 0x10, the legs by name).
 The cuirass, pauldrons and greaves were placed, weighted and textured by hand in one `.blend` and written with `export.py`; the crab spec now
 makes only the helm.
 
@@ -279,7 +281,7 @@ hand](#placing-and-weighting-by-hand)), written with `export.py`: the cuirass's 
 the sleeve's UpperArm, so they move with the arm without tearing. The cuirass, helm and greaves have the game's crab raider pieces' stats,
 without the athletics and dodge penalties; the boots take the shoes' share of the crab greaves. The cuirass is an exoskeleton
 ([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and arms to the wrists (`hide parts` 0x187); the greaves hide
-the legs to the ankles and the pelvis (0x210); the boots hide nothing.
+the pelvis (0x10) and the thighs and shins (by name); the boots hide nothing.
 
 | Piece | Record | Material | Slot | Covers |
 | --- | --- | --- | --- | --- |

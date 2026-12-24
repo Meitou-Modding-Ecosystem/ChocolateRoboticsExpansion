@@ -19,8 +19,8 @@
 #   matched by their triangles' UVs and lined up on the rest of the piece as the pose shows it, then holds them stiff as Hold stiff does.
 # Each bound mesh is marked for export.py, under its object name.
 # Hide body masks the Body as the game hides it under the armour (docs/armour-models.md, "Hidden bodies"): `hidden upper` (trunk and arms
-# to inside the crab cuirass's cuffs) on, `hidden hips` (the pelvis and waist, under greaves) and `hidden lower` (thighs, and shins to the ankles, under
-# the crab greaves) off; each a Mask modifier to switch.
+# to inside the crab cuirass's cuffs) on, `hidden hips` (the pelvis and waist, under greaves) and `hidden lower` (thighs and shins, under
+# greaves) off; each a Mask modifier to switch.
 # Mirror pose copies one side's pose to the other, mirrored across the middle: Blender's own X mirror and X-flipped paste cannot pair the
 # game's bone names (`Bip01 L UpperArm`, the side in the middle).
 import bpy, math, numpy
@@ -911,7 +911,8 @@ class KENSHI_OT_restore(bpy.types.Operator, ImportHelper):
 
 REGIONS = ('hidden upper', 'hidden hips', 'hidden lower')
 """
-The Body's masks, as PartMaps.Region marks the game's: Upper (a cuirass), Hips (greaves; a cuirass over the pelvis too) and Legs (greaves).
+The Body's masks, as the game hides it: Upper (a cuirass) and Hips (greaves; a cuirass over the pelvis too) as PartMaps.Region marks them, and
+the thighs and shins (greaves), which the engine hides by name (its thigh and shin regions, by each vertex's heaviest bone).
 """
 WAIST = 0.95
 """
@@ -921,7 +922,7 @@ PartMaps.Waist: keep the two in step.
 
 
 def hidden_regions(body):
-    """The three regions as vertex groups and Mask modifiers on the body, by each vertex's heaviest bone as PartMaps.Region marks them."""
+    """The three regions as vertex groups and Mask modifiers on the body, by each vertex's heaviest bone as the game hides them."""
     for n in REGIONS:
         if n in body.modifiers: body.modifiers.remove(body.modifiers[n])
         if n in body.vertex_groups: body.vertex_groups.remove(body.vertex_groups[n])
@@ -942,7 +943,7 @@ def hidden_regions(body):
         if not ws: continue
         b = max(ws)[1]
         if any(k in b for k in ('Head', 'Neck', 'Jaw', 'Hand', 'Finger', 'Foot', 'Toe')): continue
-        if 'Forearm' in b and along(v, b, b.replace('Forearm', 'Hand')) > 0.6 or 'Calf' in b and along(v, b, b.replace('Calf', 'Foot')) > 0.85: continue
+        if 'Forearm' in b and along(v, b, b.replace('Forearm', 'Hand')) > 0.6: continue
         (low if any(k in b for k in ('Calf', 'Thigh')) else hips if hip(v, b) else up).add([v.index], 1.0, 'REPLACE')
     for g, on in ((up, True), (hips, False), (low, False)):
         m = body.modifiers.new(g.name, 'MASK'); m.vertex_group = g.name; m.invert_vertex_group = True
