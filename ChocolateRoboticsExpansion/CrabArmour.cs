@@ -220,6 +220,7 @@ public static class CrabArmour
         armour.Bools["hide beard"] = piece.Slot == 3;
         armour.Bools["is locked"] = armour.Bools["hide part b"] = armour.Bools["hide part g"] = armour.Bools["hide part r"] = false;
         armour.Strings["description"] = ModText.Get(piece.Description);
+        if (piece.HideBody is { } regions) armour.Strings["hide body"] = regions;   // body regions a newer engine hides; an older one ignores it
         armour.Strings["class name"] = "Heavy";
         armour.Filenames["mesh"] = assets + "_male.mesh";
         armour.Filenames["mesh female"] = assets + "_female.mesh";
@@ -237,5 +238,5 @@ public static class CrabArmour
     /// </summary>
     internal sealed record Piece(int Number, int Material, string Name, string File, int Slot, (int Width, int Height) Footprint, float Weight,
         (string Part, int Percent)[] Coverage, float IconHeight, float IconZoom, (string Field, float Value)[] Stats, (string Field, int Value)[] Bonuses,
-        string Description, int? Hide = null);
+        string Description, int? Hide = null, string? HideBody = null);
 }

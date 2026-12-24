@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.36.0",
+    "lines": [
+      "New Chosen Plate armour: ivory plate over a ribbed grey bodysuit with a six-horned helm. Researching Pre-Collapse Armor Patterns unlocks it with the Power Armour Bench, which makes all four pieces. The cuirass works as an exoskeleton. Its stats copy the Hatamoto armour for now."
+    ]
+  },
+  {
     "version": "0.35.0",
     "lines": [
       "New Hatamoto armour: steel plate over quilted padding with a horned, masked helm. Researching Pre-Collapse Armor Patterns unlocks it with the Power Armour Bench, which makes all four pieces. The cuirass works as an exoskeleton."

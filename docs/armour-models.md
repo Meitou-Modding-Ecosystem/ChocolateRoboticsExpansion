@@ -192,7 +192,7 @@ that makes the powered armour below; the plate armour bench no longer does.
 - In the build menu under `CRAFTING`: 10 Iron Plates, 5 Building Materials, 4 Robotics Components. The Heavy Armour Smithy's numbers otherwise.
 - Its crafting function is a copy of the plate armour bench's (`2296-gamedata.base`: function, skill, what it consumes) with its own lists.
   Each armour adds its pieces with `PowerArmourBench.Makes`.
-- Unlocked by the research **Pre-Collapse Armor Patterns**, which also unlocks the [Hatamoto armour](#hatamoto-armour) there: tech level 5, 6 hours, 1 Engineering Research and 8 Books, after Skeleton Arms
+- Unlocked by the research **Pre-Collapse Armor Patterns**, which also unlocks the [Hatamoto](#hatamoto-armour) and [Chosen Plate](#chosen-plate-armour) armour there: tech level 5, 6 hours, 1 Engineering Research and 8 Books, after Skeleton Arms
   (`1533521-rebirth.mod`). Each powered armour's research needs it in place of Skeleton Arms.
 - The model is `ChocolateRoboticsExpansion/items/powerbench/`, made from a `.glb` by `tools/StructureImport` (height 2 m, textures
   2048, `collisionTriangles` 800). The metalness map is then scaled to 0.35 and the material's `specular mult` is 0.5: as imported it shines
@@ -216,6 +216,24 @@ leaving the hips to the greaves, which hide the legs to the ankles and the pelvi
 | Hatamoto Helm | 4091 | 4090 | hat | head |
 | Hatamoto Greaves | 4093 | 4092 | legs | legs, stomach |
 | Hatamoto Boots | 4095 | 4094 | boots | legs |
+
+## Chosen Plate armour
+
+`ChosenPlateArmour`: ivory plate over a ribbed grey bodysuit, a skull-faced plate below the belt, and an ivory helm with six horns on a gorget
+closed over the neck. Made and unlocked as the [Hatamoto armour](#hatamoto-armour) is (also a placeholder), placed, weighted and textured by hand
+in one `.blend` (the template's), written with `export.py` and imported at 2048; the two boots, one object each, are one item and one texture
+(both fits name the same `.glb`). The stats are placeholders: the matching Hatamoto pieces'. The cuirass is an exoskeleton.
+
+- `hide parts`: the cuirass 0x187 (`HiddenBodies.Cuirass`), the greaves 0x210 (legs and hips), the helm and boots 0; the helm hides hair and beard.
+- `hide body` (body regions, MeitouClient docs/characters.md "Hidden body regions"; an engine without it ignores the key): the cuirass `trunk`
+  and both upper arms and forearms, the helm `head, neck`, the greaves `pelvis` and both thighs and shins, the boots `feet`.
+
+| Piece | Record | Material | Slot | Covers |
+| --- | --- | --- | --- | --- |
+| Chosen Plate Cuirass | 4097 | 4096 | body | chest, stomach, arms |
+| Chosen Plate Helm | 4099 | 4098 | hat | head |
+| Chosen Plate Greaves | 4101 | 4100 | legs | legs, stomach |
+| Chosen Plate Boots | 4103 | 4102 | boots | legs |
 
 ## Crazaku Storm Raider armour
 
