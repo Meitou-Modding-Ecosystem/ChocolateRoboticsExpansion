@@ -1,9 +1,6 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Numerics;
-using System.Runtime.CompilerServices;
-using HarmonyLib;
-using Meitou.Data.Characters;
 using Meitou.Modding;
 using Meitou.Simulation;
 
@@ -28,23 +25,7 @@ public sealed class ArmSpread : ITickSystem, IPoseModifier
     /// <summary>
     /// The angle in degrees; 0 turns the test off.
     /// </summary>
-    static volatile float s_degrees = 12;
-
-    /// <summary>
-    /// The rig of the wearer this thread is about to pose; null when it poses anyone else.
-    /// </summary>
-    [ThreadStatic]
-    static SkeletonRig? s_posing;
-
-    /// <summary>
-    /// Each rig's two arms.
-    /// </summary>
-    static readonly ConditionalWeakTable<SkeletonRig, Arm[]> Arms = new();
-
-    /// <summary>
-    /// An arm: its upper arm and forearm bones, every bone below the upper arm (itself included), and the other side's upper arm.
-    /// </summary>
-    sealed record Arm(int Upper, int Fore, int Other, int[] Bones);
+    static volatile float s_degrees = 17;
 
     /// <summary>
     /// Registers the system, the modifier, the patch and the console command.
@@ -58,10 +39,6 @@ public sealed class ArmSpread : ITickSystem, IPoseModifier
             return spread;
         }, SystemAnchor.End);
         c.AddPoseModifier(spread);
-
-        var posed = AccessTools.Method(typeof(PoseScratch), nameof(PoseScratch.PoseDerived),
-            [typeof(BodyShapeData), typeof(ReadOnlySpan<ActiveLayer>), typeof(BonePose), typeof((float, float)), typeof(bool)]);
-        c.Harmony.Patch(posed, postfix: new HarmonyMethod(typeof(ArmSpread), nameof(Posed)));
 
         c.AddConsoleCommand("armspread", "armspread [degrees]", "hold Redeemer and Defiler arms out from the body (0 turns it off)", command =>
         {
@@ -95,68 +72,27 @@ public sealed class ArmSpread : ITickSystem, IPoseModifier
     public bool NeedsRepose(long characterKey) => Wearers.ContainsKey(characterKey & 0x00FF_FFFF_FFFF_FFFF);
 
     /// <summary>
-    /// Runs on the posing thread just before the pose is worked out: notes whether it is a wearer's (not a ragdoll's).
+    /// Holds each hanging arm of a wearer at least the angle out from the body (a ragdoll's is left alone).
     /// </summary>
-    public BonePose? ResolveBonePose(in PoseModifierContext context, BonePose? current)
+    public void AdjustPose(in PoseModifierContext context, PosedSkeleton pose)
     {
-        s_posing = current is null && Wearers.ContainsKey(context.CharacterKey & 0x00FF_FFFF_FFFF_FFFF) ? context.Rig : null;
-        return current;
-    }
-
-    /// <summary>
-    /// After the bones are posed and before the skin and the held items are placed from them: turns each hanging arm outwards.
-    /// </summary>
-#pragma warning disable IDE1006 // Harmony names the instance so
-    static void Posed(PoseScratch __instance)
-#pragma warning restore IDE1006
-    {
-        var rig = s_posing;
-        s_posing = null;
         float degrees = s_degrees;
-        if (rig is null || degrees <= 0 || __instance.DerivedPosition.Length != rig.BoneCount) return;
+        if (degrees <= 0 || context.IsRagdoll || !Wearers.ContainsKey(context.CharacterKey & 0x00FF_FFFF_FFFF_FFFF)) return;
 
-        var positions = __instance.DerivedPosition;
-        var rotations = __instance.DerivedRotation;
-        foreach (var arm in Arms.GetValue(rig, ArmsOf))
-        {
-            var shoulder = positions[arm.Upper];
-            var along = Vector3.Normalize(positions[arm.Fore] - shoulder);
-            var outwards = Vector3.Normalize(shoulder - positions[arm.Other]);
-            var axis = Vector3.Cross(along, outwards);
-
-            // Full while the arm hangs, nothing once it is raised or reaches forward, so blows and two-handed guards are left alone.
-            float hanging = Math.Clamp((-along.Y - 0.5f) / 0.4f, 0, 1);
-            if (hanging <= 0 || axis.LengthSquared() < 1e-6f) continue;
-
-            var turn = Quaternion.CreateFromAxisAngle(Vector3.Normalize(axis), float.DegreesToRadians(degrees) * hanging);
-            foreach (int bone in arm.Bones)
-            {
-                positions[bone] = shoulder + Vector3.Transform(positions[bone] - shoulder, turn);
-                rotations[bone] = turn * rotations[bone];
-            }
-        }
+        Spread(pose, "L", "R", degrees);
+        Spread(pose, "R", "L", degrees);
     }
 
     /// <summary>
-    /// The arms <paramref name="rig"/> has.
+    /// One arm: full while it hangs, nothing once it is raised or reaches forward, so blows and two-handed guards are left alone.
     /// </summary>
-    static Arm[] ArmsOf(SkeletonRig rig)
+    static void Spread(PosedSkeleton pose, string side, string other, float degrees)
     {
-        int? left = rig.Handle("Bip01 L UpperArm"), right = rig.Handle("Bip01 R UpperArm");
-        int? leftFore = rig.Handle("Bip01 L Forearm"), rightFore = rig.Handle("Bip01 R Forearm");
-        if (left is not { } l || right is not { } r || leftFore is not { } lf || rightFore is not { } rf) return [];
+        if (pose.Bone($"Bip01 {side} UpperArm") is not { } upper || pose.Bone($"Bip01 {side} Forearm") is not { } fore
+            || pose.Bone($"Bip01 {other} UpperArm") is not { } opposite) return;
 
-        return [new(l, lf, r, Below(rig, l)), new(r, rf, l, Below(rig, r))];
-    }
-
-    /// <summary>
-    /// <paramref name="top"/> and every bone under it.
-    /// </summary>
-    static int[] Below(SkeletonRig rig, int top)
-    {
-        var under = new HashSet<int> { top };
-        foreach (int bone in rig.Order)
-            if (under.Contains(rig.Parent[bone])) under.Add(bone);
-        return [.. under];
+        var shoulder = pose.Position(upper);
+        float hanging = Math.Clamp((-Vector3.Normalize(pose.Position(fore) - shoulder).Y - 0.5f) / 0.4f, 0, 1);
+        if (hanging > 0) pose.LeanAtLeast(upper, fore, shoulder - pose.Position(opposite), float.DegreesToRadians(degrees), hanging);
     }
 }
