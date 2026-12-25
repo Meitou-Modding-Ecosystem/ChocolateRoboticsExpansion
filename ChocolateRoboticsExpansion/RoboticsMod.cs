@@ -2,6 +2,7 @@ using GutenStructure.Localisation;
 using GutenStructure.WhatsNew;
 using Meitou.Modding;
 using Meitou.Simulation;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -51,6 +52,8 @@ public sealed class RoboticsMod : IMod, IModDataPhase
     public void Initialize(ModContext c)
     {
         ModText.Register(c);
+        Commands.Register(c);
+        Views.Register(c);
         WhatsNewWindow.Add(c, c.AddSettings(Settings));
         EquipmentSlots.Add(c);
         var work = new ChipWork();
@@ -67,11 +70,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         c.AddSystem("rocket-raiders", context => new RocketRaiders(context.Data), SystemAnchor.End);
         c.AddSystem("crab-bosses", context => new CrabBosses(context.Data), SystemAnchor.End);
         c.AddSystem("crab-bracing", _ => new CrabBracing(Settings), SystemAnchor.End);
-        c.AddSystem("limb-chips", _ =>
-        {
-            glow.Show([]); // none of the last world's hands
-            return new LimbChipSystem(Settings, glow);
-        }, SystemAnchor.End);
+        c.AddSystem("limb-chips", _ => new LimbChipSystem(Settings), SystemAnchor.End);
         c.AddSystem("limb-bench", context => new LimbBench(console, install.Choice, work, context.Data.Items), SystemAnchor.End);
         work.Add(c);
         c.AddSystem("surgical-table", _ => new SurgicalTable(), SystemAnchor.End);
@@ -79,6 +78,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         c.AddSystem("power-core-furnace", _ => new PowerCoreFurnace(), SystemAnchor.End);
         c.AddFrame(frame =>
         {
+            glow.Show(frame.Snapshot.Extra<ShockArms>()?.All ?? []);
             if (!frame.Paused) glow.Draw(c, frame.Seconds);
         });
     }

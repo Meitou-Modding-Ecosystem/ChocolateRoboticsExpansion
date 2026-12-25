@@ -25,6 +25,16 @@ public sealed class FurnaceControls : IUiExtension
     IReadOnlyList<FurnaceView> _furnaces = [];
 
     /// <summary>
+    /// The faction of the player whose game it is, as of the last frame.
+    /// </summary>
+    int _viewer = -1;
+
+    /// <summary>
+    /// Whether furnace <paramref name="site"/> is <paramref name="viewer"/>'s: only its own clan moves its core.
+    /// </summary>
+    public static bool Own(IReadOnlyList<FurnaceView> furnaces, string site, int viewer) => furnaces.Any(f => f.Site == site && f.Owner == viewer);
+
+    /// <summary>
     /// Adds the rows, the bar and the drawn cores.
     /// </summary>
     public static void Add(ModContext c)
@@ -34,6 +44,7 @@ public sealed class FurnaceControls : IUiExtension
         c.AddFrame(frame =>
         {
             controls._furnaces = frame.Snapshot.Extra<FurnaceViews>()?.All ?? [];
+            controls._viewer = frame.Snapshot.Viewer.Faction;
             foreach (var furnace in controls._furnaces)
             {
                 if (furnace.Charge is null) continue;
@@ -48,8 +59,9 @@ public sealed class FurnaceControls : IUiExtension
     public void Register(UiRegistration registration)
     {
         registration.AddMenuVerbs(menu => menu.Target is { Kind: UiMenuTargetKind.Building, Id: { } site } && menu.Target.Record == PowerCoreFurnace.Id
-            ? [Row(menu, site)]
-            : []);
+            && Own(_furnaces, site, _viewer)
+                ? [Row(menu, site)]
+                : []);
         registration.AddBuildingRows(panel => panel.Building is { Owned: true, SiteId: { } site } && panel.Building.Record == PowerCoreFurnace.Id
             && panel.Snapshot.Extra<FurnaceViews>()?.All.FirstOrDefault(f => f.Site == site) is { } furnace ? [Bar(furnace)] : []);
     }

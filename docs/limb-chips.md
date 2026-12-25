@@ -51,8 +51,8 @@ The work takes 10 seconds at normal game speed (`ChipWork.Seconds`), at a limb b
 bar "Installing chip". Only then does the chip go in, and the limb is repaired in full, its wear too, worn or carried. Another order, a fight, a
 knock-out or a load before that calls it off: the chip stays in the inventory and the next try starts from nothing. More chips wait their turn.
 
-In co-op the window opens on the host's screen, also for a chip that a guest of the same faction clicked; a guest's chip with a faction of its own
-goes into the first limb of the list.
+In a shared game the window opens for every player of the clan whose character clicked the chip (the engine does not say which of them clicked),
+and the first answer counts ([multiplayer](multiplayer.md)). A chip of a character nobody plays goes into the first limb of the list.
 
 ## Where chips come from
 

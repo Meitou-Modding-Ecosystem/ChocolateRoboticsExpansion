@@ -20,7 +20,7 @@ public sealed class SurgicalTableTests
     /// <summary>
     /// The game's bed functionality, use node and a plain bed, with the table's records applied.
     /// </summary>
-    static GameDatabase Loaded()
+    internal static GameDatabase Loaded()
     {
         var file = new FcsFile();
         var sleeping = new FcsRecord { StringId = "1521-gamedata.base", Flags = 0x10, RecordType = FcsRecordType.BuildingFunctionality, Name = "sleeping" };

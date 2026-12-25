@@ -6,6 +6,7 @@ using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Items;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -96,13 +97,14 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
 
         string skill = LimbChips.SkillBy(Rng.Hash(use.World.Seed, (ulong)use.World.Tick, Purpose));
         use.Item.SetTag(RoboticsMod.Id, skill);
-        use.World.Post(ModText.Format("This Skill Chip teaches {1}", LimbChips.NameOf(skill)));
+        Clans.Post(use.World, use.User, ModText.Format("This Skill Chip teaches {1}", LimbChips.NameOf(skill)));
         return true;
     }
 
     /// <summary>
-    /// Has the user install the clicked chip in the limb that can take it; with more than one such limb the player is asked which. The click is
-    /// always used, so a chip that fits nowhere stays where it is. A co-op player of another faction has no window here: theirs goes into the first.
+    /// Has the user install the clicked chip in the limb that can take it; with more than one such limb the player is asked which: every seat of
+    /// the user's faction, as the engine does not say which seat clicked (docs/multiplayer.md). The click is always used, so a chip that fits
+    /// nowhere stays where it is. A character of a faction nobody plays puts it into the first.
     /// </summary>
     public bool Use(ItemUse use, string code)
     {
@@ -110,11 +112,15 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
 
         var limbs = Targets(cold.Medical, use.Inventory, code);
         if (limbs.Count == 0)
-            use.World.Post(ModText.Format("{1} has no robotic limb that can take the {2} chip", cold.Name, LimbChips.NameOf(code)));
-        else if (limbs.Count == 1 || cold.Faction != use.World.Player.Faction)
+        {
+            string why = ModText.Format("{1} has no robotic limb that can take the {2} chip", cold.Name, LimbChips.NameOf(code));
+            Clans.Post(use.World, cold.Faction, why);
+        }
+        else if (limbs.Count == 1 || use.World.Players.Of(cold.Faction) is null)
             Order(use, code, limbs[0].Limb);
         else
-            _choice.Ask(ModText.Format("Install {1} in:", LimbChips.NameOf(code)), [.. limbs.Select(l => l.Line)], (_, row) => Order(use, code, limbs[row].Limb));
+            _choice.Ask(-1, cold.Faction, ModText.Format("Install {1} in:", LimbChips.NameOf(code)), [.. limbs.Select(l => l.Line)],
+                (_, row) => Order(use, code, limbs[row].Limb));
         return true;
     }
 
@@ -126,7 +132,7 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
             && limbs.Exists(l => l.Limb == limb) && Takes(limbs, limb, code)
                 ? null
                 : ModText.Format("The {1} chip can no longer go in there", LimbChips.NameOf(code)),
-        world => Holder(world, use.User) is { Inventory: { } bag } && Install(world, bag, use.Item, limb, code)));
+        world => Holder(world, use.User) is { Inventory: { } bag } && Install(world, use.User, bag, use.Item, limb, code)));
 
     /// <summary>
     /// The character; null once it is gone.
@@ -134,14 +140,14 @@ public sealed class ChipInstall(ChipWork work) : IUiExtension
     static CharacterCold? Holder(World world, CharacterId who) => world.Characters.TryResolveNext(who, out int slot) ? world.Characters.Cold(slot) : null;
 
     /// <summary>
-    /// Moves the chip from the inventory into the limb; false when either will not have it.
+    /// Moves the chip from <paramref name="carrier"/>'s inventory into the limb; false when either will not have it.
     /// </summary>
-    public static bool Install(World world, Inventory inventory, ItemInstance chip, ItemInstance limb, string code)
+    public static bool Install(World world, CharacterId carrier, Inventory inventory, ItemInstance chip, ItemInstance limb, string code)
     {
         if (!LimbChips.Fits(limb, code) || !inventory.RemoveOne(chip)) return false;
 
         LimbChips.Install(limb, code);
-        world.Post(ModText.Format("{1} chip installed in {2}", LimbChips.NameOf(code), limb.ShownName()));
+        Clans.Post(world, carrier, ModText.Format("{1} chip installed in {2}", LimbChips.NameOf(code), limb.ShownName()));
         return true;
     }
 

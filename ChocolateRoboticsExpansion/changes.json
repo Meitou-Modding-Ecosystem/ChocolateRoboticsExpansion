@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.38.0",
+    "lines": [
+      "Every clan in a shared game can now operate at a surgical table, use a power core furnace and customize limbs at a limb bench. Each clan works only on its own people and buildings, and its windows and messages show on its own screen."
+    ]
+  },
+  {
     "version": "0.37.2",
     "lines": [
       "The Holy Redeemer and Unholy Defiler cuirasses no longer leave a gap between cuff and hand: the wrists show."

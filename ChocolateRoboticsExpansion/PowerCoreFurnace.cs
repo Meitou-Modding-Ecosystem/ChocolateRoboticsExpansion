@@ -4,6 +4,7 @@ using Meitou.Data.Fcs;
 using Meitou.Simulation;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Production;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -13,9 +14,10 @@ namespace ChocolateRoboticsExpansion;
 public sealed record MoveCoreCommand(IReadOnlyList<CharacterId> Characters, string Site, bool In) : SimCommand;
 
 /// <summary>
-/// A finished furnace as the interface shows it: the charge of the core in it (0 to 1, null without one) and whether it burns.
+/// A finished furnace as the interface shows it: the charge of the core in it (0 to 1, null without one), whether it burns, and the faction that owns
+/// it.
 /// </summary>
-public sealed record FurnaceView(string Site, Vector3 Position, Quaternion Rotation, float? Charge, bool Burning);
+public sealed record FurnaceView(string Site, Vector3 Position, Quaternion Rotation, float? Charge, bool Burning, int Owner = -1);
 
 /// <summary>
 /// Every finished furnace of a world, published with each snapshot.
@@ -145,13 +147,13 @@ public sealed class PowerCoreFurnace : ISnapshotSource
         if (world.Tick % Interval != 0) return;
 
         double hours = Interval * world.TickSeconds / World.SecondsPerGameHour;
-        foreach (var (machine, _) in Furnaces(world))
+        foreach (var (machine, site) in Furnaces(world))
         {
             if (CoreIn(machine) is not { Charges: < UpgradeData.FullCharge } core) continue;
 
             int fuel = machine.Inputs[0].Count;
             if (!Charge(machine, core, hours)) continue;
-            if (core.Charges >= UpgradeData.FullCharge) world.Post(ModText.Get("A power core is fully charged"));
+            if (core.Charges >= UpgradeData.FullCharge) Clans.Post(world, site.Owner, ModText.Get("A power core is fully charged"));
             if (machine.Inputs[0].Count != fuel) world.Machines.Touch();
         }
     }
@@ -163,7 +165,7 @@ public sealed class PowerCoreFurnace : ISnapshotSource
         {
             var core = CoreIn(machine);
             (views ??= []).Add(new FurnaceView(site.Id, site.Position, site.Rotation, core is null ? null : core.Charges / UpgradeData.FullCharge,
-                core is { Charges: < UpgradeData.FullCharge } && FuelIn(machine) > 0));
+                core is { Charges: < UpgradeData.FullCharge } && FuelIn(machine) > 0, site.Owner));
         }
 
         return views is null ? null : new FurnaceViews(views);
@@ -215,13 +217,20 @@ public sealed class PowerCoreFurnace : ISnapshotSource
     }
 
     /// <summary>
-    /// Puts a core in or takes it out, from as far as the game lets the player move items between its own buildings and characters.
+    /// Puts a core in or takes it out, from as far as the game lets the player move items between its own buildings and characters. Only the
+    /// sender's faction's furnace, by its own people.
     /// </summary>
     static void Move(World world, MoveCoreCommand move)
     {
         if (world.Machines.Find(move.Site) is not { Storage: { } storage } furnace || furnace.Data.Id != Id
             || world.Buildings.Find(move.Site) is not { Complete: true, Destroyed: false } site)
             return;
+
+        if (!Clans.Owns(world, move, move.Site))
+        {
+            world.Post(move, ModText.Get("That furnace is not yours"));
+            return;
+        }
 
         var near = new List<CharacterCold>();
         foreach (var who in move.Characters)
@@ -233,12 +242,12 @@ public sealed class PowerCoreFurnace : ISnapshotSource
 
         if (near.Count == 0)
         {
-            world.Post(ModText.Get("Too far from the furnace"));
+            world.Post(move, ModText.Get("Too far from the furnace"));
             return;
         }
 
         string? refusal = move.In ? PutIn(storage, near) : TakeOut(storage, near);
-        if (refusal is not null) world.Post(refusal);
+        if (refusal is not null) world.Post(move, refusal);
         world.Machines.Touch();
     }
 

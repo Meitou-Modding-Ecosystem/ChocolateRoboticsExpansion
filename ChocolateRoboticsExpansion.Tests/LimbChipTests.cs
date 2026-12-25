@@ -86,7 +86,7 @@ public sealed class LimbChipTests
     {
         public Scene(RoboticsSettings settings, params ItemInstance[] limbs)
         {
-            System = new LimbChipSystem(settings, Glow);
+            System = new LimbChipSystem(settings);
             var ground = new OpenGroundWalkability((_, _) => WorldWater.Height + 100);
             var db = Loaded();
             Combat = new CombatSystem(db.OfType(FcsRecordType.CombatTechnique).Select(CombatTechnique.From), CombatConstants.BaseGame, GameConstants.Default,
@@ -109,8 +109,6 @@ public sealed class LimbChipTests
             };
             Who = World.Characters.Spawn(new CharacterHot { Position = new Vector3(1000, 0, 1000) }, Cold, World.Tick);
         }
-
-        public ShockGlow Glow { get; } = new();
 
         public LimbChipSystem System { get; }
 
@@ -210,12 +208,14 @@ public sealed class LimbChipTests
         scene.Run();
         Assert.Equal(15, scene.Stun());
         Assert.Equal(0, scene.Stun(CombatHitSource.Projectile));
-        Assert.Equal([(scene.Who, 0)], scene.Glow.Arms);
+        Assert.Equal([(scene.Who, 0)], scene.System.Shocked.All);
+        Assert.Same(scene.System.Shocked, scene.System.Publish(scene.World));
 
         Assert.NotNull(scene.Medical.RemoveReplacement(0));
         scene.Run();
         Assert.Equal(0, scene.Stun());
-        Assert.Empty(scene.Glow.Arms);
+        Assert.Empty(scene.System.Shocked.All);
+        Assert.Null(scene.System.Publish(scene.World));
     }
 
     [Fact]
@@ -332,7 +332,7 @@ public sealed class LimbChipTests
 
         Assert.Equal([LimbChips.ShockPalm], LimbChips.Of(fitted));
         Assert.Equal([chips[1]], bag.Items); // the second fits nowhere and is kept
-        Assert.Null(install.Choice.Open);
+        Assert.Null(install.Choice.OpenFor(0, 0));
     }
 
     [Fact]
@@ -348,7 +348,7 @@ public sealed class LimbChipTests
         var install = new ChipInstall(scene.Work);
         Assert.True(install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm));
 
-        var question = install.Choice.Open!;
+        var question = install.Choice.OpenFor(0, 0)!;
         Assert.Equal([$"Right arm: {RightArm} (no chips)", $"Left arm: {LeftArm} (Overclock)", $"Carried: {RightArm} (no chips)"], question.Lines);
         Assert.Contains(chip, bag.Items);
 
@@ -357,7 +357,35 @@ public sealed class LimbChipTests
         Assert.Equal([LimbChips.Overclock, LimbChips.ShockPalm], LimbChips.Of(left));
         Assert.Empty(LimbChips.Of(right));
         Assert.DoesNotContain(chip, bag.Items);
-        Assert.Null(install.Choice.Open);
+        Assert.Null(install.Choice.OpenFor(0, 0));
+    }
+
+    [Fact]
+    public void A_joined_clans_chip_question_goes_to_the_clan_and_only_the_clan_answers_it()
+    {
+        var left = Limb(LeftArm);
+        var right = Limb(RightArm);
+        using var scene = new Scene(new RoboticsSettings(), left, right);
+        const int clan = 5;
+        int seat = TestClans.Add(scene.World, clan);
+        scene.Cold.Faction = clan;
+        var bag = scene.Cold.Inventory!;
+        var chip = Chip(LimbChips.ShockPalm);
+        bag.Items.Add(chip);
+        var install = new ChipInstall(scene.Work);
+        Assert.True(install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm));
+
+        Assert.Null(install.Choice.OpenFor(0, 0)); // not on the host's screen
+        var question = install.Choice.OpenFor(seat, clan)!;
+        Assert.Equal(clan, question.Faction);
+        Assert.Same(question, Assert.IsType<LimbChoice.Questions>(install.Choice.Publish(scene.World)).For(seat, clan));
+
+        install.Choice.Inputs(scene.World, [new ChooseLimbCommand(question.Number, 0) { Tick = 0, Seat = 0 }]);
+        Assert.NotNull(install.Choice.OpenFor(seat, clan));
+        install.Choice.Inputs(scene.World, [new ChooseLimbCommand(question.Number, 0) { Tick = 0, Seat = seat }]);
+        scene.Wait(ChipWork.Seconds + 1);
+        Assert.Equal([LimbChips.ShockPalm], LimbChips.Of(right));
+        Assert.Null(install.Choice.OpenFor(seat, clan));
     }
 
     [Fact]
@@ -372,7 +400,7 @@ public sealed class LimbChipTests
         var install = new ChipInstall(scene.Work);
         install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm);
         scene.Medical.RemoveReplacement(1);
-        install.Choice.Inputs(scene.World, [new ChooseLimbCommand(install.Choice.Open!.Number, 0) { Tick = 0 }]);
+        install.Choice.Inputs(scene.World, [new ChooseLimbCommand(install.Choice.OpenFor(0, 0)!.Number, 0) { Tick = 0 }]);
         scene.Wait(ChipWork.Seconds + 1);
         Assert.Contains(chip, bag.Items);
         Assert.Empty(LimbChips.Of(right));
@@ -380,7 +408,7 @@ public sealed class LimbChipTests
         bag.Items.Add(Limb(RightArm));
         install.Use(new ItemUse(scene.World, scene.Who, chip, bag), LimbChips.ShockPalm);
         bag.Items.Remove(chip);
-        install.Choice.Inputs(scene.World, [new ChooseLimbCommand(install.Choice.Open!.Number, 0) { Tick = 0 }]);
+        install.Choice.Inputs(scene.World, [new ChooseLimbCommand(install.Choice.OpenFor(0, 0)!.Number, 0) { Tick = 0 }]);
         scene.Wait(ChipWork.Seconds + 1);
         Assert.Empty(LimbChips.Of(left));
     }

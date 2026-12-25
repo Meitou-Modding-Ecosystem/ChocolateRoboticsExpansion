@@ -113,6 +113,7 @@
   "A furnace that burns fuel to charge empty power cores.": "Un horno que quema combustible para cargar núcleos de energía vacíos.",
   "A power core is fully charged": "Un núcleo de energía está completamente cargado",
   "Too far from the furnace": "Demasiado lejos del horno",
+  "That furnace is not yours": "Ese horno no es tuyo",
   "The furnace already holds a power core": "El horno ya tiene un núcleo de energía",
   "Nobody selected carries a power core that needs charging": "Nadie de la selección lleva un núcleo de energía que necesite carga",
   "The furnace holds no power core": "El horno no tiene ningún núcleo de energía",

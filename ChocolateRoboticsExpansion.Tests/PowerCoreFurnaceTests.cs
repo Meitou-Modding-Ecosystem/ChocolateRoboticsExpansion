@@ -27,7 +27,7 @@ public sealed class PowerCoreFurnaceTests
         return db;
     }
 
-    static Machine Furnace(int fuel)
+    internal static Machine Furnace(int fuel)
     {
         var db = Loaded();
         var data = MachineData.From(db, db.Find(PowerCoreFurnace.Id)!)!;
@@ -40,7 +40,7 @@ public sealed class PowerCoreFurnaceTests
         return furnace;
     }
 
-    static ItemInstance NewCore(float charge) =>
+    internal static ItemInstance NewCore(float charge) =>
         new() { Record = Core, Name = "core", Width = 2, Height = 3, Charges = charge, MaxCharges = UpgradeData.FullCharge };
 
     static CharacterCold Carrier(params ItemInstance[] items)

@@ -13,6 +13,7 @@ using Meitou.Simulation.Locks;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -36,16 +37,22 @@ public sealed record SparePart(CharacterId Owner, string Record, int Level, stri
 public sealed record OperateCommand(CharacterId Surgeon, string Site, CharacterId Patient, int Slot, SparePart? Part) : SimCommand;
 
 /// <summary>
-/// A patient on a surgical table as the interface shows it: the limb slots that can come off, the prosthetics at hand, and the skill of each of the
-/// player's people who could operate.
+/// A patient on a surgical table as the interface shows it: its faction, the limb slots that can come off, the prosthetics its faction has at hand,
+/// and the skill of each of its faction's people who could operate.
 /// </summary>
 public sealed record PatientView(string Site, CharacterId Patient, IReadOnlyList<int> Limbs, IReadOnlyList<SparePart> Parts,
-    IReadOnlyDictionary<CharacterId, float> Surgeons);
+    IReadOnlyDictionary<CharacterId, float> Surgeons, int Faction = -1);
 
 /// <summary>
-/// The patients on the tables and the hours each recovering character has left, published with each snapshot.
+/// The patients on the tables of every clan and the hours each recovering character has left, published with each snapshot.
 /// </summary>
-public sealed record SurgeryViews(IReadOnlyList<PatientView> Patients, IReadOnlyDictionary<CharacterId, double> Recovering);
+public sealed record SurgeryViews(IReadOnlyList<PatientView> Patients, IReadOnlyDictionary<CharacterId, double> Recovering)
+{
+    /// <summary>
+    /// The patients of <paramref name="faction"/>, the viewer's: another clan's are not theirs to operate on.
+    /// </summary>
+    public IReadOnlyList<PatientView> Of(int faction) => [.. Patients.Where(p => p.Faction == faction)];
+}
 
 /// <summary>
 /// Elective surgery (docs/surgery.md): an order of the surgeon's walks it to the table and has it work there until the limb is off and the
@@ -157,7 +164,7 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
         foreach (var command in commands)
         {
             if (command is not OperateCommand order || !world.Characters.TryResolveNext(order.Surgeon, out int slot)
-                || world.Characters.Cold(slot) is not { IsPlayer: true } || Refusal(world, order) is not null)
+                || world.Characters.Cold(slot) is not { IsPlayer: true } || !Commands.AllowsOperate(world, order) || Refusal(world, order) is not null)
                 continue;
 
             var operation = new Operation(order);
@@ -167,14 +174,17 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
     }
 
     /// <summary>
-    /// Why the operation cannot go on; null when it can.
+    /// Why the operation cannot go on; null when it can. The patient and the prosthetic's carrier are of the surgeon's faction.
     /// </summary>
     static string? Refusal(World world, OperateCommand order)
     {
-        if (PatientOn(world, order.Site) is not ({ } patient, { } cold) || patient != order.Patient) return ModText.Get("The patient is no longer on the table");
+        int faction = Clans.FactionOf(world, order.Surgeon);
+        if (PatientOn(world, order.Site) is not ({ } patient, { } cold) || patient != order.Patient || cold.Faction != faction)
+            return ModText.Get("The patient is no longer on the table");
         if (order.Surgeon == order.Patient) return ModText.Get("Nobody can operate on themselves");
         if (cold.Medical?.LimbPart(order.Slot)?.Limb is not (LimbState.Original or LimbState.Crushed)) return ModText.Get("That limb is already gone");
-        if (order.Part is { } part && Find(world, part) is null) return ModText.Format("The {1} is no longer at hand", part.Name);
+        if (order.Part is { } part && (Find(world, part) is null || Clans.FactionOf(world, part.Owner) != faction))
+            return ModText.Format("The {1} is no longer at hand", part.Name);
         return null;
     }
 
@@ -205,7 +215,8 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
         if (++operation.Tries > Walks)
         {
             operation.Over = true;
-            world.Post(ModText.Format("{1} cannot get to the surgical table", world.Characters.Cold(slot)!.Name));
+            var surgeon = world.Characters.Cold(slot)!;
+            Clans.Post(world, surgeon.Faction, ModText.Format("{1} cannot get to the surgical table", surgeon.Name));
             return;
         }
 
@@ -273,7 +284,7 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
 
         if (Refusal(world, order) is { } why)
         {
-            world.Post(why);
+            Clans.Post(world, surgeon.Faction, why);
             return false;
         }
 
@@ -360,7 +371,7 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
         Recovery.Start(world, order.Patient, SurgeryNumbers.RecoveryHours(skill, botched));
 
         string limb = ModText.Get(NameOf(order.Slot));
-        world.Post(botched ? ModText.Format("{1} botched the surgery on {2}'s {3}", surgeon.Name, patient.Name, limb)
+        Clans.Post(world, surgeon.Faction, botched ? ModText.Format("{1} botched the surgery on {2}'s {3}", surgeon.Name, patient.Name, limb)
             : fitted ? ModText.Format("{1} fitted {2} with {3}", surgeon.Name, patient.Name, order.Part!.Name)
             : ModText.Format("{1} amputated {2}'s {3}", surgeon.Name, patient.Name, limb));
     }
@@ -404,7 +415,7 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
     #region View
 
     /// <summary>
-    /// The player's character lying on the table <paramref name="site"/>; null for an empty one, an animal or someone else's.
+    /// The played character (of any clan) lying on the table <paramref name="site"/>; null for an empty one, an animal or a character nobody plays.
     /// </summary>
     static (CharacterId Id, CharacterCold Cold)? PatientOn(World world, string site)
     {
@@ -449,7 +460,9 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
         var table = world.Characters;
         for (int slot = 0; slot < table.HighWater; slot++)
         {
-            if (!table.Next[slot].Alive || table.Cold(slot) is not { IsPlayer: true } who || SquadRegistry.IsAnimal(who)) continue;
+            if (!table.Next[slot].Alive || table.Cold(slot) is not { IsPlayer: true } who || who.Faction != cold.Faction
+                || SquadRegistry.IsAnimal(who))
+                continue;
 
             var id = table.IdOf(slot);
             if (id != patient && cold.Race is { } race) surgeons[id] = SkillOf(who, race);
@@ -466,7 +479,7 @@ public sealed class SurgerySystem(PopulationData data) : ISnapshotSource, IModSa
             }
         }
 
-        return new PatientView(site, patient, limbs, parts, surgeons);
+        return new PatientView(site, patient, limbs, parts, surgeons, cold.Faction);
     }
 
     #endregion

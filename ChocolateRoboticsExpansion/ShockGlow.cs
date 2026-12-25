@@ -4,7 +4,19 @@ using Meitou.Simulation;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// Blue sparks on the hands whose Shock Palm works: the world's system says which, the frame draws them. Display only.
+/// The arms (0 left, 1 right) whose Shock Palm works, published with each snapshot so that a joined player's game lights them too
+/// (docs/multiplayer.md).
+/// </summary>
+public sealed record ShockArms(IReadOnlyList<(CharacterId Who, int Arm)> All)
+{
+    /// <summary>
+    /// No arm lit.
+    /// </summary>
+    public static ShockArms None { get; } = new([]);
+}
+
+/// <summary>
+/// Blue sparks on the hands whose Shock Palm works: the snapshot says which (<see cref="ShockArms"/>), the frame draws them. Display only.
 /// </summary>
 public sealed class ShockGlow
 {
@@ -29,9 +41,9 @@ public sealed class ShockGlow
     const int Most = 24;
 
     /// <summary>
-    /// The arms to light (0 left, 1 right), replaced whole by the simulation's thread.
+    /// The arms to light (0 left, 1 right), from the snapshot of the frame.
     /// </summary>
-    volatile (CharacterId Who, int Arm)[] _arms = [];
+    IReadOnlyList<(CharacterId Who, int Arm)> _arms = [];
 
     /// <summary>
     /// The seconds left until the next renewal.
@@ -44,9 +56,9 @@ public sealed class ShockGlow
     public IReadOnlyList<(CharacterId Who, int Arm)> Arms => _arms;
 
     /// <summary>
-    /// Says which arms are lit from now on; any thread.
+    /// Says which arms are lit from now on; the host's thread.
     /// </summary>
-    public void Show((CharacterId Who, int Arm)[] arms) => _arms = arms;
+    public void Show(IReadOnlyList<(CharacterId Who, int Arm)> arms) => _arms = arms;
 
     /// <summary>
     /// Keeps the sparks going on the hands that are drawn; the host's thread, once a frame, with the real <paramref name="seconds"/> since the last one.
@@ -58,7 +70,7 @@ public sealed class ShockGlow
 
         _wait = Every;
         var arms = _arms;
-        if (arms.Length == 0 || !c.HasEffect(Effect)) return;
+        if (arms.Count == 0 || !c.HasEffect(Effect)) return;
 
         int lit = 0;
         foreach (var (who, arm) in arms)

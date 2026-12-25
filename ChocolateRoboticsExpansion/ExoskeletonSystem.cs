@@ -5,6 +5,7 @@ using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -185,7 +186,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
         {
             _working.Remove(who);
             modifiers.RemoveAll(Key);
-            if (suited) world.Post(ModText.Format("{1}'s exoskeleton is out of power", cold.Name));
+            if (suited) Clans.Post(world, cold.Faction, ModText.Format("{1}'s exoskeleton is out of power", cold.Name));
             return;
         }
 
