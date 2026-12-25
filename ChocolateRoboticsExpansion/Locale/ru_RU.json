@@ -113,6 +113,7 @@
   "A furnace that burns fuel to charge empty power cores.": "Печь, которая сжигает топливо, чтобы заряжать пустые энергоядра.",
   "A power core is fully charged": "Энергоядро полностью заряжено",
   "Too far from the furnace": "Слишком далеко от печи",
+  "That furnace is not yours": "Эта печь не ваша",
   "The furnace already holds a power core": "В печи уже есть энергоядро",
   "Nobody selected carries a power core that needs charging": "Никто из выбранных не несёт энергоядро, которое нужно зарядить",
   "The furnace holds no power core": "В печи нет энергоядра",

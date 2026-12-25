@@ -113,6 +113,7 @@
   "A furnace that burns fuel to charge empty power cores.": "Un fourneau qui brûle du carburant pour charger les noyaux d'énergie vides.",
   "A power core is fully charged": "Un noyau d'énergie est entièrement chargé",
   "Too far from the furnace": "Trop loin du fourneau",
+  "That furnace is not yours": "Ce fourneau n'est pas à vous",
   "The furnace already holds a power core": "Le fourneau contient déjà un noyau d'énergie",
   "Nobody selected carries a power core that needs charging": "Personne dans la sélection ne transporte de noyau d'énergie à recharger",
   "The furnace holds no power core": "Le fourneau ne contient aucun noyau d'énergie",

@@ -113,6 +113,7 @@
   "A furnace that burns fuel to charge empty power cores.": "Ein Ofen, der Treibstoff verbrennt, um leere Stromkerne zu laden.",
   "A power core is fully charged": "Ein Stromkern ist voll geladen",
   "Too far from the furnace": "Zu weit vom Ofen entfernt",
+  "That furnace is not yours": "Dieser Ofen gehört dir nicht",
   "The furnace already holds a power core": "Der Ofen enthält schon einen Stromkern",
   "Nobody selected carries a power core that needs charging": "Niemand der Ausgewählten trägt einen Stromkern, der geladen werden muss",
   "The furnace holds no power core": "Der Ofen enthält keinen Stromkern",

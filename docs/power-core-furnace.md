@@ -9,7 +9,8 @@
   drained core charges on from what it has, for its share of both, and can be taken out at any charge.
   Out of fuel it stops and goes on once there is some. With no core, or a full one, it burns nothing.
 - Right-click: **Put In Power Core** takes the emptiest core the selected characters carry, **Take Out Power Core** gives it to the first with
-  room. Both reach as far as the game's own item moves between your buildings and characters. The panel shows the core's charge.
+  room. Both reach as far as the game's own item moves between your buildings and characters. Only the furnace's own clan sees the rows and moves
+  its core ([multiplayer](multiplayer.md)). The panel shows the core's charge.
 - Fuel goes in through the Inventory row, or a worker on Auto-Haul brings it.
 
 To the game it is a fuel generator with a power output of 0: workers fill it and the engine burns nothing in it. The core lies in the building's

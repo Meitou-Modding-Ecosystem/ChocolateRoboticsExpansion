@@ -15,6 +15,7 @@
 - A chip that comes out, also in a swap, may break: 60% without skill, 1% less for each point of Robotics, never under 2%. The best Robotics among
   the selected people near the bench counts, after injuries and hunger. Whole, the chip goes to whoever has the limb, a Skill Chip with its skill.
   With no room for it nothing happens. The limb is never harmed.
-- In co-op the window opens on the host's screen.
+- A bench is used only by its own clan's people. The window opens on the screen of the player who gave the order, and only they can click it
+  ([multiplayer](multiplayer.md)).
 
 Record numbers 4032 and 4033 were used by a separate workbench in beta builds only; leave them free.

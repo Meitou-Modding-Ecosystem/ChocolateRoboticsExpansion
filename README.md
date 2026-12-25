@@ -12,6 +12,7 @@ permission ([CREDITS.md](CREDITS.md)).
 - Making worn armour from models, and the Crazaku Storm Raider armour: [docs/armour-models.md](docs/armour-models.md).
 - The surgical table and elective surgery: [docs/surgery.md](docs/surgery.md).
 - The power core furnace: [docs/power-core-furnace.md](docs/power-core-furnace.md).
+- How it works for every clan in a shared game: [docs/multiplayer.md](docs/multiplayer.md).
 - Build and run locally with Visual Studio, VS Code or the terminal (this repo's engine or the installed launcher, deployed to the game): [docs/play.md](docs/play.md).
 - Setting up the repos on your machine: [docs/local-development.md](docs/local-development.md).
 - Instructing agents on a change that spans repos: [docs/agents-across-repos.md](docs/agents-across-repos.md).

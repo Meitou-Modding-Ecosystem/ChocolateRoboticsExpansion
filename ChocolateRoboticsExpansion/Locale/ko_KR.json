@@ -113,6 +113,7 @@
   "A furnace that burns fuel to charge empty power cores.": "연료를 태워 빈 전력 핵을 충전하는 화로.",
   "A power core is fully charged": "전력 핵이 완전히 충전되었다",
   "Too far from the furnace": "화로에서 너무 멀다",
+  "That furnace is not yours": "그 화로는 당신의 것이 아니다",
   "The furnace already holds a power core": "화로에 이미 전력 핵이 있다",
   "Nobody selected carries a power core that needs charging": "선택한 사람 중 충전이 필요한 전력 핵을 지닌 사람이 없다",
   "The furnace holds no power core": "화로에 전력 핵이 없다",

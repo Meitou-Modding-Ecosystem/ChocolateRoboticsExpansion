@@ -89,10 +89,13 @@ public sealed class LimbBenchTests : IDisposable
 
     void Order(string site = "site") => _bench.Inputs(_world, [new CustomizeLimbsCommand([_who], site) { Tick = _world.Tick }]);
 
-    void Click(int row, int slot) => _console.Inputs(_world, [new LimbSlotCommand(_console.Open!.Number, row, slot) { Tick = _world.Tick }]);
+    void Click(int row, int slot) => _console.Inputs(_world, [new LimbSlotCommand(_console.OpenFor(0)!.Number, row, slot) { Tick = _world.Tick }]);
 
-    void Pick(string line) =>
-        _choice.Inputs(_world, [new ChooseLimbCommand(_choice.Open!.Number, _choice.Open.Lines.ToList().IndexOf(line)) { Tick = _world.Tick }]);
+    void Pick(string line)
+    {
+        var question = _choice.OpenFor(0, 0)!;
+        _choice.Inputs(_world, [new ChooseLimbCommand(question.Number, question.Lines.ToList().IndexOf(line)) { Tick = _world.Tick }]);
+    }
 
     int Count(string code) => _cold.Inventory!.Items.Count(i => LimbChips.CodeOf(i) == code);
 
@@ -118,19 +121,19 @@ public sealed class LimbBenchTests : IDisposable
         CarryChip(LimbChips.Overclock);
         CarryChip("s:katana");
         Order();
-        var row = Assert.Single(_console.Open!.Rows);
+        var row = Assert.Single(_console.OpenFor(0)!.Rows);
         Assert.Equal("Carried: Arm", row.Limb);
         Assert.Equal(["Reinforced Frame"], row.Chips);
 
         Click(0, 1);
-        Assert.Null(_console.Open); // gives way to the choice
-        Assert.Equal(["Overclock", "Katanas", "Back"], _choice.Open!.Lines); // no second frame
+        Assert.Null(_console.OpenFor(0)); // gives way to the choice
+        Assert.Equal(["Overclock", "Katanas", "Back"], _choice.OpenFor(0, 0)!.Lines); // no second frame
         Pick("Overclock");
-        Assert.Equal(["Reinforced Frame", "Installing..."], Assert.Single(_console.Open!.Rows).Chips);
+        Assert.Equal(["Reinforced Frame", "Installing..."], Assert.Single(_console.OpenFor(0)!.Rows).Chips);
         Wait();
         Assert.Equal([LimbChips.Frame, LimbChips.Overclock], LimbChips.Of(arm));
         Assert.Equal(0, Count(LimbChips.Overclock));
-        Assert.Equal(["Reinforced Frame", "Overclock"], Assert.Single(_console.Open!.Rows).Chips); // and back
+        Assert.Equal(["Reinforced Frame", "Overclock"], Assert.Single(_console.OpenFor(0)!.Rows).Chips); // and back
     }
 
     [Fact]
@@ -145,7 +148,7 @@ public sealed class LimbBenchTests : IDisposable
             bool swap = k % 2 == 1;
             Order();
             Click(0, 1);
-            Assert.Equal(["Take it out", "Swap for Shock Palm", "Back"], _choice.Open!.Lines);
+            Assert.Equal(["Take it out", "Swap for Shock Palm", "Back"], _choice.OpenFor(0, 0)!.Lines);
             Pick(swap ? "Swap for Shock Palm" : "Take it out");
             if (swap)
             {
@@ -172,7 +175,7 @@ public sealed class LimbBenchTests : IDisposable
         Click(0, 0);
         Pick("Back");
         Assert.Equal([LimbChips.Frame], LimbChips.Of(arm));
-        Assert.NotNull(_console.Open);
+        Assert.NotNull(_console.OpenFor(0));
     }
 
     [Fact]
@@ -180,26 +183,26 @@ public sealed class LimbBenchTests : IDisposable
     {
         CarryArm();
         Order();
-        long before = _console.Open!.Number;
+        long before = _console.OpenFor(0)!.Number;
         Click(0, 0);
-        Assert.Null(_choice.Open);
-        Assert.True(_console.Open!.Number > before); // shown again
+        Assert.Null(_choice.OpenFor(0, 0));
+        Assert.True(_console.OpenFor(0)!.Number > before); // shown again
     }
 
     [Fact]
     public void It_needs_a_limb_and_someone_near_at_an_own_bench()
     {
         Order();
-        Assert.Null(_console.Open);
+        Assert.Null(_console.OpenFor(0));
 
         CarryArm();
         _world.Buildings.Add(new BuildSite { Id = "far", Record = GameBench, Position = new Vector3(9000, 0, 1000), Owner = 0, Materials = [], Complete = true });
         _world.Buildings.Add(new BuildSite { Id = "bed", Record = "bed.mod", Position = new Vector3(1050, 0, 1000), Owner = 0, Materials = [], Complete = true });
         _world.Buildings.Add(new BuildSite { Id = "shop", Record = GameBench, Position = new Vector3(1050, 0, 1000), Owner = 3, Materials = [], Complete = true });
         foreach (string site in new[] { "far", "bed", "shop" }) Order(site);
-        Assert.Null(_console.Open);
+        Assert.Null(_console.OpenFor(0));
         Order();
-        Assert.NotNull(_console.Open);
+        Assert.NotNull(_console.OpenFor(0));
     }
 
     [Fact]
@@ -215,11 +218,65 @@ public sealed class LimbBenchTests : IDisposable
     }
 
     [Fact]
+    public void A_joined_clan_customizes_limbs_only_at_its_own_bench_and_on_its_own_screen()
+    {
+        const int clanFaction = 5;
+        int seat = TestClans.Add(_world, clanFaction);
+        var cold = new CharacterCold
+        {
+            Name = "Clank", Faction = clanFaction, IsPlayer = true, Medical = new MedicalState([]), Stats = new CharacterStats(), Inventory = new Inventory(),
+        };
+        var clan = _world.Characters.Spawn(new CharacterHot { Position = new Vector3(1000, 0, 1010) }, cold, _world.Tick);
+        var arm = new ItemInstance { Record = Arm, Name = "Arm", Type = FcsRecordType.LimbReplacement };
+        Assert.True(LimbChips.Install(arm, LimbChips.Frame));
+        cold.Inventory.Items.Add(arm);
+        CarryArm();
+        _world.Buildings.Add(new BuildSite { Id = "clan", Record = GameBench, Position = new Vector3(1050, 0, 1000), Owner = clanFaction, Materials = [], Complete = true });
+
+        _bench.Inputs(_world, [new CustomizeLimbsCommand([clan], "clan") { Seat = 0, Tick = _world.Tick }]); // the host at the clan's bench
+        _bench.Inputs(_world, [new CustomizeLimbsCommand([_who], "site") { Seat = seat, Tick = _world.Tick }]); // the clan at the host's
+        _bench.Inputs(_world, [new CustomizeLimbsCommand([_who], "clan") { Seat = seat, Tick = _world.Tick }]); // the host's people at the clan's
+        Assert.Null(_console.OpenFor(0));
+        Assert.Null(_console.OpenFor(seat));
+
+        _bench.Inputs(_world, [new CustomizeLimbsCommand([clan], "clan") { Seat = seat, Tick = _world.Tick }]);
+        var view = _console.OpenFor(seat)!;
+        Assert.Equal("Customize Limbs: Clank", view.Title);
+        Assert.Null(_console.OpenFor(0)); // not on the host's screen
+        Assert.Same(view, Assert.IsType<LimbConsole.Views>(_console.Publish(_world)).For(seat));
+
+        _console.Inputs(_world, [new LimbSlotCommand(view.Number, 0, 0) { Seat = 0, Tick = _world.Tick }]); // the host cannot click it
+        Assert.Same(view, _console.OpenFor(seat));
+        _console.Inputs(_world, [new LimbSlotCommand(view.Number, 0, 0) { Seat = seat, Tick = _world.Tick }]);
+        var question = _choice.OpenFor(seat, clanFaction)!;
+        Assert.Equal(seat, question.Seat);
+        Assert.Null(_choice.OpenFor(0, 0));
+
+        int takeOut = question.Lines.ToList().IndexOf("Take it out");
+        _choice.Inputs(_world, [new ChooseLimbCommand(question.Number, takeOut) { Seat = 0, Tick = _world.Tick }]); // nor answer for it
+        Assert.Equal([LimbChips.Frame], LimbChips.Of(arm));
+        _choice.Inputs(_world, [new ChooseLimbCommand(question.Number, takeOut) { Seat = seat, Tick = _world.Tick }]);
+        Assert.Empty(LimbChips.Of(arm));
+        Assert.Equal("Customize Limbs: Clank", _console.OpenFor(seat)!.Title); // and back on the clan's screen
+    }
+
+    [Fact]
+    public void A_window_the_player_closes_is_forgotten()
+    {
+        CarryArm();
+        Order();
+        Click(LimbConsole.ClosedRow, 0);
+        Assert.Null(_console.OpenFor(0));
+        Assert.Null(_console.Publish(_world));
+        Assert.Null(_choice.OpenFor(0, 0));
+    }
+
+    [Fact]
     public void The_window_holds_up_to_eight_limbs()
     {
         for (int k = 0; k < 12; k++) CarryArm();
         Order();
-        Assert.Equal(LimbConsole.MostRows, _console.Open!.Rows.Count);
+        Assert.Equal(LimbConsole.MostRows, _console.OpenFor(0)!.Rows.Count);
         for (int rows = 1; rows <= LimbConsole.MostRows; rows++) Assert.NotNull(LimbConsole.Layout(rows, more: rows % 2 == 0));
     }
 }

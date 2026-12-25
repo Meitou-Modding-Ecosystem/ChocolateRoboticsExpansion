@@ -15,7 +15,7 @@ public sealed class SurgeryControls : IUiExtension
     public string Id => RoboticsMod.Id + ".surgery";
 
     /// <summary>
-    /// The patients of the last frame: a menu has no snapshot of its own.
+    /// The viewer's faction's patients of the last frame: a menu has no snapshot of its own.
     /// </summary>
     IReadOnlyList<PatientView> _patients = [];
 
@@ -27,7 +27,7 @@ public sealed class SurgeryControls : IUiExtension
         c.AddGoalType(SurgerySystem.Row, ModText.Get(SurgerySystem.Bar));
         var controls = new SurgeryControls();
         c.AddUi(controls);
-        c.AddFrame(frame => controls._patients = frame.Snapshot.Extra<SurgeryViews>()?.Patients ?? []);
+        c.AddFrame(frame => controls._patients = frame.Snapshot.Extra<SurgeryViews>()?.Of(frame.Snapshot.Viewer.Faction) ?? []);
     }
 
     public void Register(UiRegistration registration)

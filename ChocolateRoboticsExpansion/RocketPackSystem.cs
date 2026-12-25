@@ -6,6 +6,7 @@ using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -196,7 +197,8 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         if (!known) state = new State(cold.InCombat, 0, false); // already fighting when put on: no boost until the next fight
 
         KeepToFuel(inventory, pack);
-        if (known && cold.IsPlayer && Burn(pack, Interval * world.TickSeconds / World.SecondsPerGameHour)) world.Post(ModText.Format("{1}'s Rocket Pack is out of fuel", cold.Name));
+        if (known && cold.IsPlayer && Burn(pack, Interval * world.TickSeconds / World.SecondsPerGameHour))
+            Clans.Post(world, cold.Faction, ModText.Format("{1}'s Rocket Pack is out of fuel", cold.Name));
         ShowLeft(pack);
 
         state = state with { Fuelled = UnitsIn(pack) > 0 };

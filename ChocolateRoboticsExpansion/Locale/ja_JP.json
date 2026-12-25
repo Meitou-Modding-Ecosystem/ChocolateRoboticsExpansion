@@ -113,6 +113,7 @@
   "A furnace that burns fuel to charge empty power cores.": "燃料を燃やして空のパワーコアを充電する炉。",
   "A power core is fully charged": "パワーコアの充電が完了した",
   "Too far from the furnace": "炉から遠すぎる",
+  "That furnace is not yours": "その炉はあなたのものではない",
   "The furnace already holds a power core": "炉にはすでにパワーコアが入っている",
   "Nobody selected carries a power core that needs charging": "選択中の誰も充電が必要なパワーコアを持っていない",
   "The furnace holds no power core": "炉にパワーコアが入っていない",

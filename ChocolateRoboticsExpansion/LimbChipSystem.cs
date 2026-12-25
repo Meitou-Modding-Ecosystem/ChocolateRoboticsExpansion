@@ -6,6 +6,7 @@ using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -14,8 +15,8 @@ namespace ChocolateRoboticsExpansion;
 /// One per world. The chips are marks on the limbs themselves, and <see cref="FittedChips"/> saves those of fitted limbs: what each character gets
 /// is worked out again every <see cref="Interval"/> ticks, in a serial step, and only read by the combat and body hooks.
 /// </summary>
-public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
-    : ITickSystem, ICombatHitFilter, ICombatSpeedFilter, ICombatDefenceFilter, IPartMaxFilter, IItemCreatedObserver, IModSaveData
+public sealed class LimbChipSystem(RoboticsSettings settings)
+    : ISnapshotSource, ICombatHitFilter, ICombatSpeedFilter, ICombatDefenceFilter, IPartMaxFilter, IItemCreatedObserver, IModSaveData
 {
     /// <summary>
     /// The key of the skill chips' modifiers.
@@ -136,8 +137,19 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
 
         foreach (var gone in _chipped.Keys.Where(id => !table.TryResolveNext(id, out _)).ToList()) _chipped.Remove(gone);
         _fitted.Forget(world);
-        glow.Show([.. _chipped.SelectMany(c => c.Value.Shock.Select(arm => (c.Key, arm)))]);
+        var shocked = _chipped.SelectMany(c => c.Value.Shock.Select(arm => (c.Key, arm))).ToList();
+        if (!shocked.SequenceEqual(Shocked.All)) Shocked = new ShockArms(shocked);
     }
+
+    /// <summary>
+    /// The arms whose Shock Palm works, as of the last look; replaced whole when they change.
+    /// </summary>
+    public ShockArms Shocked { get; private set; } = ShockArms.None;
+
+    /// <summary>
+    /// Publishes the lit arms, which every machine's frame draws (<see cref="ShockGlow"/>).
+    /// </summary>
+    public object? Publish(World world) => Shocked.All.Count == 0 ? null : Shocked;
 
     /// <summary>
     /// Works out what one character's chips do, and takes the time since the last look from the cores its powered chips run on.
@@ -152,7 +164,8 @@ public sealed class LimbChipSystem(RoboticsSettings settings, ShockGlow glow)
         if (now is null) _chipped.Remove(who);
         else _chipped[who] = now;
 
-        if (now is { Unpowered: true } && before is { Unpowered: false }) world.Post(ModText.Format("{1}'s limb chips are out of power", cold.Name));
+        if (now is { Unpowered: true } && before is { Unpowered: false })
+            Clans.Post(world, cold.Faction, ModText.Format("{1}'s limb chips are out of power", cold.Name));
 
         var modifiers = world.Modifiers.ForCharacter(who);
         var skills = now?.Skills ?? [];
