@@ -189,6 +189,31 @@ body shows under such armour.
 The game reads worn plate as metal by the diffuse alpha (MeitouClient docs/character-renderer.md, "Metal"); the import writes the model's metal map
 there.
 
+## Armour frame
+
+Armour too bulky for the body's own movements holds its wearer in a frame (`ArmourFrame`, `FramePose`): a pose change laid over every
+animation on the engine's pose hook (MeitouClient docs/modding.md "Pose modifiers", Meitou 0.49.0), display only, before the IK, the skin and
+the held items follow it. A cuirass names its `FrameShape` in `ArmourFrame`; who wears one is read from the drawn looks twice a second, so a
+multiplayer client poses its wearers too. In order:
+
+- **Shoulders out** (`ShoulderOut`): each shoulder joint and its arm moved out along the line between the shoulders.
+- **Legs apart** (`LegSpread`): each thigh turned out about the hips' forward line and its shin turned back, so the foot keeps its line and
+  turn; the pelvis comes down by what that lifts the feet, and the leg that rose less bends its knee to reach the ground.
+- **Hanging wrists out** (`WristNarrowest`, `WristPerThigh`): a hanging arm leant out from the moved shoulder until the wrist is at least that
+  far from the middle (narrowest plus per thigh unit of the thigh joint's distance from the middle), at most 45 degrees past the animation;
+  raised arms are left alone.
+- **Off arm clear** (`OffArmClear`): in the clips that hold a weapon (guards, attacks, blocks, walking with it drawn; `ArmourFrame.WeaponClips`)
+  the left arm is held by the chest, `OffArmOut` out and `OffArmBack` back from hanging, the elbow bent `OffArmElbow` forward, by those clips'
+  blend weight. A weapon only ever sits in the right hand, so the wearer swings every weapon one-handed with the weapon's own moves.
+
+| Shape | Wrists | Shoulders | Legs | Off arm | Worn on |
+| --- | --- | --- | --- | --- | --- |
+| `Redeemer` | 2.3 + 1.6 per thigh unit | | | | the Holy Redeemer and Unholy Defiler cuirasses |
+| `Chunky` | | 2.5 | 12 degrees | 30 out, 10 back, elbow 70 | nothing yet: a domed torso's measures |
+
+The console's `armourframe` turns frames off and on, sizes them in percent of the shapes (`armourframe 50`), and tries a shape on the
+selected characters (`armourframe try chunky`, `armourframe try none`), not saved.
+
 ## Power Armour Bench
 
 `PowerArmourBench`, records 4083 (building), 4084 (part), 4085 (material), 4086 (crafting function) and 4087 (research). The only bench
@@ -261,6 +286,7 @@ pieces'. Both cuirasses are exoskeletons.
   0: neither set hides the hips.
 - `hide body`: the cuirasses `trunk` and both upper arms (`HiddenBodies.UpperArmRegions`), the greaves both thighs and shins
   (`HiddenBodies.Legs`). The helms hide hair and beard.
+- The cuirasses' hip plates reach past the hanging forearms, so they hold the [`Redeemer` frame](#armour-frame): hanging wrists out past them.
 
 | Piece | Record | Material | Slot | Covers |
 | --- | --- | --- | --- | --- |

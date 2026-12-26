@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.39.0",
+    "lines": [
+      "Holy Redeemer and Unholy Defiler wearers hold their hanging arms out past the hip plates, so their hands no longer vanish into the armour at rest.",
+      "Needs Meitou 0.49.0 or newer."
+    ]
+  },
+  {
     "version": "0.38.0",
     "lines": [
       "Every clan in a shared game can now operate at a surgical table, use a power core furnace and customize limbs at a limb bench. Each clan works only on its own people and buildings, and its windows and messages show on its own screen."
