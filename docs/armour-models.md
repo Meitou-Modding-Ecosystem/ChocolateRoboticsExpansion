@@ -357,6 +357,8 @@ The research Powered Armor (Berserker) (record 4068: after Pre-Collapse Armor Pa
 
 `RocketArmour`: riveted white plate, a cone helm and thrusters (`specs/rocket.json`; Meshy models made from front, side and back sheets, each
 placed on the man in Blender). The hip thrusters are part of the cuirass mesh (on the pelvis), the shin thrusters part of the greaves (on each calf).
+The greaves' shape and weights were then edited by hand in Blender and written with `export.py`: importing them from the spec again
+loses that edit.
 The pieces have the spike pieces' stats; the cuirass is an exoskeleton that also lends 10 strength and 10 athletics ([exoskeletons](exoskeletons.md)). The helm is made roomier than the
 template head behind and at the sides, because the game's heads are bigger than the man's.
 
