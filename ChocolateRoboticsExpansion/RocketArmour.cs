@@ -24,7 +24,7 @@ public static class RocketArmour
                 ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
             [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("Riveted steel plate in overlapping chevrons over a padded coat, with spiked shoulders and a thruster hung behind each hip."),
-            Hide: HiddenBodies.Cuirass | HiddenBodies.Hips), // its skirt and hip thrusters cover the pelvis, and its greaves hide nothing
+            Hide: HiddenBodies.Cuirass | HiddenBodies.Hips), // its skirt and hip thrusters cover the pelvis, and its greaves hide only the legs
         new(4072, 4071, ModText.Mark("Rocket Plate Helm"), "helmet", 3, (3, 3), 7, [(Head, 100)], -19.4f, 2,
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
@@ -34,7 +34,8 @@ public static class RocketArmour
             [("combat speed mult", 0.97f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 0.8f)],
             [("level bonus", -5), ("unarmed bonus", -10)],
-            ModText.Mark("Padded trousers under plated thighs and shins, a small thruster strapped to the outside of each shin."), Hide: 0),
+            ModText.Mark("Padded trousers under plated thighs and shins, a small thruster strapped to the outside of each shin."), Hide: 0,
+            HideBody: HiddenBodies.Legs),
         new(4076, 4075, ModText.Mark("Rocket Plate Boots"), "boots", 9, (4, 2), 4, [(LeftLeg, 20), (RightLeg, 20)], -3, 1.6f,
             [("combat speed mult", 0.99f), ("stealth mult", 0.5f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0),
                 ("dexterity mult", 1), ("relative price mult", 5 * 0.2f)],
