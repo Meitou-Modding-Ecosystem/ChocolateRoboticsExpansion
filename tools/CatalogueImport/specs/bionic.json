@@ -1,0 +1,41 @@
+{
+  "name": "Bionic Arm",
+  "mod": "3728710776/Bionic Arm.mod",
+  "key": "bionic",
+  "firstId": 3000,
+  "include": [
+    "10-Bionic Arm.mod",
+    "15-Bionic Arm.mod",
+    "21-Bionic Arm.mod",
+    "23-Bionic Arm.mod",
+    "25-Bionic Arm.mod",
+    "26-Bionic Arm.mod",
+    "29-Bionic Arm.mod",
+    "30-Bionic Arm.mod",
+    "33-Bionic Arm.mod",
+    "34-Bionic Arm.mod",
+    "11-Bionic Arm.mod",
+    "22-Bionic Arm.mod",
+    "31-Bionic Arm.mod",
+    "27-Bionic Arm.mod",
+    "28-Bionic Arm.mod",
+    "35-Bionic Arm.mod",
+    "36-Bionic Arm.mod"
+  ],
+  "keepNumbers": true,
+  "workshop": "3728710776",
+  "addEdits": [
+    {
+      "target": "35-Bionic Arm.mod",
+      "type": "Research",
+      "name": "Bionic Arms BR",
+      "refs": {
+        "enable robotics": [
+          {
+            "to": "33-Bionic Arm.mod"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -44,6 +44,11 @@ public static class TextureBaker
     }
 
     /// <summary>
+    /// The least a normal points out of the surface, 1 being straight out.
+    /// </summary>
+    const float LeastUp = 0.4f;
+
+    /// <summary>
     /// Diffuse: the base colour times its factor; alpha the gloss, 1 - roughness (the shader's <c>diffuse.a</c>, times <c>specular mult</c>).
     /// </summary>
     static Rgba Diffuse(SurfaceLook look, Rgba? baseColour, Rgba? metalRough, int maxSide)
@@ -82,9 +87,26 @@ public static class TextureBaker
             result.Pixels[i + 1] = (byte)(255 - (map?.Pixels[i + 1] ?? 127));
             result.Pixels[i + 2] = map?.Pixels[i + 2] ?? 255;
             result.Pixels[i + 3] = cut ? Scale(mask?.Pixels[i + 3] ?? 255, look.BaseColour.W) : (byte)255;
+            Raise(result.Pixels.AsSpan(i, 3));
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Turns a normal that points into the surface, or almost along it, up to <see cref="LeastUp"/>: generated models bake some at seams and
+    /// stitches, which the game draws as black specks.
+    /// </summary>
+    static void Raise(Span<byte> normal)
+    {
+        var n = new Vector3(normal[0], normal[1], normal[2]) / 127.5f - Vector3.One;
+        if (n.Z >= LeastUp) return;
+
+        var along = new Vector2(n.X, n.Y);
+        along = along.LengthSquared() > 1e-6f ? Vector2.Normalize(along) * MathF.Sqrt(1 - LeastUp * LeastUp) : Vector2.Zero;
+        normal[0] = ToByte(along.X * 0.5f + 0.5f);
+        normal[1] = ToByte(along.Y * 0.5f + 0.5f);
+        normal[2] = ToByte((along == Vector2.Zero ? 1 : LeastUp) * 0.5f + 0.5f);
     }
 
     /// <summary>

@@ -1,0 +1,70 @@
+using GutenStructure.Localisation;
+using Meitou.Data;
+using Meitou.Data.Fcs;
+using static ChocolateRoboticsExpansion.CrabArmour;
+
+namespace ChocolateRoboticsExpansion;
+
+/// <summary>
+/// The Berserker armour, once the powered spike armour (docs/armour-models.md): blackened riveted plate driven by green fuel cells, with a spiked
+/// ball for a helm.
+/// The cuirass is an exoskeleton (<see cref="ExoskeletonSystem"/>). Made at the power armour bench after its research, which follows the crab
+/// raider armour's; nothing sells it yet.
+/// </summary>
+public static class SpikeArmour
+{
+    const string Assets = @".\mods\ChocolateRoboticsExpansion\items\spike\cre_spike_";
+
+    // The crab raider pieces' stats, the boots taking the shoes' share of the crab greaves.
+    static readonly Piece[] Pieces =
+    [
+        new(4061, 4060, ModText.Mark("Berserker Cuirass"), "cuirass", 5, (4, 6), -12.6f, 2.2f,
+            ModText.Mark("Blackened plate riveted over a padded coat, with green fuel cells racked on the shoulders and across the belly that feed"
+            + " pistons along both arms, and spikes down the sleeves."), Glows: true),
+        new(4063, 4062, ModText.Mark("Berserker Helm"), "helmet", 3, (3, 3), -19.4f, 2,
+            ModText.Mark("An iron ball bristling with spikes, three holes to see and breathe through. Nobody headbutts its wearer twice.")),
+        new(4065, 4064, ModText.Mark("Berserker Greaves"), "greaves", 6, (4, 5), -7.5f, 2.35f,
+            ModText.Mark("Plated breeches with domed knee cops and brass pistons down each leg that take some of the weight off the knees."),
+            Hide: HiddenBodies.Hips, HideBody: HiddenBodies.LegRegions),
+        new(4067, 4066, ModText.Mark("Berserker Boots"), "boots", 9, (4, 2), -3, 1.6f,
+            ModText.Mark("Heavy plated boots on thick soles, made to carry a man in powered plate."), Hide: 0),
+    ];
+
+    /// <summary>
+    /// The record ids of the cuirass, the helm, the greaves and the boots.
+    /// </summary>
+    public static readonly string CuirassId = RoboticsData.IdOf(4061), HelmId = RoboticsData.IdOf(4063), GreavesId = RoboticsData.IdOf(4065),
+        BootsId = RoboticsData.IdOf(4067);
+
+    /// <summary>
+    /// The research that unlocks crafting them, Powered Armor (Berserker): after Pre-Collapse Armor Patterns, for what the crab armour's costs.
+    /// </summary>
+    public static readonly string ResearchId = RoboticsData.IdOf(Research);
+
+    const int Research = 4068;
+    const string AiCore = "43392-changes_otto.mod", EngineeringResearch = "43951-rebirth.mod", Books = "16855-nodes_otto1.mod";
+
+    /// <summary>
+    /// Adds the pieces, their materials and the research to <paramref name="file"/>, and the pieces to the power armour bench.
+    /// </summary>
+    internal static void AddTo(FcsFile file, GameDatabase game)
+    {
+        foreach (var piece in Pieces) Add(file, piece, Assets);
+
+        PowerArmourBench.Makes(file, "armour crafts", Pieces.Select(p => RoboticsData.IdOf(p.Number)));
+
+        var research = UpgradeData.New(Research, FcsRecordType.Research, ModText.Get("Powered Armor (Berserker)"));
+        research.Strings["category"] = "Crafting";
+        research.Strings["description"] = ModText.Get("Berserker armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass"
+            + " works as an exoskeleton.");
+        research.Bools["blueprint only"] = research.Bools["is level upgrade"] = false;
+        research.Floats["production mult"] = research.Floats["repeat mult"] = 1;
+        research.Ints["level"] = 5;
+        research.Ints["time"] = 18;
+        foreach (string field in (string[])["money", "repeats", "power increase", "power capacity increase"]) research.Ints[field] = 0;
+        research.References["cost"] = [new FcsReference(EngineeringResearch, 1, 0, 0), new FcsReference(AiCore, 1, 0, 0), new FcsReference(Books, 6, 0, 0)];
+        research.References["requirements"] = [new FcsReference(PowerArmourBench.ResearchId, 0, 0, 0)];
+        research.References["enable armour"] = [.. Pieces.Select(p => new FcsReference(RoboticsData.IdOf(p.Number), 0, 0, 0))];
+        file.Records.Add(research);
+    }
+}

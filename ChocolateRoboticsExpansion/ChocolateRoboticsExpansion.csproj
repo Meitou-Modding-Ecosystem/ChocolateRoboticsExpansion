@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Chocolate Robotics Expansion (docs/catalogue.md): the community's cybernetics in one package. Its records come from Catalogue/*.json in the
+    data phase; its models in items/ are copied by Play and the release.
+    Built against the game's assemblies, never copied: the game loads them.
+  -->
+
+  <PropertyGroup>
+    <AssemblyName>ChocolateRoboticsExpansion</AssemblyName>
+    <RootNamespace>ChocolateRoboticsExpansion</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MeitouEngineDir)src/Meitou.Core/Meitou.Core.csproj" Private="false" />
+    <ProjectReference Include="$(MeitouEngineDir)src/Meitou.Data/Meitou.Data.csproj" Private="false" />
+    <ProjectReference Include="$(MeitouEngineDir)src/Meitou.Simulation/Meitou.Simulation.csproj" Private="false" />
+    <ProjectReference Include="$(MeitouEngineDir)src/Meitou.Game/Meitou.Game.csproj" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The catalogue (docs/catalogue.md), read by the data phase. -->
+    <EmbeddedResource Include="Catalogue/*.json" LogicalName="ChocolateRoboticsExpansion.Catalogue.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

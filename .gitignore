@@ -537,3 +537,15 @@ macos-runtime/
 
 # Frameworks downloaded from meitou.lock.json
 deps/
+
+# The catalogue's models (docs/catalogue.md): other community authors' work, used with permission (CREDITS.md), committed because the import needs their mods.
+!/ChocolateRoboticsExpansion/items/**/*.mesh
+!/ChocolateRoboticsExpansion/items/**/*.png
+!/ChocolateRoboticsExpansion/items/**/*.dds
+!/ChocolateRoboticsExpansion/items/particles/*.pu
+!/ChocolateRoboticsExpansion/items/particles/*.material
+
+# The armour template (tools/ArmourImport/template): the game's body and clips, converted on your own machine, never committed.
+/tools/ArmourImport/template/*.blend
+/tools/ArmourImport/template/*.blend[0-9]
+/tools/ArmourImport/template/*.bak

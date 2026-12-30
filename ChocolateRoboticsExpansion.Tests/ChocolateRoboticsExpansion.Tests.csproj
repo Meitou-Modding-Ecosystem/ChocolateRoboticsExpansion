@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The mod's tests: synthetic worlds only, no game install needed. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <MeitouLocalisationTests>true</MeitouLocalisationTests>
+    <IsTestProject>true</IsTestProject>
+    <!-- The What's new window's shared tests (GutenStructure docs/whats-new.md). -->
+    <MeitouWhatsNewTests>true</MeitouWhatsNewTests>
+    <RootNamespace>ChocolateRoboticsExpansion.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit.v3" Version="3.1.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MeitouEngineDir)src/Meitou.Game/Meitou.Game.csproj" />
+    <ProjectReference Include="../ChocolateRoboticsExpansion/ChocolateRoboticsExpansion.csproj" />
+  </ItemGroup>
+
+</Project>

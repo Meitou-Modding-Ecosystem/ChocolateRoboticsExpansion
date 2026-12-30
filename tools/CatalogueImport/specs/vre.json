@@ -1,0 +1,13 @@
+{
+  "key": "vre",
+  "name": "Vanilla Robotics Expansion",
+  "workshop": "3801026894",
+  "mod": "3801026894/Vanilla_robotics_expansion.mod",
+  "firstId": 0,
+  "keepNumbers": true,
+  "skip": [
+    "26-Vanilla_robotics_expansion.mod",
+    "27-Vanilla_robotics_expansion.mod",
+    "28-Vanilla_robotics_expansion.mod"
+  ]
+}

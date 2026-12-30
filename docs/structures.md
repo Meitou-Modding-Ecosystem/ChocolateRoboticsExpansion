@@ -138,7 +138,8 @@ Checked against the game's files (Kenshi 1.0.68 data) and with the engine's read
   channel; glTF MASK and BLEND become a cut-out.
 - **Tangents**: the shader's binormal is cross(tangent, normal) × w, and on the game's meshes it points along increasing V (**Verified**:
   `prisoner_pole.mesh` 86 of 86 triangles, `Camp_tent1.mesh` 1858 of 1865). glTF normal maps point green up the image (decreasing V), so the
-  import turns the green channel round and sets w the game's way.
+  import turns the green channel round and sets w the game's way. Normals baked into the surface
+  (generated models have some at seams) are turned out of it; the game draws them as black specks.
 - **Collision**: a part's `xml collision` is a PhysX NxuStream2 file; a hand-written minimal file loads (the game's `Camp_tent1_COL.xml` is
   one box). PhysX is Z up and the game maps (x, y, z) to (x, z, -y), so the import writes the part's points as (x, -z, y). The triangle mesh
   goes in as plain points and triangles; the game cooks it on load, Meitou reads it as is (engine `docs/formats/collision.md`).

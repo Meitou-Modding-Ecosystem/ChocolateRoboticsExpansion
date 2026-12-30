@@ -1,0 +1,10 @@
+{
+  "id": "chocolate.robotics",
+  "version": "0.39.15",
+  "apiVersion": 9,
+  "gameVersion": ">=0.53.0",
+  "assemblies": [
+    "ChocolateRoboticsExpansion.dll"
+  ],
+  "entry": "ChocolateRoboticsExpansion.RoboticsMod"
+}
