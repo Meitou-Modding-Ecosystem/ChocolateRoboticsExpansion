@@ -199,7 +199,7 @@ public sealed class CuirassAbilityTests
     }
 
     [Fact]
-    public void A_Hatamoto_blow_sometimes_staggers_everyone_within_two_metres_of_the_wearer()
+    public void A_Hatamoto_blow_sometimes_staggers_the_enemies_within_two_metres_of_the_wearer()
     {
         using var fight = new Fight();
         var wearer = fight.Spawn(1000, 1, HatamotoArmour.CuirassId);
@@ -218,7 +218,7 @@ public sealed class CuirassAbilityTests
             }
         }
 
-        Assert.True(staggered.SetEquals([victim, ally]));
+        Assert.True(staggered.SetEquals([victim]));
     }
 
     [Fact]
@@ -262,6 +262,20 @@ public sealed class CuirassAbilityTests
     }
 
     [Fact]
+    public void No_ability_harms_the_wearer_s_own_side()
+    {
+        using var fight = new Fight();
+        var berserker = fight.Spawn(1000, 1, SpikeArmour.CuirassId);
+        var chosen = fight.Spawn(1000, 1, ChosenPlateArmour.CuirassId, z: 1010);
+        var mate = fight.Spawn(1014, 1);
+        var hit = new PendingHit { Attacker = berserker, Victim = mate, Sequence = 1, Packet = new DamagePacket(10, 0, 0, 0, 1, 0) };
+        fight.Abilities.HitLanding(fight.World, ref hit);
+        Assert.Equal(10, hit.Packet.Cut);
+        Assert.False(fight.Abilities.Unblockable(fight.World, chosen, mate));
+        Assert.True(fight.Abilities.Unblockable(fight.World, chosen, fight.Spawn(1014, 2)));
+    }
+
+    [Fact]
     public void A_cuirass_without_its_greaves_has_no_ability()
     {
         using var fight = new Fight();
@@ -270,7 +284,7 @@ public sealed class CuirassAbilityTests
         var hit = new PendingHit { Attacker = attacker, Victim = victim, Sequence = 1, Packet = new DamagePacket(10, 0, 0, 0, 1, 0) };
         fight.Abilities.HitLanding(fight.World, ref hit);
         Assert.Equal(10, hit.Packet.Cut);
-        Assert.False(fight.Abilities.Unblockable(fight.World, fight.Spawn(1030, 1, ChosenPlateArmour.CuirassId, whole: false)));
+        Assert.False(fight.Abilities.Unblockable(fight.World, fight.Spawn(1030, 1, ChosenPlateArmour.CuirassId, whole: false), victim));
     }
 
     [Fact]

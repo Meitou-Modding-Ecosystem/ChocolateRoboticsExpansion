@@ -70,7 +70,7 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
 
         if (record == HatamotoArmour.CuirassId)
         {
-            lines.Add(Bonus(WithGreaves(ModText.Get("Landed attacks")), ModText.Format("{1}% to stagger everyone within 2 m",
+            lines.Add(Bonus(WithGreaves(ModText.Get("Landed attacks")), ModText.Format("{1}% to stagger enemies within 2 m",
                 CuirassAbilitySystem.ShockChance)));
         }
 
