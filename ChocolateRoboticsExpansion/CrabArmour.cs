@@ -189,10 +189,11 @@ public static class CrabArmour
     internal static void Add(FcsFile file, Piece piece, string prefix)
     {
         string assets = prefix + piece.File, shape = piece.Shape ?? assets;
-        var look = UpgradeData.New(piece.Material, FcsRecordType.MaterialSpecsClothing, piece.Name);
+        var type = piece.Glows ? FcsRecordType.MaterialSpec : FcsRecordType.MaterialSpecsClothing;
+        var look = UpgradeData.New(piece.Material, type, piece.Name);
         look.Floats["paint factor 1"] = look.Floats["paint factor 2"] = 0;
         look.Floats["specular mult"] = 1;
-        look.Ints["material type"] = 0;
+        look.Ints["material type"] = piece.Glows ? Emissive : 0;
         look.Filenames["texture map"] = assets + "_d.dds";
         look.Filenames["normal map"] = shape + "_n.dds";
         look.Filenames["color map"] = "";
@@ -235,10 +236,17 @@ public static class CrabArmour
     }
 
     /// <summary>
+    /// The <c>material type</c> of a worn item that glows. Only a <c>MATERIAL_SPEC</c> record glows (MeitouClient docs/characters.md "Emissive
+    /// items"); an older engine draws it as any other.
+    /// </summary>
+    const int Emissive = 4;
+
+    /// <summary>
     /// One piece of the set. <see cref="Shape"/>: the files (path and name, without the ending) of another piece whose meshes and normal map this
-    /// one wears with its own colour map, for a piece that is another's in a new colour.
+    /// one wears with its own colour map, for a piece that is another's in a new colour. <see cref="Glows"/>: its material adds light where its
+    /// normal map's alpha is low.
     /// </summary>
     internal sealed record Piece(int Number, int Material, string Name, string File, int Slot, (int Width, int Height) Footprint, float Weight,
         (string Part, int Percent)[] Coverage, float IconHeight, float IconZoom, (string Field, float Value)[] Stats, (string Field, int Value)[] Bonuses,
-        string Description, int? Hide = null, string? HideBody = null, string? Shape = null);
+        string Description, int? Hide = null, string? HideBody = null, string? Shape = null, bool Glows = false);
 }

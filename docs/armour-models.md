@@ -358,6 +358,8 @@ The research Powered Armor (Berserker) (record 4068: after Pre-Collapse Armor Pa
 `RocketArmour`: riveted white plate, a cone helm and thrusters (`specs/rocket.json`; Meshy models made from front, side and back sheets, each
 placed on the man in Blender). The hip thrusters are part of the cuirass mesh (on the pelvis), the shin thrusters part of the greaves (on each calf).
 The greaves hide the thighs and shins (by name) and leave the hips to the cuirass, which hides them.
+The helm's lenses glow (Meitou 0.50.0 or newer): its material is emissive and its normal map's alpha is lowered on them. An import
+writes the normal map without that, so run `tools\ArmourImport\glow.py <helmet _d.dds> <helmet _n.dds>` after importing the helm.
 The greaves' shape and weights were then edited by hand in Blender and written with `export.py`: importing them from the spec again
 loses that edit.
 The pieces have the spike pieces' stats; the cuirass is an exoskeleton that also lends 10 strength and 10 athletics ([exoskeletons](exoskeletons.md)). The helm is made roomier than the
