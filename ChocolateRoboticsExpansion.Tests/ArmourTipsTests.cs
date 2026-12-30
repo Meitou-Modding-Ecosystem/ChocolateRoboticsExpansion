@@ -16,7 +16,7 @@ public sealed class ArmourTipsTests
     [Fact]
     public void The_storm_raider_cuirass_lists_all_it_gives_by_its_quality() => Assert.Equal(
         ["[Exoskeleton]: ", "-Strength: +8", "-Carrying capacity: +20%", "-Melee defence: +25", Braced,
-            "-Swimming: +10, 1.1x speed", "-Counter (with greaves): a blocked or harmless blow may stagger the attacker (10%)"],
+            "-Swimming: +10, 1.1x speed", "-Counter (with greaves): a blocked or harmless blow may stagger the attacker for 1 damage (10%)"],
         Suit(CrabArmour.ChestId, 95));
 
     [Fact]
