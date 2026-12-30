@@ -1,9 +1,11 @@
 # Armour models
 
-Worn armour made from `.glb` models (the crab raider set came from Meshy) goes through two tools: Blender fits each piece to a man's body
-and weights it, then `tools/ArmourImport` writes the game's meshes for men and women and the textures.
+Worn armour made from `.glb` models goes through two tools: Blender puts each piece on a man's body and weights it, then `tools/ArmourImport`
+writes the game's meshes for men and women and the textures. Blender does it one of two ways: `fit.py` fits each piece from a spec (below; the
+crab raider set), or you place and weight the pieces by hand in the rig template and write them with `export.py`
+([placing and weighting by hand](#placing-and-weighting-by-hand); the Hatamoto, Chosen Plate, Holy Redeemer and Crazaku sets).
 
-**Fit** each piece of a spec with Blender (4.2 or newer), against the Meshy kit's man (TotalMeitou `art/meshy-kit/body/greenlander_male.glb`):
+**Fit** each piece of a spec with Blender, against the Meshy kit's man (TotalMeitou `art/meshy-kit/body/greenlander_male.glb`):
 
 ```powershell
 blender -b --python tools\ArmourImport\blender\fit.py -- <kit>\body\greenlander_male.glb tools\ArmourImport\specs\crab.json chest <models folder> <out>\chest.json

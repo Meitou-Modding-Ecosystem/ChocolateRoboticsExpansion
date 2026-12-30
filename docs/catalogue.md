@@ -24,7 +24,7 @@ The mod shows its text in every language Kenshi ships ([GutenStructure docs/tran
 `ChocolateRoboticsExpansion/Locale/<code>.json` maps each English text to its translation. A package record a player reads (limb, armour,
 research, building) gets its name and description from the game's language's catalogue in the data phase (`RoboticsData.Translate`); looks,
 vendor lists and bench workings keep their English. A record taken from an installed source mod keeps that mod's text. After an import that
-changes a name or description, add the new text to all nine catalogues: `TextTests` fails until they have it.
+changes a name or description, add the new text to all ten catalogues: `TextTests` fails until they have it.
 
 ## Conflicts
 
