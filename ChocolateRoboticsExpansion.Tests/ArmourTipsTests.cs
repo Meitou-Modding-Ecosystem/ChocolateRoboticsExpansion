@@ -16,13 +16,13 @@ public sealed class ArmourTipsTests
     [Fact]
     public void The_storm_raider_cuirass_lists_all_it_gives_by_its_quality() => Assert.Equal(
         ["[Exoskeleton]: ", "-Strength: +8", "-Carrying capacity: +20%", "-Melee defence: +25", Braced,
-            "-Swimming: +10, 1.1x speed", "-Counter (with greaves): a blocked or harmless blow may stagger the attacker (10%)"],
+            "-Swimming: +10, 1.1x speed", "-Counter (with greaves): a blocked or harmless blow may stagger the attacker for 1 damage (10%)"],
         Suit(CrabArmour.ChestId, 95));
 
     [Fact]
     public void The_berserker_cuirass_lists_what_it_takes_as_well() => Assert.Equal(
         ["[Exoskeleton]: ", "-Strength: +6", "-Carrying capacity: +100%", "-Melee defence: +2", "-Athletics: -10", "-Attack and defence indoors: -2",
-            Braced, "-Next attack that lands (with greaves): 2x damage, hits enemies within 1 m, every 30 s"],
+            Braced, "-Next attack that lands (with greaves): 2x damage, hits enemies within 1 m, 20% slower swing behind a shockwave, every 30 s"],
         Suit(SpikeArmour.CuirassId, 5));
 
     [Fact]

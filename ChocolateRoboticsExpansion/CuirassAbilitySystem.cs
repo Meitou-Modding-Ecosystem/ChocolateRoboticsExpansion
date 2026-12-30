@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Reflection;
 using HarmonyLib;
 using Meitou.Data.Gameplay.Bodies;
+using Meitou.Simulation.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Combat;
 
@@ -10,10 +11,10 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// What four powered sets do in a fight, worn as cuirass and greaves (docs/exoskeletons.md "Abilities"): the Berserker's strike, which every half minute doubles the next
 /// attack that lands and carries it to the enemies around the struck one; the Hatamoto's blows, which may stagger everyone round; the Chosen Plate's blows, which cannot be blocked; and the Storm Raider's
-/// counter, which may stagger whoever's blow did it no harm. None is saved: a strike is ready again after a load.
+/// counter, which may stagger whoever's blow did it no harm, for a point of damage. None is saved: a strike is ready again after a load.
 /// </summary>
 public sealed class CuirassAbilitySystem(RoboticsSettings settings)
-    : ITickSystem, ICombatHitFilter, ICombatDefenceFilter, ICombatDefenceObserver, IBlowReactionFilter
+    : ITickSystem, ICombatHitFilter, ICombatDefenceFilter, ICombatDefenceObserver, IBlowReactionFilter, ICombatSpeedFilter, ISnapshotSource
 {
     /// <summary>
     /// The seconds after a Berserker strike before the next.
@@ -31,9 +32,19 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     public const float StrikeDamage = 2;
 
     /// <summary>
+    /// What the play rate of a swing that would be the strike is multiplied by: slower, so that it can be seen coming.
+    /// </summary>
+    public const float StrikeSpeed = 0.8f;
+
+    /// <summary>
     /// The percent chance that a blow which did a Storm Raider cuirass's wearer no harm staggers the one who dealt it.
     /// </summary>
     public const int CounterChance = 10;
+
+    /// <summary>
+    /// The blunt damage a Storm Raider's counter deals to the chest of the one it staggers, so the player sees it happen.
+    /// </summary>
+    public const float CounterDamage = 1;
 
     /// <summary>
     /// The percent chance that a blow the Hatamoto set lands staggers everyone round its wearer.
@@ -71,6 +82,11 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     readonly List<CharacterId> _counters = [];
 
     /// <summary>
+    /// Whose counter each of those staggers is, to colour its damage number.
+    /// </summary>
+    readonly Dictionary<CharacterId, CharacterId> _counteredBy = [];
+
+    /// <summary>
     /// Hatamoto wearers whose blow shakes those round them at the next commit.
     /// </summary>
     readonly List<CharacterId> _shocks = [];
@@ -87,6 +103,41 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     /// </summary>
     public bool StrikeReady(World world, CharacterId who) =>
         !_strikes.TryGetValue(who, out var strike) || strike.Sequence is not null || world.Tick >= strike.ReadyAt;
+
+    public float Rate(World world, in CombatSpeedAsk ask) =>
+        ask.Kind == CombatSpeedKind.Attack && Telegraphed(world, ask.Character) ? ask.Rate * StrikeSpeed : ask.Rate;
+
+    /// <summary>
+    /// Whether an attack of <paramref name="who"/>'s would be the strike.
+    /// </summary>
+    bool Telegraphed(World world, CharacterId who) => StrikeReady(world, who) && Wears(world, who, SpikeArmour.CuirassId);
+
+    /// <summary>
+    /// The attacks under way that would be a strike, as of the last tick; replaced whole when they change.
+    /// </summary>
+    public BerserkerSwings Swings { get; private set; } = BerserkerSwings.None;
+
+    /// <summary>
+    /// Publishes them, for every machine's frame to draw their warning (<see cref="BerserkerWave"/>).
+    /// </summary>
+    public object? Publish(World world) => Swings;
+
+    void FindSwings(World world, CombatSystem combat)
+    {
+        var table = world.Characters;
+        List<(CharacterId, int)>? found = null;
+        for (int slot = 0; slot < table.HighWater; slot++)
+        {
+            if (!table.Next[slot].Alive) continue;
+
+            var who = table.IdOf(slot);
+            var state = combat.StateOf(who);
+            if (state.AttackTech >= 0 && Telegraphed(world, who)) (found ??= []).Add((who, state.AttackSeq));
+        }
+
+        if (found is null) Swings = BerserkerSwings.None;
+        else if (!found.SequenceEqual(Swings.All)) Swings = new BerserkerSwings(found);
+    }
 
     public void HitLanding(World world, ref PendingHit hit)
     {
@@ -133,7 +184,10 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     {
         if (Roll(world, wearer, sequence, blow) < CounterChance && Wears(world, wearer, CrabArmour.ChestId) && !SameSide(world, attacker, wearer)
             && !_counters.Contains(attacker))
+        {
             _counters.Add(attacker);
+            _counteredBy[attacker] = wearer;
+        }
     }
 
     /// <summary>
@@ -182,8 +236,12 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     public void SlowWorld(World world)
     {
         _counters.RemoveAll(who => !world.Characters.TryResolveNext(who, out _));
+        foreach (var who in _counteredBy.Keys.Where(who => !_counters.Contains(who)).ToList()) _counteredBy.Remove(who);
         _shocks.RemoveAll(who => !world.Characters.TryResolveNext(who, out _));
-        if (_strikes.Count == 0 || world.SystemOf<CombatSystem>() is not { } combat) return;
+        if (world.SystemOf<CombatSystem>() is not { } combat) return;
+
+        FindSwings(world, combat);
+        if (_strikes.Count == 0) return;
 
         foreach (var (who, strike) in _strikes.ToList())
         {
@@ -251,7 +309,10 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
         {
             if (_shocks.Remove(who)) Shock(world, combat, effect.Source);
         }
-        else if (_counters.Remove(who)) Stagger(world, combat, who, effect.Source);
+        else if (_counters.Remove(who) && _counteredBy.Remove(who, out var wearer) && Stagger(world, combat, who, effect.Source))
+        {
+            Hurt(world, combat, effect.Source, wearer);
+        }
     }
 
     /// <summary>
@@ -295,9 +356,9 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     /// A small stumble, as a light blow to the chest gives, which cuts off the attacker's swing. Powered armour keeps its wearer up. The engine
     /// has no call for a mod to stagger someone, so this is the game's own, reached by reflection.
     /// </summary>
-    void Stagger(World world, CombatSystem combat, CharacterId who, int slot)
+    bool Stagger(World world, CombatSystem combat, CharacterId who, int slot)
     {
-        if (CuirassBracing.Braced(settings, world, who) || world.Characters.Cold(slot) is not { Medical: { Incapacitated: false } medical } cold) return;
+        if (CuirassBracing.Braced(settings, world, who) || world.Characters.Cold(slot) is not { Medical: { Incapacitated: false } medical } cold) return false;
 
         ref var state = ref UnblockablePatch.Slots(combat)[slot];
         state.HitPart = 0;
@@ -308,6 +369,35 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
 
         state.HitBehind = false;
         GameStagger.Value(combat, world, ref state, slot, cold, false, (int)world.Tick, (ulong)world.Tick ^ (ulong)(uint)slot, false);
+        return true;
+    }
+
+    delegate MedicalContext ContextCall(CombatSystem combat, World world, int slot, CharacterCold cold);
+
+    static readonly Lazy<ContextCall> GameContext = new(() => AccessTools.MethodDelegate<ContextCall>(AccessTools.Method(typeof(CombatSystem), "MakeContext")));
+
+    delegate void FloatCall(CombatSystem combat, World world, int slot, CharacterCold cold, bool sourceIsPlayer, int sourceFaction, int part,
+        in HitDamage damage, in ArmourAbsorbed absorbed);
+
+    static readonly Lazy<FloatCall> GameFloat = new(() => AccessTools.MethodDelegate<FloatCall>(AccessTools.Method(typeof(CombatSystem), "FloatHit")));
+
+    /// <summary>
+    /// The counter's point of damage to the chest, with the game's damage number. A chest it would put down is left alone, so the counter never
+    /// knocks out or kills: those need the handling of a real blow.
+    /// </summary>
+    static void Hurt(World world, CombatSystem combat, int slot, CharacterId wearer)
+    {
+        if (world.Characters.Cold(slot) is not { Medical: { } medical } cold) return;
+
+        int part = UnblockablePatch.Slots(combat)[slot].HitPart;
+        if (part < 0 || part >= medical.Parts.Count || medical.Parts[part].Flesh - medical.Parts[part].Stun <= CounterDamage) return;
+
+        var damage = new HitDamage(0, CounterDamage, 0);
+        medical.ApplyHit(part, damage, GameContext.Value(combat, world, slot, cold));
+
+        if (!world.Characters.TryResolveNext(wearer, out int by) || world.Characters.Cold(by) is not { } from) return;
+
+        GameFloat.Value(combat, world, slot, cold, from.IsPlayer, from.Faction, part, damage, default);
     }
 }
 
@@ -335,8 +425,21 @@ public static class UnblockablePatch
             return;
 
         ref var defender = ref Slots(__instance)[e.Target];
-        if (HeldBlock is not null) HeldBlock(ref defender) = -1;
-        if (defender.ReactTech >= 0 && !__instance.Techniques[defender.ReactTech].IsDodge) defender.ReactTech = -1;
+        bool broke = false;
+        if (HeldBlock is not null && HeldBlock(ref defender) >= 0)
+        {
+            HeldBlock(ref defender) = -1;
+            broke = true;
+        }
+
+        if (defender.ReactTech >= 0 && !__instance.Techniques[defender.ReactTech].IsDodge)
+        {
+            defender.ReactTech = -1;
+            broke = true;
+        }
+
+        if (broke)
+            world.SystemOf<FlareSystem>()?.Add(world, FlareKind.BrokenBlock, world.Characters.IdOf(e.Target), world.Characters.IdOf(e.Source));
     }
 #pragma warning restore IDE1006
 }

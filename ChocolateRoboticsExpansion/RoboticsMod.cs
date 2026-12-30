@@ -68,12 +68,15 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         SurgeryControls.Add(c);
         var glow = new ShockGlow();
         var flames = new RocketFlames();
+        var wave = new BerserkerWave();
+        var flashes = new FlareShow();
         c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
         c.AddSystem("rocket-pack", _ => new RocketPackSystem(), SystemAnchor.End);
         c.AddSystem("rocket-raiders", context => new RocketRaiders(context.Data), SystemAnchor.End);
         c.AddSystem("crab-bosses", context => new CrabBosses(context.Data), SystemAnchor.End);
         c.AddSystem("crab-bracing", _ => new CuirassBracing(Settings), SystemAnchor.End);
         c.AddSystem("cuirass-abilities", _ => new CuirassAbilitySystem(Settings), SystemAnchor.End);
+        c.AddSystem("set-flares", _ => new FlareSystem(), SystemAnchor.End);
         c.AddSystem("set-healing", _ => new SetHealingSystem(Settings), SystemAnchor.End);
         c.AddSystem("armour-bonuses", _ => new ArmourBonusSystem(), SystemAnchor.End);
         c.AddSystem("limb-chips", _ => new LimbChipSystem(Settings), SystemAnchor.End);
@@ -86,10 +89,14 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         {
             glow.Show(frame.Snapshot.Extra<ShockArms>()?.All ?? []);
             flames.Show(frame.Snapshot.Extra<RocketBoosts>()?.All ?? []);
+            flashes.Show(frame.Snapshot.Extra<SetFlares>()?.All ?? []);
+            wave.Show(frame.Snapshot.Extra<BerserkerSwings>()?.All ?? []);
             if (frame.Paused) return;
 
             glow.Draw(c, frame.Seconds);
             flames.Draw(c);
+            wave.Draw(c);
+            flashes.Draw(c);
         });
     }
 }

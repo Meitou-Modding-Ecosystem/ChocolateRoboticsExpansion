@@ -53,10 +53,16 @@ public sealed class CuirassAbilityTests
             var relations = FactionRelations.Build([]);
             var senses = new Meitou.Simulation.Aggro.AggroSystem(relations, new Meitou.Simulation.Aggro.AggroSettings { AttackOnSight = false });
             World = new World(new WorldSettings { Seed = 3, Threads = 1, PublishSnapshots = false }, new OpenGroundWalkability((_, _) => 150),
-                [Combat, senses, Abilities, new CuirassBracing(settings), new SetHealingSystem(settings), this]);
+                [Combat, senses, Abilities, new CuirassBracing(settings), new SetHealingSystem(settings), Flashes, this]);
         }
 
         public CombatSystem Combat { get; }
+
+        public FlareSystem Flashes { get; } = new();
+
+        public HashSet<Flare> Flared { get; } = [];
+
+        public void SlowWorld(World world) => Flared.UnionWith(Flashes.Flares.All);
 
         public CuirassAbilitySystem Abilities { get; }
 
@@ -91,7 +97,7 @@ public sealed class CuirassAbilityTests
             {
                 Name = "fighter", Faction = faction, SquadId = squad, Race = Human, Stats = stats, Inventory = inventory,
                 Medical = new MedicalState([new HealthPart(new BodyPartTemplate { StringId = "chest", Type = BodyPartType.Torso, CollapsePart = 0 }, 1000, 100)
-                    { Flesh = 100 }]), Fighter = new Fighter(WeaponInstance.Create(0.5f, Katana, null, null, CombatConstants.BaseGame)),
+                    { Flesh = 100 }]) { Blood = 100 }, Fighter = new Fighter(WeaponInstance.Create(0.5f, Katana, null, null, CombatConstants.BaseGame)),
             };
             return World.Characters.Spawn(new CharacterHot { Position = new Vector3(x, 150, z), Health = 100 }, cold, World.Tick);
         }
@@ -106,7 +112,7 @@ public sealed class CuirassAbilityTests
     [Fact]
     public void A_block_stops_nothing_from_a_Chosen_Plate_wearer()
     {
-        static (int Blocked, int Landed) Run(string? cuirass)
+        static (int Blocked, int Landed, int Sparks) Run(string? cuirass)
         {
             using var fight = new Fight();
             var attacker = fight.Spawn(1000, 1, cuirass);
@@ -115,13 +121,16 @@ public sealed class CuirassAbilityTests
             fight.Order(defender, attacker);
             for (int k = 0; k < 900; k++) fight.World.RunTick();
 
-            return (fight.Defences.Count(d => d.Attacker == attacker && d.Kind == CombatDefenceKind.Blocked), fight.Landed(attacker));
+            return (fight.Defences.Count(d => d.Attacker == attacker && d.Kind == CombatDefenceKind.Blocked), fight.Landed(attacker),
+                fight.Flared.Count(f => f.Kind == FlareKind.BrokenBlock && f.Who == defender && f.From == attacker));
         }
 
         Assert.True(Run(null).Blocked > 0);
         var chosen = Run(ChosenPlateArmour.CuirassId);
         Assert.Equal(0, chosen.Blocked);
         Assert.True(chosen.Landed > 0);
+        Assert.True(chosen.Sparks > 0);
+        Assert.Equal(0, Run(null).Sparks);
     }
 
     [Fact]
@@ -148,6 +157,42 @@ public sealed class CuirassAbilityTests
         Assert.Equal(10, Damage(2));
         Wait(CuirassAbilitySystem.StrikeCooldown);
         Assert.Equal(20, Damage(3));
+    }
+
+    [Fact]
+    public void A_Berserker_s_swing_is_slower_only_while_its_strike_is_ready()
+    {
+        using var fight = new Fight();
+        var berserker = fight.Spawn(1000, 1, SpikeArmour.CuirassId);
+        var victim = fight.Spawn(1014, 2);
+        float Rate(CharacterId who, CombatSpeedKind kind) => fight.Abilities.Rate(fight.World, new CombatSpeedAsk(fight.World.Tick, who, kind, 1));
+
+        Assert.Equal(CuirassAbilitySystem.StrikeSpeed, Rate(berserker, CombatSpeedKind.Attack));
+        Assert.Equal(1, Rate(berserker, CombatSpeedKind.Block));
+        Assert.Equal(1, Rate(victim, CombatSpeedKind.Attack));
+
+        // once the strike is spent the swings are as fast as ever
+        var hit = new PendingHit { Attacker = berserker, Victim = victim, Sequence = 1, Packet = new DamagePacket(10, 0, 0, 0, 1, 0) };
+        fight.Abilities.HitLanding(fight.World, ref hit);
+        for (int k = 0; k < 60; k++) fight.World.RunTick();
+        Assert.Equal(1, Rate(berserker, CombatSpeedKind.Attack));
+    }
+
+    [Fact]
+    public void A_swing_that_would_strike_all_round_is_published_for_its_warning()
+    {
+        using var fight = new Fight();
+        var berserker = fight.Spawn(1000, 1, SpikeArmour.CuirassId);
+        var victim = fight.Spawn(1014, 2, defence: 1);
+        fight.Order(berserker, victim);
+        bool published = false;
+        for (int k = 0; k < 3000 && !published; k++)
+        {
+            fight.World.RunTick();
+            published = fight.Abilities.Swings.All.Any(s => s.Who == berserker);
+        }
+
+        Assert.True(published);
     }
 
     [Fact]
@@ -239,6 +284,7 @@ public sealed class CuirassAbilityTests
         Run(fight, 12);
         Assert.Equal(10, Of(fight, mate).Parts[0].Flesh, 0.2f); // the body step takes a little back
         Assert.True(Of(fight, stranger).Parts[0].Flesh < -25);
+        Assert.Equal(FlareKind.Redeem, Assert.Single(fight.Flared).Kind);
     }
 
     [Fact]
@@ -259,6 +305,7 @@ public sealed class CuirassAbilityTests
         Knock(Of(fight, second));
         Run(fight, 1);
         Assert.Equal(after, Of(fight, wearer).Parts[0].Flesh, 3f);
+        Assert.Equal(FlareKind.Defile, Assert.Single(fight.Flared).Kind);
     }
 
     [Fact]
@@ -290,13 +337,14 @@ public sealed class CuirassAbilityTests
     [Fact]
     public void A_blocked_attacker_of_a_Storm_Raider_is_sometimes_staggered()
     {
-        static int Staggers(string? cuirass)
+        static (int Staggers, int Numbers) Staggers(string? cuirass)
         {
             using var fight = new Fight();
             var attacker = fight.Spawn(1000, 1, attack: 40);
             var defender = fight.Spawn(1014, 2, cuirass, attack: 1, defence: 95);
             fight.Order(attacker, defender);
             fight.Order(defender, attacker);
+            fight.World.Floaters = new();
             int count = 0;
             bool was = false;
             for (int k = 0; k < 6000; k++)
@@ -308,11 +356,17 @@ public sealed class CuirassAbilityTests
                 was = stumbling;
             }
 
-            return fight.Defences.Count(d => d.Kind == CombatDefenceKind.Blocked) == 0 ? -1 : count;
+            // the counter's own number: a point of blunt and nothing else, over the attacker
+            int numbers = fight.World.Floaters.Count(f => f.Target == attacker && f.Damage == new HitDamage(0, CuirassAbilitySystem.CounterDamage, 0));
+            return (fight.Defences.Count(d => d.Kind == CombatDefenceKind.Blocked) == 0 ? -1 : count, numbers);
         }
 
-        Assert.Equal(0, Staggers(null));
-        Assert.True(Staggers(CrabArmour.ChestId) > 0);
-        Assert.Equal(0, Staggers(RocketArmour.CuirassId));
+        // ordinary hits stumble the attacker too, so the counter is told by its own damage number
+        var bare = Staggers(null);
+        Assert.True(bare.Staggers >= 0); // there were blocks to counter
+        Assert.Equal(0, bare.Numbers);
+        var countered = Staggers(CrabArmour.ChestId);
+        Assert.True(countered.Numbers > 0);
+        Assert.Equal(0, Staggers(RocketArmour.CuirassId).Numbers);
     }
 }

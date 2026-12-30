@@ -1,0 +1,70 @@
+// The sparks of a block that a Chosen Plate blow broke through: far more than the game's for a parry (SetFlares.cs).
+system cre_chosen_sparks
+{
+    category                                    chocolate_robotics
+    technique streaks
+    {
+        visual_particle_quota                   320
+        material                                cre_flare
+        default_particle_width                  0.9
+        default_particle_height                 6
+        default_particle_depth                  1
+        renderer                                Billboard
+        {
+            billboard_type                      oriented_self
+        }
+        emitter                                 Point streaks
+        {
+            emission_rate                       2000
+            angle                               180
+            time_to_live                        dyn_random
+            {
+                min                             0.3
+                max                             0.8
+            }
+            velocity                            dyn_random
+            {
+                min                             25
+                max                             85
+            }
+            colour                              1 0.7 0.25 1
+        }
+        affector                                LinearForce fall
+        {
+            force_vector                        0 -140 0
+        }
+        affector                                Colour fade
+        {
+            colour_operation                    multiply
+            time_colour                         0    1 1 1 1
+            time_colour                         0.4  1 1 1 0.9
+            time_colour                         1    0 0 0 0
+        }
+    }
+    technique flash
+    {
+        visual_particle_quota                   1
+        material                                cre_flare
+        default_particle_width                  16
+        default_particle_height                 16
+        default_particle_depth                  1
+        renderer                                Billboard
+        {
+        }
+        emitter                                 Point flash
+        {
+            emission_rate                       20
+            angle                               0
+            time_to_live                        0.2
+            velocity                            0
+            colour                              1 0.85 0.5 1
+        }
+        affector                                Colour fade
+        {
+            colour_operation                    multiply
+            time_colour                         0    1 1 1 1
+            time_colour                         0.4  1 1 1 0.9
+            time_colour                         1    0 0 0 0
+        }
+    }
+}
