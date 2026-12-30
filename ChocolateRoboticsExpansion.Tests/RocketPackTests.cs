@@ -240,6 +240,31 @@ public sealed class RocketPackTests
         Assert.Equal((false, 0), (system.Boosting(who), Ours(world, who)));
     }
 
+    [Fact]
+    public void It_fires_for_someone_already_fighting_when_first_seen_but_not_again_for_putting_the_pack_back_on()
+    {
+        var pack = Worn(1);
+        var (world, system, who, cold) = Scene(pack);
+        using var running = world;
+        cold.InCombat = true; // as after loading a save made in a fight
+        Seconds(world, 6);
+        Assert.True(system.Boosting(who));
+
+        pack.Section = "main";
+        Seconds(world, 6);
+        pack.Section = "backpack_attach";
+        Seconds(world, 6);
+        Assert.False(system.Boosting(who));
+
+        pack.Section = "main";
+        cold.InCombat = false;
+        Seconds(world, 6);
+        cold.InCombat = true; // the next fight
+        pack.Section = "backpack_attach";
+        Seconds(world, 6);
+        Assert.True(system.Boosting(who));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
