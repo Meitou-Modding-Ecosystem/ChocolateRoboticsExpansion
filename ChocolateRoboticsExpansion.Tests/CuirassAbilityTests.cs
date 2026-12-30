@@ -53,10 +53,16 @@ public sealed class CuirassAbilityTests
             var relations = FactionRelations.Build([]);
             var senses = new Meitou.Simulation.Aggro.AggroSystem(relations, new Meitou.Simulation.Aggro.AggroSettings { AttackOnSight = false });
             World = new World(new WorldSettings { Seed = 3, Threads = 1, PublishSnapshots = false }, new OpenGroundWalkability((_, _) => 150),
-                [Combat, senses, Abilities, new CuirassBracing(settings), new SetHealingSystem(settings), this]);
+                [Combat, senses, Abilities, new CuirassBracing(settings), new SetHealingSystem(settings), Flashes, this]);
         }
 
         public CombatSystem Combat { get; }
+
+        public FlareSystem Flashes { get; } = new();
+
+        public HashSet<Flare> Flared { get; } = [];
+
+        public void SlowWorld(World world) => Flared.UnionWith(Flashes.Flares.All);
 
         public CuirassAbilitySystem Abilities { get; }
 
@@ -106,7 +112,7 @@ public sealed class CuirassAbilityTests
     [Fact]
     public void A_block_stops_nothing_from_a_Chosen_Plate_wearer()
     {
-        static (int Blocked, int Landed) Run(string? cuirass)
+        static (int Blocked, int Landed, int Sparks) Run(string? cuirass)
         {
             using var fight = new Fight();
             var attacker = fight.Spawn(1000, 1, cuirass);
@@ -115,13 +121,16 @@ public sealed class CuirassAbilityTests
             fight.Order(defender, attacker);
             for (int k = 0; k < 900; k++) fight.World.RunTick();
 
-            return (fight.Defences.Count(d => d.Attacker == attacker && d.Kind == CombatDefenceKind.Blocked), fight.Landed(attacker));
+            return (fight.Defences.Count(d => d.Attacker == attacker && d.Kind == CombatDefenceKind.Blocked), fight.Landed(attacker),
+                fight.Flared.Count(f => f.Kind == FlareKind.BrokenBlock && f.Who == defender && f.From == attacker));
         }
 
         Assert.True(Run(null).Blocked > 0);
         var chosen = Run(ChosenPlateArmour.CuirassId);
         Assert.Equal(0, chosen.Blocked);
         Assert.True(chosen.Landed > 0);
+        Assert.True(chosen.Sparks > 0);
+        Assert.Equal(0, Run(null).Sparks);
     }
 
     [Fact]
@@ -275,6 +284,7 @@ public sealed class CuirassAbilityTests
         Run(fight, 12);
         Assert.Equal(10, Of(fight, mate).Parts[0].Flesh, 0.2f); // the body step takes a little back
         Assert.True(Of(fight, stranger).Parts[0].Flesh < -25);
+        Assert.Equal(FlareKind.Redeem, Assert.Single(fight.Flared).Kind);
     }
 
     [Fact]
@@ -295,6 +305,7 @@ public sealed class CuirassAbilityTests
         Knock(Of(fight, second));
         Run(fight, 1);
         Assert.Equal(after, Of(fight, wearer).Parts[0].Flesh, 3f);
+        Assert.Equal(FlareKind.Defile, Assert.Single(fight.Flared).Kind);
     }
 
     [Fact]

@@ -425,8 +425,21 @@ public static class UnblockablePatch
             return;
 
         ref var defender = ref Slots(__instance)[e.Target];
-        if (HeldBlock is not null) HeldBlock(ref defender) = -1;
-        if (defender.ReactTech >= 0 && !__instance.Techniques[defender.ReactTech].IsDodge) defender.ReactTech = -1;
+        bool broke = false;
+        if (HeldBlock is not null && HeldBlock(ref defender) >= 0)
+        {
+            HeldBlock(ref defender) = -1;
+            broke = true;
+        }
+
+        if (defender.ReactTech >= 0 && !__instance.Techniques[defender.ReactTech].IsDodge)
+        {
+            defender.ReactTech = -1;
+            broke = true;
+        }
+
+        if (broke)
+            world.SystemOf<FlareSystem>()?.Add(world, FlareKind.BrokenBlock, world.Characters.IdOf(e.Target), world.Characters.IdOf(e.Source));
     }
 #pragma warning restore IDE1006
 }
