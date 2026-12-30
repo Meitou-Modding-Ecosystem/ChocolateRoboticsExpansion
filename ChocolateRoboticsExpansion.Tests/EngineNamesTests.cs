@@ -20,6 +20,17 @@ public sealed class EngineNamesTests
     }
 
     [Fact]
+    public void The_stagger_s_calls_bind_to_the_engine_s_methods()
+    {
+        // a delegate whose signature no longer fits the engine's method would throw inside the combat system and close the game
+        foreach (string name in new[] { "GameStagger", "GameContext", "GameFloat" })
+        {
+            var lazy = AccessTools.DeclaredField(typeof(CuirassAbilitySystem), name).GetValue(null)!;
+            Assert.NotNull(lazy.GetType().GetProperty("Value")!.GetValue(lazy));
+        }
+    }
+
+    [Fact]
     public void Every_patch_s_static_lookups_succeed()
     {
         var patches = typeof(CuirassAbilitySystem).Assembly.GetTypes()
