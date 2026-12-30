@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.20",
+    "lines": [
+      "A new loading screen picture of a crab walker in a storm. Turn it off with the Loading screens switch under the mod on the Mods page."
+    ]
+  },
+  {
     "version": "0.39.19",
     "lines": [
       "The Berserker's area attack can be seen coming: its swing is 20% slower and sends a shockwave along the ground as it starts."
