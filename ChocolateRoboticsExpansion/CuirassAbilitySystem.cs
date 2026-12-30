@@ -14,7 +14,7 @@ namespace ChocolateRoboticsExpansion;
 /// counter, which may stagger whoever's blow did it no harm, for a point of damage. None is saved: a strike is ready again after a load.
 /// </summary>
 public sealed class CuirassAbilitySystem(RoboticsSettings settings)
-    : ITickSystem, ICombatHitFilter, ICombatDefenceFilter, ICombatDefenceObserver, IBlowReactionFilter
+    : ITickSystem, ICombatHitFilter, ICombatDefenceFilter, ICombatDefenceObserver, IBlowReactionFilter, ICombatSpeedFilter, ISnapshotSource
 {
     /// <summary>
     /// The seconds after a Berserker strike before the next.
@@ -30,6 +30,11 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     /// What the strike multiplies the damage by.
     /// </summary>
     public const float StrikeDamage = 2;
+
+    /// <summary>
+    /// What the play rate of a swing that would be the strike is multiplied by: slower, so that it can be seen coming.
+    /// </summary>
+    public const float StrikeSpeed = 0.8f;
 
     /// <summary>
     /// The percent chance that a blow which did a Storm Raider cuirass's wearer no harm staggers the one who dealt it.
@@ -98,6 +103,41 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     /// </summary>
     public bool StrikeReady(World world, CharacterId who) =>
         !_strikes.TryGetValue(who, out var strike) || strike.Sequence is not null || world.Tick >= strike.ReadyAt;
+
+    public float Rate(World world, in CombatSpeedAsk ask) =>
+        ask.Kind == CombatSpeedKind.Attack && Telegraphed(world, ask.Character) ? ask.Rate * StrikeSpeed : ask.Rate;
+
+    /// <summary>
+    /// Whether an attack of <paramref name="who"/>'s would be the strike.
+    /// </summary>
+    bool Telegraphed(World world, CharacterId who) => StrikeReady(world, who) && Wears(world, who, SpikeArmour.CuirassId);
+
+    /// <summary>
+    /// The attacks under way that would be a strike, as of the last tick; replaced whole when they change.
+    /// </summary>
+    public BerserkerSwings Swings { get; private set; } = BerserkerSwings.None;
+
+    /// <summary>
+    /// Publishes them, for every machine's frame to draw their warning (<see cref="BerserkerWave"/>).
+    /// </summary>
+    public object? Publish(World world) => Swings;
+
+    void FindSwings(World world, CombatSystem combat)
+    {
+        var table = world.Characters;
+        List<(CharacterId, int)>? found = null;
+        for (int slot = 0; slot < table.HighWater; slot++)
+        {
+            if (!table.Next[slot].Alive) continue;
+
+            var who = table.IdOf(slot);
+            var state = combat.StateOf(who);
+            if (state.AttackTech >= 0 && Telegraphed(world, who)) (found ??= []).Add((who, state.AttackSeq));
+        }
+
+        if (found is null) Swings = BerserkerSwings.None;
+        else if (!found.SequenceEqual(Swings.All)) Swings = new BerserkerSwings(found);
+    }
 
     public void HitLanding(World world, ref PendingHit hit)
     {
@@ -198,7 +238,10 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
         _counters.RemoveAll(who => !world.Characters.TryResolveNext(who, out _));
         foreach (var who in _counteredBy.Keys.Where(who => !_counters.Contains(who)).ToList()) _counteredBy.Remove(who);
         _shocks.RemoveAll(who => !world.Characters.TryResolveNext(who, out _));
-        if (_strikes.Count == 0 || world.SystemOf<CombatSystem>() is not { } combat) return;
+        if (world.SystemOf<CombatSystem>() is not { } combat) return;
+
+        FindSwings(world, combat);
+        if (_strikes.Count == 0) return;
 
         foreach (var (who, strike) in _strikes.ToList())
         {

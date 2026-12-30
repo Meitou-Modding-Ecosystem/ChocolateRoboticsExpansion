@@ -340,7 +340,7 @@
   "Powered Armor (Chosen)": "Armure assistée (Élu)",
   "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Armure de plates de l'Élu à l'établi d'armures assistées, faite de plaques de blindage et de muscle de squelette. La cuirasse sert d'exosquelette.",
   "Next attack that lands": "Prochaine attaque réussie",
-  "{1}x damage, hits enemies within 1 m, every {2} s": "dégâts x{1}, touche les ennemis à 1 m, toutes les {2} s",
+  "{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s": "dégâts x{1}, touche les ennemis à 1 m, coup {3} % plus lent précédé d'une onde de choc, toutes les {2} s",
   "Your attacks": "Vos attaques",
   "cannot be blocked": "imparables à la parade",
   "Counter": "Riposte",

@@ -1,0 +1,22 @@
+// The ring of cre_berserk_wave.pu, added to the picture; the particle gives it its colour.
+material cre_berserk_wave
+{
+	technique
+	{
+		pass
+		{
+			vertex_program_ref Basic_Coloured_Ambient_VP {}
+			fragment_program_ref Basic_Texture_FP { param_named colour float4 1 1 1 1 }
+
+			lighting off
+			scene_blend add
+			depth_write off
+
+			texture_unit cre_berserk_wave.png
+			{
+				texture cre_berserk_wave.png
+				tex_address_mode clamp
+			}
+		}
+	}
+}

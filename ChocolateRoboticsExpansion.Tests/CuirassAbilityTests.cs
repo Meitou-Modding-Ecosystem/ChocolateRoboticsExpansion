@@ -151,6 +151,42 @@ public sealed class CuirassAbilityTests
     }
 
     [Fact]
+    public void A_Berserker_s_swing_is_slower_only_while_its_strike_is_ready()
+    {
+        using var fight = new Fight();
+        var berserker = fight.Spawn(1000, 1, SpikeArmour.CuirassId);
+        var victim = fight.Spawn(1014, 2);
+        float Rate(CharacterId who, CombatSpeedKind kind) => fight.Abilities.Rate(fight.World, new CombatSpeedAsk(fight.World.Tick, who, kind, 1));
+
+        Assert.Equal(CuirassAbilitySystem.StrikeSpeed, Rate(berserker, CombatSpeedKind.Attack));
+        Assert.Equal(1, Rate(berserker, CombatSpeedKind.Block));
+        Assert.Equal(1, Rate(victim, CombatSpeedKind.Attack));
+
+        // once the strike is spent the swings are as fast as ever
+        var hit = new PendingHit { Attacker = berserker, Victim = victim, Sequence = 1, Packet = new DamagePacket(10, 0, 0, 0, 1, 0) };
+        fight.Abilities.HitLanding(fight.World, ref hit);
+        for (int k = 0; k < 60; k++) fight.World.RunTick();
+        Assert.Equal(1, Rate(berserker, CombatSpeedKind.Attack));
+    }
+
+    [Fact]
+    public void A_swing_that_would_strike_all_round_is_published_for_its_warning()
+    {
+        using var fight = new Fight();
+        var berserker = fight.Spawn(1000, 1, SpikeArmour.CuirassId);
+        var victim = fight.Spawn(1014, 2, defence: 1);
+        fight.Order(berserker, victim);
+        bool published = false;
+        for (int k = 0; k < 3000 && !published; k++)
+        {
+            fight.World.RunTick();
+            published = fight.Abilities.Swings.All.Any(s => s.Who == berserker);
+        }
+
+        Assert.True(published);
+    }
+
+    [Fact]
     public void A_Berserker_strike_reaches_the_enemies_next_to_the_struck_one_and_no_ally()
     {
         using var fight = new Fight();
