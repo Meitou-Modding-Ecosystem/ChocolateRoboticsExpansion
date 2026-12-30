@@ -6,7 +6,7 @@ using Meitou.Simulation.Combat;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// What the two great helm sets do, worn whole (docs/exoskeletons.md "Abilities"): the Holy Redeemer heals a downed squadmember near its wearer up
+/// What the two great helm sets do, worn as cuirass and greaves (docs/exoskeletons.md "Abilities"): the Holy Redeemer heals a downed squadmember near its wearer up
 /// to a little health, and the Unholy Defiler mends its wearer's worst part when an enemy near them is knocked out. Each at most once a minute.
 /// None of it is saved.
 /// </summary>
@@ -91,7 +91,7 @@ public sealed class SetHealingSystem(RoboticsSettings settings) : ITickSystem
     }
 
     /// <summary>
-    /// The cuirass of the Redeemer or Defiler set <paramref name="cold"/> wears whole; null without one.
+    /// The cuirass of the Redeemer or Defiler set whose cuirass and greaves <paramref name="cold"/> wears; null without one.
     /// </summary>
     static string? SetOf(CharacterCold cold)
     {
@@ -100,7 +100,7 @@ public sealed class SetHealingSystem(RoboticsSettings settings) : ITickSystem
         foreach (var item in worn.Items)
         {
             if (item.Section == "armour" && (item.Record == RedeemerArmour.RedeemerCuirassId || item.Record == RedeemerArmour.DefilerCuirassId))
-                return ArmourSets.Whole(worn, item.Record) ? item.Record : null;
+                return ArmourSets.Worn(worn, item.Record) ? item.Record : null;
         }
 
         return null;

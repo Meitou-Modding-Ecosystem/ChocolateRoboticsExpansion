@@ -3,29 +3,27 @@ using Meitou.Simulation.Items;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// The powered sets whose ability needs the whole set worn: cuirass, helm, greaves and boots (docs/exoskeletons.md "Abilities").
+/// What a powered set's ability needs worn: its cuirass and greaves (docs/exoskeletons.md "Abilities"). Helms and boots are not needed, as some
+/// races cannot wear them.
 /// </summary>
 public static class ArmourSets
 {
     /// <summary>
-    /// The pieces of the set of <paramref name="cuirass"/>.
+    /// The cuirass and greaves of the set of <paramref name="cuirass"/>.
     /// </summary>
     public static IReadOnlyList<string> Of(string cuirass) =>
-        cuirass == CrabArmour.ChestId ? [CrabArmour.ChestId, CrabArmour.HelmId, CrabArmour.LegsId, CrabArmour.BootsId]
-        : cuirass == SpikeArmour.CuirassId ? [SpikeArmour.CuirassId, SpikeArmour.HelmId, SpikeArmour.GreavesId, SpikeArmour.BootsId]
-        : cuirass == RocketArmour.CuirassId ? [RocketArmour.CuirassId, RocketArmour.HelmId, RocketArmour.GreavesId, RocketArmour.BootsId]
-        : cuirass == ChosenPlateArmour.CuirassId
-            ? [ChosenPlateArmour.CuirassId, ChosenPlateArmour.HelmId, ChosenPlateArmour.GreavesId, ChosenPlateArmour.BootsId]
-        : cuirass == HatamotoArmour.CuirassId ? [HatamotoArmour.CuirassId, HatamotoArmour.HelmId, HatamotoArmour.GreavesId, HatamotoArmour.BootsId]
-        : cuirass == RedeemerArmour.RedeemerCuirassId
-            ? [RedeemerArmour.RedeemerCuirassId, RedeemerArmour.RedeemerHelmId, RedeemerArmour.RedeemerGreavesId, RedeemerArmour.RedeemerBootsId]
-        : cuirass == RedeemerArmour.DefilerCuirassId
-            ? [RedeemerArmour.DefilerCuirassId, RedeemerArmour.DefilerHelmId, RedeemerArmour.DefilerGreavesId, RedeemerArmour.DefilerBootsId]
+        cuirass == CrabArmour.ChestId ? [CrabArmour.ChestId, CrabArmour.LegsId]
+        : cuirass == SpikeArmour.CuirassId ? [SpikeArmour.CuirassId, SpikeArmour.GreavesId]
+        : cuirass == RocketArmour.CuirassId ? [RocketArmour.CuirassId, RocketArmour.GreavesId]
+        : cuirass == ChosenPlateArmour.CuirassId ? [ChosenPlateArmour.CuirassId, ChosenPlateArmour.GreavesId]
+        : cuirass == HatamotoArmour.CuirassId ? [HatamotoArmour.CuirassId, HatamotoArmour.GreavesId]
+        : cuirass == RedeemerArmour.RedeemerCuirassId ? [RedeemerArmour.RedeemerCuirassId, RedeemerArmour.RedeemerGreavesId]
+        : cuirass == RedeemerArmour.DefilerCuirassId ? [RedeemerArmour.DefilerCuirassId, RedeemerArmour.DefilerGreavesId]
         : throw new ArgumentException($"No set for {cuirass}", nameof(cuirass));
 
     /// <summary>
-    /// Whether every piece of the set of <paramref name="cuirass"/> is worn.
+    /// Whether the cuirass and greaves of the set of <paramref name="cuirass"/> are both worn.
     /// </summary>
-    public static bool Whole(Inventory inventory, string cuirass) =>
+    public static bool Worn(Inventory inventory, string cuirass) =>
         Of(cuirass).All(id => inventory.Items.Any(i => i.Record == id && InventoryCommands.IsEquipmentSection(i.Section)));
 }

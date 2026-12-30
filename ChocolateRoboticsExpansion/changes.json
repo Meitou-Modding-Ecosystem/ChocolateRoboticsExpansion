@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.11",
+    "lines": [
+      "Set abilities, and the Rocket Pack taking away the rocket armour's penalties, now need only the cuirass and greaves, not the helm and boots."
+    ]
+  },
+  {
     "version": "0.39.10",
     "lines": [
       "Set abilities for the other sets, worn whole. Hatamoto: a landed attack may stagger everyone within 2 m.",

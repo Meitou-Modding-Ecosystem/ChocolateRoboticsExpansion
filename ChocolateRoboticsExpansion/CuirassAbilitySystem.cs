@@ -7,7 +7,7 @@ using Meitou.Simulation.Combat;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// What four powered sets do in a fight, worn whole (docs/exoskeletons.md "Abilities"): the Berserker's strike, which every half minute doubles the next
+/// What four powered sets do in a fight, worn as cuirass and greaves (docs/exoskeletons.md "Abilities"): the Berserker's strike, which every half minute doubles the next
 /// attack that lands and carries it to the enemies around the struck one; the Hatamoto's blows, which may stagger everyone round; the Chosen Plate's blows, which cannot be blocked; and the Storm Raider's
 /// counter, which may stagger whoever's blow did it no harm. None is saved: a strike is ready again after a load.
 /// </summary>
@@ -75,11 +75,11 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     readonly List<CharacterId> _shocks = [];
 
     /// <summary>
-    /// Whether <paramref name="who"/> wears the whole set of <paramref name="cuirass"/> and the cuirass works.
+    /// Whether <paramref name="who"/> wears <paramref name="cuirass"/> and its greaves and the cuirass works.
     /// </summary>
     bool Wears(World world, CharacterId who, string cuirass) =>
         world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { Inventory: { } worn } cold
-        && ArmourSets.Whole(worn, cuirass) && ExoskeletonSystem.Powered(settings, cold);
+        && ArmourSets.Worn(worn, cuirass) && ExoskeletonSystem.Powered(settings, cold);
 
     /// <summary>
     /// Whether <paramref name="who"/>'s strike is ready or under way.
@@ -297,7 +297,7 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
 }
 
 /// <summary>
-/// Lets no block stop a blow of a wearer of the working Chosen Plate set: the defender's block, a held one too, is dropped as the blow arrives. Dodges work.
+/// Lets no block stop a blow of a wearer of the working Chosen Plate Cuirass and greaves: the defender's block, a held one too, is dropped as the blow arrives. Dodges work.
 /// </summary>
 [HarmonyPatch(typeof(CombatSystem), "ApplyBlow")]
 public static class UnblockablePatch

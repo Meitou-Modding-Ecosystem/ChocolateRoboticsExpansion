@@ -14,7 +14,7 @@ public sealed class ArmourTipsTests
     [Fact]
     public void The_storm_raider_cuirass_lists_all_it_gives_by_its_quality() => Assert.Equal(
         ["[Exoskeleton]: ", "-Strength: +12", "-Carrying capacity: +20%", "-Stagger, knockback and extra stun: immune", "-Melee defence: +25",
-            "-Swimming: +10, 1.1x speed", "-Counter (full set): a blocked or harmless blow may stagger the attacker (10%)", "-Storm Raider Boots' dodge penalty: none"],
+            "-Swimming: +10, 1.1x speed", "-Counter (with greaves): a blocked or harmless blow may stagger the attacker (10%)", "-Storm Raider Boots' dodge penalty: none"],
         Suit(CrabArmour.ChestId, 95));
 
     [Fact]
@@ -27,11 +27,11 @@ public sealed class ArmourTipsTests
     {
         string[] plain = ["[Exoskeleton]: ", "-Strength: +4", "-Carrying capacity: +20%"];
         const string braced = "-Stagger, knockback and extra stun: immune";
-        Assert.Equal([.. plain, braced, "-Next attack that lands (full set): 2x damage, hits enemies within 1 m, every 30 s"], Suit(SpikeArmour.CuirassId, 20));
-        Assert.Equal([.. plain, braced, "-Your attacks (full set): cannot be blocked"], Suit(ChosenPlateArmour.CuirassId, 20));
-        Assert.Equal([.. plain, braced, "-Landed attacks (full set): 10% to stagger everyone within 2 m"], Suit(HatamotoArmour.CuirassId, 20));
-        Assert.Equal([.. plain, braced, "-Downed squadmate (full set): healed to 10 within 10 m, every 60 s"], Suit(RedeemerArmour.RedeemerCuirassId, 20));
-        Assert.Equal([.. plain, braced, "-Enemy knocked out (full set): +10 to your worst part, every 60 s"], Suit(RedeemerArmour.DefilerCuirassId, 20));
+        Assert.Equal([.. plain, braced, "-Next attack that lands (with greaves): 2x damage, hits enemies within 1 m, every 30 s"], Suit(SpikeArmour.CuirassId, 20));
+        Assert.Equal([.. plain, braced, "-Your attacks (with greaves): cannot be blocked"], Suit(ChosenPlateArmour.CuirassId, 20));
+        Assert.Equal([.. plain, braced, "-Landed attacks (with greaves): 10% to stagger everyone within 2 m"], Suit(HatamotoArmour.CuirassId, 20));
+        Assert.Equal([.. plain, braced, "-Downed squadmate (with greaves): healed to 10 within 10 m, every 60 s"], Suit(RedeemerArmour.RedeemerCuirassId, 20));
+        Assert.Equal([.. plain, braced, "-Enemy knocked out (with greaves): +10 to your worst part, every 60 s"], Suit(RedeemerArmour.DefilerCuirassId, 20));
         foreach (int klr in (int[])[10, 14, 20]) Assert.All(UpgradeData.IdsOf(klr), id => Assert.Equal(plain, Suit(id, 20)));
         Assert.Empty(Suit(CrabArmour.HelmId, 95));
     }

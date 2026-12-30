@@ -23,7 +23,7 @@ stay. The KLR Exoskeletons do not do this.
 ## Abilities
 
 A working cuirass (with a charged power core when that setting is on) also does this. The first row needs the cuirass alone; the others need the
-whole set worn (cuirass, helm, greaves and boots, `ArmourSets`), so a race that cannot wear one of them never has them.
+set's greaves worn with it (`ArmourSets`). Helms and boots are not needed, as some races cannot wear them.
 
 | Set | Ability |
 | --- | --- |

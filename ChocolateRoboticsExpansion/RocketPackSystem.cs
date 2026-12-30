@@ -141,10 +141,10 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     }
 
     /// <summary>
-    /// What the pack gives back to <paramref name="cold"/>: the rocket pieces' penalties with the whole Rocket Plate set worn, else nothing.
+    /// What the pack gives back to <paramref name="cold"/>: the rocket pieces' penalties with the Rocket Plate Cuirass and greaves worn, else nothing.
     /// </summary>
     static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running) GivenBack(CharacterCold cold) =>
-        cold.Inventory is { } worn && ArmourSets.Whole(worn, RocketArmour.CuirassId) ? PenaltiesOf(cold.Fighter) : (0, 0, 0, 1, 1, 1, 1);
+        cold.Inventory is { } worn && ArmourSets.Worn(worn, RocketArmour.CuirassId) ? PenaltiesOf(cold.Fighter) : (0, 0, 0, 1, 1, 1, 1);
 
     /// <summary>
     /// A factor as a share taken away: between a tenth and 1, so that nothing is divided by 0.
