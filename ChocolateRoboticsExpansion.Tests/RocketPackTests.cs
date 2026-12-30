@@ -269,6 +269,16 @@ public sealed class RocketPackTests
     /// <summary>
     /// Equal counts and speeds within <paramref name="by"/>.
     /// </summary>
+    [Fact]
+    public void Its_flames_point_behind_the_wearer_even_one_who_stands_still()
+    {
+        // Facing -Z with +Y up, the right hip is towards +X.
+        var forward = RocketFlames.Facing(new(-1, 9, 0), new(1, 9, 0));
+
+        Assert.Equal(-Vector3.UnitZ, forward);
+        Assert.All(RocketFlames.Nozzles(new(0, 13, 0), new(0, 10, 0), forward), nozzle => Assert.True(nozzle.Z > 0));
+    }
+
     sealed class Near(float by) : IEqualityComparer<(int, float)>
     {
         public bool Equals((int, float) a, (int, float) b) => a.Item1 == b.Item1 && MathF.Abs(a.Item2 - b.Item2) <= by;
