@@ -141,6 +141,12 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     }
 
     /// <summary>
+    /// What the pack gives back to <paramref name="cold"/>: the rocket pieces' penalties with the whole Rocket Plate set worn, else nothing.
+    /// </summary>
+    static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running) GivenBack(CharacterCold cold) =>
+        cold.Inventory is { } worn && ArmourSets.Whole(worn, RocketArmour.CuirassId) ? PenaltiesOf(cold.Fighter) : (0, 0, 0, 1, 1, 1, 1);
+
+    /// <summary>
     /// A factor as a share taken away: between a tenth and 1, so that nothing is divided by 0.
     /// </summary>
     static float Share(float factor) => float.IsFinite(factor) ? Math.Clamp(factor, 0.1f, 1) : 1;
@@ -209,7 +215,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         state = state with { Fuelled = UnitsIn(pack) > 0 };
         if (state.Fuelled)
         {
-            var taken = PenaltiesOf(cold.Fighter);
+            var taken = GivenBack(cold);
             var modifiers = world.Modifiers.ForCharacter(who);
             foreach (var (stat, op) in Stats)
             {
@@ -249,7 +255,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         if (state.Fuelled && cold is { Race: { } race, Stats: { } stats })
         {
             bool boosting = state.Until != 0;
-            float running = ExoskeletonSystem.Carries(world, who) ? 1 : PenaltiesOf(cold.Fighter).Running;
+            float running = ExoskeletonSystem.Carries(world, who) ? 1 : GivenBack(cold).Running;
             float load = running * (boosting ? cold.Fighter?.EncumbranceFactor ?? 1 : 1);
             float value = Speed.RunValue(race, stats) / (Held(modifiers, target, ModifierOp.Multiply) ?? 1); // the race carries our own factor
             factor = 1 + ScaleFor(value, load, boosting ? BoostSpeed : 0);

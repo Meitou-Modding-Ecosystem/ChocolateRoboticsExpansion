@@ -51,6 +51,8 @@ public sealed class RocketPackTests
         return pack;
     }
 
+    static readonly string[] WornIn = ["armour", "head", "legs", "boots"];
+
     static int Units(ItemInstance pack) => pack.Contents!.Items.Where(i => i.Record == RocketPackSystem.Fuel).Sum(i => i.Quantity);
 
     /// <summary>
@@ -80,6 +82,7 @@ public sealed class RocketPackTests
         foreach (var stat in (StatsEnumerated[])[StatsEnumerated.MeleeAttack, StatsEnumerated.MeleeDefence, StatsEnumerated.MartialArts, StatsEnumerated.Dexterity])
             cold.Stats[stat] = 20;
         cold.Inventory.Items.Add(pack);
+        cold.Inventory.Items.AddRange(pieces.Select((p, k) => new ItemInstance { Record = p, Section = WornIn[k] }));
         return (world, system, world.Characters.Spawn(new CharacterHot { Position = new Vector3(1000, 0, 1000) }, cold, world.Tick), cold);
     }
 
@@ -180,6 +183,19 @@ public sealed class RocketPackTests
         cold.InCombat = cold.CombatRunning = true;
         Seconds(world, 6);
         Assert.False(system.Boosting(who));
+    }
+
+    [Fact]
+    public void With_part_of_the_set_a_fuelled_pack_gives_no_penalty_back()
+    {
+        var (world, system, who, cold) = Scene(Worn(1));
+        using var running = world;
+        cold.Inventory!.Items.RemoveAt(cold.Inventory.Items.Count - 1); // the boots come off
+        Seconds(world, 6);
+        Assert.Equal(0, Ours(world, who));
+        cold.InCombat = true;
+        Seconds(world, 1);
+        Assert.True(system.Boosting(who));
     }
 
     [Fact]

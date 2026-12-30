@@ -72,7 +72,7 @@ public sealed class CuirassAbilityTests
         {
         }
 
-        public CharacterId Spawn(float x, int faction, string? cuirass = null, float attack = 80, float defence = 80, float z = 1000)
+        public CharacterId Spawn(float x, int faction, string? cuirass = null, float attack = 80, float defence = 80, float z = 1000, bool whole = true)
         {
             var stats = new CharacterStats();
             stats[StatsEnumerated.MeleeAttack] = attack;
@@ -84,7 +84,10 @@ public sealed class CuirassAbilityTests
             stats[StatsEnumerated.Dexterity] = 50;
             var inventory = new Inventory();
             if (cuirass is not null)
-                inventory.Items.Add(new ItemInstance { Record = cuirass, Type = FcsRecordType.Armour, Level = 40, Section = "armour" });
+            {
+                foreach (string piece in whole && cuirass != HatamotoArmour.CuirassId ? ArmourSets.Of(cuirass) : [cuirass])
+                    inventory.Items.Add(new ItemInstance { Record = piece, Type = FcsRecordType.Armour, Level = 40, Section = piece == cuirass ? "armour" : "head" });
+            }
             var cold = new CharacterCold
             {
                 Name = "fighter", Faction = faction, Race = Human, Stats = stats, Inventory = inventory,
@@ -181,6 +184,18 @@ public sealed class CuirassAbilityTests
         fight.World.Characters.Next[wearer.Slot].MaxSpeed = own;
         fight.World.Characters.Next[target.Slot].MaxSpeed = theirs;
         Assert.Equal(due, RocketPackSystem.BoostDue(fight.World, wearer));
+    }
+
+    [Fact]
+    public void A_cuirass_without_the_rest_of_its_set_has_no_ability()
+    {
+        using var fight = new Fight();
+        var attacker = fight.Spawn(1000, 1, SpikeArmour.CuirassId, whole: false);
+        var victim = fight.Spawn(1014, 2);
+        var hit = new PendingHit { Attacker = attacker, Victim = victim, Sequence = 1, Packet = new DamagePacket(10, 0, 0, 0, 1, 0) };
+        fight.Abilities.HitLanding(fight.World, ref hit);
+        Assert.Equal(10, hit.Packet.Cut);
+        Assert.False(fight.Abilities.Unblockable(fight.World, fight.Spawn(1030, 1, ChosenPlateArmour.CuirassId, whole: false)));
     }
 
     [Fact]

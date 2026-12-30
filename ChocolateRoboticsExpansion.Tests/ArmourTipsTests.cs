@@ -14,7 +14,7 @@ public sealed class ArmourTipsTests
     [Fact]
     public void The_storm_raider_cuirass_lists_all_it_gives_by_its_quality() => Assert.Equal(
         ["[Exoskeleton]: ", "-Strength: +12", "-Carrying capacity: +20%", "-Stagger, knockback and extra stun: immune", "-Melee defence: +25",
-            "-Swimming: +10, 1.1x speed", "-Counter: a blocked or harmless blow may stagger the attacker (10%)", "-Storm Raider Boots' dodge penalty: none"],
+            "-Swimming: +10, 1.1x speed", "-Counter (full set): a blocked or harmless blow may stagger the attacker (10%)", "-Storm Raider Boots' dodge penalty: none"],
         Suit(CrabArmour.ChestId, 95));
 
     [Fact]
@@ -27,8 +27,8 @@ public sealed class ArmourTipsTests
     {
         string[] plain = ["[Exoskeleton]: ", "-Strength: +4", "-Carrying capacity: +20%"];
         const string braced = "-Stagger, knockback and extra stun: immune";
-        Assert.Equal([.. plain, braced, "-Next attack that lands: 2x damage, hits enemies within 1 m, every 30 s"], Suit(SpikeArmour.CuirassId, 20));
-        Assert.Equal([.. plain, braced, "-Your attacks: cannot be blocked"], Suit(ChosenPlateArmour.CuirassId, 20));
+        Assert.Equal([.. plain, braced, "-Next attack that lands (full set): 2x damage, hits enemies within 1 m, every 30 s"], Suit(SpikeArmour.CuirassId, 20));
+        Assert.Equal([.. plain, braced, "-Your attacks (full set): cannot be blocked"], Suit(ChosenPlateArmour.CuirassId, 20));
         foreach (string id in (string[])[HatamotoArmour.CuirassId, RedeemerArmour.RedeemerCuirassId, RedeemerArmour.DefilerCuirassId])
             Assert.Equal([.. plain, braced], Suit(id, 20));
         foreach (int klr in (int[])[10, 14, 20]) Assert.All(UpgradeData.IdsOf(klr), id => Assert.Equal(plain, Suit(id, 20)));

@@ -22,9 +22,10 @@ stay. The KLR Exoskeletons do not do this.
 
 ## Abilities
 
-A working cuirass (with a charged power core when that setting is on) also does this; the other pieces of its set add nothing to it.
+A working cuirass (with a charged power core when that setting is on) also does this. The first row needs the cuirass alone; the others need the
+whole set worn (cuirass, helm, greaves and boots, `ArmourSets`), so a race that cannot wear one of them never has them.
 
-| Cuirass | Ability |
+| Set | Ability |
 | --- | --- |
 | Every one: Crazaku Storm Raider, Berserker, Rocket Plate, Hatamoto, Chosen Plate, Holy Redeemer, Unholy Defiler | Hits never stagger or knock the wearer back, and a blow's extra stun is taken off (`CuirassBracing`). |
 | Crazaku Storm Raider | A blow of an attacker that the wearer blocks, or that does under half a point of damage after armour, staggers the attacker 10% of the time. |

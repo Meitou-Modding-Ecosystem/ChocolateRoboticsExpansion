@@ -383,7 +383,7 @@ slot. Its record gives and takes nothing; `RocketPackSystem` (key `chocolate.rob
   what goes in a bag, so anything else is moved to the wearer's main grid within a second or so of game time (it stays while there is no room).
 - **Burning:** a player's pack burns one fuel in 3 days of wearing, tracked as the fuel's charge; another faction's needs fuel but burns none.
 - **Flames:** while the boost runs, `RocketFlames` draws jets from the tanks and the hip thrusters and a smoke trail (`items/particles`).
-- **Armour:** it gives back what the worn rocket pieces take from attack, defence, unarmed skill, dexterity, dodge, the speed of blows and running
+- **Armour:** with the whole Rocket Plate set worn (the boost needs none of it) it gives back what the rocket pieces take from attack, defence, unarmed skill, dexterity, dodge, the speed of blows and running
   speed. Stealth and weight stay.
 - **Boost:** once per fight, for 10 seconds: at once when the wearer's target is faster than they are, else once they are within 1 m of it or have
   begun to swing at it. Attacks are 30% faster. The game cuts running speed by the load after every modifier, and the set is heavy, so the boost makes

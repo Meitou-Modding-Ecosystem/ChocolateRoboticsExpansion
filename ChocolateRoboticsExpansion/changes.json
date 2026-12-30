@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.39.9",
+    "lines": [
+      "The Berserker strike, the Chosen Plate's unblockable blows and the Storm Raider's counter need the whole set worn.",
+      "The Rocket Pack takes away the rocket armour's penalties only with the whole Rocket Plate set. Its boost works with any armour or none."
+    ]
+  },
+  {
     "version": "0.39.8",
     "lines": [
       "The Holy Redeemer and Unholy Defiler cuirasses keep their wearer from staggering too, as every powered cuirass now does."
