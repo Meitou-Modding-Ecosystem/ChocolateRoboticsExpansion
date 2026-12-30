@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.39.5",
+    "lines": [
+      "The green fuel cells of the Berserker Cuirass glow faintly (Meitou 0.50.0 or newer).",
+      "The Rocket Pack's boost throws flames and smoke behind its wearer.",
+      "The Shock Palm's sparks show in released builds again."
+    ]
+  },
+  {
     "version": "0.39.4",
     "lines": [
       "The green lenses of the Rocket Plate Helm glow faintly (Meitou 0.50.0 or newer)."

@@ -36,6 +36,7 @@ public sealed class RocketPackTests
         var ours = new FcsFile();
         PowerArmourBench.AddTo(ours, db);
         RocketArmour.AddTo(ours, db);
+        SpikeArmour.AddTo(ours, db);
         db.Apply(ours, RoboticsData.FileName);
         return db;
     }
@@ -95,11 +96,11 @@ public sealed class RocketPackTests
     static float Running(CharacterCold cold, float load = 1) => (Speed.RunValue(cold.Race!, cold.Stats!) - Speed.Minimum) * cold.Fighter!.AthleticsFactor * load;
 
     [Fact]
-    public void Only_the_helm_glows()
+    public void Only_the_helm_and_the_vials_glow()
     {
         var glowing = Db.OfType(FcsRecordType.MaterialSpec).Where(r => r.Ints.GetValueOrDefault("material type") == 4);
 
-        Assert.Equal(["Rocket Plate Helm"], glowing.Select(r => r.Name));
+        Assert.Equal(["Berserker Cuirass", "Rocket Plate Helm"], glowing.Select(r => r.Name).Order());
     }
 
     [Fact]

@@ -1,7 +1,8 @@
-# Makes the rocket helmet's green lenses glow (docs/armour-models.md "Rocket plate armour"): rewrites a piece's DXT1 normal map as DXT5 with
+# Makes green glass glow, the rocket helmet's lenses and the Berserker's vials (docs/armour-models.md): rewrites a piece's DXT1 normal map as DXT5 with
 # alpha 255 everywhere but on the diffuse map's green patches, where a lower alpha glows on a material of type 4 (EMISSIVE). Run it again after
 # every import of the piece, which writes the normal map without it. Needs numpy, scipy and Pillow.
-#   python glow.py <piece_d.dds> <piece_n.dds> [alpha, 128 to 254: lower glows more]
+#   python glow.py <piece_d.dds> <piece_n.dds> [alpha, 128 to 254: lower glows more] [vials]
+# The lenses are a deep green (170), the vials a bright yellow-green (190, fainter as they are brighter).
 import struct, sys
 import numpy as np
 from PIL import Image
@@ -13,7 +14,8 @@ assert 128 <= glow < 255, 'below 128 an older engine cuts the lenses out as hole
 
 a = np.array(Image.open(diffuse_path).convert('RGB'), int)
 r, g, b = a[..., 0], a[..., 1], a[..., 2]
-patches, _ = ndimage.label((g > r + 12) & (g > b + 4))
+vials = sys.argv[4:] == ['vials']
+patches, _ = ndimage.label((g > r + 8) & (g > b + 40) & (g > 100) if vials else (g > r + 12) & (g > b + 4))
 sizes = np.bincount(patches.ravel()); sizes[0] = 0
 lenses = (sizes >= 60)[patches]                       # smaller green specks are paint and rust, not glass
 assert lenses.any(), 'no green patch in the diffuse map'
@@ -49,4 +51,4 @@ for mip in range(mips):
 header[84:88] = b'DXT5'
 struct.pack_into('<I', header, 20, max(1, (width + 3) // 4) * max(1, (height + 3) // 4) * 16)
 open(normal_path, 'wb').write(header + out)
-print(f'{normal_path}: {int(lenses.sum())} lens texels at alpha {glow}')
+print(f'{normal_path}: {int(lenses.sum())} glowing texels at alpha {glow}')

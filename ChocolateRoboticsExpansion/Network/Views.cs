@@ -7,7 +7,7 @@ namespace ChocolateRoboticsExpansion.Network;
 
 /// <summary>
 /// The mod's snapshot views across machines (docs/multiplayer.md): what the surgery rows, the furnaces, the limb window, the chip question and the
-/// Shock Palm sparks read crosses from the server to a joined player's game, where the mod's systems do not run. Each view holds every clan's; the
+/// Shock Palm sparks and rocket flames read crosses from the server to a joined player's game, where the mod's systems do not run. Each view holds every clan's; the
 /// interface shows only the viewer's.
 /// </summary>
 public static class Views
@@ -22,6 +22,7 @@ public static class Views
         c.RegisterSnapshotExtra("limb-console", new ConsoleCodec());
         c.RegisterSnapshotExtra("limb-choice", new ChoiceCodec());
         c.RegisterSnapshotExtra("shock-arms", new ShockCodec());
+        c.RegisterSnapshotExtra("rocket-boosts", new BoostCodec());
     }
 }
 
@@ -159,4 +160,14 @@ public sealed class ShockCodec : ISnapshotExtraCodec<ShockArms>
     });
 
     public ShockArms Read(BinaryReader reader) => new(Wire.ReadList(reader, static r => (Wire.ReadId(r), r.ReadInt32())));
+}
+
+/// <summary>
+/// Writes those whose boost runs (<see cref="RocketBoosts"/>) and reads them back.
+/// </summary>
+public sealed class BoostCodec : ISnapshotExtraCodec<RocketBoosts>
+{
+    public void Write(BinaryWriter writer, RocketBoosts boosts) => Wire.WriteList(writer, boosts.All, Wire.WriteId);
+
+    public RocketBoosts Read(BinaryReader reader) => new(Wire.ReadList(reader, Wire.ReadId));
 }

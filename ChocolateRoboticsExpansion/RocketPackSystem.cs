@@ -19,7 +19,7 @@ namespace ChocolateRoboticsExpansion;
 /// wearer's main grid. One per world; what is left of the lit fuel is that fuel's own charge, so nothing else is saved, and a fight that a save
 /// cut short starts again without a boost.
 /// </summary>
-public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchItemFilter
+public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchItemFilter, ISnapshotSource
 {
     /// <summary>
     /// The key of the pack's modifiers.
@@ -356,6 +356,16 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     /// </summary>
     public bool Keeps(World world, in DitchItemAsk ask) => ask.Item is { Record: Fuel, Section: "backpack_content" }
         && world.Characters.TryResolveNext(ask.Character, out int slot) && world.Characters.Cold(slot)?.Inventory?.Backpack?.Record == RocketArmour.PackId;
+
+    /// <summary>
+    /// Publishes those whose boost runs, whose flames every machine's frame draws (<see cref="RocketFlames"/>).
+    /// </summary>
+    public object? Publish(World world)
+    {
+        var boosting = _wearers.Where(w => w.Value.Until != 0).Select(w => w.Key).ToList();
+
+        return boosting.Count == 0 ? null : new RocketBoosts(boosting);
+    }
 
     /// <summary>
     /// The wearer's boost is running.
