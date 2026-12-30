@@ -264,7 +264,7 @@ public sealed class CuirassAbilityTests
     }
 
     [Fact]
-    public void A_cuirass_without_the_rest_of_its_set_has_no_ability()
+    public void A_cuirass_without_its_greaves_has_no_ability()
     {
         using var fight = new Fight();
         var attacker = fight.Spawn(1000, 1, SpikeArmour.CuirassId, whole: false);

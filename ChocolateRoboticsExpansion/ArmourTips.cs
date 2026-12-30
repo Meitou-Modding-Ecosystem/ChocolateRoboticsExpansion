@@ -52,35 +52,35 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
         if (CuirassBracing.Cuirasses.Contains(record)) lines.Add(Bonus(ModText.Get("Stagger, knockback and extra stun"), ModText.Get("immune")));
         if (record == SpikeArmour.CuirassId)
         {
-            lines.Add(Bonus(WholeSet(ModText.Get("Next attack that lands")), ModText.Format("{1}x damage, hits enemies within 1 m, every {2} s",
+            lines.Add(Bonus(WithGreaves(ModText.Get("Next attack that lands")), ModText.Format("{1}x damage, hits enemies within 1 m, every {2} s",
                 (int)CuirassAbilitySystem.StrikeDamage, (int)CuirassAbilitySystem.StrikeCooldown)));
         }
 
         if (record == HatamotoArmour.CuirassId)
         {
-            lines.Add(Bonus(WholeSet(ModText.Get("Landed attacks")), ModText.Format("{1}% to stagger everyone within 2 m",
+            lines.Add(Bonus(WithGreaves(ModText.Get("Landed attacks")), ModText.Format("{1}% to stagger everyone within 2 m",
                 CuirassAbilitySystem.ShockChance)));
         }
 
         if (record == RedeemerArmour.RedeemerCuirassId)
         {
-            lines.Add(Bonus(WholeSet(ModText.Get("Downed squadmate")), ModText.Format("healed to {1} within 10 m, every {2} s",
+            lines.Add(Bonus(WithGreaves(ModText.Get("Downed squadmate")), ModText.Format("healed to {1} within 10 m, every {2} s",
                 (int)SetHealingSystem.RedeemedHealth, (int)SetHealingSystem.Cooldown)));
         }
 
         if (record == RedeemerArmour.DefilerCuirassId)
         {
-            lines.Add(Bonus(WholeSet(ModText.Get("Enemy knocked out")), ModText.Format("+{1} to your worst part, every {2} s",
+            lines.Add(Bonus(WithGreaves(ModText.Get("Enemy knocked out")), ModText.Format("+{1} to your worst part, every {2} s",
                 (int)SetHealingSystem.DefiledHealth, (int)SetHealingSystem.Cooldown)));
         }
 
-        if (record == ChosenPlateArmour.CuirassId) lines.Add(Bonus(WholeSet(ModText.Get("Your attacks")), ModText.Get("cannot be blocked")));
+        if (record == ChosenPlateArmour.CuirassId) lines.Add(Bonus(WithGreaves(ModText.Get("Your attacks")), ModText.Get("cannot be blocked")));
         if (crab)
         {
             lines.Add(Bonus(ModText.Get("Melee defence"), Plus(ExoskeletonSystem.DefenceOf(grade))));
             lines.Add(Bonus(ModText.Get("Swimming"), ModText.Format("+{1}, {2}x speed", ExoskeletonSystem.SwimmingBonus,
                 ExoskeletonSystem.SwimmingFactor.ToString("0.0", CultureInfo.InvariantCulture))));
-            lines.Add(Bonus(WholeSet(ModText.Get("Counter")), ModText.Format("a blocked or harmless blow may stagger the attacker ({1}%)",
+            lines.Add(Bonus(WithGreaves(ModText.Get("Counter")), ModText.Format("a blocked or harmless blow may stagger the attacker ({1}%)",
                 CuirassAbilitySystem.CounterChance)));
             lines.Add(Bonus(ModText.Get("Storm Raider Boots' dodge penalty"), ModText.Get("none")));
         }
@@ -99,7 +99,7 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
         List<UiItemTooltipLine> lines =
         [
             new(ModText.Get("[While it has fuel]")),
-            Bonus(ModText.Get("Rocket armour's penalties"), ModText.Get("with the Rocket Plate set, none but stealth")),
+            Bonus(ModText.Get("Rocket armour's penalties"), ModText.Get("with cuirass and greaves, none but stealth")),
             Bonus(ModText.Get("Rocket boost"), ModText.Format("{1} running and attack speed for {2} s", Percent(RocketPackSystem.BoostSpeed), (int)RocketPackSystem.BoostSeconds)),
             Bonus(ModText.Get("Weight slows you during the boost"), ModText.Get("no")),
             new("-" + ModText.Get("Boost fires"), ModText.Get("once a fight, at a faster enemy or within 1 m")),
@@ -110,9 +110,9 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
     }
 
     /// <summary>
-    /// The label of an ability that needs the whole set.
+    /// The label of an ability that needs the greaves too.
     /// </summary>
-    static string WholeSet(string label) => ModText.Format("{1} (full set)", label);
+    static string WithGreaves(string label) => ModText.Format("{1} (with greaves)", label);
 
     /// <summary>
     /// A bonus as the game's tooltip shows one.

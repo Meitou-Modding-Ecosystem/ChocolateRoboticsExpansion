@@ -186,11 +186,11 @@ public sealed class RocketPackTests
     }
 
     [Fact]
-    public void With_part_of_the_set_a_fuelled_pack_gives_no_penalty_back()
+    public void Without_the_greaves_a_fuelled_pack_gives_no_penalty_back()
     {
         var (world, system, who, cold) = Scene(Worn(1));
         using var running = world;
-        cold.Inventory!.Items.RemoveAt(cold.Inventory.Items.Count - 1); // the boots come off
+        cold.Inventory!.Items.RemoveAll(i => i.Section == "legs"); // the greaves come off
         Seconds(world, 6);
         Assert.Equal(0, Ours(world, who));
         cold.InCombat = true;
