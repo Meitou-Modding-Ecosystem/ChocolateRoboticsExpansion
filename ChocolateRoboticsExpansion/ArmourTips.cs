@@ -64,8 +64,9 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
         if (CuirassBracing.Cuirasses.Contains(record)) lines.Add(Bonus(ModText.Get("Stagger, knockback and extra stun"), ModText.Get("immune")));
         if (record == SpikeArmour.CuirassId)
         {
-            lines.Add(Bonus(WithGreaves(ModText.Get("Next attack that lands")), ModText.Format("{1}x damage, hits enemies within 1 m, every {2} s",
-                (int)CuirassAbilitySystem.StrikeDamage, (int)CuirassAbilitySystem.StrikeCooldown)));
+            lines.Add(Bonus(WithGreaves(ModText.Get("Next attack that lands")), ModText.Format("{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s",
+                (int)CuirassAbilitySystem.StrikeDamage, (int)CuirassAbilitySystem.StrikeCooldown,
+                (int)MathF.Round((1 - CuirassAbilitySystem.StrikeSpeed) * 100))));
         }
 
         if (record == HatamotoArmour.CuirassId)
@@ -91,7 +92,7 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
         {
             lines.Add(Bonus(ModText.Get("Swimming"), ModText.Format("+{1}, {2}x speed", ExoskeletonSystem.SwimmingBonus,
                 ExoskeletonSystem.SwimmingFactor.ToString("0.0", CultureInfo.InvariantCulture))));
-            lines.Add(Bonus(WithGreaves(ModText.Get("Counter")), ModText.Format("a blocked or harmless blow may stagger the attacker ({1}%)",
+            lines.Add(Bonus(WithGreaves(ModText.Get("Counter")), ModText.Format("a blocked or harmless blow may stagger the attacker for 1 damage ({1}%)",
                 CuirassAbilitySystem.CounterChance)));
         }
 

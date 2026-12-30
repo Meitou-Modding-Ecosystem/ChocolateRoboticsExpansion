@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.39.20",
+    "lines": [
+      "A new loading screen picture of a crab walker in a storm. Turn it off with the Loading screens switch under the mod on the Mods page."
+    ]
+  },
+  {
+    "version": "0.39.19",
+    "lines": [
+      "The Berserker's area attack can be seen coming: its swing is 20% slower and sends a shockwave along the ground as it starts."
+    ]
+  },
+  {
+    "version": "0.39.18",
+    "lines": [
+      "The Storm Raider's counter now also deals 1 damage to the attacker it staggers, so a damage number shows when it happens."
+    ]
+  },
+  {
     "version": "0.39.17",
     "lines": [
       "The Rocket Pack now boosts someone who was already fighting when the save was loaded or the pack was put on."
