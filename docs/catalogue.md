@@ -74,3 +74,16 @@ folder and its icons.
 `uwe` keeps the Hive Prosthetics limbs, the five crab limbs with their three materials and the Crab Limb Technology research, and its changes to the 20 vanilla limbs. Its other cybernetics are stumps for its races, which stay with UWE. UWE makes these limbs at benches of its own, so ours go to the Skeleton Limb Bench (`addEdits`). A crab person's `robot limbs` keep UWE's entries for the natural limb (v0 below 0): without them every one would have metal in each limb.
 
 `ash` keeps only the cybernetics: the race, its armour and its towns stay with Age of Ashtron, so its three vendor lists come along but only that mod's towns use them. Without that mod the best robotics vendors sell the ASH-W and ASH-X limbs and the blueprint-only Adamantium Robotics research instead (`addEdits`, this package's own placement). FU (Crab Raiders) has no package: its only cybernetics are HTD's crab hands, which `uwe` matches.
+
+## The wiki
+
+The [Kenshi Wiki](https://kenshiwiki.com/mods/chocolate-robotics-expansion) shows the mod's records in its data viewer. The shipped `.mod` is
+empty, so `tools/WikiExport` writes the records the data phase makes over the base game alone (every package as ours, the faster dodge copies
+left out) as a `.mod` the wiki's build reads:
+
+```powershell
+dotnet run --project tools\WikiExport -- "C:\Program Files (x86)\Steam\steamapps\common\Kenshi\data" ChocolateRoboticsExpansion.mod
+```
+
+Then add it to the wiki as its docs/fcs-viewer.md "Mods" says, drawing the pictures from an install whose `mods\ChocolateRoboticsExpansion`
+holds a release's `items` and this file. Run it again when a release changes the records.

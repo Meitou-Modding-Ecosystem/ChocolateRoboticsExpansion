@@ -9,6 +9,7 @@
     <Project Path="tools/ArmourImport/ArmourImport.csproj" />
     <Project Path="tools/LimbImport/LimbImport.csproj" />
     <Project Path="tools/StructureImport/StructureImport.csproj" />
+    <Project Path="tools/WikiExport/WikiExport.csproj" />
   </Folder>
   <Folder Name="/engine/">
     <Project Path="engine/src/Meitou.Core/Meitou.Core.csproj" />
