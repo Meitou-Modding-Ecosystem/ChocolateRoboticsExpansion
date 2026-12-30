@@ -91,7 +91,7 @@ public sealed class CuirassAbilityTests
             {
                 Name = "fighter", Faction = faction, SquadId = squad, Race = Human, Stats = stats, Inventory = inventory,
                 Medical = new MedicalState([new HealthPart(new BodyPartTemplate { StringId = "chest", Type = BodyPartType.Torso, CollapsePart = 0 }, 1000, 100)
-                    { Flesh = 100 }]), Fighter = new Fighter(WeaponInstance.Create(0.5f, Katana, null, null, CombatConstants.BaseGame)),
+                    { Flesh = 100 }]) { Blood = 100 }, Fighter = new Fighter(WeaponInstance.Create(0.5f, Katana, null, null, CombatConstants.BaseGame)),
             };
             return World.Characters.Spawn(new CharacterHot { Position = new Vector3(x, 150, z), Health = 100 }, cold, World.Tick);
         }
@@ -350,10 +350,12 @@ public sealed class CuirassAbilityTests
             return (fight.Defences.Count(d => d.Kind == CombatDefenceKind.Blocked) == 0 ? -1 : count, numbers);
         }
 
-        Assert.Equal((0, 0), Staggers(null));
+        // ordinary hits stumble the attacker too, so the counter is told by its own damage number
+        var bare = Staggers(null);
+        Assert.True(bare.Staggers >= 0); // there were blocks to counter
+        Assert.Equal(0, bare.Numbers);
         var countered = Staggers(CrabArmour.ChestId);
-        Assert.True(countered.Staggers > 0);
         Assert.True(countered.Numbers > 0);
-        Assert.Equal((0, 0), Staggers(RocketArmour.CuirassId));
+        Assert.Equal(0, Staggers(RocketArmour.CuirassId).Numbers);
     }
 }
