@@ -40,7 +40,7 @@ Totals for all four pieces; ranges are Prototype to Masterwork. Resistances are 
 - Attack +8, damage x1.46, combat speed x1.1, melee defence +5 to +28, strength +10 to +51, carrying x2.4
 - Martial arts -40, dexterity and dodge x0.82, perception -8, athletics -10, crossbows x0.16, almost no stealth or assassination
 - Indoors: -8 to attack, defence and martial arts
-- *Ability:* every 30 seconds, your next landed attack does double damage and also hits other enemies beside the target
+- *Ability:* every 30 seconds, your next landed attack does double damage and also hits other enemies beside the target. While it is ready your swings are 20% slower, and each starts with a shockwave along the ground
 
 <br clear="right">
 

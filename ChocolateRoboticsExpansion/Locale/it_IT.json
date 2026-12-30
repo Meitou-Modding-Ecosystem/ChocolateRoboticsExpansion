@@ -340,7 +340,7 @@
   "Powered Armor (Chosen)": "Armatura potenziata (Prescelto)",
   "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Armatura del Prescelto al banco delle armature potenziate, da piastre corazzate e muscolo di scheletro. La corazza funziona da esoscheletro.",
   "Next attack that lands": "Prossimo attacco a segno",
-  "{1}x damage, hits enemies within 1 m, every {2} s": "danni x{1}, colpisce i nemici entro 1 m, ogni {2} s",
+  "{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s": "danni x{1}, colpisce i nemici entro 1 m, colpo più lento del {3}% preceduto da un'onda d'urto, ogni {2} s",
   "Your attacks": "I tuoi attacchi",
   "cannot be blocked": "non si possono parare",
   "Counter": "Contrattacco",

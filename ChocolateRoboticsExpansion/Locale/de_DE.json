@@ -340,7 +340,7 @@
   "Powered Armor (Chosen)": "Energierüstung (Auserwählte)",
   "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Rüstung der Auserwählten an der Werkbank für Energierüstungen, aus Panzerplatten und Skelettmuskeln. Der Brustpanzer wirkt als Exoskelett.",
   "Next attack that lands": "Nächster treffender Angriff",
-  "{1}x damage, hits enemies within 1 m, every {2} s": "{1}x Schaden, trifft Feinde im Umkreis von 1 m, alle {2} s",
+  "{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s": "{1}x Schaden, trifft Feinde im Umkreis von 1 m, {3} % langsamerer Hieb mit Druckwelle, alle {2} s",
   "Your attacks": "Deine Angriffe",
   "cannot be blocked": "nicht blockbar",
   "Counter": "Konter",
