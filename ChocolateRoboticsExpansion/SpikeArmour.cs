@@ -18,27 +18,15 @@ public static class SpikeArmour
     // The crab raider pieces' stats, the boots taking the shoes' share of the crab greaves.
     static readonly Piece[] Pieces =
     [
-        new(4061, 4060, ModText.Mark("Berserker Cuirass"), "cuirass", 5, (4, 6), 26, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
-            [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
-                ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
-            [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
+        new(4061, 4060, ModText.Mark("Berserker Cuirass"), "cuirass", 5, (4, 6), -12.6f, 2.2f,
             ModText.Mark("Blackened plate riveted over a padded coat, with green fuel cells racked on the shoulders and across the belly that feed"
             + " pistons along both arms, and spikes down the sleeves."), Glows: true),
-        new(4063, 4062, ModText.Mark("Berserker Helm"), "helmet", 3, (3, 3), 7, [(Head, 100)], -19.4f, 2,
-            [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
-                ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
-            [("level bonus", 5), ("combat skill bonus", -5)],
+        new(4063, 4062, ModText.Mark("Berserker Helm"), "helmet", 3, (3, 3), -19.4f, 2,
             ModText.Mark("An iron ball bristling with spikes, three holes to see and breathe through. Nobody headbutts its wearer twice.")),
-        new(4065, 4064, ModText.Mark("Berserker Greaves"), "greaves", 6, (4, 5), 14, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
-            [("combat speed mult", 0.97f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
-                ("dexterity mult", 1), ("relative price mult", 5 * 0.8f)],
-            [("level bonus", -5), ("unarmed bonus", -10)],
+        new(4065, 4064, ModText.Mark("Berserker Greaves"), "greaves", 6, (4, 5), -7.5f, 2.35f,
             ModText.Mark("Plated breeches with domed knee cops and brass pistons down each leg that take some of the weight off the knees."),
             Hide: HiddenBodies.Hips, HideBody: HiddenBodies.LegRegions),
-        new(4067, 4066, ModText.Mark("Berserker Boots"), "boots", 9, (4, 2), 4, [(LeftLeg, 20), (RightLeg, 20)], -3, 1.6f,
-            [("combat speed mult", 0.99f), ("stealth mult", 0.5f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0),
-                ("dexterity mult", 1), ("relative price mult", 5 * 0.2f)],
-            [],
+        new(4067, 4066, ModText.Mark("Berserker Boots"), "boots", 9, (4, 2), -3, 1.6f,
             ModText.Mark("Heavy plated boots on thick soles, made to carry a man in powered plate."), Hide: 0),
     ];
 

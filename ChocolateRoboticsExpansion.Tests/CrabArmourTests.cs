@@ -83,11 +83,11 @@ public sealed class CrabArmourTests
     }
 
     [Fact]
-    public void The_cuirass_costs_no_attack_and_a_quarter_of_dexterity()
+    public void The_cuirass_costs_attack_and_a_tenth_of_dexterity()
     {
         var record = Loaded().Find(CrabArmour.ChestId)!;
-        Assert.Equal(0, record.GetInt("combat attk bonus"));
-        Assert.Equal(0.75f, record.GetFloat("dexterity mult"));
+        Assert.Equal(-4, record.GetInt("combat attk bonus"));
+        Assert.Equal(0.9f, record.GetFloat("dexterity mult"));
     }
 
     /// <summary>
@@ -181,12 +181,12 @@ public sealed class CrabArmourTests
     }
 
     [Fact]
-    public void The_boots_are_the_game_s_crab_shoes_at_five_times_the_price_keeping_their_dodge_penalty()
+    public void The_boots_are_the_game_s_crab_shoes_at_five_times_the_price_with_no_dodge_penalty()
     {
         var boots = WithShoes().Find(CrabArmour.BootsId)!;
         Assert.Equal("Crazaku Storm Raider Boots", boots.Name);
         Assert.Equal((9, -10), (boots.GetInt("slot"), boots.GetInt("level bonus")));
-        Assert.Equal((8f, 0.8f, 0.2f), (boots.GetFloat("weight kg"), boots.GetFloat("dodge mult"), boots.GetFloat("stealth mult")));
+        Assert.Equal((8f, 1f, 0.2f), (boots.GetFloat("weight kg"), boots.GetFloat("dodge mult"), boots.GetFloat("stealth mult")));
         Assert.Equal(2.5f, boots.GetFloat("relative price mult"), 3);
         Assert.Equal(("crab shoes.mesh", "crab shoes_f.mesh"), (boots.GetPath("mesh"), boots.GetPath("mesh female")));
         var look = WithShoes().Find(Assert.Single(boots.GetReferences("material")).TargetStringId)!;
@@ -204,7 +204,7 @@ public sealed class CrabArmourTests
     {
         var boots = Loaded().Find(CrabArmour.BootsId)!;
         Assert.Equal((int)AttachSlot.Boots, boots.GetInt("slot"));
-        Assert.Equal(0.8f, boots.GetFloat("dodge mult"));
+        Assert.Equal(1f, boots.GetFloat("dodge mult"));
         Assert.NotEmpty(ArmourData.From(boots).Coverage);
         var look = Loaded().Find(Assert.Single(boots.GetReferences("material")).TargetStringId)!;
         Assert.True(File.Exists(Shipped(look.GetPath("texture map"))));

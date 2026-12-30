@@ -23,31 +23,19 @@ public static class CrabArmour
         Chest = "101-gamedata.quack", LeftLeg = "30-gamedata.quack", RightLeg = "31-gamedata.quack";
 
     /// <summary>
-    /// The pieces: record number, material number, name, file name, slot (AttachSlot), footprint, weight, coverage, icon height and zoom, the
-    /// stats of the game's crab raider piece it stands for, description.
+    /// The pieces: record number, material number, name, file name, slot (AttachSlot), footprint, icon height and zoom, description. Its numbers
+    /// are <see cref="ArmourBalance"/>'s.
     /// </summary>
     static readonly Piece[] Pieces =
     [
-        new(4054, 4053, ModText.Mark("Crazaku Storm Raider Cuirass"), "chest", 5, (4, 6), 24, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
-            // Crab Armour, without its -10 attack and with half its loss of dexterity
-            [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
-                ("cut into stun", 0.1f), ("dexterity mult", 0.75f), ("relative price mult", 5 * 0.8f)],
-            [("level bonus", 0), ("combat attk bonus", 0), ("combat skill bonus", -5), ("unarmed bonus", -10)],
+        new(4054, 4053, ModText.Mark("Crazaku Storm Raider Cuirass"), "chest", 5, (4, 6), -12.6f, 2.2f,
             ModText.Mark("Riveted iron bands under a rusted copper mantle, with quilted sleeves and riveted copper cuffs. The left shoulder wears a spiked ball"
             + " pauldron, the right a plate strapped down the upper arm: a storm raider holds the plate up like a shield."),
             Hide: 7 | HiddenBodies.Upper), // the cuffs leave the wrists bare
-        new(4056, 4055, ModText.Mark("Crazaku Storm Raider Helmet"), "helmet", 3, (3, 3), 6, [(Head, 100)], -19.4f, 2,
-            // Crab Helmet
-            [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
-                ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
-            [("level bonus", 5), ("combat skill bonus", -5)],
+        new(4056, 4055, ModText.Mark("Crazaku Storm Raider Helmet"), "helmet", 3, (3, 3), -19.4f, 2,
             ModText.Mark("A riveted bucket with an eye slit under a broad copper shell, its rim hung with iron tabs, and a braided hose around the neck. Rain"
             + " and arrows alike run off the shell.")),
-        new(4058, 4057, ModText.Mark("Crazaku Storm Raider Greaves"), "legs", 6, (4, 5), 18, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
-            // Crab Trousers and Crab Shoes: the shoes cost 0.5 x 0.2 of a body piece, the trousers 0.8 x 0.5, so 0.5 x the slot's 0.5 together.
-            [("combat speed mult", 0.96f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
-                ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
-            [("level bonus", -5), ("unarmed bonus", -10)],
+        new(4058, 4057, ModText.Mark("Crazaku Storm Raider Greaves"), "legs", 6, (4, 5), -7.5f, 2.35f,
             ModText.Mark("Plated breeches with domed knee cops and pistons along each leg that take some of the weight off the knees. They leave the feet bare."),
             Hide: HiddenBodies.Hips, HideBody: HiddenBodies.LegRegions),
     ];
@@ -59,8 +47,8 @@ public static class CrabArmour
         BootsId = RoboticsData.IdOf(Boots);
 
     /// <summary>
-    /// The Crazaku Storm Raider Boots: the game's Crab Shoes (<see cref="CrabShoes"/>) as they are loaded, look and stats, worth five times as much
-    /// and made like the rest of the set. Their dodge penalty stays, and the powered cuirass gives it back (<see cref="ExoskeletonSystem"/>).
+    /// The Crazaku Storm Raider Boots: the game's Crab Shoes (<see cref="CrabShoes"/>) as they are loaded, with the balance table's numbers and made like
+    /// the rest of the set.
     /// </summary>
     const int Boots = 4081, BootsLook = 4082;
 
@@ -139,20 +127,14 @@ public static class CrabArmour
             foreach (var (field, value) in (ReadOnlySpan<(string, int)>)[("class", 3), ("material type", 3), ("slot", 9), ("value", 100),
                 ("inventory footprint width", 2), ("inventory footprint height", 2), ("level bonus", -10)])
                 boots.Ints[field] = value;
-            foreach (var (field, value) in (ReadOnlySpan<(string, float)>)[("weight kg", 8), ("athletics mult", 1), ("combat speed mult", 1),
-                ("dodge mult", 0.8f), ("stealth mult", 0.2f), ("pierce def mult", 1), ("cut into stun", 0.1f), ("dexterity mult", 1),
-                ("damage output mult", 1), ("relative price mult", 0.5f)])
-                boots.Floats[field] = value;
-            boots.References["part coverage"] = [new FcsReference(LeftLeg, 25, 100, 0), new FcsReference(RightLeg, 25, 100, 0)];
         }
 
-        boots.Strings["description"] = ModText.Get(ModText.Mark("The Crab Raiders' own iron-shod shoes, refitted to the Storm Raider plate. On their"
-            + " own they make a poor dodger of anyone, but a powered Crazaku Storm Raider Cuirass carries their weight, and then they cost nothing in dodging."));
-        boots.Floats["relative price mult"] = 5 * (boots.Floats.TryGetValue("relative price mult", out float price) ? price : 0.5f);
-        boots.Strings["class name"] = "Heavy";
+        boots.Strings["description"] = ModText.Get(ModText.Mark("The Crab Raiders' own iron-shod shoes, refitted to the Storm Raider plate."));
+                boots.Strings["class name"] = "Heavy";
         boots.References["ingredients"] = [new FcsReference(ArmourPlating, 100, 0, 0), new FcsReference(SkeletonMuscle, 100, 0, 0)];
         boots.References.Remove("goes well with");
         boots.References["material"] = [new FcsReference(AddBootsLook(file, game, game.Find(CrabShoes)), 0, 0, 0)];
+        Balance(boots, ArmourBalance.Of(Boots));
         file.Records.Add(boots);
     }
 
@@ -202,21 +184,18 @@ public static class CrabArmour
         var armour = UpgradeData.New(piece.Number, FcsRecordType.Armour, ModText.Get(piece.Name));
         foreach (var (field, value) in (ReadOnlySpan<(string, int)>)[("class", 3), ("material type", 3), ("slot", piece.Slot), ("value", 100),
             ("lock level", 20), ("inventory footprint width", piece.Footprint.Width),
-            ("inventory footprint height", piece.Footprint.Height), ("combat attk bonus", 0), ("combat def bonus", 0), ("combat skill bonus", 0),
-            ("hide parts", piece.Hide ?? (piece.Slot == 5 ? HiddenBodies.Cuirass : 0)), ("hide stump", 0), ("perception bonus", 0), ("ranged bonus", 0), ("stigma", 0), ("unarmed bonus", 0),
+            ("inventory footprint height", piece.Footprint.Height), ("combat skill bonus", 0),
+            ("hide parts", piece.Hide ?? (piece.Slot == 5 ? HiddenBodies.Cuirass : 0)), ("hide stump", 0), ("ranged bonus", 0), ("stigma", 0),
             ("weather protection0", 0)])
             armour.Ints[field] = value;
 
-        // As the game's crab raider pieces' (rebirth.mod), with no penalty to movement or dodging; worth five times as much at every quality.
-        foreach (var (field, value) in (ReadOnlySpan<(string, float)>)[("weight kg", piece.Weight), ("athletics mult", 1), ("dodge mult", 1),
-            ("asassination mult", 1), ("boot height", 0), ("damage output mult", 1), ("fabrics amount", 0.2f), ("fist injury mult", 1), ("hardness", 20),
-            ("ranged skill mult", 1), ("weather protection amount", 0), ("icon offset H", 0), ("icon offset V", piece.IconHeight),
+        foreach (var (field, value) in (ReadOnlySpan<(string, float)>)[("boot height", 0), ("fabrics amount", 0.2f), ("fist injury mult", 1), ("hardness", 20),
+            ("weather protection amount", 0), ("icon offset H", 0), ("icon offset V", piece.IconHeight),
             ("icon offset pitch", 0), ("icon offset roll", 0), ("icon offset yaw", 90), ("icon zoom", piece.IconZoom)])
             armour.Floats[field] = value;
-        foreach (var (field, value) in piece.Stats)
-            armour.Floats[field] = value;
-        foreach (var (field, value) in piece.Bonuses)
-            armour.Ints[field] = value;
+        var balance = ArmourBalance.Of(piece.Number);
+        armour.Ints["level bonus"] = piece.Slot switch { 3 => 5, 6 => -5, _ => 0 };
+        Balance(armour, balance);
 
         armour.Bools["auto icon image"] = armour.Bools["has collision"] = armour.Bools["dont colorise"] = armour.Bools["hide hair"] = true;
         armour.Bools["hide beard"] = piece.Slot == 3;
@@ -231,8 +210,25 @@ public static class CrabArmour
             armour.Filenames[field] = "";
         armour.References["material"] = [new FcsReference(look.StringId, 0, 0, 0)];
         armour.References["ingredients"] = [new FcsReference(ArmourPlating, 100, 0, 0), new FcsReference(SkeletonMuscle, 100, 0, 0)];
-        armour.References["part coverage"] = [.. piece.Coverage.Select(c => new FcsReference(c.Part, c.Percent, 100, 0))];
-        file.Records.Add(armour);
+                file.Records.Add(armour);
+    }
+
+    /// <summary>
+    /// Writes <paramref name="balance"/>'s numbers that the game reads from an ARMOUR record. The rest are <see cref="ArmourStatsPatch"/>'s,
+    /// <see cref="ArmourBonusSystem"/>'s and <see cref="ExoskeletonSystem"/>'s.
+    /// </summary>
+    static void Balance(FcsRecord armour, Balance balance)
+    {
+        foreach (var (field, value) in (ReadOnlySpan<(string, int)>)[("combat attk bonus", balance.Attack), ("combat def bonus", balance.DefencePenalty),
+            ("unarmed bonus", balance.MartialArts), ("perception bonus", balance.Perception)])
+            armour.Ints[field] = value;
+        foreach (var (field, value) in (ReadOnlySpan<(string, float)>)[("weight kg", balance.Weight), ("cut into stun", balance.Stun),
+            ("relative price mult", balance.Price), ("athletics mult", 1), ("combat speed mult", balance.CombatSpeed), ("dexterity mult", balance.Dexterity),
+            ("dodge mult", balance.Dodge), ("ranged skill mult", balance.Crossbows), ("damage output mult", balance.Damage),
+            ("asassination mult", balance.Assassination), ("stealth mult", balance.Stealth), ("cut def bonus", 0), ("blunt def bonus", 0),
+            ("pierce def mult", 1)])
+            armour.Floats[field] = value;
+        armour.References["part coverage"] = [.. balance.Coverage.Select(c => new FcsReference(c.Part, c.Percent, 100, 0))];
     }
 
     /// <summary>
@@ -246,7 +242,6 @@ public static class CrabArmour
     /// one wears with its own colour map, for a piece that is another's in a new colour. <see cref="Glows"/>: its material adds light where its
     /// normal map's alpha is low.
     /// </summary>
-    internal sealed record Piece(int Number, int Material, string Name, string File, int Slot, (int Width, int Height) Footprint, float Weight,
-        (string Part, int Percent)[] Coverage, float IconHeight, float IconZoom, (string Field, float Value)[] Stats, (string Field, int Value)[] Bonuses,
-        string Description, int? Hide = null, string? HideBody = null, string? Shape = null, bool Glows = false);
+    internal sealed record Piece(int Number, int Material, string Name, string File, int Slot, (int Width, int Height) Footprint, float IconHeight,
+        float IconZoom, string Description, int? Hide = null, string? HideBody = null, string? Shape = null, bool Glows = false);
 }

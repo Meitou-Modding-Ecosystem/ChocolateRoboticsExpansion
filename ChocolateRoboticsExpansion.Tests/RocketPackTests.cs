@@ -164,12 +164,12 @@ public sealed class RocketPackTests
         Seconds(world, 6);
 
         var stats = cold.Stats!;
-        Assert.Equal(20f, stats[StatsEnumerated.MeleeAttack] + cold.Fighter!.AttackBonus, 3f);
+        Assert.Equal(24f, stats[StatsEnumerated.MeleeAttack] + cold.Fighter!.AttackBonus, 3f); // the set's +1 a piece stays
         Assert.Equal(20f, stats[StatsEnumerated.MeleeDefence] + cold.Fighter.DefenceBonus, 3f);
         Assert.Equal(20f, stats[StatsEnumerated.MartialArts] + cold.Fighter.UnarmedBonus, 3f);
-        Assert.Equal(20f, stats[StatsEnumerated.Dexterity] * cold.Fighter.DexterityMult, 3f);
+        Assert.Equal(20f, stats[StatsEnumerated.Dexterity], 3f); // a gain of dexterity is nothing to give back
         Assert.Equal(bare, Running(cold), 0.1f);
-        Assert.Equal(1f, system.Rate(world, new CombatSpeedAsk(world.Tick, who, CombatSpeedKind.Attack, cold.Fighter.CombatSpeed)), 3f);
+        Assert.Equal(1.2f, system.Rate(world, new CombatSpeedAsk(world.Tick, who, CombatSpeedKind.Attack, cold.Fighter.CombatSpeed)), 3f); // the set's own gain, at the cap
         Assert.Equal(1.2f, system.Rate(world, new CombatSpeedAsk(world.Tick, who, CombatSpeedKind.Attack, 1.19f)), 3f); // the game's cap
         int held = Ours(world, who);
         Seconds(world, 10);
@@ -178,7 +178,7 @@ public sealed class RocketPackTests
         pack.Contents!.Items.Clear();
         Seconds(world, 6);
         Assert.Equal(0, Ours(world, who));
-        Assert.Equal(10f, stats[StatsEnumerated.MeleeAttack] + cold.Fighter.AttackBonus, 3f);
+        Assert.Equal(16f, stats[StatsEnumerated.MeleeDefence] + cold.Fighter.DefenceBonus, 3f);
         Assert.Equal(0.5f, system.Rate(world, new CombatSpeedAsk(world.Tick, who, CombatSpeedKind.Attack, 0.5f)));
         cold.InCombat = cold.CombatRunning = true;
         Seconds(world, 6);

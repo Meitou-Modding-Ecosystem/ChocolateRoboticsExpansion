@@ -11,9 +11,9 @@ using ChocolateRoboticsExpansion.Network;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// Worn exoskeletons carry weight and lend strength (docs/exoskeletons.md): +20% carrying capacity, and +2 strength for each level of quality; the Rocket
-/// Plate Cuirass lends 10 more strength and 10 athletics, the Crazaku Storm Raider Cuirass melee defence by its quality,
-/// and swimming, and gives back the dodge its boots take. A powered armour cuirass also gives back what its set takes from running and blows.
+/// Worn exoskeletons carry weight and lend strength (docs/exoskeletons.md): a KLR suit +20% carrying capacity and +2 strength for each level of
+/// quality, a powered armour cuirass what the set's worn pieces have in <see cref="ArmourBalance"/>, and the Crazaku Storm Raider's swimming too. A powered
+/// armour cuirass also gives back what its set takes from running and blows.
 /// Every worn piece of powered armour weighs nothing on its wearer (<see cref="Weightless"/>). With power cores on, a player's suit or piece works
 /// only on a charged core its wearer carries, and drains it; a piece without one costs dexterity, athletics and combat speed. One per world. Everything it keeps is worked
 /// out again from what characters wear and carry, so nothing is saved: a core's charge is the item's own.
@@ -40,19 +40,14 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
     public const float NoPowerCombatSpeed = 0.9f;
 
     /// <summary>
-    /// The share of carrying capacity a suit adds.
+    /// The share of carrying capacity a KLR exoskeleton adds; our armour's is the balance table's (<see cref="ArmourBalance"/>).
     /// </summary>
     public const float CarryBonus = 0.2f;
 
     /// <summary>
-    /// The strength a suit adds for each level of quality.
+    /// The strength a KLR exoskeleton adds for each level of quality; our armour's is the balance table's.
     /// </summary>
     public const int StrengthPerGrade = 2;
-
-    /// <summary>
-    /// What the Rocket Plate Cuirass adds to strength, on top of its quality's, and to athletics.
-    /// </summary>
-    public const int RocketBonus = 10;
 
     /// <summary>
     /// What the Crazaku Storm Raider Cuirass adds to swimming, and what it multiplies the swimming speed's skill part by after that.
@@ -116,9 +111,9 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
     readonly ConcurrentDictionary<CharacterId, bool> _unpowered = new();
 
     /// <summary>
-    /// The strength, athletics and melee defence given to each character whose suit works.
+    /// The strength, carrying capacity, crab swimming and running speed given to each character whose suit works.
     /// </summary>
-    readonly Dictionary<CharacterId, (int Strength, int Athletics, int Defence, float Dodge, float Run)> _working = [];
+    readonly Dictionary<CharacterId, (int Strength, float Carry, bool Swims, float Run)> _working = [];
 
     /// <summary>
     /// The share of the speed of blows that the armour each wearer's cuirass carries would take; read from any thread.
@@ -165,15 +160,9 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
     public static bool IsPiece(string record) => ArmourPieces.Contains(record);
 
     /// <summary>
-    /// The strength a suit of <paramref name="grade"/> (0 Prototype to 5 Masterwork) lends.
+    /// The strength a KLR exoskeleton of <paramref name="grade"/> (0 Prototype to 5 Masterwork) lends.
     /// </summary>
     public static int StrengthOf(int grade) => StrengthPerGrade * (grade + 1);
-
-    /// <summary>
-    /// The melee defence a Crazaku Storm Raider Cuirass of <paramref name="grade"/> lends: 10 at Shoddy to 25 at Masterwork in even steps (6 at
-    /// Prototype).
-    /// </summary>
-    public static int DefenceOf(int grade) => (int)MathF.Round(10 + (grade - 1) * 3.75f, MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// The days a suit of <paramref name="grade"/> runs on one full core.
@@ -230,9 +219,6 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
 
         Penalise(world, who, !powered && piece >= 0);
 
-        int rocket = cuirass?.Record == RocketArmour.CuirassId ? RocketBonus : 0;
-        int defence = cuirass?.Record == CrabArmour.ChestId ? DefenceOf(ArmourTooltip.GradeOf(cuirass.Level)) : 0;
-        float dodge = defence > 0 ? BootsDodge(cold.Fighter) : 1;
         var (run, blows) = (1f, 1f);
         if (carries)
         {
@@ -242,8 +228,8 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
 
         if (blows < 1) _blows[who] = blows;
         else _blows.TryRemove(who, out _);
-        var bonus = grade < 0 ? default
-            : (Strength: StrengthOf(grade) + rocket, Athletics: rocket, Defence: defence, Dodge: dodge, Run: run);
+        var (strength, carry) = grade < 0 ? (0, 1f) : carries ? Lent(inventory!) : (StrengthOf(grade), 1 + CarryBonus);
+        var bonus = grade < 0 ? default : (Strength: strength, Carry: carry, Swims: cuirass?.Record == CrabArmour.ChestId, Run: run);
         bool unchanged = bonus == _working.GetValueOrDefault(who);
         if (unchanged && bonus == default) return;
 
@@ -258,15 +244,12 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
         }
 
         _working[who] = bonus;
-        modifiers.Set(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Scale, CarryBonus);
+        if (bonus.Carry != 1) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Scale, MathF.Round(bonus.Carry - 1, 3));
+        else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Scale);
         Give(StatsEnumerated.Strength, bonus.Strength);
-        Give(StatsEnumerated.Athletics, bonus.Athletics);
-        Give(StatsEnumerated.MeleeDefence, bonus.Defence);
-        Give(StatsEnumerated.Swimming, bonus.Defence > 0 ? SwimmingBonus : 0);
-        if (bonus.Defence > 0) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply, SwimmingFactor);
+        Give(StatsEnumerated.Swimming, bonus.Swims ? SwimmingBonus : 0);
+        if (bonus.Swims) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply, SwimmingFactor);
         else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply);
-        if (bonus.Dodge < 1) modifiers.Set(Key, ModifierTarget.Of(StatsEnumerated.Dodge), ModifierOp.Multiply, 1 / bonus.Dodge);
-        else modifiers.Remove(Key, ModifierTarget.Of(StatsEnumerated.Dodge), ModifierOp.Multiply);
         if (bonus.Run != 1) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.RunSpeed), ModifierOp.Multiply, bonus.Run);
         else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.RunSpeed), ModifierOp.Multiply);
 
@@ -329,22 +312,21 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
     }
 
     /// <summary>
-    /// The share of dodge that worn Crazaku Storm Raider Boots leave <paramref name="fighter"/>, between a tenth and 1; 1 without them. The powered
-    /// Storm Raider cuirass gives it back.
+    /// The strength and carrying capacity (a factor) the worn pieces of powered armour lend through a powered cuirass of theirs, strength by the
+    /// cuirass's quality.
     /// </summary>
-    static float BootsDodge(Fighter? fighter)
+    public static (int Strength, float Carry) Lent(Inventory inventory)
     {
-        if (fighter is null) return 1;
-
-        for (int k = 0; k < fighter.Armour.Length && k < fighter.ArmourItems.Count; k++)
+        int grade = ArmourTooltip.GradeOf(inventory.Items.FirstOrDefault(i => i.Section == "armour")?.Level ?? 0);
+        var (strength, carry) = (0, 1f);
+        foreach (var item in inventory.Items)
         {
-            if (fighter.ArmourItems[k].Record != CrabArmour.BootsId) continue;
-
-            float mult = fighter.Armour[k].Data.DodgeMult;
-            return float.IsFinite(mult) ? Math.Clamp(mult, 0.1f, 1) : 1;
+            if (!IsWornPiece(item) || ArmourBalance.Find(item.Record) is not { } balance) continue;
+            strength += balance.Strength.AtGrade(grade);
+            carry *= balance.Carry;
         }
 
-        return 1;
+        return (strength, carry);
     }
 
     /// <summary>

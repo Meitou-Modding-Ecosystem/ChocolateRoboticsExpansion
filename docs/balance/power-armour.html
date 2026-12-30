@@ -71,7 +71,7 @@ const SLOTS=["Cuirass","Helm","Greaves","Boots","Pack"];
 const COLS=[["cut","Cut resist"],["blunt","Blunt resist"],["harpoon","Harpoon resist"],["coverage","Coverage"],["price","Price, cats","sum"],["materials","Crafting materials","mat"],["hours","Craft hours","sum"],
 ["weight","Weight, kg","sum"],["stun","Cut to stun"],
 ["attack","Attack","t"],["defence","Defence","t"],["ma","Martial arts","t"],["dex","Dexterity","t"],["dodge","Dodge","t"],["xbow","Crossbows","t"],["perception","Perception","t"],
-["damage","Attack damage","t"],["assassin","Assassination","t"],["stealth","Stealth","t"],["athletics","Athletics","t"],["speed","Combat speed","t"],["indoors","Indoors (new)","t"],
+["damage","Attack damage","t"],["assassin","Assassination","t"],["stealth","Stealth","t"],["athletics","Athletics","t"],["speed","Combat speed","t"],["indoors","Indoors","t"],
 ["strength","Strength","t"],["carry","Carrying","t"],["note","Abilities and notes"]];
 const RCOLS=[["faction","Faction armor"],["wornBy","Worn by"],["name","Research"],["cost","Research cost"],["time","Research time"],["level","Tech level"],["requires","Requires"]];
 const $=s=>document.querySelector(s), status=$("#status"), body=$("#pieces tbody"), rbody=$("#research tbody");
@@ -96,10 +96,10 @@ xbow:["Multiplies crossbow skill, including the care taken not to hit friends.",
 perception:["Added to perception.","Perception 40 with +2 counts as 42."],
 damage:["Multiplies the damage of your weapon hits.","A 100 damage hit with x0.85 does 85."],
 assassin:["Multiplies the assassination skill.","Assassination 60 with x0.5 counts as 30."],
-stealth:["Multiplies stealth. A helm never lowers it.","Stealth 50 with x0.1 counts as 5."],
+stealth:["Multiplies stealth, the same at every grade.","Stealth 50 with x0.1 counts as 5."],
 athletics:["+ adds to the athletics skill. x scales running speed: only the worst piece counts, times the best bonus above 1. A powered set ignores the penalties from armour weight class.","Athletics 40 with +10 counts as 50. Pieces at x0.8 and x0.9 give x0.8, not x0.72."],
 speed:["Multiplies the speed of your attacks and blocks. Pieces multiply together.","x0.9 and x0.9 swing at 81% speed."],
-indoors:["A planned effect that applies only indoors. It is not in the mod yet, so nothing is calculated.","An entry of -5 would be a note for the design only."],
+indoors:["Added to melee attack, melee defence and martial arts inside a building.","-2 on four Berserker pieces fights as 8 lower indoors."],
 strength:["Added to strength while the suit is powered, set by the cuirass's grade.","Strength 40 with [+2], [+12]: 42 in a Prototype suit, 52 in a Masterwork one."],
 carry:["Multiplies carrying capacity.","A capacity of 75 kg with x1.2 becomes 90 kg."],
 note:["Abilities that do not fit a number column.","Swimming +10: a swimming skill of 20 counts as 30."],

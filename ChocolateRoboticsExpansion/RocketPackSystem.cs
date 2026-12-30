@@ -74,6 +74,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     [
         (StatsEnumerated.MeleeAttack, ModifierOp.Add), (StatsEnumerated.MeleeDefence, ModifierOp.Add), (StatsEnumerated.MartialArts, ModifierOp.Add),
         (StatsEnumerated.Dexterity, ModifierOp.Multiply), (StatsEnumerated.Dodge, ModifierOp.Multiply),
+        (StatsEnumerated.Crossbows, ModifierOp.Multiply), (StatsEnumerated.Assassination, ModifierOp.Multiply),
     ];
 
     /// <summary>
@@ -112,10 +113,12 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     /// What the rocket pieces <paramref name="fighter"/> wears (or the pieces in <paramref name="of"/>) take: points of attack, defence and unarmed skill, and the shares they leave of
     /// dexterity, dodge, the speed of blows and running. Only what they take: a bonus stays.
     /// </summary>
-    internal static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running) PenaltiesOf(Fighter? fighter,
+    internal static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running,
+        float Crossbows, float Assassination) PenaltiesOf(Fighter? fighter,
         HashSet<string>? of = null)
     {
-        var p = (Attack: 0, Defence: 0, Unarmed: 0, Dexterity: 1f, Dodge: 1f, Blows: 1f, Running: 1f);
+        var p = (Attack: 0, Defence: 0, Unarmed: 0, Dexterity: 1f, Dodge: 1f, Blows: 1f, Running: 1f, Crossbows: 1f,
+            Assassination: 1f);
         if (fighter is null) return p;
 
         float most = 1, least = 1;
@@ -133,7 +136,9 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
             p.Unarmed += Math.Max(-piece.Data.UnarmedBonus, 0);
             p.Dexterity *= Share(piece.Data.DexterityMult);
             p.Dodge *= Share(piece.Data.DodgeMult);
-            p.Blows *= Share(piece.CombatSpeed);
+            p.Blows *= Share(piece.CombatSpeed / MathF.Max(piece.Data.CombatSpeedMult, 1)); // the piece's own gain is not the armour class's to take back
+            p.Crossbows *= Share(piece.Data.RangedSkillMult);
+            p.Assassination *= Share(piece.Data.AssassinationMult);
         }
 
         p.Running = Share(fighter.AthleticsFactor / (most * least)); // the game takes the best piece times the worst
@@ -143,8 +148,9 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     /// <summary>
     /// What the pack gives back to <paramref name="cold"/>: the rocket pieces' penalties with the Rocket Plate Cuirass and greaves worn, else nothing.
     /// </summary>
-    static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running) GivenBack(CharacterCold cold) =>
-        cold.Inventory is { } worn && ArmourSets.Worn(worn, RocketArmour.CuirassId) ? PenaltiesOf(cold.Fighter) : (0, 0, 0, 1, 1, 1, 1);
+    static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running, float Crossbows,
+        float Assassination) GivenBack(CharacterCold cold) =>
+        cold.Inventory is { } worn && ArmourSets.Worn(worn, RocketArmour.CuirassId) ? PenaltiesOf(cold.Fighter) : (0, 0, 0, 1, 1, 1, 1, 1, 1);
 
     /// <summary>
     /// A factor as a share taken away: between a tenth and 1, so that nothing is divided by 0.
@@ -225,6 +231,8 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
                     StatsEnumerated.MeleeDefence => taken.Defence,
                     StatsEnumerated.MartialArts => taken.Unarmed,
                     StatsEnumerated.Dexterity => 1 / taken.Dexterity,
+                    StatsEnumerated.Crossbows => 1 / taken.Crossbows,
+                    StatsEnumerated.Assassination => 1 / taken.Assassination,
                     _ => 1 / taken.Dodge,
                 };
                 Hold(modifiers, ModifierTarget.Of(stat), op, back);
