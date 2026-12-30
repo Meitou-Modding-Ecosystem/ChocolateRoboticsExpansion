@@ -189,7 +189,7 @@ public sealed class LimbChipSystem(RoboticsSettings settings)
             foreach (string code in LimbChips.Of(limb))
             {
                 all ??= new Chipped();
-                if (LimbChips.NeedsPower(code) && settings.PowerCores && cold.IsPlayer
+                if (LimbChips.NeedsPower(code) && settings.PowerCores && cold.IsPlayer && !medical.Dead
                     && !(cold.Inventory is { } bag && ExoskeletonSystem.Drain(bag, ArmourTooltip.GradeOf(limb.Level), hours)))
                 {
                     all.Unpowered = true;

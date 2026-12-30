@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.39.6",
+    "lines": [
+      "With power cores on, powered armour worn without a charged core costs 10 dexterity, 20 athletics and a tenth of combat speed.",
+      "Powered armour now weighs nothing while worn, not while carried. With power cores on it needs a charged core for that.",
+      "The host's power core and exoskeleton settings rule a multiplayer game. Cores and the Power Core Furnace research are there with the setting off too."
+    ]
+  },
+  {
     "version": "0.39.5",
     "lines": [
       "The green fuel cells of the Berserker Cuirass glow faintly (Meitou 0.50.0 or newer).",

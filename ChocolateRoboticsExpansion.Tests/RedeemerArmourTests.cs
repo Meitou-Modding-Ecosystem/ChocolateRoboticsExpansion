@@ -248,7 +248,7 @@ public sealed class RedeemerArmourTests
     {
         var db = new GameDatabase();
         var (ours, _) = RoboticsData.Build(db, RoboticsMod.Catalogue(), _ => false);
-        UpgradeData.AddTo(ours, db, true);
+        UpgradeData.AddTo(ours, db);
         Assert.Equal(ours.Records.Count, ours.Records.Select(r => r.StringId).Distinct().Count());
         foreach (string id in All)
         {

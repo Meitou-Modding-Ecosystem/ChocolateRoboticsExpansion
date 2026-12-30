@@ -96,7 +96,7 @@ public sealed class PowerCoreFurnace : ISnapshotSource
     /// <summary>
     /// Adds the furnace to <paramref name="file"/>, and the research that unlocks it unless power cores are off.
     /// </summary>
-    internal static void AddTo(FcsFile file, bool powerCores)
+    internal static void AddTo(FcsFile file)
     {
         var burns = UpgradeData.New(Functionality, FcsRecordType.BuildingFunctionality, "Power Core Furnace");
         burns.Ints["function"] = 5; // a generator; without a power output it only keeps fuel
@@ -129,11 +129,8 @@ public sealed class PowerCoreFurnace : ISnapshotSource
         file.Records[^1].Filenames.Remove("xml collision");
         file.Records.Add(BuildingData.New(ShownCore, "Power core on a furnace", corePart, []));
 
-        if (powerCores)
-        {
-            file.Records.Add(BuildingData.NewResearch(Research, ModText.Get("Power Core Furnace"), "Electrics",
-                ModText.Get("A furnace that burns fuel to charge empty power cores."), level: 3, time: 8, books: 2, after: GeneratorTheory, unlocks: Id));
-        }
+        file.Records.Add(BuildingData.NewResearch(Research, ModText.Get("Power Core Furnace"), "Electrics",
+            ModText.Get("A furnace that burns fuel to charge empty power cores."), level: 3, time: 8, books: 2, after: GeneratorTheory, unlocks: Id));
     }
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)

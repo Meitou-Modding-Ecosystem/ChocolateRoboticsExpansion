@@ -43,7 +43,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
     {
         var saved = RoboticsSettings.ReadSaved(Id, [Directory.GetCurrentDirectory(), AppContext.BaseDirectory]);
         var (file, outcomes) = RoboticsData.Build(c.Data, Catalogue(), key => RoboticsSettings.UseOurs(saved, key));
-        UpgradeData.AddTo(file, c.Data, RoboticsSettings.PowerCoresOn(saved));
+        UpgradeData.AddTo(file, c.Data);
         foreach (var record in file.Records) c.Apply(record);
         HiddenBodies.Apply(c);
         foreach (var o in outcomes) c.Log($"{o.Key}: {o.Added} added, {o.Reused} taken from an installed mod, {o.Edits} vendor/bench/research edits");
@@ -52,6 +52,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
     public void Initialize(ModContext c)
     {
         ModText.Register(c);
+        c.Harmony.PatchAll(typeof(RoboticsMod).Assembly);
         Commands.Register(c);
         Views.Register(c);
         WhatsNewWindow.Add(c, c.AddSettings(Settings));

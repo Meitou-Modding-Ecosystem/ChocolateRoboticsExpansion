@@ -16,9 +16,15 @@ package's or the original mod's), a [Crazaku Storm Raider Cuirass](armour-models
   Masterwork 25; 10 swimming, with the race's swimming speed multiplier x1.1 (`SwimmingBonus`, `SwimmingFactor`); and with the Crazaku
   Storm Raider Boots worn, the dodge they take (`BootsDodge`: their `dodge mult`, a multiplier of its inverse on dodge).
 
-A working **powered armour** cuirass (Crazaku Storm Raider, Berserker, Rocket Plate, Hatamoto, Chosen Plate, Holy Redeemer or Unholy Defiler) also carries the armour: the worn
-pieces of those sets add their own weight to the carrying capacity, and what they take from running and from the speed of attacks and blocks is given
-back. Bonuses and penalties written on their records stay. The KLR Exoskeletons do not do this.
+A working **powered armour** cuirass (Crazaku Storm Raider, Berserker, Rocket Plate, Hatamoto, Chosen Plate, Holy Redeemer or Unholy Defiler) also
+gives back what the worn pieces of those sets take from running and from the speed of attacks and blocks. Bonuses and penalties written on their records
+stay. The KLR Exoskeletons do not do this.
+
+## Weight
+
+Every piece of those sets, the Rocket Pack included, **weighs nothing while worn** and powered, with or without the set's cuirass. Carried in the
+inventory or a bag it weighs what its record says, as does whatever the pack holds. It is out of the encumbrance factor and the inventory window's
+Total Weight (`WeightlessPatch`, a Harmony patch of `Inventory.ContentWeight`: the engine has no hook for weight by who wears the item).
 
 It works for everyone who wears one. Two suits do not add up: the better one counts. Each character is looked at every 60 ticks, so putting one on or
 taking it off shows within a few seconds. The bonuses are engine modifiers (key `chocolate.robotics.exoskeleton`) and are never saved.
@@ -27,23 +33,28 @@ taking it off shows within a few seconds. The bonuses are engine modifiers (key 
 
 `ArmourTips`. The game's own tooltip rows show what an item's record holds: resistances, coverage, the skill effects (its penalties too). What our
 systems give is added under them, in the item's own quality: a suit's strength, carrying capacity and own extras, with "needs a charged power core" when
-that setting is on, and nothing with **Working exoskeletons** off; for the Storm Raider Boots, what a working Storm Raider cuirass gives them; for the Rocket Pack, what it does while it has fuel, its boost, how fast it burns
+that setting is on (the other armour pieces show that line alone), and nothing with **Working exoskeletons** off; for the Storm Raider Boots, what a working Storm Raider cuirass gives them; for the Rocket Pack, what it does while it has fuel, its boost, how fast it burns
 fuel and the days left. The game keeps 8 such lines for all mods together, so new abilities should share a line where they can.
 
 ## Power cores
 
-Setting **Exoskeletons and chips need power cores** (off by default; for chips see [limb chips](limb-chips.md#power)). The player's suits then work only while the wearer carries a charged Exosuit Power Core
-(inventory or backpack).
+Setting **Exoskeletons and chips need power cores** (off by default; for chips see [limb chips](limb-chips.md#power)). The player's suits and
+powered armour pieces then work only while the wearer carries a charged Exosuit Power Core (inventory or backpack). With the setting off they are
+always powered.
 
-- A full core lasts 5 game days in a suit up to Standard, 6 in High, 7 in Specialist, 8 in Masterwork. The emptiest charged core is used first, and
-  only while a suit is worn.
+- Powered armour (any piece) without a charged core costs its wearer 10 dexterity, 20 athletics (neither below 1) and leaves 0.9 of combat speed,
+  once however many pieces, and weighs its full weight. A KLR Exoskeleton without one only stops giving its bonuses.
+- A full core lasts 5 game days up to Standard, 6 in High, 7 in Specialist, 8 in Masterwork, by the best suit or piece worn. The emptiest charged core
+  is used first, one rate per wearer however many pieces, and only while something that needs it is worn. The dead drain none.
 - An empty core stays in the inventory, worth nothing, until a [furnace](power-core-furnace.md) charges it or it is thrown away. When the last one runs out, a message says whose suit stopped.
-- Other people's suits need no core.
+- Other people's suits and armour need no core.
+- Both this and **Working exoskeletons** are server-wide: on a multiplayer game the host's or server's values rule, and a change takes effect at once.
+  With **Working exoskeletons** off, suits and armour do nothing: no bonuses, no weight relief and no penalty.
 - 8,000 cats before a shop's markup (the record's `value` makes up for the game's price factor for plain items); a partly used core is worth its
   share.
 - Where: `UpgradeData.Stock`, weights in the game's own vendor lists (ancient labs, libraries, hi-tech junk, armouries; construction goods and the
-  two better robotics lists). They are made while the game data loads, so a change of the setting reaches ruins and shops at the next start.
-- The core's record always exists, so a save that holds one loads with the setting off.
+  two better robotics lists). They are there whatever the setting, as is the furnace research: the game data is loaded before a player joins a
+  host, and a host and a player whose data differ cannot play together.
 
 The model is in `ChocolateRoboticsExpansion/items/core/`, the icon in `items/icons/`. The mesh and textures were made with `tools/StructureImport`
 ([structures](structures.md) "Item models", size 0.35, textures 512); the icon with `tools/make-core-icon.py`.

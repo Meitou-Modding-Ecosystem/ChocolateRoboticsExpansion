@@ -18,16 +18,17 @@ public sealed class RoboticsSettings
     /// <summary>
     /// Worn exoskeletons raise carrying capacity and strength (docs/exoskeletons.md).
     /// </summary>
-    [Setting("Working exoskeletons", Hint = "A worn exoskeleton adds 20% carry weight, and 2 strength for each level of quality (Prototype +2 up to"
+    [Setting("Working exoskeletons", Server = true, Hint = "A worn exoskeleton adds 20% carry weight, and 2 strength for each level of quality (Prototype +2 up to"
         + " Masterwork +12).")]
     public bool WorkingExoskeletons { get; set; } = true;
 
     /// <summary>
-    /// The player's exoskeletons and powered limb chips run on power cores, which are then found and sold (docs/exoskeletons.md "Power cores").
+    /// The player's exoskeletons, powered armour and powered limb chips run on power cores (docs/exoskeletons.md "Power cores"). The server's
+    /// setting rules everyone who plays on it.
     /// </summary>
-    [Setting("Exoskeletons and chips need power cores", Hint = "Your exoskeletons, Shock Palm chips and Overclock chips work only while their wearer"
-        + " carries a charged Exosuit Power Core. One core runs one of them for 5 days, and a day longer for each grade above Standard. Found in old tech ruins and sold by mechanical and robotics shops; restart the"
-        + " game after changing this for ruins and shops to follow.")]
+    [Setting("Exoskeletons and chips need power cores", Server = true, Hint = "Your exoskeletons, powered armour, Shock Palm chips and Overclock chips"
+        + " need their wearer to carry a charged Exosuit Power Core. Without one, powered armour costs 10 dexterity, 20 athletics and a tenth of"
+        + " combat speed and weighs its full weight. One core lasts 5 days, and a day longer for each grade above Standard.")]
     public bool PowerCores { get; set; }
 
     /// <summary>
@@ -77,12 +78,6 @@ public sealed class RoboticsSettings
     /// </summary>
     public static bool UseOurs(IReadOnlyDictionary<string, string>? saved, string package) =>
         saved is not null && saved.TryGetValue(UseOursKey(package), out string? text) && bool.TryParse(text, out bool on) && on;
-
-    /// <summary>
-    /// Whether the player turned power cores on, from the saved settings as <see cref="UseOurs"/> reads them.
-    /// </summary>
-    public static bool PowerCoresOn(IReadOnlyDictionary<string, string>? saved) =>
-        saved is not null && saved.TryGetValue(nameof(PowerCores), out string? text) && bool.TryParse(text, out bool on) && on;
 
     /// <summary>
     /// The mod's saved settings from <c>meitou.user.json</c> (<c>modSettings</c>, mod id to key to text), looked for in <paramref name="folders"/>

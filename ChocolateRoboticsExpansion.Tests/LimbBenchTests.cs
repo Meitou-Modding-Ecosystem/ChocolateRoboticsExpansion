@@ -61,7 +61,7 @@ public sealed class LimbBenchTests : IDisposable
         var db = new GameDatabase();
         db.Apply(file, "test.mod");
         var ours = new FcsFile();
-        UpgradeData.AddTo(ours, db, powerCores: false);
+        UpgradeData.AddTo(ours, db);
         db.Apply(ours, RoboticsData.FileName);
         return db;
     }
