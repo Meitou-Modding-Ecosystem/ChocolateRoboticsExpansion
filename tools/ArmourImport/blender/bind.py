@@ -1030,8 +1030,11 @@ def body_regions(body, arm):
 
 
 def shown_pieces():
-    """The pieces whose hidden regions the Body shows: every mesh but the Body with a `hide body` list, shown in the viewport."""
-    return [o for o in bpy.data.objects if o.type == 'MESH' and o.name != 'Body' and o.get(HIDE_BODY) and o.visible_get()]
+    """What the Body hides: every mesh but the Body with a `hide body` list, shown in the viewport, and the Body's own list (its region
+    buttons with no piece active: for looking only, never exported)."""
+    body = bpy.data.objects.get('Body')
+    return [o for o in bpy.data.objects if o.type == 'MESH' and o.name != 'Body' and o.get(HIDE_BODY) and o.visible_get()] + \
+        ([body] if body and body.get(HIDE_BODY) else [])
 
 
 def refresh_hidden():
@@ -1446,7 +1449,8 @@ class KENSHI_PT_panel(bpy.types.Panel):
         for n in REGIONS:
             if body and n in body.modifiers: c.prop(body.modifiers[n], 'show_viewport', text=f'Hide {n[7:]} body (part map)')
         ob = context.active_object
-        if ob and ob.type == 'MESH' and ob.name != 'Body': self.draw_regions(c, ob)
+        piece = ob and ob.type == 'MESH' and ob.name != 'Body'
+        if piece or body: self.draw_regions(c, ob if piece else body, piece)
 
     REGION_ROWS = (('head', 'neck'), ('chest front', 'chest back'), ('belly front', 'lower back'), ('pelvis',),
                    ('left upper arm', 'right upper arm'), ('left forearm', 'right forearm'), ('left hand', 'right hand'),
@@ -1455,9 +1459,10 @@ class KENSHI_PT_panel(bpy.types.Panel):
     The region buttons as laid out: the trunk down the middle, then each limb's left and right side by side.
     """
 
-    def draw_regions(self, c, ob):
+    def draw_regions(self, c, ob, piece):
+        """The region buttons: the active piece's `hide body` (exported with it), or with no piece active the Body's own, to look under."""
         c.separator()
-        c.label(text=f'{ob.name} hides (hide body):')
+        c.label(text=f'{ob.name} hides (hide body):' if piece else 'Hide on the body (just to look; select a piece to set its own):')
         for row in self.REGION_ROWS:
             r = c.row(align=True)
             for name in row: r.prop_enum(ob, 'kenshi_hide_body', name.upper().replace(' ', '_'), text=name.capitalize())

@@ -393,4 +393,9 @@ helm.kenshi_hide_body = {'HEAD'}
 check(helm.get(kb.HIDE_BODY) == 'head, wings', f'regions: a name that is no region stays in the list ({helm.get(kb.HIDE_BODY)!r})')
 helm[kb.HIDE_BODY] = 'head'; helm.kenshi_hide_body = set()
 check(kb.HIDE_BODY not in helm and shown_count() == whole, 'regions: no button on, the piece has no list and hides nothing')
+helm.hide_set(True); body.kenshi_hide_body = {'HEAD'}
+check(shown_count() == whole - of.count(regions.index('head')) and kb.HIDE_BODY in body,
+      f'regions: with no piece, the Body\'s own buttons hide the head ({whole - shown_count()} of {of.count(regions.index("head"))} vertices)')
+body.kenshi_hide_body = set()
+check(kb.HIDE_BODY not in body and shown_count() == whole, 'regions: the Body\'s buttons off, it shows whole again')
 sys.exit(1 if FAIL else 0)
