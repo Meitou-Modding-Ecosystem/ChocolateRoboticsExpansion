@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.13",
+    "lines": [
+      "Set abilities no longer harm your own side: the Hatamoto stagger reaches only enemies, and the other abilities leave your faction alone."
+    ]
+  },
+  {
     "version": "0.39.12",
     "lines": [
       "Every power armour set and the Rocket Pack now have their own stats: resistances by quality, coverage, weight, price, stealth, combat bonuses and penalties.",

@@ -95,7 +95,7 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
             && !_shocks.Contains(hit.Attacker))
             _shocks.Add(hit.Attacker);
 
-        if (!Wears(world, hit.Attacker, SpikeArmour.CuirassId)) return;
+        if (!Wears(world, hit.Attacker, SpikeArmour.CuirassId) || SameSide(world, hit.Attacker, hit.Victim)) return;
 
         if (!_strikes.TryGetValue(hit.Attacker, out var strike)) _strikes[hit.Attacker] = strike = new Strike();
         if (strike.Sequence is null)
@@ -130,13 +130,21 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
 
     void Counter(World world, CharacterId attacker, CharacterId wearer, int sequence, int blow)
     {
-        if (Roll(world, wearer, sequence, blow) < CounterChance && Wears(world, wearer, CrabArmour.ChestId) && !_counters.Contains(attacker))
+        if (Roll(world, wearer, sequence, blow) < CounterChance && Wears(world, wearer, CrabArmour.ChestId) && !SameSide(world, attacker, wearer)
+            && !_counters.Contains(attacker))
             _counters.Add(attacker);
     }
 
     /// <summary>
     /// 0 to 99, the same on every run of the same world.
     /// </summary>
+    /// <summary>
+    /// Whether two characters are of one faction: no ability harms its wearer's own side.
+    /// </summary>
+    static bool SameSide(World world, CharacterId a, CharacterId b) =>
+        world.Characters.TryResolveNext(a, out int first) && world.Characters.TryResolveNext(b, out int second)
+        && world.Characters.Cold(first) is { } one && world.Characters.Cold(second) is { } two && one.Faction == two.Faction;
+
     static int Roll(World world, CharacterId who, int sequence, int blow)
     {
         ulong x = (ulong)world.Seed ^ ((ulong)world.Tick << 32) ^ ((ulong)(uint)who.Slot << 16) ^ ((ulong)(uint)sequence << 4) ^ (uint)blow;
@@ -151,7 +159,7 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     public int Defence(World world, in DefenceChoiceAsk ask)
     {
         if (ask.Technique < 0 || world.SystemOf<CombatSystem>() is not { } combat || combat.Techniques[ask.Technique] is not { IsDodge: false, Animal: 0 }
-            || !Wears(world, ask.Attacker, ChosenPlateArmour.CuirassId))
+            || !Unblockable(world, ask.Attacker, ask.Defender))
             return ask.Technique;
 
         if (Roll(world, ask.Defender, ask.Sequence, ask.Blow) >= ask.DodgeChance) return ask.Technique;
@@ -167,7 +175,8 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     /// <summary>
     /// Whether the blows of <paramref name="attacker"/> cannot be blocked.
     /// </summary>
-    public bool Unblockable(World world, CharacterId attacker) => Wears(world, attacker, ChosenPlateArmour.CuirassId);
+    public bool Unblockable(World world, CharacterId attacker, CharacterId defender) =>
+        Wears(world, attacker, ChosenPlateArmour.CuirassId) && !SameSide(world, attacker, defender);
 
     public void SlowWorld(World world)
     {
@@ -218,11 +227,16 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     void Shock(World world, CombatSystem combat, int wearer)
     {
         var table = world.Characters;
+        if (table.Cold(wearer) is not { } cold) return;
+
         var at = table.Next[wearer].Position;
         for (int slot = 0; slot < table.HighWater; slot++)
         {
-            if (slot != wearer && table.Next[slot].Alive && Vector3.DistanceSquared(table.Next[slot].Position, at) <= ShockRadius * ShockRadius)
-                Stagger(world, combat, table.IdOf(slot), slot);
+            if (slot == wearer || !table.Next[slot].Alive || Vector3.DistanceSquared(table.Next[slot].Position, at) > ShockRadius * ShockRadius
+                || table.Cold(slot) is not { } other || other.Faction == cold.Faction || !combat.IsEnemyOf(world, slot, other, wearer, cold.Faction))
+                continue;
+
+            Stagger(world, combat, table.IdOf(slot), slot);
         }
     }
 
@@ -309,7 +323,8 @@ public static class UnblockablePatch
 #pragma warning disable IDE1006 // Harmony finds this parameter by name
     static void Prefix(CombatSystem __instance, World world, in Effect e)
     {
-        if (world.SystemOf<CuirassAbilitySystem>() is not { } abilities || !abilities.Unblockable(world, world.Characters.IdOf(e.Source))) return;
+        if (world.SystemOf<CuirassAbilitySystem>() is not { } abilities || !abilities.Unblockable(world, world.Characters.IdOf(e.Source), world.Characters.IdOf(e.Target)))
+            return;
 
         ref var defender = ref Slots(__instance)[e.Target];
         HeldBlock(ref defender) = -1;

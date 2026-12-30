@@ -348,7 +348,7 @@
   "{1} running and attack speed for {2} s": "{1} velocità di corsa e attacco per {2} s",
   "once a fight, at a faster enemy or within 1 m": "una volta a scontro, con un nemico più veloce o entro 1 m",
   "Landed attacks": "Attacchi a segno",
-  "{1}% to stagger everyone within 2 m": "{1}% di far barcollare tutti entro 2 m",
+  "{1}% to stagger enemies within 2 m": "{1}% di far barcollare i nemici entro 2 m",
   "Downed squadmate": "Compagno a terra",
   "healed to {1} within 10 m, every {2} s": "curato a {1} entro 10 m, ogni {2} s",
   "Enemy knocked out": "Nemico svenuto",
