@@ -7,9 +7,12 @@ namespace ChocolateRoboticsExpansion.Tests;
 public sealed class LoadingScreenTests
 {
     [Fact]
-    public void The_mod_ships_its_crab_picture()
+    public void The_mod_ships_its_pictures()
     {
-        Assert.Contains(Pictures(), p => Path.GetFileName(p) == "loading_screen_cre_crab.dds");
+        var names = Pictures().Select(Path.GetFileName).ToArray();
+
+        Assert.Contains("loading_screen_cre_crab.dds", names);
+        Assert.Contains("loading_screen_cre_giant.dds", names);
     }
 
     [Fact]
