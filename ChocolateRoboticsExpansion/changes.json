@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.14",
+    "lines": [
+      "Fixed a crash when a Chosen Plate wearer landed a blow on some Meitou builds."
+    ]
+  },
+  {
     "version": "0.39.13",
     "lines": [
       "Set abilities no longer harm your own side: the Hatamoto stagger reaches only enemies, and the other abilities leave your faction alone."
