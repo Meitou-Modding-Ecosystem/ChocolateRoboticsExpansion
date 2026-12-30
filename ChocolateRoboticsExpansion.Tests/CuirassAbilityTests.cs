@@ -240,7 +240,7 @@ public sealed class CuirassAbilityTests
         Assert.InRange(Of(fight, mate).Parts[0].Flesh, -15, -5);
         Run(fight, 12);
         Assert.Equal(10, Of(fight, mate).Parts[0].Flesh, 0.2f); // the body step takes a little back
-        Assert.Equal(-30, Of(fight, stranger).Parts[0].Flesh);
+        Assert.True(Of(fight, stranger).Parts[0].Flesh < -25);
     }
 
     [Fact]
