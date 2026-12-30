@@ -291,11 +291,9 @@
   "Rocket armour's penalties": "Abzüge der Raketenrüstung",
   "none, except stealth": "keine, außer Schleichen",
   "Rocket boost": "Raketenschub",
-  "{1} running speed for {2} s": "{1} Lauftempo für {2} s",
   "Weight slows you during the boost": "Gewicht bremst während des Schubs",
   "no": "nein",
   "Boost fires": "Schub zündet",
-  "on the first run in each fight": "beim ersten Lauf in jedem Kampf",
   "Fuel use": "Treibstoffverbrauch",
   "1 in {1} days": "1 in {1} Tagen",
   "Crazaku Storm Raider Boots": "Crazaku-Sturmräuber-Stiefel",
@@ -338,5 +336,15 @@
   "A dark gunmetal breastplate edged in brass, with a cream flame turned upside down on a brown shield at the breast, over a quilted brown coat. Plated sleeves reach the wrists under broad shoulder plates banded in red.": "Ein Brustpanzer aus dunkel brüniertem Stahl mit Messingrändern und einer auf den Kopf gestellten cremefarbenen Flamme auf einem braunen Schild an der Brust, über einem gesteppten braunen Rock. Plattenärmel reichen bis zu den Handgelenken, unter breiten, rot gebänderten Schulterplatten.",
   "A closed great helm of dark gunmetal banded in brass, with a pointed visor, narrow eye slits, round plates over the ears and a handle on the crown.": "Ein geschlossener Topfhelm aus dunkel brüniertem Stahl mit Messingbändern, spitzem Visier, schmalen Sehschlitzen, runden Platten über den Ohren und einem Griff auf dem Scheitel.",
   "Quilted brown breeches under dark gunmetal thigh plates and shin guards edged in brass, with brass pistons down the thighs and plates over the knees.": "Gesteppte braune Hosen unter Oberschenkelplatten und Schienbeinschützern aus dunkel brüniertem Stahl mit Messingrändern, mit Messingkolben an den Oberschenkeln und Platten über den Knien.",
-  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "Schwere Stiefel mit Kappen aus brüniertem Stahl und genieteten Riemen am Knöchel, auf dicken Profilsohlen, im dunklen Metall der Rüstung des Unheiligen Entweihers."
+  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "Schwere Stiefel mit Kappen aus brüniertem Stahl und genieteten Riemen am Knöchel, auf dicken Profilsohlen, im dunklen Metall der Rüstung des Unheiligen Entweihers.",
+  "Powered Armor (Chosen)": "Energierüstung (Auserwählte)",
+  "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Rüstung der Auserwählten an der Werkbank für Energierüstungen, aus Panzerplatten und Skelettmuskeln. Der Brustpanzer wirkt als Exoskelett.",
+  "Next attack that lands": "Nächster treffender Angriff",
+  "{1}x damage, hits enemies within 1 m, every {2} s": "{1}x Schaden, trifft Feinde im Umkreis von 1 m, alle {2} s",
+  "Your attacks": "Deine Angriffe",
+  "cannot be blocked": "nicht blockbar",
+  "Counter": "Konter",
+  "a blocked or harmless blow may stagger the attacker ({1}%)": "ein geblockter oder wirkungsloser Schlag kann den Angreifer taumeln lassen ({1} %)",
+  "{1} running and attack speed for {2} s": "{1} Lauf- und Angriffstempo für {2} s",
+  "once a fight, at a faster enemy or within 1 m": "einmal pro Kampf, bei schnellerem Feind oder innerhalb von 1 m"
 }

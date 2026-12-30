@@ -20,6 +20,21 @@ A working **powered armour** cuirass (Crazaku Storm Raider, Berserker, Rocket Pl
 gives back what the worn pieces of those sets take from running and from the speed of attacks and blocks. Bonuses and penalties written on their records
 stay. The KLR Exoskeletons do not do this.
 
+## Abilities
+
+A working cuirass (with a charged power core when that setting is on) also does this; the other pieces of its set add nothing to it.
+
+| Cuirass | Ability |
+| --- | --- |
+| Crazaku Storm Raider, Berserker, Rocket Plate, Hatamoto, Chosen Plate | Hits never stagger or knock the wearer back, and a blow's extra stun is taken off (`CuirassBracing`). |
+| Crazaku Storm Raider | A blow of an attacker that the wearer blocks, or that does under half a point of damage after armour, staggers the attacker 10% of the time. |
+| Berserker | The next attack that lands does twice the damage and lands on every other enemy within 1 m of the struck one too. The next one is ready 30 s after it. A miss or a block does not use it up, and allies are never hit. |
+| Chosen Plate | No block stops the wearer's blows. A defender who would block dodges instead as often as their dodge allows. |
+
+The Holy Redeemer and Unholy Defiler cuirasses have none. The abilities are `CuirassAbilitySystem`; the engine has no call to stagger a character or
+to fail a block, so it reaches the game's stagger by reflection and drops the block with a Harmony patch (`UnblockablePatch`). A strike's readiness is
+not saved.
+
 ## Weight
 
 Every piece of those sets, the Rocket Pack included, **weighs nothing while worn** and powered, with or without the set's cuirass. Carried in the

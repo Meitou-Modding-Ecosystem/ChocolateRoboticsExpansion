@@ -1,0 +1,214 @@
+using System.Numerics;
+using ChocolateRoboticsExpansion;
+using Meitou.Data.Gameplay;
+using Meitou.Data.Gameplay.Bodies;
+using Meitou.Data.Gameplay.Combat;
+using Meitou.Data.Fcs;
+using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Combat;
+using Meitou.Simulation.Items;
+
+namespace ChocolateRoboticsExpansion.Tests;
+
+public sealed class CuirassAbilityTests
+{
+    static CuirassAbilityTests() => new HarmonyLib.Harmony("cre.tests.abilities").CreateClassProcessor(typeof(UnblockablePatch)).Patch();
+
+    static readonly RaceData Human = new() { StringId = "17-gamedata.base", Name = "Greenlander" };
+
+    static CombatTechnique Cut(string name) => new()
+    {
+        StringId = name, Name = name, AnimName = name, Kinds = WeaponKinds.Katana | WeaponKinds.OneHanded, AttackDirection1 = 2, AttackDirection2 = 2,
+        AttackDistance = 10, AttackDistanceMinVsStatic = 10, AnimSpeedMult = 1.2f, BlockedFrame1 = 0.6f, BlockedFrame2 = 0.8f, StopFrame1 = 0.62f,
+        StopFrame2 = 1,
+    };
+
+    static CombatTechnique Guard(string name, bool dodge) => new()
+    {
+        StringId = name, Name = name, AnimName = name, Kinds = dodge ? WeaponKinds.Unarmed | WeaponKinds.Katana : WeaponKinds.All, IsBlock = !dodge,
+        IsDodge = dodge, AttackDirection1 = 2, AnimSpeedMult = 1.2f, BlockedFrame1 = 0.8f, BlockedFrame2 = 0.8f, StopFrame1 = 1, StopFrame2 = 1,
+        AcceptableEndTime = 0.95f,
+    };
+
+    static readonly WeaponData Katana = new()
+    {
+        StringId = "476-gamedata.base", Name = "Katana", SkillCategory = (int)WeaponCategory.Katanas, CutDamageMultiplier = 1, MinCutDamageMult = 1,
+        Length = 21, WeightKg = 2, WeightMult = 1, CanBlock = true, HumanDamageMult = 1, BleedMult = 1,
+    };
+
+    /// <summary>
+    /// A headless fight: the combat system, the abilities and the bracing.
+    /// </summary>
+    sealed class Fight : ICombatDefenceObserver, ITickSystem, IDisposable
+    {
+        public Fight()
+        {
+            var settings = new RoboticsSettings { PowerCores = false };
+            var lengths = new AnimationLengths().Add("cut", 0.9f).Add("block", 0.7f).Add("dodge", 0.8f);
+            Combat = new CombatSystem([Cut("cut"), Guard("block", false), Guard("dodge", true)], CombatConstants.BaseGame, GameConstants.Default,
+                BodyOptions.Default, lengths, new CombatOptions { RecordLog = true })
+            {
+                StumbleChooser = (_, _, _, _, _) => (0, 0.5f),
+            };
+            Abilities = new CuirassAbilitySystem(settings);
+            var relations = FactionRelations.Build([]);
+            var senses = new Meitou.Simulation.Aggro.AggroSystem(relations, new Meitou.Simulation.Aggro.AggroSettings { AttackOnSight = false });
+            World = new World(new WorldSettings { Seed = 3, Threads = 1, PublishSnapshots = false }, new OpenGroundWalkability((_, _) => 150),
+                [Combat, senses, Abilities, new CuirassBracing(settings), this]);
+        }
+
+        public CombatSystem Combat { get; }
+
+        public CuirassAbilitySystem Abilities { get; }
+
+        public World World { get; }
+
+        public List<CombatDefence> Defences { get; } = [];
+
+        public void Defended(World world, in CombatDefence defence) => Defences.Add(defence);
+
+        public void Hash(ref StateHasher hasher)
+        {
+        }
+
+        public CharacterId Spawn(float x, int faction, string? cuirass = null, float attack = 80, float defence = 80, float z = 1000)
+        {
+            var stats = new CharacterStats();
+            stats[StatsEnumerated.MeleeAttack] = attack;
+            stats[StatsEnumerated.MeleeDefence] = defence;
+            stats[StatsEnumerated.Dodge] = defence;
+            stats[StatsEnumerated.Katanas] = attack;
+            stats[StatsEnumerated.Toughness] = 90;
+            stats[StatsEnumerated.Strength] = 50;
+            stats[StatsEnumerated.Dexterity] = 50;
+            var inventory = new Inventory();
+            if (cuirass is not null)
+                inventory.Items.Add(new ItemInstance { Record = cuirass, Type = FcsRecordType.Armour, Level = 40, Section = "armour" });
+            var cold = new CharacterCold
+            {
+                Name = "fighter", Faction = faction, Race = Human, Stats = stats, Inventory = inventory,
+                Medical = new MedicalState([new HealthPart(new BodyPartTemplate { StringId = "chest", Type = BodyPartType.Torso, CollapsePart = 0 }, 1000, 100)
+                    { Flesh = 100 }]), Fighter = new Fighter(WeaponInstance.Create(0.5f, Katana, null, null, CombatConstants.BaseGame)),
+            };
+            return World.Characters.Spawn(new CharacterHot { Position = new Vector3(x, 150, z), Health = 100 }, cold, World.Tick);
+        }
+
+        public void Order(CharacterId attacker, CharacterId target) => World.Commands.Enqueue(new AttackOrder([attacker], target) { Tick = World.Tick });
+
+        public int Landed(CharacterId who) => Combat.StateOf(who).Landed;
+
+        public void Dispose() => World.Dispose();
+    }
+
+    [Fact]
+    public void A_block_stops_nothing_from_a_Chosen_Plate_wearer()
+    {
+        static (int Blocked, int Landed) Run(string? cuirass)
+        {
+            using var fight = new Fight();
+            var attacker = fight.Spawn(1000, 1, cuirass);
+            var defender = fight.Spawn(1014, 2);
+            fight.Order(attacker, defender);
+            fight.Order(defender, attacker);
+            for (int k = 0; k < 900; k++) fight.World.RunTick();
+
+            return (fight.Defences.Count(d => d.Attacker == attacker && d.Kind == CombatDefenceKind.Blocked), fight.Landed(attacker));
+        }
+
+        Assert.True(Run(null).Blocked > 0);
+        var chosen = Run(ChosenPlateArmour.CuirassId);
+        Assert.Equal(0, chosen.Blocked);
+        Assert.True(chosen.Landed > 0);
+    }
+
+    [Fact]
+    public void A_Berserker_strike_doubles_one_attack_and_is_ready_again_half_a_minute_later()
+    {
+        using var fight = new Fight();
+        var attacker = fight.Spawn(1000, 1, SpikeArmour.CuirassId);
+        var victim = fight.Spawn(1014, 2);
+        float Damage(int sequence)
+        {
+            var hit = new PendingHit { Attacker = attacker, Victim = victim, Sequence = sequence, Packet = new DamagePacket(10, 0, 0, 0, 1, 0) };
+            fight.Abilities.HitLanding(fight.World, ref hit);
+            return hit.Packet.Cut;
+        }
+        void Wait(float seconds)
+        {
+            for (int k = 0; k < (int)MathF.Ceiling(seconds / fight.World.TickSeconds) + 2; k++) fight.World.RunTick();
+        }
+
+        Assert.True(fight.Abilities.StrikeReady(fight.World, attacker));
+        Assert.Equal(20, Damage(1));
+        Assert.Equal(20, Damage(1)); // every blow of the same attack
+        Wait(1);
+        Assert.Equal(10, Damage(2));
+        Wait(CuirassAbilitySystem.StrikeCooldown);
+        Assert.Equal(20, Damage(3));
+    }
+
+    [Fact]
+    public void A_Berserker_strike_reaches_the_enemies_next_to_the_struck_one_and_no_ally()
+    {
+        using var fight = new Fight();
+        var attacker = fight.Spawn(1000, 1, SpikeArmour.CuirassId, attack: 90);
+        var victim = fight.Spawn(1014, 2, defence: 1);
+        var near = fight.Spawn(1014, 2, defence: 1, z: 1006);
+        var ally = fight.Spawn(1014, 1, defence: 1, z: 994);
+        var far = fight.Spawn(1014, 2, defence: 1, z: 1040);
+        fight.Order(attacker, victim);
+        for (int k = 0; k < 600 && fight.Combat.StateOf(victim).Taken == 0; k++) fight.World.RunTick();
+        Assert.True(fight.Combat.StateOf(victim).Taken > 0);
+        for (int k = 0; k < 2; k++) fight.World.RunTick();
+
+        Assert.Equal(1, fight.Combat.StateOf(near).Taken);
+        Assert.Equal(0, fight.Combat.StateOf(ally).Taken);
+        Assert.Equal(0, fight.Combat.StateOf(far).Taken);
+    }
+
+    [Theory]
+    [InlineData(100, 50, 50, false)] // a slower target, far off: kept
+    [InlineData(100, 50, 60, true)] // a faster one: at once
+    [InlineData(8, 50, 50, true)] // within a metre
+    public void The_Rocket_Pack_s_boost_waits_for_a_slower_enemy_to_be_a_metre_off(float distance, float own, float theirs, bool due)
+    {
+        using var fight = new Fight();
+        var wearer = fight.Spawn(1000, 1);
+        var target = fight.Spawn(1000 + distance, 2);
+        fight.Order(wearer, target);
+        fight.World.RunTick();
+        fight.World.Characters.Next[wearer.Slot].MaxSpeed = own;
+        fight.World.Characters.Next[target.Slot].MaxSpeed = theirs;
+        Assert.Equal(due, RocketPackSystem.BoostDue(fight.World, wearer));
+    }
+
+    [Fact]
+    public void A_blocked_attacker_of_a_Storm_Raider_is_sometimes_staggered()
+    {
+        static int Staggers(string? cuirass)
+        {
+            using var fight = new Fight();
+            var attacker = fight.Spawn(1000, 1, attack: 40);
+            var defender = fight.Spawn(1014, 2, cuirass, attack: 1, defence: 95);
+            fight.Order(attacker, defender);
+            fight.Order(defender, attacker);
+            int count = 0;
+            bool was = false;
+            for (int k = 0; k < 6000; k++)
+            {
+                fight.World.RunTick();
+                var state = fight.Combat.StateOf(attacker);
+                bool stumbling = state.StumbleClip >= 0 && fight.World.Tick < state.StunUntil;
+                if (stumbling && !was) count++;
+                was = stumbling;
+            }
+
+            return fight.Defences.Count(d => d.Kind == CombatDefenceKind.Blocked) == 0 ? -1 : count;
+        }
+
+        Assert.Equal(0, Staggers(null));
+        Assert.True(Staggers(CrabArmour.ChestId) > 0);
+        Assert.Equal(0, Staggers(HatamotoArmour.CuirassId));
+    }
+}

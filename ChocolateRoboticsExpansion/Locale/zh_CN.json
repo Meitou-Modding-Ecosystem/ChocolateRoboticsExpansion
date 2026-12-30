@@ -291,11 +291,9 @@
   "Rocket armour's penalties": "火箭护甲的惩罚",
   "none, except stealth": "无(潜行除外)",
   "Rocket boost": "火箭推进",
-  "{1} running speed for {2} s": "奔跑速度{1}，持续{2}秒",
   "Weight slows you during the boost": "推进时负重减速",
   "no": "无",
   "Boost fires": "推进触发",
-  "on the first run in each fight": "每场战斗首次奔跑时",
   "Fuel use": "燃料消耗",
   "1 in {1} days": "每{1}天1个",
   "Crazaku Storm Raider Boots": "克拉扎库风暴掠夺者靴",
@@ -338,5 +336,15 @@
   "A dark gunmetal breastplate edged in brass, with a cream flame turned upside down on a brown shield at the breast, over a quilted brown coat. Plated sleeves reach the wrists under broad shoulder plates banded in red.": "镶黄铜边的暗色枪灰金属胸甲，胸前棕色盾牌上绘有倒置的奶油色火焰，套在绗缝的棕色外衣外。板甲袖一直延伸到手腕，上方是饰有红色条纹的宽大肩甲。",
   "A closed great helm of dark gunmetal banded in brass, with a pointed visor, narrow eye slits, round plates over the ears and a handle on the crown.": "箍着黄铜条的暗色枪灰金属闭合式大头盔，带尖形面甲、狭窄的眼缝、护耳圆板和头顶的提手。",
   "Quilted brown breeches under dark gunmetal thigh plates and shin guards edged in brass, with brass pistons down the thighs and plates over the knees.": "绗缝的棕色裤子外罩镶黄铜边的暗色枪灰金属护腿甲与护胫，大腿上装有黄铜活塞，膝盖上覆有护板。",
-  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "沉重的靴子，枪灰金属鞋头，脚踝处有铆接绑带，鞋底厚实带纹，用与不洁亵渎者铠甲相同的暗色金属制成。"
+  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "沉重的靴子，枪灰金属鞋头，脚踝处有铆接绑带，鞋底厚实带纹，用与不洁亵渎者铠甲相同的暗色金属制成。",
+  "Powered Armor (Chosen)": "动力装甲（天选）",
+  "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "在动力装甲工作台用装甲板和骨人肌肉制作的天选板甲。胸甲可作为外骨骼使用。",
+  "Next attack that lands": "下一次命中的攻击",
+  "{1}x damage, hits enemies within 1 m, every {2} s": "{1}倍伤害，命中1米内敌人，每{2}秒一次",
+  "Your attacks": "你的攻击",
+  "cannot be blocked": "无法格挡",
+  "Counter": "反击",
+  "a blocked or harmless blow may stagger the attacker ({1}%)": "格挡或无伤害的攻击可能使攻击者踉跄（{1}%）",
+  "{1} running and attack speed for {2} s": "{2}秒内奔跑与攻击速度{1}",
+  "once a fight, at a faster enemy or within 1 m": "每场战斗一次，对手更快或在1米内时"
 }

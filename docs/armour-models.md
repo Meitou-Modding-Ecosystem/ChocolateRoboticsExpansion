@@ -222,7 +222,7 @@ that makes the powered armour below; the plate armour bench no longer does.
 - In the build menu under `CRAFTING`: 10 Iron Plates, 5 Building Materials, 4 Robotics Components. The Heavy Armour Smithy's numbers otherwise.
 - Its crafting function is a copy of the plate armour bench's (`2296-gamedata.base`: function, skill, what it consumes) with its own lists.
   Each armour adds its pieces with `PowerArmourBench.Makes`.
-- Unlocked by the research **Pre-Collapse Armor Patterns**, which also unlocks the [Hatamoto](#hatamoto-armour) and [Chosen Plate](#chosen-plate-armour) armour there: tech level 5, 6 hours, 1 Engineering Research and 8 Books, after Skeleton Arms
+- Unlocked by the research **Pre-Collapse Armor Patterns**, which also unlocks the [Hatamoto](#hatamoto-armour) armour there: tech level 5, 6 hours, 1 Engineering Research and 8 Books, after Skeleton Arms
   (`1533521-rebirth.mod`). Each powered armour's research needs it in place of Skeleton Arms.
 - The model is `ChocolateRoboticsExpansion/items/powerbench/`, made from a `.glb` by `tools/StructureImport` (height 2 m, textures
   2048, `collisionTriangles` 800). The metalness map is then scaled to 0.35 and the material's `specular mult` is 0.5: as imported it shines
@@ -250,10 +250,13 @@ leaving the hips to the greaves, which hide the pelvis (0x10) and the thighs and
 ## Chosen Plate armour
 
 `ChosenPlateArmour`: ivory plate over a ribbed grey bodysuit, a skull-faced plate below the belt, and an ivory helm with six horns on a gorget
-closed over the neck. Made and unlocked as the [Hatamoto armour](#hatamoto-armour) is (also a placeholder), placed, weighted and textured by hand
+closed over the neck. Placed, weighted and textured by hand
 in one `.blend` (the template's), written with `export.py` and imported at 2048; the two boots, one object each, are one item and one texture
 (both fits name the same `.glb`). The helmet and horns are rigid on `Bip01 Head`, so they turn with the head; the gorget below them
-keeps the spine and clavicle weights. The split follows the mesh's own parts (no edge joins the two), so it can't tear. The stats are placeholders: the matching Hatamoto pieces'. The cuirass is an exoskeleton.
+keeps the spine and clavicle weights. The split follows the mesh's own parts (no edge joins the two), so it can't tear. The stats are placeholders: the matching Hatamoto pieces'; the coverage is its own. The cuirass is an exoskeleton.
+
+The research Powered Armor (Chosen) (record 4120: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after Pre-Collapse Armor Patterns) adds
+the pieces to the [power armour bench](#power-armour-bench).
 
 - `hide parts`: the cuirass 0x187 (`HiddenBodies.Cuirass`), the greaves 0x10 (hips), the helm and boots 0; the helm hides hair and beard.
 - `hide body` (body regions, MeitouClient docs/characters.md "Hidden body regions"; an engine without it ignores the key): the cuirass `trunk`
@@ -261,10 +264,10 @@ keeps the spine and clavicle weights. The split follows the mesh's own parts (no
 
 | Piece | Record | Material | Slot | Covers |
 | --- | --- | --- | --- | --- |
-| Chosen Plate Cuirass | 4097 | 4096 | body | chest, stomach, arms |
-| Chosen Plate Helm | 4099 | 4098 | hat | head |
-| Chosen Plate Greaves | 4101 | 4100 | legs | legs, stomach |
-| Chosen Plate Boots | 4103 | 4102 | boots | legs |
+| Chosen Plate Cuirass | 4097 | 4096 | body | chest 90, stomach 70, arms 75 |
+| Chosen Plate Helm | 4099 | 4098 | hat | head 90 |
+| Chosen Plate Greaves | 4101 | 4100 | legs | legs 90, stomach 40 |
+| Chosen Plate Boots | 4103 | 4102 | boots | legs 20 |
 
 ## Holy Redeemer and Unholy Defiler armour
 
@@ -317,8 +320,7 @@ five times as much, made like the rest. Their material (4082) is the Crab Shoes'
 game's `Tank_Iron-Clad_DIF_HI.dds` at 2048 pixels with the soles (the mesh below 0.05, fading out by 0.10) steel grey and metal (alpha 235). A working Storm Raider cuirass gives the dodge they take back ([exoskeletons](exoskeletons.md)).
 
 The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses and its own melee defence by quality, and needs a
-charged power core when that setting is on. While it works, `CrabBracing` keeps its wearer on their feet: hits never stagger or knock them back
-(Meitou's hit-reaction filter) and a blow's extra stun is taken off before it lands. The pieces keep their models' own size: the cuirass hides
+charged power core when that setting is on. While it works it braces its wearer and counters blows ([abilities](exoskeletons.md#abilities)). The pieces keep their models' own size: the cuirass hides
 the trunk and arms under it, to inside its cuffs, the greaves the pelvis, thighs and shins ([hidden bodies](#hidden-bodies); `hide parts` 0x107 and 0x10, the legs by name).
 The cuirass, pauldrons and greaves were placed, weighted and textured by hand in one `.blend` and written with `export.py`; the crab spec now
 makes only the helm.
@@ -341,7 +343,7 @@ with their high polys' colour baked on, placed on the T-posed man and weighted b
 hand](#placing-and-weighting-by-hand)), written with `export.py`: the cuirass's shoulder cells on one even blend from the collar's Clavicle out to
 the sleeve's UpperArm, so they move with the arm without tearing. The cuirass, helm and greaves have the game's crab raider pieces' stats,
 without the athletics and dodge penalties; the boots take the shoes' share of the crab greaves. The cuirass is an exoskeleton
-([exoskeletons](exoskeletons.md)), without the crab's bracing, and hides the trunk and arms to the wrists (`hide parts` 0x187); the greaves hide
+([exoskeletons](exoskeletons.md)), and hides the trunk and arms to the wrists (`hide parts` 0x187); the greaves hide
 the pelvis (0x10) and the thighs and shins (by name); the boots hide nothing.
 
 | Piece | Record | Material | Slot | Covers |
@@ -383,8 +385,9 @@ slot. Its record gives and takes nothing; `RocketPackSystem` (key `chocolate.rob
 - **Flames:** while the boost runs, `RocketFlames` draws jets from the tanks and the hip thrusters and a smoke trail (`items/particles`).
 - **Armour:** it gives back what the worn rocket pieces take from attack, defence, unarmed skill, dexterity, dodge, the speed of blows and running
   speed. Stealth and weight stay.
-- **Boost:** the first time its wearer runs in a fight it fires for 10 seconds, once per fight. The game cuts running speed by the load after every
-  modifier, and the set is heavy, so the boost makes up for the load: 30% faster than the wearer would run unloaded.
+- **Boost:** once per fight, for 10 seconds: at once when the wearer's target is faster than they are, else once they are within 1 m of it or have
+  begun to swing at it. Attacks are 30% faster. The game cuts running speed by the load after every modifier, and the set is heavy, so the boost makes
+  up for the load: 30% faster than the wearer would run unloaded.
 - Ditch items leaves the fuel in a worn pack.
 
 The research Powered Armor (Rocket) (record 4079, after Pre-Collapse Armor Patterns, the crab research's cost)

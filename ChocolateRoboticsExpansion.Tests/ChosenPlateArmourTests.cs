@@ -84,18 +84,16 @@ public sealed class ChosenPlateArmourTests
     }
 
     [Fact]
-    public void The_power_armour_bench_s_research_unlocks_them_and_the_bench_makes_them()
+    public void Its_own_research_takes_an_AI_Core_and_unlocks_them_and_the_bench_makes_them()
     {
         var db = Loaded();
         string[] pieces = [ChosenPlateArmour.CuirassId, ChosenPlateArmour.HelmId, ChosenPlateArmour.GreavesId, ChosenPlateArmour.BootsId];
-        var research = db.Find(PowerArmourBench.ResearchId)!;
+        var research = Assert.Single(db.OfType(FcsRecordType.Research), r => r.GetReferences("enable armour").Any(e => pieces.Contains(e.TargetStringId)));
         Assert.Equal(pieces, research.GetReferences("enable armour").Select(r => r.TargetStringId));
-        Assert.Equal(PowerArmourBench.Id, Assert.Single(research.GetReferences("enable buildings")).TargetStringId);
+        Assert.Contains(research.GetReferences("cost"), c => c.TargetStringId == "43392-changes_otto.mod");
+        Assert.Equal(PowerArmourBench.ResearchId, Assert.Single(research.GetReferences("requirements")).TargetStringId);
         var crafts = db.Find(PowerArmourBench.FunctionalityId)!.GetReferences("armour crafts").Select(r => r.TargetStringId).ToHashSet();
         Assert.Subset(crafts, pieces.ToHashSet());
-        // No research of its own: nothing else unlocks them.
-        Assert.DoesNotContain(db.OfType(FcsRecordType.Research).Where(r => r.StringId != PowerArmourBench.ResearchId),
-            r => r.GetReferences("enable armour").Any(e => pieces.Contains(e.TargetStringId)));
     }
 
     [Fact]
