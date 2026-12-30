@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.39.20",
+    "lines": [
+      "The Holy Redeemer flashes white and the Unholy Defiler red across their reach when their ability works.",
+      "A Chosen Plate blow that breaks through a block throws a shower of sparks."
+    ]
+  },
+  {
     "version": "0.39.19",
     "lines": [
       "The Berserker's area attack can be seen coming: its swing is 20% slower and sends a shockwave along the ground as it starts."

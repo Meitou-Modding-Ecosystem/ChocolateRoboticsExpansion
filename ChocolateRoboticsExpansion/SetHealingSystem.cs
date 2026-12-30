@@ -132,6 +132,7 @@ public sealed class SetHealingSystem(RoboticsSettings settings) : ITickSystem
 
             wearer.Mending = new Mending(table.IdOf(slot), parts, world.Tick + (long)ticks);
             wearer.ReadyAt = world.Tick + (long)MathF.Ceiling(Cooldown / world.TickSeconds);
+            world.SystemOf<FlareSystem>()?.Add(world, FlareKind.Redeem, table.IdOf(at));
             return;
         }
     }
@@ -176,6 +177,7 @@ public sealed class SetHealingSystem(RoboticsSettings settings) : ITickSystem
         {
             worst.Flesh = MathF.Min(worst.MaxHp, worst.Flesh + DefiledHealth);
             wearer.ReadyAt = world.Tick + (long)MathF.Ceiling(Cooldown / world.TickSeconds);
+            world.SystemOf<FlareSystem>()?.Add(world, FlareKind.Defile, table.IdOf(at));
         }
 
         if (world.SystemOf<CombatSystem>() is not { } combat) return;

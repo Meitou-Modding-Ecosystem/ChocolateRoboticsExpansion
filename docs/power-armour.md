@@ -87,7 +87,7 @@ Totals for all four pieces; ranges are Prototype to Masterwork. Resistances are 
 - Resist 14-50% / 3-62% / 4-86
 - Attack +16, martial arts +12, combat speed x1.16, perception +2, strength +3 to +19, carrying x1.32
 - Melee defence -12, dexterity and dodge x0.81, crossbows x0.58, assassination x0.5, stealth x0.1
-- *Ability:* your blows cannot be blocked, only dodged
+- *Ability:* your blows cannot be blocked, only dodged; a block they break through throws a shower of sparks
 
 <br clear="right">
 
@@ -100,8 +100,8 @@ Totals for all four pieces; ranges are Prototype to Masterwork. Resistances are 
 - Resist 14-81% / 3-62% / 4-86
 - Melee defence +5 to +28, perception +2, strength +2 to +12
 - Attack -4, martial arts -25, dexterity x0.82, dodge and crossbows x0.9, assassination x0.5, stealth x0.1
-- *Redeemer:* once a minute, a downed squadmate within 10 m is brought back up to 10 health in every part, over 20 seconds
-- *Defiler:* once a minute, when an enemy within 10 m is knocked out, your worst body part gains 10 health
+- *Redeemer:* once a minute, with a white flare, a downed squadmate within 10 m is brought back up to 10 health in every part, over 20 seconds
+- *Defiler:* once a minute, with a red flare, when an enemy within 10 m is knocked out, your worst body part gains 10 health
 
 <br clear="right">
 
