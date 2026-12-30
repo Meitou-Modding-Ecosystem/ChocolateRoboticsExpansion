@@ -290,13 +290,14 @@ public sealed class CuirassAbilityTests
     [Fact]
     public void A_blocked_attacker_of_a_Storm_Raider_is_sometimes_staggered()
     {
-        static int Staggers(string? cuirass)
+        static (int Staggers, int Numbers) Staggers(string? cuirass)
         {
             using var fight = new Fight();
             var attacker = fight.Spawn(1000, 1, attack: 40);
             var defender = fight.Spawn(1014, 2, cuirass, attack: 1, defence: 95);
             fight.Order(attacker, defender);
             fight.Order(defender, attacker);
+            fight.World.Floaters = new();
             int count = 0;
             bool was = false;
             for (int k = 0; k < 6000; k++)
@@ -308,11 +309,15 @@ public sealed class CuirassAbilityTests
                 was = stumbling;
             }
 
-            return fight.Defences.Count(d => d.Kind == CombatDefenceKind.Blocked) == 0 ? -1 : count;
+            // the counter's own number: a point of blunt and nothing else, over the attacker
+            int numbers = fight.World.Floaters.Count(f => f.Target == attacker && f.Damage == new HitDamage(0, CuirassAbilitySystem.CounterDamage, 0));
+            return (fight.Defences.Count(d => d.Kind == CombatDefenceKind.Blocked) == 0 ? -1 : count, numbers);
         }
 
-        Assert.Equal(0, Staggers(null));
-        Assert.True(Staggers(CrabArmour.ChestId) > 0);
-        Assert.Equal(0, Staggers(RocketArmour.CuirassId));
+        Assert.Equal((0, 0), Staggers(null));
+        var countered = Staggers(CrabArmour.ChestId);
+        Assert.True(countered.Staggers > 0);
+        Assert.True(countered.Numbers > 0);
+        Assert.Equal((0, 0), Staggers(RocketArmour.CuirassId));
     }
 }

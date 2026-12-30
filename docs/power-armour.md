@@ -26,7 +26,7 @@ Totals for all four pieces; ranges are Prototype to Masterwork. Resistances are 
 - Resist 20-90% / 8-66% / 5-103
 - Melee defence +15 to +57, strength +3 to +13, carrying x1.32, swimming +10
 - Attack -7, martial arts -40, dexterity x0.66, crossbows x0.16, almost no stealth or assassination
-- *Ability:* a blow you block, or that does no damage, has a 10% chance to stagger the attacker
+- *Ability:* a blow you block, or that does no damage, has a 10% chance to stagger the attacker and deal 1 damage to its chest
 
 <br clear="right">
 

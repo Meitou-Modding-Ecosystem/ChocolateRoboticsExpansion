@@ -344,7 +344,7 @@
   "Your attacks": "I tuoi attacchi",
   "cannot be blocked": "non si possono parare",
   "Counter": "Contrattacco",
-  "a blocked or harmless blow may stagger the attacker ({1}%)": "un colpo parato o innocuo può far barcollare l'attaccante ({1}%)",
+  "a blocked or harmless blow may stagger the attacker for 1 damage ({1}%)": "un colpo parato o innocuo può far barcollare l'attaccante e infliggergli 1 danno ({1}%)",
   "{1} running and attack speed for {2} s": "{1} velocità di corsa e attacco per {2} s",
   "once a fight, at a faster enemy or within 1 m": "una volta a scontro, con un nemico più veloce o entro 1 m",
   "Landed attacks": "Attacchi a segno",

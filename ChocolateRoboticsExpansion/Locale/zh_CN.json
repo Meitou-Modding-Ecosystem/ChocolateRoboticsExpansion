@@ -344,7 +344,7 @@
   "Your attacks": "你的攻击",
   "cannot be blocked": "无法格挡",
   "Counter": "反击",
-  "a blocked or harmless blow may stagger the attacker ({1}%)": "格挡或无伤害的攻击可能使攻击者踉跄（{1}%）",
+  "a blocked or harmless blow may stagger the attacker for 1 damage ({1}%)": "格挡或无伤害的攻击可能使攻击者踉跄并受到1点伤害（{1}%）",
   "{1} running and attack speed for {2} s": "{2}秒内奔跑与攻击速度{1}",
   "once a fight, at a faster enemy or within 1 m": "每场战斗一次，对手更快或在1米内时",
   "Landed attacks": "命中的攻击",

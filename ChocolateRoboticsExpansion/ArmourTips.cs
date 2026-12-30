@@ -91,7 +91,7 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
         {
             lines.Add(Bonus(ModText.Get("Swimming"), ModText.Format("+{1}, {2}x speed", ExoskeletonSystem.SwimmingBonus,
                 ExoskeletonSystem.SwimmingFactor.ToString("0.0", CultureInfo.InvariantCulture))));
-            lines.Add(Bonus(WithGreaves(ModText.Get("Counter")), ModText.Format("a blocked or harmless blow may stagger the attacker ({1}%)",
+            lines.Add(Bonus(WithGreaves(ModText.Get("Counter")), ModText.Format("a blocked or harmless blow may stagger the attacker for 1 damage ({1}%)",
                 CuirassAbilitySystem.CounterChance)));
         }
 

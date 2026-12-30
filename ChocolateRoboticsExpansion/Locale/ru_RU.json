@@ -344,7 +344,7 @@
   "Your attacks": "Ваши атаки",
   "cannot be blocked": "нельзя заблокировать",
   "Counter": "Контрудар",
-  "a blocked or harmless blow may stagger the attacker ({1}%)": "заблокированный или безвредный удар может ошеломить атакующего ({1}%)",
+  "a blocked or harmless blow may stagger the attacker for 1 damage ({1}%)": "заблокированный или безвредный удар может ошеломить атакующего и нанести 1 урона ({1}%)",
   "{1} running and attack speed for {2} s": "{1} к скорости бега и атаки на {2} с",
   "once a fight, at a faster enemy or within 1 m": "раз за бой: враг быстрее или ближе 1 м",
   "Landed attacks": "Попадания",

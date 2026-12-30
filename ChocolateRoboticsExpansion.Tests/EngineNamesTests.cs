@@ -14,6 +14,8 @@ public sealed class EngineNamesTests
     {
         Assert.NotNull(AccessTools.DeclaredField(typeof(CombatSystem), "_write"));
         Assert.NotNull(AccessTools.DeclaredMethod(typeof(CombatSystem), "Stagger"));
+        Assert.NotNull(AccessTools.DeclaredMethod(typeof(CombatSystem), "MakeContext"));
+        Assert.NotNull(AccessTools.DeclaredMethod(typeof(CombatSystem), "FloatHit"));
         Assert.NotNull(AccessTools.DeclaredMethod(typeof(CombatSystem), "ApplyBlow"));
     }
 
