@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Reflection;
 using HarmonyLib;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
@@ -318,7 +319,14 @@ public static class UnblockablePatch
 {
     internal static readonly AccessTools.FieldRef<CombatSystem, CombatSlot[]> Slots = AccessTools.FieldRefAccess<CombatSystem, CombatSlot[]>("_write");
 
-    static readonly AccessTools.StructFieldRef<CombatSlot, int> HeldBlock = AccessTools.StructFieldRefAccess<CombatSlot, int>("HeldBlockTech");
+    /// <summary>
+    /// A block held from before the blow. Only newer engines have it, so it is null on one without (a name Harmony cannot find would
+    /// throw inside the combat system and close the game).
+    /// </summary>
+    static readonly AccessTools.StructFieldRef<CombatSlot, int>? HeldBlock =
+        typeof(CombatSlot).GetField("HeldBlockTech", BindingFlags.Instance | BindingFlags.NonPublic) is { } field
+            ? AccessTools.StructFieldRefAccess<CombatSlot, int>(field)
+            : null;
 
 #pragma warning disable IDE1006 // Harmony finds this parameter by name
     static void Prefix(CombatSystem __instance, World world, in Effect e)
@@ -327,7 +335,7 @@ public static class UnblockablePatch
             return;
 
         ref var defender = ref Slots(__instance)[e.Target];
-        HeldBlock(ref defender) = -1;
+        if (HeldBlock is not null) HeldBlock(ref defender) = -1;
         if (defender.ReactTech >= 0 && !__instance.Techniques[defender.ReactTech].IsDodge) defender.ReactTech = -1;
     }
 #pragma warning restore IDE1006
