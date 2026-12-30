@@ -252,7 +252,9 @@ leaving the hips to the greaves, which hide the pelvis (0x10) and the thighs and
 closed over the neck. Placed, weighted and textured by hand
 in one `.blend` (the template's), written with `export.py` and imported at 2048; the two boots, one object each, are one item and one texture
 (both fits name the same `.glb`). The helmet and horns are rigid on `Bip01 Head`, so they turn with the head; the gorget below them
-keeps the spine and clavicle weights. The split follows the mesh's own parts (no edge joins the two), so it can't tear. The stats are the set's own ([balance table](exoskeletons.md#balance)). The cuirass is an exoskeleton.
+keeps the spine and clavicle weights,
+except near the head's part: there its weights blend into `Bip01 Head` (fully where the two meet, none 0.8 units away). No edge joins
+the two parts, so without the blend a turned or nodding head opens a hole in the neck. The stats are the set's own ([balance table](exoskeletons.md#balance)). The cuirass is an exoskeleton.
 
 The research Powered Armor (Chosen) (record 4120: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after Pre-Collapse Armor Patterns) adds
 the pieces to the [power armour bench](#power-armour-bench).

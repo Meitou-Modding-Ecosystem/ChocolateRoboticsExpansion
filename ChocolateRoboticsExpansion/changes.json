@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.15",
+    "lines": [
+      "Fixed a hole that opened in the neck of the Chosen Plate Helm when the head turned or nodded."
+    ]
+  },
+  {
     "version": "0.39.14",
     "lines": [
       "Fixed a crash when a Chosen Plate wearer landed a blow on some Meitou builds."
