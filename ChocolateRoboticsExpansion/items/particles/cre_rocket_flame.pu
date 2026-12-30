@@ -1,0 +1,45 @@
+// One nozzle of the rocket pack boost (RocketFlames.cs): a short jet, shooting down the system's -Y. It uses the game's own smoke texture, added.
+system cre_rocket_flame
+{
+    category                                    chocolate_robotics
+    technique flame
+    {
+        visual_particle_quota                   120
+        material                                kenshi_smoke2_add
+        default_particle_width                  1.5
+        default_particle_height                 1.5
+        default_particle_depth                  1.5
+        renderer                                Billboard
+        {
+        }
+        emitter                                 Point flame
+        {
+            emission_rate                       220
+            angle                               8
+            direction                           0 -1 0
+            time_to_live                        dyn_random
+            {
+                min                             0.08
+                max                             0.22
+            }
+            velocity                            dyn_random
+            {
+                min                             14
+                max                             26
+            }
+            all_particle_dimensions             dyn_random
+            {
+                min                             1.2
+                max                             2.3
+            }
+            colour                              1 1 1 1
+        }
+        affector                                Colour heat
+        {
+            time_colour                         0    1 0.85 0.5 1
+            time_colour                         0.35 1 0.5 0.1 1
+            time_colour                         0.75 0.6 0.15 0 1
+            time_colour                         1    0 0 0 0
+        }
+    }
+}

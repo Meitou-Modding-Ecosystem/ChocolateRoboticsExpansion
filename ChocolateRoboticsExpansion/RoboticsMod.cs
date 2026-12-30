@@ -2,6 +2,7 @@ using GutenStructure.Localisation;
 using GutenStructure.WhatsNew;
 using Meitou.Modding;
 using Meitou.Simulation;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -42,7 +43,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
     {
         var saved = RoboticsSettings.ReadSaved(Id, [Directory.GetCurrentDirectory(), AppContext.BaseDirectory]);
         var (file, outcomes) = RoboticsData.Build(c.Data, Catalogue(), key => RoboticsSettings.UseOurs(saved, key));
-        UpgradeData.AddTo(file, c.Data, RoboticsSettings.PowerCoresOn(saved));
+        UpgradeData.AddTo(file, c.Data);
         foreach (var record in file.Records) c.Apply(record);
         HiddenBodies.Apply(c);
         foreach (var o in outcomes) c.Log($"{o.Key}: {o.Added} added, {o.Reused} taken from an installed mod, {o.Edits} vendor/bench/research edits");
@@ -51,27 +52,31 @@ public sealed class RoboticsMod : IMod, IModDataPhase
     public void Initialize(ModContext c)
     {
         ModText.Register(c);
+        c.Harmony.PatchAll(typeof(RoboticsMod).Assembly);
+        Commands.Register(c);
+        Views.Register(c);
         WhatsNewWindow.Add(c, c.AddSettings(Settings));
         EquipmentSlots.Add(c);
         var work = new ChipWork();
         var install = ChipInstall.Add(c, work);
         c.AddUi(new ArmourTips(Settings));
         LimbBench.AddRow(c);
+        ArmourFrame.Add(c);
         var console = new LimbConsole();
         console.Add(c);
         FurnaceControls.Add(c);
         SurgeryControls.Add(c);
         var glow = new ShockGlow();
+        var flames = new RocketFlames();
         c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
         c.AddSystem("rocket-pack", _ => new RocketPackSystem(), SystemAnchor.End);
         c.AddSystem("rocket-raiders", context => new RocketRaiders(context.Data), SystemAnchor.End);
         c.AddSystem("crab-bosses", context => new CrabBosses(context.Data), SystemAnchor.End);
-        c.AddSystem("crab-bracing", _ => new CrabBracing(Settings), SystemAnchor.End);
-        c.AddSystem("limb-chips", _ =>
-        {
-            glow.Show([]); // none of the last world's hands
-            return new LimbChipSystem(Settings, glow);
-        }, SystemAnchor.End);
+        c.AddSystem("crab-bracing", _ => new CuirassBracing(Settings), SystemAnchor.End);
+        c.AddSystem("cuirass-abilities", _ => new CuirassAbilitySystem(Settings), SystemAnchor.End);
+        c.AddSystem("set-healing", _ => new SetHealingSystem(Settings), SystemAnchor.End);
+        c.AddSystem("armour-bonuses", _ => new ArmourBonusSystem(), SystemAnchor.End);
+        c.AddSystem("limb-chips", _ => new LimbChipSystem(Settings), SystemAnchor.End);
         c.AddSystem("limb-bench", context => new LimbBench(console, install.Choice, work, context.Data.Items), SystemAnchor.End);
         work.Add(c);
         c.AddSystem("surgical-table", _ => new SurgicalTable(), SystemAnchor.End);
@@ -79,7 +84,12 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         c.AddSystem("power-core-furnace", _ => new PowerCoreFurnace(), SystemAnchor.End);
         c.AddFrame(frame =>
         {
-            if (!frame.Paused) glow.Draw(c, frame.Seconds);
+            glow.Show(frame.Snapshot.Extra<ShockArms>()?.All ?? []);
+            flames.Show(frame.Snapshot.Extra<RocketBoosts>()?.All ?? []);
+            if (frame.Paused) return;
+
+            glow.Draw(c, frame.Seconds);
+            flames.Draw(c);
         });
     }
 }

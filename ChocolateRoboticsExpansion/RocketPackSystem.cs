@@ -1,11 +1,13 @@
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Numerics;
 using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -18,7 +20,7 @@ namespace ChocolateRoboticsExpansion;
 /// wearer's main grid. One per world; what is left of the lit fuel is that fuel's own charge, so nothing else is saved, and a fight that a save
 /// cut short starts again without a boost.
 /// </summary>
-public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchItemFilter
+public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchItemFilter, ISnapshotSource
 {
     /// <summary>
     /// The key of the pack's modifiers.
@@ -72,6 +74,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     [
         (StatsEnumerated.MeleeAttack, ModifierOp.Add), (StatsEnumerated.MeleeDefence, ModifierOp.Add), (StatsEnumerated.MartialArts, ModifierOp.Add),
         (StatsEnumerated.Dexterity, ModifierOp.Multiply), (StatsEnumerated.Dodge, ModifierOp.Multiply),
+        (StatsEnumerated.Crossbows, ModifierOp.Multiply), (StatsEnumerated.Assassination, ModifierOp.Multiply),
     ];
 
     /// <summary>
@@ -99,7 +102,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     /// <summary>
     /// <see cref="ScaleFor(RaceData, CharacterStats, float, float)"/> from the run speed value itself.
     /// </summary>
-    static float ScaleFor(float value, float load, float boost)
+    internal static float ScaleFor(float value, float load, float boost)
     {
         if (value <= Speed.Minimum) return boost;
 
@@ -107,19 +110,22 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     }
 
     /// <summary>
-    /// What the rocket pieces <paramref name="fighter"/> wears take: points of attack, defence and unarmed skill, and the shares they leave of
+    /// What the rocket pieces <paramref name="fighter"/> wears (or the pieces in <paramref name="of"/>) take: points of attack, defence and unarmed skill, and the shares they leave of
     /// dexterity, dodge, the speed of blows and running. Only what they take: a bonus stays.
     /// </summary>
-    static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running) PenaltiesOf(Fighter? fighter)
+    internal static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running,
+        float Crossbows, float Assassination) PenaltiesOf(Fighter? fighter,
+        HashSet<string>? of = null)
     {
-        var p = (Attack: 0, Defence: 0, Unarmed: 0, Dexterity: 1f, Dodge: 1f, Blows: 1f, Running: 1f);
+        var p = (Attack: 0, Defence: 0, Unarmed: 0, Dexterity: 1f, Dodge: 1f, Blows: 1f, Running: 1f, Crossbows: 1f,
+            Assassination: 1f);
         if (fighter is null) return p;
 
         float most = 1, least = 1;
         for (int k = 0; k < fighter.Armour.Length && k < fighter.ArmourItems.Count; k++)
         {
             var piece = fighter.Armour[k];
-            if (!Pieces.Contains(fighter.ArmourItems[k].Record))
+            if (!(of ?? Pieces).Contains(fighter.ArmourItems[k].Record))
             {
                 (most, least) = (MathF.Max(most, piece.Athletics), MathF.Min(least, piece.Athletics));
                 continue;
@@ -130,12 +136,21 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
             p.Unarmed += Math.Max(-piece.Data.UnarmedBonus, 0);
             p.Dexterity *= Share(piece.Data.DexterityMult);
             p.Dodge *= Share(piece.Data.DodgeMult);
-            p.Blows *= Share(piece.CombatSpeed);
+            p.Blows *= Share(piece.CombatSpeed / MathF.Max(piece.Data.CombatSpeedMult, 1)); // the piece's own gain is not the armour class's to take back
+            p.Crossbows *= Share(piece.Data.RangedSkillMult);
+            p.Assassination *= Share(piece.Data.AssassinationMult);
         }
 
         p.Running = Share(fighter.AthleticsFactor / (most * least)); // the game takes the best piece times the worst
         return p;
     }
+
+    /// <summary>
+    /// What the pack gives back to <paramref name="cold"/>: the rocket pieces' penalties with the Rocket Plate Cuirass and greaves worn, else nothing.
+    /// </summary>
+    static (int Attack, int Defence, int Unarmed, float Dexterity, float Dodge, float Blows, float Running, float Crossbows,
+        float Assassination) GivenBack(CharacterCold cold) =>
+        cold.Inventory is { } worn && ArmourSets.Worn(worn, RocketArmour.CuirassId) ? PenaltiesOf(cold.Fighter) : (0, 0, 0, 1, 1, 1, 1, 1, 1);
 
     /// <summary>
     /// A factor as a share taken away: between a tenth and 1, so that nothing is divided by 0.
@@ -162,14 +177,17 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
             {
                 _wearers.Remove(who);
                 _blows.TryRemove(who, out _);
+                _boosting.TryRemove(who, out _);
                 continue;
             }
 
             var next = state with { Fired = state.Fired && cold.InCombat };
-            if (state.Fuelled && cold is { InCombat: true, CombatRunning: true } && !state.Fired)
+            if (state.Fuelled && cold.InCombat && !state.Fired && BoostDue(world, who))
                 next = next with { Fired = true, Until = world.Tick + (long)MathF.Ceiling(BoostSeconds / world.TickSeconds) };
             else if (state.Until != 0 && (world.Tick >= state.Until || !cold.InCombat))
                 next = next with { Until = 0 };
+            if (next.Until != 0) _boosting[who] = true;
+            else _boosting.TryRemove(who, out _);
             if (next == state) continue;
 
             _wearers[who] = next;
@@ -187,6 +205,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         {
             if (!_wearers.Remove(who, out _)) return;
             _blows.TryRemove(who, out _);
+            _boosting.TryRemove(who, out _);
             world.Modifiers.ForCharacter(who).RemoveAll(Key);
             return;
         }
@@ -195,13 +214,14 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         if (!known) state = new State(cold.InCombat, 0, false); // already fighting when put on: no boost until the next fight
 
         KeepToFuel(inventory, pack);
-        if (known && cold.IsPlayer && Burn(pack, Interval * world.TickSeconds / World.SecondsPerGameHour)) world.Post(ModText.Format("{1}'s Rocket Pack is out of fuel", cold.Name));
+        if (known && cold.IsPlayer && Burn(pack, Interval * world.TickSeconds / World.SecondsPerGameHour))
+            Clans.Post(world, cold.Faction, ModText.Format("{1}'s Rocket Pack is out of fuel", cold.Name));
         ShowLeft(pack);
 
         state = state with { Fuelled = UnitsIn(pack) > 0 };
         if (state.Fuelled)
         {
-            var taken = PenaltiesOf(cold.Fighter);
+            var taken = GivenBack(cold);
             var modifiers = world.Modifiers.ForCharacter(who);
             foreach (var (stat, op) in Stats)
             {
@@ -211,12 +231,15 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
                     StatsEnumerated.MeleeDefence => taken.Defence,
                     StatsEnumerated.MartialArts => taken.Unarmed,
                     StatsEnumerated.Dexterity => 1 / taken.Dexterity,
+                    StatsEnumerated.Crossbows => 1 / taken.Crossbows,
+                    StatsEnumerated.Assassination => 1 / taken.Assassination,
                     _ => 1 / taken.Dodge,
                 };
                 Hold(modifiers, ModifierTarget.Of(stat), op, back);
             }
 
-            _blows[who] = taken.Blows;
+            if (ExoskeletonSystem.Carries(world, who)) _blows.TryRemove(who, out _); // the powered cuirass already gives it back
+            else _blows[who] = taken.Blows;
         }
         else
         {
@@ -240,7 +263,8 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         if (state.Fuelled && cold is { Race: { } race, Stats: { } stats })
         {
             bool boosting = state.Until != 0;
-            float load = PenaltiesOf(cold.Fighter).Running * (boosting ? cold.Fighter?.EncumbranceFactor ?? 1 : 1);
+            float running = ExoskeletonSystem.Carries(world, who) ? 1 : GivenBack(cold).Running;
+            float load = running * (boosting ? cold.Fighter?.EncumbranceFactor ?? 1 : 1);
             float value = Speed.RunValue(race, stats) / (Held(modifiers, target, ModifierOp.Multiply) ?? 1); // the race carries our own factor
             factor = 1 + ScaleFor(value, load, boosting ? BoostSpeed : 0);
         }
@@ -336,7 +360,39 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     /// </summary>
     public float Rate(World world, in CombatSpeedAsk ask)
     {
-        if (ask.Kind is not (CombatSpeedKind.Attack or CombatSpeedKind.Block) || !_blows.TryGetValue(ask.Character, out float left)) return ask.Rate;
+        float rate = _blows.TryGetValue(ask.Character, out float left) ? Unslowed(ask, left) : ask.Rate;
+        return ask.Kind == CombatSpeedKind.Attack && _boosting.ContainsKey(ask.Character) ? rate * (1 + BoostSpeed) : rate;
+    }
+
+    /// <summary>
+    /// The wearers whose boost is running; read from any thread.
+    /// </summary>
+    readonly ConcurrentDictionary<CharacterId, bool> _boosting = new();
+
+    /// <summary>
+    /// Whether the boost should fire now: at once against someone faster than the wearer, else once the wearer is within a metre of them or has
+    /// begun to swing at them.
+    /// </summary>
+    public static bool BoostDue(World world, CharacterId who)
+    {
+        if (world.SystemOf<CombatSystem>() is not { } combat) return true; // no fight to read a target from
+
+        var table = world.Characters;
+        var fight = combat.StateOf(who);
+        if (!table.TryResolveNext(who, out int at) || fight.TargetSlot < 0 || fight.TargetSlot >= table.HighWater) return false;
+
+        var target = table.Next[fight.TargetSlot];
+        var self = table.Next[at];
+        return target.MaxSpeed > self.MaxSpeed || fight.AttackTech >= 0
+            || Vector3.DistanceSquared(self.Position, target.Position) <= CuirassAbilitySystem.StrikeRadius * CuirassAbilitySystem.StrikeRadius;
+    }
+
+    /// <summary>
+    /// The rate of an attack or a block without the share <paramref name="left"/> that armour leaves of it, within the game's caps.
+    /// </summary>
+    internal static float Unslowed(in CombatSpeedAsk ask, float left)
+    {
+        if (ask.Kind is not (CombatSpeedKind.Attack or CombatSpeedKind.Block)) return ask.Rate;
 
         return MathF.Max(MathF.Min(ask.Rate / left, ask.Kind == CombatSpeedKind.Attack ? AttackCap : BlockCap), ask.Rate);
     }
@@ -346,6 +402,16 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     /// </summary>
     public bool Keeps(World world, in DitchItemAsk ask) => ask.Item is { Record: Fuel, Section: "backpack_content" }
         && world.Characters.TryResolveNext(ask.Character, out int slot) && world.Characters.Cold(slot)?.Inventory?.Backpack?.Record == RocketArmour.PackId;
+
+    /// <summary>
+    /// Publishes those whose boost runs, whose flames every machine's frame draws (<see cref="RocketFlames"/>).
+    /// </summary>
+    public object? Publish(World world)
+    {
+        var boosting = _wearers.Where(w => w.Value.Until != 0).Select(w => w.Key).ToList();
+
+        return boosting.Count == 0 ? null : new RocketBoosts(boosting);
+    }
 
     /// <summary>
     /// The wearer's boost is running.

@@ -14,6 +14,7 @@ public sealed class CrabArmourTests
     static GameDatabase Loaded()
     {
         var file = new FcsFile();
+        PowerArmourBench.AddTo(file, new GameDatabase());
         CrabArmour.AddTo(file, new GameDatabase());
         var db = new GameDatabase();
         db.Apply(file, RoboticsData.FileName);
@@ -82,11 +83,11 @@ public sealed class CrabArmourTests
     }
 
     [Fact]
-    public void The_cuirass_costs_no_attack_and_a_quarter_of_dexterity()
+    public void The_cuirass_costs_attack_and_a_tenth_of_dexterity()
     {
         var record = Loaded().Find(CrabArmour.ChestId)!;
-        Assert.Equal(0, record.GetInt("combat attk bonus"));
-        Assert.Equal(0.75f, record.GetFloat("dexterity mult"));
+        Assert.Equal(-4, record.GetInt("combat attk bonus"));
+        Assert.Equal(0.9f, record.GetFloat("dexterity mult"));
     }
 
     /// <summary>
@@ -105,23 +106,26 @@ public sealed class CrabArmourTests
     }
 
     [Fact]
-    public void Each_piece_is_made_of_armour_plating_and_skeleton_muscle_at_the_plate_bench_after_its_research()
+    public void Each_piece_is_made_of_armour_plating_and_skeleton_muscle_at_the_power_armour_bench_after_its_research()
     {
         var game = new FcsFile();
-        game.Records.Add(new FcsRecord { StringId = CrabArmour.PlateBench, Flags = 0x10, Name = "armour plate", RecordType = FcsRecordType.BuildingFunctionality });
+        game.Records.Add(new FcsRecord { StringId = "2296-gamedata.base", Flags = 0x10, Name = "armour plate", RecordType = FcsRecordType.BuildingFunctionality });
         var loaded = new GameDatabase();
         loaded.Apply(game, "gamedata.base");
         var file = new FcsFile();
+        PowerArmourBench.AddTo(file, loaded);
         CrabArmour.AddTo(file, loaded);
         loaded.Apply(file, RoboticsData.FileName);
 
-        string[] pieces = [CrabArmour.ChestId, CrabArmour.HelmId, CrabArmour.LegsId];
+        string[] pieces = [CrabArmour.ChestId, CrabArmour.HelmId, CrabArmour.LegsId, CrabArmour.BootsId];
         foreach (string id in pieces)
             Assert.Equal([CrabArmour.ArmourPlating, CrabArmour.SkeletonMuscle],
                 loaded.Find(id)!.GetReferences("ingredients").Select(r => r.TargetStringId));
-        Assert.Equal(pieces, loaded.Find(CrabArmour.PlateBench)!.GetReferences("armour crafts").Select(r => r.TargetStringId));
+        Assert.Equal(pieces, loaded.Find(PowerArmourBench.FunctionalityId)!.GetReferences("armour crafts").Select(r => r.TargetStringId));
+        Assert.Empty(loaded.Find("2296-gamedata.base")!.GetReferences("armour crafts"));
         var research = loaded.Find(CrabArmour.ResearchId)!;
         Assert.Equal("Powered Armor (Carcinized)", research.Name);
+        Assert.Equal(PowerArmourBench.ResearchId, Assert.Single(research.GetReferences("requirements")).TargetStringId);
         Assert.Equal(pieces, research.GetReferences("enable armour").Select(r => r.TargetStringId));
         Assert.Equal([("43951-rebirth.mod", 1), ("43392-changes_otto.mod", 1), ("16855-nodes_otto1.mod", 6)],
             research.GetReferences("cost").Select(r => (r.TargetStringId, r.Values.Value0)));
@@ -136,7 +140,73 @@ public sealed class CrabArmourTests
     {
         var db = Loaded();
         Assert.Equal(HiddenBodies.Cuirass & ~HiddenBodies.Wrists, db.Find(CrabArmour.ChestId)!.GetInt("hide parts"));
-        Assert.Equal(HiddenBodies.Legs | HiddenBodies.Hips, db.Find(CrabArmour.LegsId)!.GetInt("hide parts"));
+        Assert.Equal(HiddenBodies.Hips, db.Find(CrabArmour.LegsId)!.GetInt("hide parts"));
+        Assert.Equal(HiddenBodies.LegRegions, db.Find(CrabArmour.LegsId)!.GetString("hide body"));
         Assert.Equal(0, db.Find(CrabArmour.HelmId)!.GetInt("hide parts"));
+    }
+
+    /// <summary>
+    /// A game with the Crab Shoes as rebirth.mod leaves them, and the set added.
+    /// </summary>
+    static GameDatabase WithShoes()
+    {
+        var game = new FcsFile();
+        var shoes = new FcsRecord { StringId = CrabArmour.CrabShoes, Flags = 0x10, Name = "Crab Shoes", RecordType = FcsRecordType.Armour };
+        shoes.Ints["slot"] = 9;
+        shoes.Ints["class"] = shoes.Ints["material type"] = 3;
+        shoes.Ints["level bonus"] = -10;
+        shoes.Floats["weight kg"] = 8;
+        shoes.Floats["dodge mult"] = 0.8f;
+        shoes.Floats["stealth mult"] = 0.2f;
+        shoes.Floats["relative price mult"] = 0.5f;
+        shoes.Filenames["mesh"] = "crab shoes.mesh";
+        shoes.Filenames["mesh female"] = "crab shoes_f.mesh";
+        shoes.References["material"] = [new FcsReference("64889-Newwworld.mod", 0, 0, 0)];
+        var suit = new FcsRecord { StringId = "64889-Newwworld.mod", Flags = 0x10, Name = "Iron Clad Suit", RecordType = FcsRecordType.MaterialSpecsClothing };
+        suit.Ints["material type"] = 2;
+        suit.Floats["specular mult"] = 1;
+        suit.Filenames["texture map"] = @".\data\items\armour\textures\Tank_Iron-Clad_DIF_HI.dds";
+        suit.Filenames["normal map"] = @".\data\items\armour\textures\Tank_Iron-Clad_NML_HI.dds";
+        game.Records.Add(suit);
+        shoes.References["part coverage"] = [new FcsReference(CrabArmour.LeftLeg, 25, 100, 0), new FcsReference(CrabArmour.RightLeg, 25, 100, 0)];
+        shoes.References["goes well with"] = [new FcsReference("64888-Newwworld.mod", 0, 0, 0)];
+        game.Records.Add(shoes);
+        var db = new GameDatabase();
+        db.Apply(game, "Newwworld.mod");
+        var file = new FcsFile();
+        PowerArmourBench.AddTo(file, db);
+        CrabArmour.AddTo(file, db);
+        db.Apply(file, RoboticsData.FileName);
+        return db;
+    }
+
+    [Fact]
+    public void The_boots_are_the_game_s_crab_shoes_at_five_times_the_price_with_no_dodge_penalty()
+    {
+        var boots = WithShoes().Find(CrabArmour.BootsId)!;
+        Assert.Equal("Crazaku Storm Raider Boots", boots.Name);
+        Assert.Equal((9, -10), (boots.GetInt("slot"), boots.GetInt("level bonus")));
+        Assert.Equal((8f, 1f, 0.2f), (boots.GetFloat("weight kg"), boots.GetFloat("dodge mult"), boots.GetFloat("stealth mult")));
+        Assert.Equal(2.5f, boots.GetFloat("relative price mult"), 3);
+        Assert.Equal(("crab shoes.mesh", "crab shoes_f.mesh"), (boots.GetPath("mesh"), boots.GetPath("mesh female")));
+        var look = WithShoes().Find(Assert.Single(boots.GetReferences("material")).TargetStringId)!;
+        Assert.Equal(2, look.GetInt("material type"));
+        Assert.Equal(@".\data\items\armour\textures\Tank_Iron-Clad_NML_HI.dds", look.GetPath("normal map"));
+        Assert.True(File.Exists(Shipped(look.GetPath("texture map")))); // the colour map with metal soles
+        Assert.Equal([25, 25], boots.GetReferences("part coverage").Select(r => r.Values.Value0));
+        Assert.Empty(boots.GetReferences("goes well with"));
+        Assert.Equal([CrabArmour.ArmourPlating, CrabArmour.SkeletonMuscle], boots.GetReferences("ingredients").Select(r => r.TargetStringId));
+        Assert.Equal((int)AttachSlot.Boots, ArmourData.From(boots).Slot);
+    }
+
+    [Fact]
+    public void Without_the_crab_shoes_the_boots_still_exist_with_their_stats()
+    {
+        var boots = Loaded().Find(CrabArmour.BootsId)!;
+        Assert.Equal((int)AttachSlot.Boots, boots.GetInt("slot"));
+        Assert.Equal(1f, boots.GetFloat("dodge mult"));
+        Assert.NotEmpty(ArmourData.From(boots).Coverage);
+        var look = Loaded().Find(Assert.Single(boots.GetReferences("material")).TargetStringId)!;
+        Assert.True(File.Exists(Shipped(look.GetPath("texture map"))));
     }
 }

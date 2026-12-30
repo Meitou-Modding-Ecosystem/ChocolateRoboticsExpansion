@@ -33,6 +33,7 @@ public sealed class RocketRaidersTests
         var db = new GameDatabase();
         db.Apply(file, "test.mod");
         var ours = new FcsFile();
+        PowerArmourBench.AddTo(ours, db);
         RocketArmour.AddTo(ours, db);
         db.Apply(ours, RoboticsData.FileName);
 
@@ -99,6 +100,7 @@ public sealed class RocketRaidersTests
     public void The_schematic_needs_no_research_first_and_teaches_what_the_research_does()
     {
         var file = new FcsFile();
+        PowerArmourBench.AddTo(file, new GameDatabase());
         SpikeArmour.AddTo(file, new GameDatabase());
         RocketArmour.AddTo(file, new GameDatabase());
         FcsRecord Find(string id) => file.Records.Single(r => r.StringId == id);
@@ -109,7 +111,7 @@ public sealed class RocketRaidersTests
         foreach (string list in (string[])["enable armour", "enable backpack"])
             Assert.Equal(research.References[list].Select(r => r.TargetStringId), schematic.References[list].Select(r => r.TargetStringId));
         foreach (string id in (string[])[SpikeArmour.ResearchId, RocketArmour.ResearchId])
-            Assert.Equal("1533521-rebirth.mod", Assert.Single(Find(id).References["requirements"]).TargetStringId); // Skeleton Arms
+            Assert.Equal(PowerArmourBench.ResearchId, Assert.Single(Find(id).References["requirements"]).TargetStringId);
     }
 
     [Fact]

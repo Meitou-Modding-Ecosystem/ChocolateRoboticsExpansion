@@ -1,15 +1,59 @@
 # Builds a Blender file for weight painting worn armour by hand (docs/armour-models.md, "Painting the weights"): the kit's man, each fitted piece
 # as a mesh skinned to his skeleton with fit.py's weights and the model's texture, and the game's clips as actions to play. With no pieces,
-# the empty file to place and bind new ones in ("Placing and weighting by hand"): its first action is the T-pose, and bind.py's Kenshi tab
+# the empty file to place and bind new ones in ("Placing and weighting by hand"): its first action is the T-pose, then the A-pose, and bind.py's Kenshi tab
 # is stored in it.
 #   blender -b --python rig.py -- <kit body .glb> <clips.json> <out.blend> [<fit.json> <model.glb>...]
-import bpy, sys, json, os
+# The body may instead be the game's own man, <Kenshi>/data/character/meshes/human/human_male.mesh: then MOTIONLAB names a clone of
+# PZA's Kenshi Motion Lab (Meitou-Modding-Ecosystem/PZAKenshiMotionLab), whose readers turn it into a .glb, and his skin is the game's.
+import bpy, sys, json, os, math
 from mathutils import Matrix, Quaternion, Vector
 
 a = sys.argv[sys.argv.index('--') + 1:]
 body_glb, clips_path, out = a[:3]
 pieces = list(zip(a[3::2], a[4::2]))
 
+
+def from_game(mesh):
+    """The game's man as a skinned .glb beside the output, read from his .mesh and his skeleton with Motion Lab."""
+    lab = os.environ.get('MOTIONLAB')
+    if not lab: sys.exit('MOTIONLAB must name a clone of PZA\'s Kenshi Motion Lab to read a .mesh')
+    sys.path.insert(0, lab)
+    from motionlab.ogre.load import load_mesh
+    from motionlab.gltf import write_glb
+    meshes = os.path.dirname(os.path.dirname(os.path.abspath(mesh)))
+    model = load_mesh(mesh, os.path.join(meshes, 'male_skeleton', 'male_skeleton.skeleton'))
+    glb = os.path.splitext(os.path.abspath(out))[0] + '-body.glb'
+    write_glb(glb, model)
+    return glb
+
+
+def game_skin(body, mesh):
+    """The game's own diffuses on the man (Blender reads .dds), when the install has them: the body's where his UVs' v is below 1, the
+    head's above (the game draws the head from its own texture). Their alpha is a mask, not transparency, so it is kept out of the colour."""
+    name = os.path.splitext(os.path.basename(mesh))[0]
+    skins = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(mesh)))), 'skins', name)
+    def image(file):
+        path = os.path.join(skins, file)
+        if not os.path.exists(path): return None
+        im = bpy.data.images.load(path); im.alpha_mode = 'CHANNEL_PACKED'; im.pack(); return im
+    body_im, head_im = image(name + '_body_diffuse.dds'), image(name + '_head_diffuse_HI.dds')
+    if not body_im: return
+    mat = bpy.data.materials.new('skin'); nt = mat.node_tree or (setattr(mat, 'use_nodes', True) or mat.node_tree)
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = body_im; colour = tex.outputs['Color']
+    if head_im:
+        head = nt.nodes.new('ShaderNodeTexImage'); head.image = head_im           # repeats, so v 1..2 reads it as 0..1
+        uv = nt.nodes.new('ShaderNodeUVMap'); xyz = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(uv.outputs['UV'], xyz.inputs[0])
+        above = nt.nodes.new('ShaderNodeMath'); above.operation = 'GREATER_THAN'; above.inputs[1].default_value = 1.0
+        nt.links.new(xyz.outputs['Y'], above.inputs[0])
+        mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'
+        nt.links.new(above.outputs[0], mix.inputs['Factor']); nt.links.new(tex.outputs['Color'], mix.inputs['A'])
+        nt.links.new(head.outputs['Color'], mix.inputs['B']); colour = mix.outputs['Result']
+    nt.links.new(colour, nt.nodes['Principled BSDF'].inputs['Base Color'])
+    body.data.materials.clear(); body.data.materials.append(mat)
+
+
+game_mesh = body_glb if body_glb.lower().endswith('.mesh') else None
+if game_mesh: body_glb = from_game(game_mesh)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=body_glb)
 arm = [o for o in bpy.context.scene.objects if o.type == 'ARMATURE'][0]
@@ -17,6 +61,7 @@ arm.name = 'Skeleton'
 for o in bpy.context.scene.objects:
     if o.type == 'MESH': o.name = 'Body'; o.hide_select = True
 body = bpy.data.objects['Body']
+if game_mesh: game_skin(body, game_mesh); os.remove(body_glb)
 
 
 import importlib.util
@@ -81,14 +126,25 @@ def add_clip(name, clip, bind):
     return act, len(clip['frames'])
 
 
-def add_tpose():
-    """The T-pose (both upper arms straight out to the sides, as fit.py raises them) as a one-frame action."""
-    act = bpy.data.actions.new('T-pose'); act.use_fake_user = True
+APOSE_DOWN, APOSE_FORWARD = 45, 10
+"""
+The A-pose's upper arms, in degrees below the T-pose's and forward of the sides: the game's clips hold the upper arm 60 to 80 degrees below
+the T-pose (walk 62-76, idle 81, sitting 59; jog and run swing 10-70), so a piece made and bound here turns about half as far as from the
+T-pose, which is what stretches a shoulder; arms further down fuse a generated model's sleeves to its sides.
+"""
+
+
+def add_pose(name, down=0, forward=0):
+    """Both upper arms raised from the rest's hanging arms to the sides, down from straight out and forward by the angles, as a one-frame
+    action: the T-pose (as fit.py raises them) and the A-pose."""
+    act = bpy.data.actions.new(name); act.use_fake_user = True
     arm.animation_data_create(); arm.animation_data.action = act
     for pb in arm.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.matrix_basis = Matrix()
+    dn, fw = math.radians(down), math.radians(forward)
     for side, sign in (('R', -1), ('L', 1)):
         pb = arm.pose.bones[f'Bip01 {side} UpperArm']; b = pb.bone; head = b.head_local.copy()
-        q = Vector((0, 0, -1)).rotation_difference(Vector((sign, 0, 0)))
+        way = Vector((sign * math.cos(dn) * math.cos(fw), -math.cos(dn) * math.sin(fw), -math.sin(dn)))   # the man faces -Y
+        q = Vector((0, 0, -1)).rotation_difference(way)
         pb.matrix = Matrix.Translation(head) @ q.to_matrix().to_4x4() @ Matrix.Translation(-head) @ b.matrix_local
         bpy.context.view_layer.update()
     for pb in arm.pose.bones:
@@ -97,12 +153,16 @@ def add_tpose():
 
 
 for fit_path, glb in pieces: add_piece(fit_path, glb)
-d = json.load(open(clips_path)); first = (add_tpose(), 1) if not pieces else None
+d = json.load(open(clips_path)); first = None
+if not pieces:
+    add_pose('A-pose', APOSE_DOWN, APOSE_FORWARD); first = (add_pose('T-pose'), 1)
 for name, clip in d['clips'].items():
     act, n = add_clip(name, clip, d['bind'])
     first = first or (act, n)
 arm.animation_data.action = first[0]
 sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = first[1]; sc.render.fps = int(d['clips'][next(iter(d['clips']))]['fps'])
-text = bpy.data.texts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bind.py')); text.use_module = True
+# bind.py's text kept in the file itself, not linked to this checkout's copy, so a copy of the .blend anywhere still has its tab.
+text = bpy.data.texts.new('bind.py'); text.write(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bind.py'), encoding='utf-8').read())
+text.use_module = True
 bpy.ops.wm.save_as_mainfile(filepath=out)
 print('saved', out)

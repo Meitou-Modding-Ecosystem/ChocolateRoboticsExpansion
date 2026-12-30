@@ -15,19 +15,19 @@ public sealed class PowerCoreFurnaceTests
 {
     static readonly string Core = RoboticsData.IdOf(UpgradeData.PowerCore);
 
-    static GameDatabase Loaded(bool powerCores = true)
+    static GameDatabase Loaded()
     {
         var db = new GameDatabase();
         var game = new FcsFile();
         game.Records.Add(new FcsRecord { StringId = "1514-gamedata.base", Flags = 0x10, RecordType = FcsRecordType.Item, Name = "Fuel" });
         db.Apply(game, "test.mod");
         var ours = new FcsFile();
-        PowerCoreFurnace.AddTo(ours, powerCores);
+        PowerCoreFurnace.AddTo(ours);
         db.Apply(ours, RoboticsData.FileName);
         return db;
     }
 
-    static Machine Furnace(int fuel)
+    internal static Machine Furnace(int fuel)
     {
         var db = Loaded();
         var data = MachineData.From(db, db.Find(PowerCoreFurnace.Id)!)!;
@@ -40,7 +40,7 @@ public sealed class PowerCoreFurnaceTests
         return furnace;
     }
 
-    static ItemInstance NewCore(float charge) =>
+    internal static ItemInstance NewCore(float charge) =>
         new() { Record = Core, Name = "core", Width = 2, Height = 3, Charges = charge, MaxCharges = UpgradeData.FullCharge };
 
     static CharacterCold Carrier(params ItemInstance[] items)
@@ -71,11 +71,8 @@ public sealed class PowerCoreFurnaceTests
         Assert.Equal((2, 3), (data.StorageWidth, data.StorageHeight));
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Its_research_comes_with_the_power_cores_setting(bool on) =>
-        Assert.Equal(on, Loaded(on).Find(RoboticsData.IdOf(4027)) is not null);
+    [Fact]
+    public void Its_research_is_there_whatever_the_setting() => Assert.NotNull(Loaded().Find(RoboticsData.IdOf(4027)));
 
     [Fact]
     public void An_empty_core_takes_eight_hours_and_two_fuel()

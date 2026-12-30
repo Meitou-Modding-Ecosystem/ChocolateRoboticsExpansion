@@ -7,21 +7,27 @@ using Meitou.Simulation;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// A click in the limb window <paramref name="View"/>: slot <paramref name="Slot"/> of limb <paramref name="Row"/>, or the next person when the row is
-/// negative.
+/// A click in the limb window <paramref name="View"/>: slot <paramref name="Slot"/> of limb <paramref name="Row"/>, the next person when the row is
+/// <see cref="LimbConsole.NextRow"/>, or the window closed when it is <see cref="LimbConsole.ClosedRow"/>.
 /// </summary>
 public sealed record LimbSlotCommand(long View, int Row, int Slot) : SimCommand;
 
 /// <summary>
 /// The limb customization window (docs/limb-bench.md): one person's limbs under each other, each with its chip slots as buttons. The simulation
-/// says what it shows, and a click comes back as a <see cref="LimbSlotCommand"/>; only the last view can be clicked.
+/// says what it shows to the seat that ordered it, the snapshot carries it to that seat's game (docs/multiplayer.md), and a click comes back as a
+/// <see cref="LimbSlotCommand"/> from that seat; only a seat's last view can be clicked.
 /// </summary>
-public sealed class LimbConsole : ITickSystem
+public sealed class LimbConsole : ISnapshotSource
 {
     /// <summary>
     /// The most limbs the window lists.
     /// </summary>
     public const int MostRows = 8;
+
+    /// <summary>
+    /// The row of a click on the button for the next person, and of a window the player closed.
+    /// </summary>
+    public const int NextRow = -1, ClosedRow = -2;
 
     /// <summary>
     /// The window's sizes in layout pixels.
@@ -39,19 +45,45 @@ public sealed class LimbConsole : ITickSystem
     public sealed record Row(string Limb, IReadOnlyList<string> Chips);
 
     /// <summary>
-    /// What the window shows, and what the simulation does with a click. The window reads only the texts.
+    /// What the window shows to seat <paramref name="Seat"/>: all the window reads.
     /// </summary>
-    public sealed record View(long Number, string Title, string Help, IReadOnlyList<Row> Rows, bool More, Action<World, int, int> Pick, Action<World> Next);
+    public sealed record View(int Seat, long Number, string Title, string Help, IReadOnlyList<Row> Rows, bool More);
 
     /// <summary>
-    /// What the window shows; set by the simulation, read by the window. Null after a click, until the simulation shows something again.
+    /// The windows open on every seat, published with each snapshot.
     /// </summary>
-    volatile View? _open;
+    public sealed record Views(IReadOnlyList<View> All)
+    {
+        /// <summary>
+        /// The window of seat <paramref name="seat"/>, the viewer's; null for none.
+        /// </summary>
+        public View? For(int seat) => All.FirstOrDefault(v => v.Seat == seat);
+    }
+
+    /// <summary>
+    /// A view with what the simulation does with a click; the simulation's own.
+    /// </summary>
+    sealed record Open(View View, Action<World, int, int> Pick, Action<World> Next);
+
+    /// <summary>
+    /// The window shown to each seat; the simulation's thread only.
+    /// </summary>
+    readonly Dictionary<int, Open> _open = [];
+
+    /// <summary>
+    /// The views published last; null once something changed.
+    /// </summary>
+    Views? _published;
 
     /// <summary>
     /// The number of the last view.
     /// </summary>
     long _last;
+
+    /// <summary>
+    /// The view the window of this game shows, from the snapshot of the last frame.
+    /// </summary>
+    volatile View? _shownView;
 
     /// <summary>
     /// The number of the view whose window was opened last; 0 for none.
@@ -64,9 +96,9 @@ public sealed class LimbConsole : ITickSystem
     bool _seen;
 
     /// <summary>
-    /// What the window shows.
+    /// What the window of seat <paramref name="seat"/> shows; null for none.
     /// </summary>
-    public View? Open => _open;
+    public View? OpenFor(int seat) => _open.TryGetValue(seat, out var open) ? open.View : null;
 
     /// <summary>
     /// Adds the windows, for each number of limbs one with and one without the button for the next person.
@@ -74,50 +106,77 @@ public sealed class LimbConsole : ITickSystem
     public void Add(ModContext c)
     {
         foreach (var (rows, more) in Windows()) c.AddWindow(WindowOf(rows, more), Layout(rows, more), Bind, e => Click(c, e));
-        c.AddFrame(_ =>
-        {
-            var view = _open;
-            if ((view?.Number ?? 0) == _shown)
-            {
-                // Closed by the player: nothing may open it again but a new order.
-                if (view is null) return;
-                if (c.Interface.IsWindowOpen(WindowOf(view.Rows.Count, view.More))) _seen = true;
-                else if (_seen) Interlocked.CompareExchange(ref _open, null, view);
-                return;
-            }
-
-            _seen = false;
-            _shown = view?.Number ?? 0;
-            Close(c);
-            if (view is not null) c.Interface.OpenWindow(WindowOf(view.Rows.Count, view.More));
-        });
+        c.AddFrame(frame => Frame(c, frame.Snapshot.Extra<Views>()?.For(frame.Snapshot.Viewer.SeatId)));
         c.AddSystem("limb-console", _ =>
         {
-            _open = null; // nothing of the last world
+            _open.Clear(); // nothing of the last world
+            _published = null;
             return this;
         }, SystemAnchor.End);
     }
 
     /// <summary>
-    /// Shows <paramref name="rows"/> (1 to <see cref="MostRows"/>); <paramref name="pick"/> gets the limb's and the slot's number of a click, and
-    /// <paramref name="next"/> is the button for the next person, there with <paramref name="more"/>. Both run in a serial step.
+    /// Opens, keeps or closes this game's window for <paramref name="view"/>, the viewer's; the host's thread.
     /// </summary>
-    public void Show(string title, string help, IReadOnlyList<Row> rows, bool more, Action<World, int, int> pick, Action<World> next) =>
-        _open = new View(++_last, title, help, rows, more, pick, next);
+    void Frame(ModContext c, View? view)
+    {
+        _shownView = view;
+        if ((view?.Number ?? 0) == _shown)
+        {
+            // Closed by the player: the simulation forgets it, and nothing may open it again but a new order.
+            if (view is null) return;
+            if (c.Interface.IsWindowOpen(WindowOf(view.Rows.Count, view.More))) _seen = true;
+            else if (_seen)
+            {
+                _seen = false;
+                c.Enqueue(new LimbSlotCommand(view.Number, ClosedRow, 0) { Tick = c.Tick });
+            }
+
+            return;
+        }
+
+        _seen = false;
+        _shown = view?.Number ?? 0;
+        Close(c);
+        if (view is not null) c.Interface.OpenWindow(WindowOf(view.Rows.Count, view.More));
+    }
 
     /// <summary>
-    /// Does what was clicked.
+    /// Shows <paramref name="rows"/> (1 to <see cref="MostRows"/>) to <paramref name="seat"/>; <paramref name="pick"/> gets the limb's and the slot's
+    /// number of a click, and <paramref name="next"/> is the button for the next person, there with <paramref name="more"/>. Both run in a serial
+    /// step. Returns the view's number.
+    /// </summary>
+    public long Show(int seat, string title, string help, IReadOnlyList<Row> rows, bool more, Action<World, int, int> pick, Action<World> next)
+    {
+        var view = new View(seat, ++_last, title, help, rows, more);
+        _open[seat] = new Open(view, pick, next);
+        _published = null;
+        return view.Number;
+    }
+
+    /// <summary>
+    /// Does what was clicked, on the window of the seat that clicked.
     /// </summary>
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
         foreach (var command in commands)
         {
-            if (command is not LimbSlotCommand click || _open is not { } view || click.View != view.Number) continue;
+            if (command is not LimbSlotCommand click || !_open.TryGetValue(click.Seat, out var open) || click.View != open.View.Number) continue;
 
-            _open = null;
-            if (click.Row < 0) view.Next(world);
-            else if (click.Row < view.Rows.Count && click.Slot is >= 0 and < LimbChips.PerLimb) view.Pick(world, click.Row, click.Slot);
+            _open.Remove(click.Seat);
+            _published = null;
+            var view = open.View;
+            if (click.Row == NextRow) open.Next(world);
+            else if (click.Row >= 0 && click.Row < view.Rows.Count && click.Slot is >= 0 and < LimbChips.PerLimb)
+                open.Pick(world, click.Row, click.Slot);
         }
+    }
+
+    public object? Publish(World world)
+    {
+        if (_open.Count == 0) return null;
+
+        return _published ??= new Views([.. _open.OrderBy(o => o.Key).Select(o => o.Value.View)]);
     }
 
     /// <summary>
@@ -178,7 +237,7 @@ public sealed class LimbConsole : ITickSystem
     /// </summary>
     void Bind(UiWindowBind bind)
     {
-        if (_open is not { } view) return;
+        if (_shownView is not { } view) return;
 
         bind.Bindings.Text["Root"] = view.Title;
         bind.Bindings.Text[HelpText] = view.Help;
@@ -207,9 +266,9 @@ public sealed class LimbConsole : ITickSystem
     /// </summary>
     void Click(ModContext c, Meitou.Game.Ui.MyGuiEvent e)
     {
-        if (e.Action != "click" || _open is not { } view) return;
+        if (e.Action != "click" || _shownView is not { } view) return;
 
-        if (e.Widget == NextButton) c.Enqueue(new LimbSlotCommand(view.Number, -1, 0) { Tick = c.Tick });
+        if (e.Widget == NextButton) c.Enqueue(new LimbSlotCommand(view.Number, NextRow, 0) { Tick = c.Tick });
         for (int row = 0; row < view.Rows.Count; row++)
             for (int slot = 0; slot < LimbChips.PerLimb; slot++)
                 if (e.Widget == Button(row, slot))

@@ -1,5 +1,220 @@
 [
   {
+    "version": "0.39.15",
+    "lines": [
+      "Fixed a hole that opened in the neck of the Chosen Plate Helm when the head turned or nodded."
+    ]
+  },
+  {
+    "version": "0.39.14",
+    "lines": [
+      "Fixed a crash when a Chosen Plate wearer landed a blow on some Meitou builds."
+    ]
+  },
+  {
+    "version": "0.39.13",
+    "lines": [
+      "Set abilities no longer harm your own side: the Hatamoto stagger reaches only enemies, and the other abilities leave your faction alone."
+    ]
+  },
+  {
+    "version": "0.39.12",
+    "lines": [
+      "Every power armour set and the Rocket Pack now have their own stats: resistances by quality, coverage, weight, price, stealth, combat bonuses and penalties.",
+      "Pieces can now change athletics, melee defence, strength and carrying capacity, and some do better or worse inside buildings."
+    ]
+  },
+  {
+    "version": "0.39.11",
+    "lines": [
+      "Set abilities, and the Rocket Pack taking away the rocket armour's penalties, now need only the cuirass and greaves, not the helm and boots."
+    ]
+  },
+  {
+    "version": "0.39.10",
+    "lines": [
+      "Set abilities for the other sets, worn whole. Hatamoto: a landed attack may stagger everyone within 2 m.",
+      "Holy Redeemer: heals a downed squadmember within 10 m to 10 health. Unholy Defiler: an enemy knocked out within 10 m gives 10 health to your worst part."
+    ]
+  },
+  {
+    "version": "0.39.9",
+    "lines": [
+      "The Berserker strike, the Chosen Plate's unblockable blows and the Storm Raider's counter need the whole set worn.",
+      "The Rocket Pack takes away the rocket armour's penalties only with the whole Rocket Plate set. Its boost works with any armour or none."
+    ]
+  },
+  {
+    "version": "0.39.8",
+    "lines": [
+      "The Holy Redeemer and Unholy Defiler cuirasses keep their wearer from staggering too, as every powered cuirass now does."
+    ]
+  },
+  {
+    "version": "0.39.7",
+    "lines": [
+      "Powered cuirasses keep their wearer from staggering (Crazaku, Berserker, Rocket Plate, Hatamoto and Chosen Plate).",
+      "The Berserker Cuirass doubles its next landed attack and carries it to enemies within 1 m, every 30 s. The Chosen Plate's blows cannot be blocked. The Storm Raider may stagger attackers it blocks or shrugs off.",
+      "The Rocket Pack's boost also speeds attacks, and waits to be within 1 m of an enemy that is not faster.",
+      "Chosen Plate armour has its own research, which takes an AI Core, and new coverage."
+    ]
+  },
+  {
+    "version": "0.39.6",
+    "lines": [
+      "With power cores on, powered armour worn without a charged core costs 10 dexterity, 20 athletics and a tenth of combat speed.",
+      "Powered armour now weighs nothing while worn, not while carried. With power cores on it needs a charged core for that.",
+      "The host's power core and exoskeleton settings rule a multiplayer game. Cores and the Power Core Furnace research are there with the setting off too."
+    ]
+  },
+  {
+    "version": "0.39.5",
+    "lines": [
+      "The green fuel cells of the Berserker Cuirass glow faintly (Meitou 0.50.0 or newer).",
+      "The Rocket Pack's boost throws flames and smoke behind its wearer.",
+      "The Shock Palm's sparks show in released builds again."
+    ]
+  },
+  {
+    "version": "0.39.4",
+    "lines": [
+      "The green lenses of the Rocket Plate Helm glow faintly (Meitou 0.50.0 or newer)."
+    ]
+  },
+  {
+    "version": "0.39.3",
+    "lines": [
+      "The wearer's thighs and shins are hidden under Rocket Plate Greaves, so they no longer poke through."
+    ]
+  },
+  {
+    "version": "0.39.2",
+    "lines": [
+      "Rocket Plate Greaves are slimmer from front to back and bend better with the legs."
+    ]
+  },
+  {
+    "version": "0.39.1",
+    "lines": [
+      "Chocolate Robotics Expansion now speaks Ukrainian, the language Meitou adds to Kenshi's nine."
+    ]
+  },
+  {
+    "version": "0.39.0",
+    "lines": [
+      "Holy Redeemer and Unholy Defiler wearers hold their hanging arms out past the hip plates, so their hands no longer vanish into the armour at rest.",
+      "Needs Meitou 0.49.0 or newer."
+    ]
+  },
+  {
+    "version": "0.38.0",
+    "lines": [
+      "Every clan in a shared game can now operate at a surgical table, use a power core furnace and customize limbs at a limb bench. Each clan works only on its own people and buildings, and its windows and messages show on its own screen."
+    ]
+  },
+  {
+    "version": "0.37.2",
+    "lines": [
+      "The Holy Redeemer and Unholy Defiler cuirasses no longer leave a gap between cuff and hand: the wrists show."
+    ]
+  },
+  {
+    "version": "0.37.1",
+    "lines": [
+      "The Holy Redeemer and Unholy Defiler cuirasses now have a cloth tabard hanging from the belt. With LEAF it swings as cloth when its wearer walks and runs."
+    ]
+  },
+  {
+    "version": "0.37.0",
+    "lines": [
+      "New Holy Redeemer and Unholy Defiler armour: grey steel plate with a flame on the breast and a closed great helm, and the same in darker gunmetal with the flame upside down. Researching Pre-Collapse Armor Patterns unlocks both sets with the Power Armour Bench, which makes all eight pieces. The cuirasses work as exoskeletons. Their stats copy the Hatamoto armour for now."
+    ]
+  },
+  {
+    "version": "0.36.5",
+    "lines": [
+      "The Berserker cuirass no longer bends at the collar when its wearer turns their head."
+    ]
+  },
+  {
+    "version": "0.36.4",
+    "lines": [
+      "With Kenshi Races loaded, a hat no longer hides the legs of humans, Shek, Hive and Skeletons. Powered greaves now hide the legs under them by body region, which needs a Meitou version with hidden body regions. On an older one the legs show inside the greaves."
+    ]
+  },
+  {
+    "version": "0.36.3",
+    "lines": [
+      "Powered armour boots now take four by two squares in the inventory, the shape of the boots slot, instead of three by three."
+    ]
+  },
+  {
+    "version": "0.36.2",
+    "lines": [
+      "A powered armour cuirass now carries its set: the worn pieces no longer weigh on their wearer or slow their running, attacks or blocks. Bonuses and penalties written on the pieces stay."
+    ]
+  },
+  {
+    "version": "0.36.1",
+    "lines": [
+      "The Chosen Plate helm now turns with the head; its gorget stays on the shoulders."
+    ]
+  },
+  {
+    "version": "0.36.0",
+    "lines": [
+      "New Chosen Plate armour: ivory plate over a ribbed grey bodysuit with a six-horned helm. Researching Pre-Collapse Armor Patterns unlocks it with the Power Armour Bench, which makes all four pieces. The cuirass works as an exoskeleton. Its stats copy the Hatamoto armour for now."
+    ]
+  },
+  {
+    "version": "0.35.0",
+    "lines": [
+      "New Hatamoto armour: steel plate over quilted padding with a horned, masked helm. Researching Pre-Collapse Armor Patterns unlocks it with the Power Armour Bench, which makes all four pieces. The cuirass works as an exoskeleton."
+    ]
+  },
+  {
+    "version": "0.34.4",
+    "lines": [
+      "The Crazaku Storm Raider and Berserker cuirasses no longer hide the hips, so a character wearing one without greaves or trousers shows their hips and underwear instead of a gap."
+    ]
+  },
+  {
+    "version": "0.34.3",
+    "lines": [
+      "The Power Armour Bench has a new paint job."
+    ]
+  },
+  {
+    "version": "0.34.2",
+    "lines": [
+      "The powered spike armour is now the Berserker armour, with a new cuirass and greaves. The cuirass carries its fuel cells on the shoulders and belly, and the greaves hide the legs under them."
+    ]
+  },
+  {
+    "version": "0.34.1",
+    "lines": [
+      "The standing figures shown while placing the Power Armour Bench now face the bench."
+    ]
+  },
+  {
+    "version": "0.34.0",
+    "lines": [
+      "New building: the Power Armour Bench, under Crafting after the new research Pre-Collapse Armor Patterns (tech 5, after Skeleton Arms). The Crazaku Storm Raider, powered spike and rocket plate armour are now made there and no longer at the plate armour bench, and their research comes after Pre-Collapse Armor Patterns."
+    ]
+  },
+  {
+    "version": "0.33.1",
+    "lines": [
+      "The soles of the Crazaku Storm Raider Boots are steel and shine like the rest of the plate."
+    ]
+  },
+  {
+    "version": "0.33.0",
+    "lines": [
+      "The Crazaku Storm Raider set has boots: the Crab Raiders' shoes, refitted. They cost dodging, but not while a powered Storm Raider cuirass is worn. Make them after the set's research, or take them from Crab Raider bosses who appear from now on."
+    ]
+  },
+  {
     "version": "0.32.1",
     "lines": [
       "Surgery and chip installing use new task numbers, leaving the old ones to Apprenticeship. A surgeon or engineer still at work in an older save may need the order again."

@@ -19,9 +19,10 @@ a tenth less than the Bed's 1.1, so that a patient lies on the mattress and not 
 
 `SurgerySystem` (the operation), `SurgeryNumbers`, `SurgeryRecovery` and `SurgeryControls` (menu rows, panel line).
 
-The patient, one of the player's people, lies on the table. Select someone else and right-click the patient or the table:
+The patient, one of the player's people, lies on the table. Select someone else of the same clan and right-click the patient or the table (in a
+shared game each clan operates only on its own people, with its own surgeons and prosthetics, [multiplayer](multiplayer.md)):
 
-- **Fit (prosthetic)**: the limb comes off and the prosthetic goes on in its place. One row for each prosthetic that the player's people within 300
+- **Fit (prosthetic)**: the limb comes off and the prosthetic goes on in its place. One row for each prosthetic that the patient's clan's people within 300
   units carry, for a limb that is still there.
 - **Amputate (limb) (risk)**: the limb comes off and a treated stump stays. The patient's Limbs window fits a prosthetic on a stump, as always.
 

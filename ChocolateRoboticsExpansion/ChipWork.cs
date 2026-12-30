@@ -8,6 +8,7 @@ using Meitou.Simulation.Carriers;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -116,7 +117,7 @@ public sealed class ChipWork : ITickSystem, IOrderOwner
 
         if (!Able(cold))
         {
-            world.Post(ModText.Format("{1} cannot install a chip now", cold.Name));
+            Clans.Post(world, cold.Faction, ModText.Format("{1} cannot install a chip now", cold.Name));
             return;
         }
 
@@ -176,7 +177,7 @@ public sealed class ChipWork : ITickSystem, IOrderOwner
 
         if (job.Refusal(world) is { } why)
         {
-            world.Post(why);
+            Clans.Post(world, cold.Faction, why);
             return false;
         }
 
@@ -187,7 +188,8 @@ public sealed class ChipWork : ITickSystem, IOrderOwner
         {
             if (ordered && work.Done == 0) return true; // its turn has not come
 
-            world.Post(ModText.Format("{1} was interrupted: the {2} chip is not installed", cold.Name, LimbChips.NameOf(job.Code)));
+            string text = ModText.Format("{1} was interrupted: the {2} chip is not installed", cold.Name, LimbChips.NameOf(job.Code));
+            Clans.Post(world, cold.Faction, text);
             return false;
         }
 

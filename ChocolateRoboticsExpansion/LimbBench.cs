@@ -9,6 +9,7 @@ using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Items;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -85,27 +86,28 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
     }
 
     /// <summary>
-    /// Opens the window on the limbs of <paramref name="whose"/>, or of the first one at the bench who has any.
+    /// Opens the window on the limbs of <paramref name="whose"/>, or of the first one at the bench who has any, on the screen of the seat that gave
+    /// the order.
     /// </summary>
     void Show(World world, CustomizeLimbsCommand order, CharacterId whose)
     {
-        if (world.Buildings.Find(order.Site) is { } site && site.Owner != world.Player.Faction)
+        if (world.Buildings.Find(order.Site) is not null && !Clans.Owns(world, order, order.Site))
         {
-            world.Post(ModText.Get("That limb bench is not yours"));
+            world.Post(order, ModText.Get("That limb bench is not yours"));
             return;
         }
 
         var near = Near(world, order);
         if (near.Count == 0)
         {
-            world.Post(ModText.Get("Too far from the limb bench"));
+            world.Post(order, ModText.Get("Too far from the limb bench"));
             return;
         }
 
         var withLimbs = near.FindAll(p => LimbsOf(p).Count > 0);
         if (withLimbs.Count == 0)
         {
-            world.Post(ModText.Get("Nobody selected wears or carries a robotic limb"));
+            world.Post(order, ModText.Get("Nobody selected wears or carries a robotic limb"));
             return;
         }
 
@@ -113,7 +115,7 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
         var person = withLimbs[at];
         var limbs = LimbsOf(person);
         var next = withLimbs[(at + 1) % withLimbs.Count].Id;
-        console.Show(
+        _views[order.Seat] = console.Show(order.Seat,
             ModText.Format("Customize Limbs: {1}", person.Cold.Name),
             ModText.Format("Click a slot to put a chip in, take it out or swap it. A chip that comes out has a {1}% risk of breaking.", Risk(near)),
             [.. limbs.Select(l => new LimbConsole.Row(ModText.Format("{1}: {2}", ModText.Get(l.Where), l.Limb.ShownName()),
@@ -126,13 +128,12 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
                 else Choose(w, new Slot(order, person.Id, limbs[row].Limb, chip));
             },
             w => Show(w, order, next));
-        _view = console.Open!.Number;
     }
 
     /// <summary>
-    /// The number of the last view of this window.
+    /// The number of the last view of this window on each seat.
     /// </summary>
-    long _view;
+    readonly Dictionary<int, long> _views = [];
 
     /// <summary>
     /// The filled slots of a limb: its chips, then those being installed. Busy: a chip is being installed there.
@@ -164,7 +165,7 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
             .OrderByDescending(c => ChipGrades.Of(c.Code)).ToList();
         if (fitting.Count == 0 && slot.Chip is null)
         {
-            world.Post(ModText.Get("No chip at hand fits that limb"));
+            world.Post(slot.Order, ModText.Get("No chip at hand fits that limb"));
             Show(world, slot.Order, slot.Owner);
             return;
         }
@@ -186,7 +187,7 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
         lines.Add(Back);
         deeds.Add(_ => { });
         string title = slot.Chip is null ? ModText.Get("Which chip goes in?") : ModText.Format("{1} ({2}% risk of breaking it)", LimbChips.NameOf(slot.Chip), Risk(near));
-        choice.Ask(title, lines, (w, row) =>
+        choice.Ask(slot.Order.Seat, Clans.Of(world, slot.Order), title, lines, (w, row) =>
         {
             deeds[row](w);
             Show(w, slot.Order, slot.Owner);
@@ -207,19 +208,20 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
         {
             var near = Near(w, slot.Order);
             return Holds(near, slot, out var owner) && (slot.Chip is not { } old || TakeOut(w, owner, slot.Limb, old, BreakChance(Skill(near))))
-                && (chip is not { } next || ChipInstall.Install(w, next.Carrier.Cold.Inventory!, next.Item, slot.Limb, next.Code));
+                && (chip is not { } next || ChipInstall.Install(w, next.Carrier.Id, next.Carrier.Cold.Inventory!, next.Item, slot.Limb, next.Code));
         }
 
         if (chip is { } wanted)
             work.Order(world, new ChipWork.Job(slot.Owner, slot.Limb, wanted.Item, wanted.Code, slot.Chip, Refusal, Finish, Refresh));
         else if (Refusal(world) is { } why)
-            world.Post(why);
+            world.Post(slot.Order, why);
         else
             Finish(world);
 
         void Refresh(World w)
         {
-            if (console.Open?.Number == _view) Show(w, slot.Order, slot.Owner);
+            int seat = slot.Order.Seat;
+            if (_views.TryGetValue(seat, out long view) && console.OpenFor(seat)?.Number == view) Show(w, slot.Order, slot.Owner);
         }
     }
 
@@ -232,19 +234,21 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
         ulong roll = Rng.Hash(world.Seed, Rng.Key(owner.Id), Purpose, (ulong)world.Tick);
         if (MakeChip(code, roll) is not { } loose)
         {
-            world.Post(ModText.Format("The {1} chip cannot be taken out", name));
+            Clans.Post(world, owner.Cold.Faction, ModText.Format("The {1} chip cannot be taken out", name));
             return false;
         }
 
         bool broken = Rng.Float(roll) < risk;
         if (!broken && !owner.Cold.Inventory!.Add(loose))
         {
-            world.Post(ModText.Format("{1} has no room for the {2} chip", owner.Cold.Name, name));
+            Clans.Post(world, owner.Cold.Faction, ModText.Format("{1} has no room for the {2} chip", owner.Cold.Name, name));
             return false;
         }
 
         LimbChips.Remove(limb, code);
-        world.Post(broken ? ModText.Format("The {1} chip broke", name) : ModText.Format("{1} chip taken out of {2}", name, limb.ShownName()));
+        Clans.Post(world, owner.Cold.Faction, broken
+            ? ModText.Format("The {1} chip broke", name)
+            : ModText.Format("{1} chip taken out of {2}", name, limb.ShownName()));
         return true;
     }
 
@@ -271,12 +275,15 @@ public sealed class LimbBench(LimbConsole console, LimbChoice choice, ChipWork w
     }
 
     /// <summary>
-    /// Those of the ordered characters that may work at the bench: the owner's, as near as the furnace needs them.
+    /// Those of the ordered characters that may work at the bench: the owner's, as near as the furnace needs them. None at a bench of another
+    /// faction than the sender's.
     /// </summary>
     static List<Person> Near(World world, CustomizeLimbsCommand order)
     {
         var near = new List<Person>();
-        if (world.Buildings.Find(order.Site) is not { Complete: true, Destroyed: false } site || !IsBench(site.Record)) return near;
+        if (world.Buildings.Find(order.Site) is not { Complete: true, Destroyed: false } site || !IsBench(site.Record)
+            || !Clans.Owns(world, order, order.Site))
+            return near;
 
         foreach (var who in order.Characters)
         {

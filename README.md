@@ -12,6 +12,7 @@ permission ([CREDITS.md](CREDITS.md)).
 - Making worn armour from models, and the Crazaku Storm Raider armour: [docs/armour-models.md](docs/armour-models.md).
 - The surgical table and elective surgery: [docs/surgery.md](docs/surgery.md).
 - The power core furnace: [docs/power-core-furnace.md](docs/power-core-furnace.md).
+- How it works for every clan in a shared game: [docs/multiplayer.md](docs/multiplayer.md).
 - Build and run locally with Visual Studio, VS Code or the terminal (this repo's engine or the installed launcher, deployed to the game): [docs/play.md](docs/play.md).
 - Setting up the repos on your machine: [docs/local-development.md](docs/local-development.md).
 - Instructing agents on a change that spans repos: [docs/agents-across-repos.md](docs/agents-across-repos.md).
@@ -29,6 +30,17 @@ section.
 | --- | --- | --- |
 | 5500 | Task type | Operating on a patient (`SurgerySystem.Row`) |
 | 5501 | Task type | Installing a chip (`ChipWork.Row`) |
+
+## Equipment slots
+
+Primary equipment slot numbers are claimed among every loaded mod like the numbers above, listed in GutenStructure's registry
+([equipment slots](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md#equipment-slots)); `EquipmentSlotTests` checks
+this section. The neck slot (11) is the game's own and is added only when no other mod adds it.
+
+| Slot | Section | Use |
+| --- | --- | --- |
+| 8141 | `cre_exohands` | Exohands (`EquipmentSlots.Hands`) |
+| 8142 | `cre_exoboots` | Exoboots (`EquipmentSlots.Boots`) |
 
 ## Layout
 

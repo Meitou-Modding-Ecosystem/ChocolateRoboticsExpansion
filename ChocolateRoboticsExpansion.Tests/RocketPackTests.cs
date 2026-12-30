@@ -34,7 +34,9 @@ public sealed class RocketPackTests
         var db = new GameDatabase();
         db.Apply(game, "gamedata.base");
         var ours = new FcsFile();
+        PowerArmourBench.AddTo(ours, db);
         RocketArmour.AddTo(ours, db);
+        SpikeArmour.AddTo(ours, db);
         db.Apply(ours, RoboticsData.FileName);
         return db;
     }
@@ -48,6 +50,8 @@ public sealed class RocketPackTests
         if (fuel > 0) Assert.True(pack.Contents!.AddTo("backpack_content", Items.Create(RocketPackSystem.Fuel, fuel)!));
         return pack;
     }
+
+    static readonly string[] WornIn = ["armour", "head", "legs", "boots"];
 
     static int Units(ItemInstance pack) => pack.Contents!.Items.Where(i => i.Record == RocketPackSystem.Fuel).Sum(i => i.Quantity);
 
@@ -78,6 +82,7 @@ public sealed class RocketPackTests
         foreach (var stat in (StatsEnumerated[])[StatsEnumerated.MeleeAttack, StatsEnumerated.MeleeDefence, StatsEnumerated.MartialArts, StatsEnumerated.Dexterity])
             cold.Stats[stat] = 20;
         cold.Inventory.Items.Add(pack);
+        cold.Inventory.Items.AddRange(pieces.Select((p, k) => new ItemInstance { Record = p, Section = WornIn[k] }));
         return (world, system, world.Characters.Spawn(new CharacterHot { Position = new Vector3(1000, 0, 1000) }, cold, world.Tick), cold);
     }
 
@@ -92,6 +97,14 @@ public sealed class RocketPackTests
     /// The part of the running speed over the least one that armour, and load with <paramref name="load"/>, leave.
     /// </summary>
     static float Running(CharacterCold cold, float load = 1) => (Speed.RunValue(cold.Race!, cold.Stats!) - Speed.Minimum) * cold.Fighter!.AthleticsFactor * load;
+
+    [Fact]
+    public void Only_the_helm_and_the_vials_glow()
+    {
+        var glowing = Db.OfType(FcsRecordType.MaterialSpec).Where(r => r.Ints.GetValueOrDefault("material type") == 4);
+
+        Assert.Equal(["Berserker Cuirass", "Rocket Plate Helm"], glowing.Select(r => r.Name).Order());
+    }
 
     [Fact]
     public void The_tank_holds_one_stack_of_three_fuel()
@@ -151,12 +164,12 @@ public sealed class RocketPackTests
         Seconds(world, 6);
 
         var stats = cold.Stats!;
-        Assert.Equal(20f, stats[StatsEnumerated.MeleeAttack] + cold.Fighter!.AttackBonus, 3f);
+        Assert.Equal(24f, stats[StatsEnumerated.MeleeAttack] + cold.Fighter!.AttackBonus, 3f); // the set's +1 a piece stays
         Assert.Equal(20f, stats[StatsEnumerated.MeleeDefence] + cold.Fighter.DefenceBonus, 3f);
         Assert.Equal(20f, stats[StatsEnumerated.MartialArts] + cold.Fighter.UnarmedBonus, 3f);
-        Assert.Equal(20f, stats[StatsEnumerated.Dexterity] * cold.Fighter.DexterityMult, 3f);
+        Assert.Equal(20f, stats[StatsEnumerated.Dexterity], 3f); // a gain of dexterity is nothing to give back
         Assert.Equal(bare, Running(cold), 0.1f);
-        Assert.Equal(1f, system.Rate(world, new CombatSpeedAsk(world.Tick, who, CombatSpeedKind.Attack, cold.Fighter.CombatSpeed)), 3f);
+        Assert.Equal(1.2f, system.Rate(world, new CombatSpeedAsk(world.Tick, who, CombatSpeedKind.Attack, cold.Fighter.CombatSpeed)), 3f); // the set's own gain, at the cap
         Assert.Equal(1.2f, system.Rate(world, new CombatSpeedAsk(world.Tick, who, CombatSpeedKind.Attack, 1.19f)), 3f); // the game's cap
         int held = Ours(world, who);
         Seconds(world, 10);
@@ -165,11 +178,24 @@ public sealed class RocketPackTests
         pack.Contents!.Items.Clear();
         Seconds(world, 6);
         Assert.Equal(0, Ours(world, who));
-        Assert.Equal(10f, stats[StatsEnumerated.MeleeAttack] + cold.Fighter.AttackBonus, 3f);
+        Assert.Equal(16f, stats[StatsEnumerated.MeleeDefence] + cold.Fighter.DefenceBonus, 3f);
         Assert.Equal(0.5f, system.Rate(world, new CombatSpeedAsk(world.Tick, who, CombatSpeedKind.Attack, 0.5f)));
         cold.InCombat = cold.CombatRunning = true;
         Seconds(world, 6);
         Assert.False(system.Boosting(who));
+    }
+
+    [Fact]
+    public void Without_the_greaves_a_fuelled_pack_gives_no_penalty_back()
+    {
+        var (world, system, who, cold) = Scene(Worn(1));
+        using var running = world;
+        cold.Inventory!.Items.RemoveAll(i => i.Section == "legs"); // the greaves come off
+        Seconds(world, 6);
+        Assert.Equal(0, Ours(world, who));
+        cold.InCombat = true;
+        Seconds(world, 1);
+        Assert.True(system.Boosting(who));
     }
 
     [Fact]
@@ -194,9 +220,6 @@ public sealed class RocketPackTests
         float bare = Speed.RunValue(cold.Race!, cold.Stats!) - Speed.Minimum;
         Seconds(world, 6);
         cold.InCombat = true;
-        Seconds(world, 1);
-        Assert.False(system.Boosting(who)); // toe to toe: kept for a chase
-        cold.CombatRunning = true;
         Seconds(world, 1);
         Assert.True(system.Boosting(who));
         Assert.Equal(bare * 1.3f, Running(cold, cold.Fighter!.EncumbranceFactor), 0.1f);

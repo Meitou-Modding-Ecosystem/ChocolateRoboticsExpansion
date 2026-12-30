@@ -27,7 +27,7 @@ public sealed class PlacementsTests
         var db = new GameDatabase();
         db.Apply(file, "test.mod");
         var (ours, _) = RoboticsData.Build(db, RoboticsMod.Catalogue(), _ => false);
-        UpgradeData.AddTo(ours, db, false);
+        UpgradeData.AddTo(ours, db);
         db.Apply(ours, RoboticsData.FileName);
         return db;
     }

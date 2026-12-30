@@ -3,6 +3,7 @@ using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Locks;
+using ChocolateRoboticsExpansion.Network;
 
 namespace ChocolateRoboticsExpansion;
 
@@ -83,7 +84,7 @@ public sealed class SurgeryRecovery
 
             _left.Remove(cold.LastingId);
             world.Modifiers.ForCharacter(who).RemoveAll(Key);
-            if (left <= 0 && cold.IsPlayer) world.Post(ModText.Format("{1} has recovered from surgery", cold.Name));
+            if (left <= 0 && cold.IsPlayer) Clans.Post(world, cold.Faction, ModText.Format("{1} has recovered from surgery", cold.Name));
         }
     }
 
