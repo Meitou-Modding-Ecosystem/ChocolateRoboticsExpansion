@@ -31,16 +31,6 @@ public sealed class RocketFlames
     const int Most = 8;
 
     /// <summary>
-    /// The least distance (units) between two frames that says which way a wearer runs.
-    /// </summary>
-    const float LeastStep = 0.05f;
-
-    /// <summary>
-    /// Where each wearer was last and the way they ran.
-    /// </summary>
-    readonly Dictionary<CharacterId, (Vector3 At, Vector3 Forward)> _runs = [];
-
-    /// <summary>
     /// The wearers from the snapshot of the frame.
     /// </summary>
     IReadOnlyList<CharacterId> _wearers = [];
@@ -51,7 +41,7 @@ public sealed class RocketFlames
     public void Show(IReadOnlyList<CharacterId> wearers) => _wearers = wearers;
 
     /// <summary>
-    /// The nozzles of someone running towards <paramref name="forward"/> (level, length 1): the pack's two tanks below the chest, then the two hip
+    /// The nozzles of someone facing <paramref name="forward"/> (level, length 1): the pack's two tanks below the chest, then the two hip
     /// thrusters.
     /// </summary>
     internal static Vector3[] Nozzles(Vector3 chest, Vector3 hips, Vector3 forward)
@@ -61,6 +51,16 @@ public sealed class RocketFlames
         var belt = hips - forward * 1.6f - Vector3.UnitY * 0.5f;
 
         return [pack - right * 0.8f, pack + right * 0.8f, belt - right * 1.8f, belt + right * 1.8f];
+    }
+
+    /// <summary>
+    /// The way someone with these hip joints faces (level, length 1), running or standing; zero when the two are one above the other.
+    /// </summary>
+    internal static Vector3 Facing(Vector3 leftThigh, Vector3 rightThigh)
+    {
+        var forward = Vector3.Cross(Vector3.UnitY, rightThigh - leftThigh);
+
+        return forward == Vector3.Zero ? forward : Vector3.Normalize(forward);
     }
 
     /// <summary>
@@ -74,7 +74,6 @@ public sealed class RocketFlames
     public void Draw(ModContext c)
     {
         var wearers = _wearers;
-        foreach (var gone in _runs.Keys.Where(id => !wearers.Contains(id)).ToList()) _runs.Remove(gone);
         if (wearers.Count == 0 || !c.HasEffect(Flame)) return;
 
         int drawn = 0;
@@ -82,11 +81,10 @@ public sealed class RocketFlames
         {
             if (c.DrawnAt(EffectAnchor.Bone(who, "Bip01 Spine2")) is not { } chest || c.DrawnAt(EffectAnchor.Bone(who, "Bip01 Pelvis")) is not { } hips) continue;
 
-            bool known = _runs.TryGetValue(who, out var run);
-            var step = known ? (hips - run.At) with { Y = 0 } : Vector3.Zero;
-            var forward = step.Length() >= LeastStep ? Vector3.Normalize(step) : run.Forward;
-            _runs[who] = (step.Length() >= LeastStep || !known ? hips : run.At, forward);
-            if (forward == Vector3.Zero) continue; // not yet seen to move
+            if (c.DrawnAt(EffectAnchor.Bone(who, "Bip01 L Thigh")) is not { } left || c.DrawnAt(EffectAnchor.Bone(who, "Bip01 R Thigh")) is not { } right) continue;
+
+            var forward = Facing(left, right);
+            if (forward == Vector3.Zero) continue;
 
             var turn = Backwards(forward);
             var nozzles = Nozzles(chest, hips, forward);

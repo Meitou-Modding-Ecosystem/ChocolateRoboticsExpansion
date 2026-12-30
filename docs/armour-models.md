@@ -385,7 +385,8 @@ slot. Its record gives and takes nothing; `RocketPackSystem` (key `chocolate.rob
 - **Armour:** with the Rocket Plate Cuirass and greaves worn (the boost needs neither) it gives back what the rocket pieces take from attack, defence, unarmed skill, dexterity, dodge, crossbows, assassination, the speed of
   blows and running speed. Stealth and weight stay.
 - **Boost:** once per fight, for 10 seconds: at once when the wearer's target is faster than they are, else once they are within 1 m of it or have
-  begun to swing at it. Attacks are 30% faster. The game cuts running speed by the load after every modifier, and the set is heavy, so the boost makes
+  begun to swing at it. Someone loaded or given the pack in the middle of a fight still has that fight's boost; taking the pack off and on gives no
+  second one. Attacks are 30% faster. The game cuts running speed by the load after every modifier, and the set is heavy, so the boost makes
   up for the load: 30% faster than the wearer would run unloaded.
 - Ditch items leaves the fuel in a worn pack.
 
