@@ -342,4 +342,55 @@ check(len(skins) == 1 and skins[0].show_viewport, f'bent spine, armature off: bo
 spine_bend(False); after = off_back(bent)
 check(after < 0.008, f'bent spine, armature off: bound again, it sits on the unbent man\'s back as on the bent one\'s '
       f'({before * 1000:.1f} mm bent before, {after * 1000:.1f} mm unbent after)')
+
+# Hiding by region (Hide body as in game, the region buttons): every region of the engine's is found on the man, where it belongs; a piece's
+# buttons write its `hide body` in the game's words and mask exactly those regions while it is shown, and nothing once it is hidden.
+kb = bpy.data.texts['bind.py'].as_module()
+body = bpy.data.objects['Body']; regions = kb.BODY_REGIONS
+for m in body.modifiers:
+    if m.type == 'MASK': m.show_viewport = m.name == kb.HIDDEN_REGIONS   # the shells above switched every mask off
+of = [a.value for a in body.data.attributes[kb.REGION_OF].data]
+check(all(of.count(i) for i in range(len(regions))) and of.count(-1) == 0,
+      'regions: every region of the engine\'s marks some of the man and every vertex has one ('
+      + ', '.join(f'{r} {of.count(i)}' for i, r in enumerate(regions)) + f', none {of.count(-1)})')
+bones = arm.data.bones; P = [body.matrix_world @ v.co for v in body.data.vertices]
+at = lambda r: [P[i] for i, c in enumerate(of) if c == regions.index(r)]
+mean = lambda ps, k: sum(p[k] for p in ps) / len(ps)
+neck = bones['Bip01 Neck'].head_local.z
+check(min(p.z for p in at('head')) > neck - 0.01, f'regions: the head lies above the neck\'s joint ({min(p.z for p in at("head")):.3f} m, '
+      f'joint {neck:.3f} m)')
+left = bones['Bip01 L UpperArm'].head_local.x
+check(all(all(p.x * left > 0 for p in at(f'left {k}')) and all(p.x * left < 0 for p in at(f'right {k}'))
+          for k in ('upper arm', 'forearm', 'hand', 'thigh', 'shin', 'foot')), 'regions: each left part lies on the left arm\'s side, each right part on the other')
+for a, b in (('chest front', 'chest back'), ('belly front', 'lower back')):
+    check(-mean(at(a), 1) > -mean(at(b), 1) + 0.05, f'regions: the {a} lies ahead of the {b} ({-mean(at(a), 1):.3f} m, {-mean(at(b), 1):.3f} m forward)')
+check(min(p.z for p in at('chest front')) >= max(p.z for p in at('belly front')) - 1e-4, 'regions: the chest lies above the belly')
+
+
+def shown_count():
+    bpy.context.view_layer.update()
+    ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get()); n = len(ev.to_mesh().vertices); ev.to_mesh_clear()
+    return n
+
+
+whole = shown_count()
+check(whole == len(body.data.vertices), f'regions: with no piece hiding anything the body shows whole ({whole} of {len(body.data.vertices)})')
+me = bpy.data.meshes.new('test helm'); me.from_pydata([(0, 0, 1.7), (0.1, 0, 1.7), (0, 0.1, 1.7)], [], [(0, 1, 2)])
+helm = bpy.data.objects.new('test helm', me); bpy.context.collection.objects.link(helm)
+helm.kenshi_hide_body = {'HEAD', 'NECK'}
+check(helm.get(kb.HIDE_BODY) == 'head, neck', f'regions: Head and Neck write "head, neck" ({helm.get(kb.HIDE_BODY)!r})')
+gone = of.count(regions.index('head')) + of.count(regions.index('neck'))
+check(shown_count() == whole - gone, f'regions: the shown helm masks exactly the head and neck ({whole - shown_count()} of {gone} vertices)')
+helm.hide_set(True); bpy.ops.kenshi.hide_body()
+check(shown_count() == whole, 'regions: hidden, the helm masks nothing once the body is hidden again')
+helm.hide_set(False)
+helm.kenshi_hide_body = {r.upper().replace(' ', '_') for r in regions[13:]} | {'HEAD'}
+check(helm.get(kb.HIDE_BODY) == 'legs, head', f'regions: every leg region and the head write "legs, head" ({helm.get(kb.HIDE_BODY)!r})')
+helm[kb.HIDE_BODY] = 'Left Arm;  HEAD, wings'
+check(set(helm.kenshi_hide_body) == {'HEAD', 'LEFT_UPPER_ARM', 'LEFT_FOREARM', 'LEFT_HAND'},
+      f'regions: "Left Arm;  HEAD, wings" reads as the head and the left arm\'s three ({sorted(helm.kenshi_hide_body)})')
+helm.kenshi_hide_body = {'HEAD'}
+check(helm.get(kb.HIDE_BODY) == 'head, wings', f'regions: a name that is no region stays in the list ({helm.get(kb.HIDE_BODY)!r})')
+helm[kb.HIDE_BODY] = 'head'; helm.kenshi_hide_body = set()
+check(kb.HIDE_BODY not in helm and shown_count() == whole, 'regions: no button on, the piece has no list and hides nothing')
 sys.exit(1 if FAIL else 0)

@@ -18,9 +18,11 @@
 #   Restore selection to .glb: puts the selected vertices back where the piece's source .glb has them (a fit or a stray edit warped them),
 #   matched by their triangles' UVs and lined up on the rest of the piece as the pose shows it, then holds them stiff as Hold stiff does.
 # Each bound mesh is marked for export.py, under its object name.
-# Hide body masks the Body as the game hides it under the armour (docs/armour-models.md, "Hidden bodies"): `hidden upper` (trunk and arms
-# to inside the crab cuirass's cuffs) on, `hidden hips` (the pelvis and waist, under greaves) and `hidden lower` (thighs and shins, under
-# greaves) off; each a Mask modifier to switch.
+# Hide body masks the Body as the game hides it under the armour (docs/armour-models.md, "Hidden bodies"). By the part map (`hide parts`):
+# `hidden upper` (trunk and arms to inside the crab cuirass's cuffs) on, `hidden hips` (the pelvis and waist, under greaves) off; each a Mask
+# modifier to switch. By region (`hide body`): each piece's region buttons write its custom property `hide body` in the game's words (head,
+# neck, chest front, left forearm, legs...), and `hidden regions` masks what the shown pieces hide, each vertex's region found as the engine
+# finds it (its heaviest bone and its bind position).
 # Mirror pose copies one side's pose to the other, mirrored across the middle: Blender's own X mirror and X-flipped paste cannot pair the
 # game's bone names (`Bip01 L UpperArm`, the side in the middle).
 import bpy, math, numpy
@@ -909,25 +911,162 @@ class KENSHI_OT_restore(bpy.types.Operator, ImportHelper):
     def fail(self, text): self.report({'ERROR'}, text); return {'CANCELLED'}
 
 
-REGIONS = ('hidden upper', 'hidden hips', 'hidden lower')
+REGIONS = ('hidden upper', 'hidden hips')
 """
-The Body's masks, as the game hides it: Upper (a cuirass) and Hips (greaves; a cuirass over the pelvis too) as PartMaps.Region marks them, and
-the thighs and shins (greaves), which the engine hides by name (its thigh and shin regions, by each vertex's heaviest bone).
+The Body's part-map masks, as the game hides it by `hide parts`: Upper (a cuirass) and Hips (greaves; a cuirass over the pelvis too) as
+PartMaps.Region marks them.
 """
 WAIST = 0.95
 """
 Trunk below this far from the pelvis to Spine1 (in the bind pose) counts as the hips, so a short cuirass's hem covers the trunk's edge.
 PartMaps.Waist: keep the two in step.
 """
+BODY_REGIONS = ('head', 'neck', 'chest front', 'chest back', 'belly front', 'lower back', 'pelvis',
+                'left upper arm', 'left forearm', 'left hand', 'right upper arm', 'right forearm', 'right hand',
+                'left thigh', 'left shin', 'left foot', 'right thigh', 'right shin', 'right foot')
+"""
+The regions a worn item's `hide body` names, in the engine's order (MeitouClient BodyRegion, docs/characters.md "Hidden body regions").
+"""
+REGION_GROUPS = {
+    'all': BODY_REGIONS,
+    'trunk': ('chest front', 'chest back', 'belly front', 'lower back'),
+    'arms': BODY_REGIONS[7:13], 'legs': BODY_REGIONS[13:],
+    'left arm': BODY_REGIONS[7:10], 'right arm': BODY_REGIONS[10:13], 'left leg': BODY_REGIONS[13:16], 'right leg': BODY_REGIONS[16:],
+    'chest': ('chest front', 'chest back'), 'front': ('chest front', 'belly front'), 'back': ('chest back', 'lower back'),
+    'hands': ('left hand', 'right hand'), 'feet': ('left foot', 'right foot'),
+}
+"""
+The groups `hide body` may name besides the regions (BodyRegionNames), largest first: a list is written with the largest that fit.
+"""
+HIDE_BODY = 'hide body'
+"""
+A piece's custom property: the regions it hides, as its item's `hide body` names them. export.py writes it beside the piece.
+"""
+HIDDEN_REGIONS = 'hidden regions'
+"""
+The Body's vertex group and Mask modifier of the regions the shown pieces hide; its attribute `kenshi region` holds each vertex's region.
+"""
+REGION_OF = 'kenshi region'
 
 
-def hidden_regions(body):
-    """The three regions as vertex groups and Mask modifiers on the body, by each vertex's heaviest bone as the game hides them."""
-    for n in REGIONS:
+def parse_hide_body(text):
+    """The regions a `hide body` list names (any case and spacing, split by commas or semicolons, groups opened), and the names that are none."""
+    regions, notes = set(), []
+    for raw in (text or '').replace(';', ',').split(','):
+        name = ' '.join(raw.lower().split())
+        if not name: continue
+        if name in REGION_GROUPS: regions.update(REGION_GROUPS[name])
+        elif name in BODY_REGIONS: regions.add(name)
+        else: notes.append(raw.strip())
+    return regions, notes
+
+
+def write_hide_body(regions, notes=()):
+    """A `hide body` list of the regions: the largest groups that lie wholly in them first, then the regions left, in the engine's order."""
+    left, names = set(regions), []
+    for group, members in REGION_GROUPS.items():
+        if set(members) <= left: names.append(group); left -= set(members)
+    return ', '.join(names + [r for r in BODY_REGIONS if r in left] + list(notes))
+
+
+def has(name, word): return word.lower() in name.lower()
+
+
+def bone_region(bone):
+    """A bone's region as the engine gives it (BodyRegionMap), by its name or its nearest ancestor's that tells: the head's bones (Bip01 Head
+    and below); an arm's or leg's (below an UpperArm or a Thigh, its side by L or R) split into hand or foot, forearm or shin, upper arm or
+    thigh; then the neck, the pelvis and the root, and 'trunk' for the spine and clavicles (chest or belly, front or back, by where a vertex lies)."""
+    chain = [bone.name] + [b.name for b in bone.parent_recursive]
+    if HEAD in chain: return 'head'
+    limb = next((n for n in chain if has(n, 'UpperArm') or has(n, 'Thigh')), None)
+    if limb:
+        side = 'left' if ' L ' in limb + ' ' else 'right'
+        arm = has(limb, 'UpperArm')
+        for n in chain:
+            if any(has(n, k) for k in ('Hand', 'Finger', 'Foot', 'Toe')): return f'{side} {"hand" if arm else "foot"}'
+            if any(has(n, k) for k in ('Forearm', 'Calf', 'Shin')): return f'{side} {"forearm" if arm else "shin"}'
+            if has(n, 'UpperArm') or has(n, 'Thigh'): break
+        return f'{side} {"upper arm" if arm else "thigh"}'
+    for n in chain:
+        if has(n, 'Neck'): return 'neck'
+        if has(n, 'Clavicle') or has(n, 'Spine'): return 'trunk'
+        if has(n, 'Pelvis'): return 'pelvis'
+    return 'pelvis'
+
+
+def spine_line(bones):
+    """The spine in the bind pose, as the engine splits the trunk by it: the pelvis', spine's and neck's joints (height, how far forward), by
+    height, and the height from which the trunk is the chest's (Spine2's joint; halfway up the spine without one). The man faces -Y."""
+    joints = sorted((b.head_local.z, -b.head_local.y) for b in bones if any(has(b.name, k) for k in ('Pelvis', 'Spine', 'Neck')))
+    chest = [b.head_local.z for b in bones if has(b.name, 'Spine2') or has(b.name, 'Spine3')]
+    return joints, min(chest) if chest else (joints[0][0] + joints[-1][0]) / 2 if joints else 0
+
+
+def spine_forward(joints, z):
+    """How far forward the spine lies at height z: between the joints round it, else the nearest end's."""
+    if not joints: return 0
+    if z <= joints[0][0]: return joints[0][1]
+    for (z0, f0), (z1, f1) in zip(joints, joints[1:]):
+        if z <= z1: return f0 + (f1 - f0) * (z - z0) / max(z1 - z0, 1e-9)
+    return joints[-1][1]
+
+
+def body_regions(body, arm):
+    """Each Body vertex's index in BODY_REGIONS (-1: none), by its heaviest bone and its bind position, as the engine marks the game's body."""
+    bones = arm.data.bones; codes = {b.name: bone_region(b) for b in bones}
+    joints, chest = spine_line(bones)
+    names = {g.index: g.name for g in body.vertex_groups if g.name in codes}
+    place = arm.matrix_world.inverted() @ body.matrix_world
+    out = []
+    for v in body.data.vertices:
+        w, b = max(((g.weight, names[g.group]) for g in v.groups if g.group in names), default=(0, None))
+        code = codes[b] if w > 0 else None
+        if code == 'trunk':
+            p = place @ v.co
+            front = -p.y >= spine_forward(joints, p.z)
+            code = ('chest front' if front else 'chest back') if p.z >= chest else 'belly front' if front else 'lower back'
+        out.append(BODY_REGIONS.index(code) if code else -1)
+    return out
+
+
+def shown_pieces():
+    """The pieces whose hidden regions the Body shows: every mesh but the Body with a `hide body` list, shown in the viewport."""
+    return [o for o in bpy.data.objects if o.type == 'MESH' and o.name != 'Body' and o.get(HIDE_BODY) and o.visible_get()]
+
+
+def refresh_hidden():
+    """Masks the Body's regions that the shown pieces hide (the union, as the game adds up every worn item's)."""
+    body = bpy.data.objects.get('Body')
+    if not body or REGION_OF not in body.data.attributes or HIDDEN_REGIONS not in body.vertex_groups: return
+    hidden = {BODY_REGIONS.index(r) for o in shown_pieces() for r in parse_hide_body(o[HIDE_BODY])[0]}
+    of = body.data.attributes[REGION_OF].data; g = body.vertex_groups[HIDDEN_REGIONS]
+    g.remove(list(range(len(body.data.vertices))))
+    idx = [i for i, a in enumerate(of) if a.value in hidden]
+    if idx: g.add(idx, 1.0, 'REPLACE')
+    body.data.update()
+
+
+def region_masks(body):
+    """Each vertex's region as the attribute `kenshi region`, and the vertex group and Mask modifier that hide the shown pieces' regions."""
+    arm = skeleton()
+    if REGION_OF in body.data.attributes: body.data.attributes.remove(body.data.attributes[REGION_OF])
+    att = body.data.attributes.new(REGION_OF, 'INT', 'POINT')
+    att.data.foreach_set('value', body_regions(body, arm))
+    if HIDDEN_REGIONS not in body.vertex_groups: body.vertex_groups.new(name=HIDDEN_REGIONS)
+    if HIDDEN_REGIONS not in body.modifiers:
+        m = body.modifiers.new(HIDDEN_REGIONS, 'MASK'); m.vertex_group = HIDDEN_REGIONS; m.invert_vertex_group = True
+    refresh_hidden()
+
+
+def part_masks(body):
+    """The part-map regions as vertex groups and Mask modifiers on the body, by each vertex's heaviest bone as the game hides them; a mask
+    already there keeps whether it is on."""
+    on = {n: body.modifiers[n].show_viewport for n in REGIONS if n in body.modifiers}
+    for n in REGIONS + ('hidden lower',):
         if n in body.modifiers: body.modifiers.remove(body.modifiers[n])
         if n in body.vertex_groups: body.vertex_groups.remove(body.vertex_groups[n])
     names = {g.index: g.name for g in body.vertex_groups}
-    up, hips, low = (body.vertex_groups.new(name=n) for n in REGIONS)
+    up, hips = (body.vertex_groups.new(name=n) for n in REGIONS)
     bones = skeleton().data.bones
 
     def along(v, bone, end):
@@ -942,23 +1081,49 @@ def hidden_regions(body):
         ws = [(g.weight, names[g.group]) for g in v.groups if g.group in names]
         if not ws: continue
         b = max(ws)[1]
-        if any(k in b for k in ('Head', 'Neck', 'Jaw', 'Hand', 'Finger', 'Foot', 'Toe')): continue
+        if any(k in b for k in ('Head', 'Neck', 'Jaw', 'Hand', 'Finger', 'Foot', 'Toe', 'Calf', 'Thigh')): continue
         if 'Forearm' in b and along(v, b, b.replace('Forearm', 'Hand')) > 0.6: continue
-        (low if any(k in b for k in ('Calf', 'Thigh')) else hips if hip(v, b) else up).add([v.index], 1.0, 'REPLACE')
-    for g, on in ((up, True), (hips, False), (low, False)):
+        (hips if hip(v, b) else up).add([v.index], 1.0, 'REPLACE')
+    for g, default in ((up, True), (hips, False)):
         m = body.modifiers.new(g.name, 'MASK'); m.vertex_group = g.name; m.invert_vertex_group = True
-        m.show_viewport = m.show_render = on
+        m.show_viewport = m.show_render = on.get(g.name, default)
+
+
+def hidden_regions(body):
+    """The Body's masks as the game hides it: the part map's (switched by hand) and the regions the shown pieces' `hide body` names."""
+    part_masks(body)
+    region_masks(body)
 
 
 class KENSHI_OT_hide(bpy.types.Operator):
     bl_idname = 'kenshi.hide_body'; bl_label = 'Hide body as in game'; bl_options = {'REGISTER', 'UNDO'}
-    bl_description = ('Mask the Body as the game hides it under armour: "upper" is the trunk and arms (under a cuirass), "hips" the pelvis '
-                      '(under greaves), "lower" the thighs and shins (under greaves); switch each with the boxes below')
+    bl_description = ('Mask the Body as the game hides it under armour. By the part map (hide parts): "upper" is the trunk and arms (under a '
+                      'cuirass), "hips" the pelvis (under greaves), each switched by its box. By region (hide body): whatever the shown '
+                      'pieces hide, each set with the region buttons below while it is the active object. Click again after showing or '
+                      'hiding a piece')
 
     def execute(self, context):
         body = bpy.data.objects.get('Body')
         if not body: self.report({'ERROR'}, 'No object named Body'); return {'CANCELLED'}
+        if not skeleton(): self.report({'ERROR'}, f'No object named {SKELETON}'); return {'CANCELLED'}
         hidden_regions(body); return {'FINISHED'}
+
+
+def get_regions(self):
+    """The region buttons' flags: the piece's `hide body` regions, bit by the engine's order."""
+    regions = parse_hide_body(self.get(HIDE_BODY, ''))[0]
+    return sum(1 << i for i, r in enumerate(BODY_REGIONS) if r in regions)
+
+
+def set_regions(self, bits):
+    """Writes the flags back as the piece's `hide body` list (groups where whole), keeping names that are no region."""
+    notes = parse_hide_body(self.get(HIDE_BODY, ''))[1]
+    text = write_hide_body([r for i, r in enumerate(BODY_REGIONS) if bits >> i & 1], notes)
+    if text: self[HIDE_BODY] = text
+    elif HIDE_BODY in self: del self[HIDE_BODY]
+
+
+def regions_changed(self, context): refresh_hidden()
 
 
 class KENSHI_OT_mirror(bpy.types.Operator):
@@ -1279,7 +1444,24 @@ class KENSHI_PT_panel(bpy.types.Panel):
         c.operator('kenshi.hide_body', text='Hide body as in game')
         body = bpy.data.objects.get('Body')
         for n in REGIONS:
-            if body and n in body.modifiers: c.prop(body.modifiers[n], 'show_viewport', text=f'Hide {n[7:]} body')
+            if body and n in body.modifiers: c.prop(body.modifiers[n], 'show_viewport', text=f'Hide {n[7:]} body (part map)')
+        ob = context.active_object
+        if ob and ob.type == 'MESH' and ob.name != 'Body': self.draw_regions(c, ob)
+
+    REGION_ROWS = (('head', 'neck'), ('chest front', 'chest back'), ('belly front', 'lower back'), ('pelvis',),
+                   ('left upper arm', 'right upper arm'), ('left forearm', 'right forearm'), ('left hand', 'right hand'),
+                   ('left thigh', 'right thigh'), ('left shin', 'right shin'), ('left foot', 'right foot'))
+    """
+    The region buttons as laid out: the trunk down the middle, then each limb's left and right side by side.
+    """
+
+    def draw_regions(self, c, ob):
+        c.separator()
+        c.label(text=f'{ob.name} hides (hide body):')
+        for row in self.REGION_ROWS:
+            r = c.row(align=True)
+            for name in row: r.prop_enum(ob, 'kenshi_hide_body', name.upper().replace(' ', '_'), text=name.capitalize())
+        c.label(text=ob.get(HIDE_BODY) or 'nothing')
 
     def draw_marks(self, c, context):
         c.label(text='Select vertices, then:')
@@ -1319,10 +1501,17 @@ def register():
             description=f'Bone {k} of Blend on bones (empty to leave it out)'))
         setattr(bpy.types.Scene, f'kenshi_mix_weight_{k}', bpy.props.FloatProperty(name='Weight', default=w, min=0, max=1,
             description=f'How much bone {k} moves the blended vertices; the weights are scaled to add up to 1'))
+    bpy.types.Object.kenshi_hide_body = bpy.props.EnumProperty(name='Hide body', options={'ENUM_FLAG'},
+        items=[(r.upper().replace(' ', '_'), r.capitalize(), f'The piece hides the body\'s {r} in the game, as its item\'s hide body names it',
+                1 << i) for i, r in enumerate(BODY_REGIONS)],
+        get=get_regions, set=set_regions, update=regions_changed,
+        description='The body regions the piece hides in the game (its custom property "hide body", which export.py writes beside it). The Body '
+                    'shows what every shown piece hides')
     for c in (KENSHI_OT_bind, KENSHI_OT_ease, KENSHI_OT_keep_out, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_mirror, KENSHI_OT_hide, KENSHI_PT_panel): bpy.utils.register_class(c)
 
 
 def unregister():
+    if hasattr(bpy.types.Object, 'kenshi_hide_body'): del bpy.types.Object.kenshi_hide_body
     for c in (KENSHI_PT_panel, KENSHI_OT_hide, KENSHI_OT_mirror, KENSHI_OT_mark, KENSHI_OT_blend, KENSHI_OT_swap, KENSHI_OT_restore, KENSHI_OT_keep_out, KENSHI_OT_ease, KENSHI_OT_bind): bpy.utils.unregister_class(c)
 
 

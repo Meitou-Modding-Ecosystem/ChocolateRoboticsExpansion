@@ -1,7 +1,8 @@
 # Writes each armour piece of a rig.py file, with the weights as painted, for ArmourImport (docs/armour-models.md, "Painting the weights"):
 # <out folder>/<piece>.json, the format fit.py writes, and <piece>.glb, the piece with its material as it is in the file (textures painted here
 # included), which the import takes the textures from. A piece is named as its object is. Positions are the mesh's own (the man's bind pose),
-# whatever frame is showing, moved as the object was moved after it was bound.
+# whatever frame is showing, moved as the object was moved after it was bound. A piece's custom property 'hide body' (the Kenshi tab's region
+# buttons) goes into its .json as written, for its item's `hide body`.
 #   blender -b <file.blend> --python export.py -- <out folder>
 import bpy, sys, json, os
 
@@ -41,9 +42,10 @@ for ob in [o for o in bpy.data.objects if o.type == 'MESH' and 'fit' in o]:
                         'w': weights[vi]})
         tris.append(tri)
     path = os.path.join(out, ob.name + '.json')
-    json.dump({'tris': tris, **({'spans legs': True} if spans else {})}, open(path, 'w'))
+    hides = ob.get('hide body')
+    json.dump({'tris': tris, **({'spans legs': True} if spans else {}), **({'hide body': hides} if hides else {})}, open(path, 'w'))
     print('wrote', path, len(tris), 'triangles' + (f', {empty} vertices with no weight put on Bip01 Spine1' if empty else '')
-          + (f', {moved} vertices taken off the other leg' if moved else ''))
+          + (f', {moved} vertices taken off the other leg' if moved else '') + (f', hides {hides}' if hides else ''))
     ob.hide_set(False)
     for o in bpy.context.view_layer.objects: o.select_set(o == ob)
     bpy.ops.export_scene.gltf(filepath=os.path.join(out, ob.name + '.glb'), export_format='GLB', use_selection=True, export_skins=False,

@@ -54,8 +54,8 @@ For a piece the spec cannot fit well, place it and weight it yourself in Blender
 template `tools\ArmourImport\template\armour-rig.blend`: build it with `tools\ArmourImport\template\Build-ArmourRig.ps1`, and again after
 `bind.py` or `rig.py` change ([its README](../tools/ArmourImport/template/README.md): building it, every Kenshi tab button, notes for agents).
 It holds the man, his skeleton (`Skeleton`) posed in the T-pose action, the game's clips as actions, his body hidden as the game hides it
-under a cuirass (the Kenshi tab's *Hide body as in game* and its three switches: upper, under the crab cuirass, on; hips and lower, under the crab greaves,
-off), and a **Kenshi** tab in the 3D view's
+under a cuirass (the Kenshi tab's *Hide body as in game*: by the part map, upper, under the crab cuirass, on, and hips, under the crab greaves,
+off; by region, what each shown piece's region buttons name), and a **Kenshi** tab in the 3D view's
 sidebar (N). If Blender asks, allow its scripts; if the tab is missing, open `bind.py` in the Text Editor and click Run Script.
 
 1. **Leave the skeleton's rest alone.** Its rest (Edit Mode) is the game's bind pose; edit it and the armour no longer matches the game.
@@ -174,7 +174,8 @@ body mesh we have a map for, at ours in `items/partmaps`: the game's map with re
 The head, neck, hands, legs and feet are never marked. Teal (0x200), the last colour, is Kenshi Races': it paints its races' ears and horns
 with it and has every hat hide it, so on our maps a hat would hide whatever it marked. Greaves hide the thighs and shins by name instead, with
 the pelvis (`hide body` `HiddenBodies.LegRegions`, MeitouClient docs/characters.md "Hidden body regions"); an engine without named regions
-ignores the key and shows the legs inside the greaves. A triangle with one hidden corner is hidden whole, so a region must end inside the
+ignores the key and shows the legs inside the greaves. In Blender, a piece's region buttons on the Kenshi tab set its `hide body` and show it on the man; `export.py` writes it into the
+piece's `.json` and ArmourImport prints it, for the item's `HideBody`. A triangle with one hidden corner is hidden whole, so a region must end inside the
 armour's edge. The waist belongs to the hips so that the hidden trunk ends inside a short cuirass's hem
 (the Hatamoto's, 8.5 cm above the pelvis bone; the man's waist rows are 5 to 6 cm apart): `PartMaps.Waist`, and bind.py's `WAIST` to match.
 The Berserker cuirass's hem rides higher at the back, so a sliver of the hidden trunk still shows there under it without greaves. No other installed mod's item hides those three bits (some use 8, 32 and 64, which the game's maps leave unmarked).
