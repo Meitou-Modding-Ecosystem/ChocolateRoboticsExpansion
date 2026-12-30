@@ -11,36 +11,39 @@ public sealed class ArmourTipsTests
 
     static string[] Suit(string record, int level, RoboticsSettings? settings = null) => Texts(ArmourTips.SuitLines(settings ?? new(), record, level));
 
+    const string Braced = "-Stagger, knockback and extra stun: immune";
+
     [Fact]
     public void The_storm_raider_cuirass_lists_all_it_gives_by_its_quality() => Assert.Equal(
-        ["[Exoskeleton]: ", "-Strength: +12", "-Carrying capacity: +20%", "-Stagger, knockback and extra stun: immune", "-Melee defence: +25",
-            "-Swimming: +10, 1.1x speed", "-Counter (with greaves): a blocked or harmless blow may stagger the attacker (10%)", "-Storm Raider Boots' dodge penalty: none"],
+        ["[Exoskeleton]: ", "-Strength: +8", "-Carrying capacity: +20%", "-Melee defence: +25", Braced,
+            "-Swimming: +10, 1.1x speed", "-Counter (with greaves): a blocked or harmless blow may stagger the attacker (10%)"],
         Suit(CrabArmour.ChestId, 95));
 
     [Fact]
-    public void The_rocket_cuirass_adds_its_own_strength_and_athletics() => Assert.Equal(
-        ["[Exoskeleton]: ", "-Strength: +16", "-Carrying capacity: +20%", "-Athletics: +10",
-            "-Stagger, knockback and extra stun: immune"], Suit(RocketArmour.CuirassId, 40));
+    public void The_berserker_cuirass_lists_what_it_takes_as_well() => Assert.Equal(
+        ["[Exoskeleton]: ", "-Strength: +6", "-Carrying capacity: +100%", "-Melee defence: +2", "-Athletics: -10", "-Attack and defence indoors: -2",
+            Braced, "-Next attack that lands (with greaves): 2x damage, hits enemies within 1 m, every 30 s"],
+        Suit(SpikeArmour.CuirassId, 5));
 
     [Fact]
-    public void Other_suits_list_strength_and_carrying_and_other_pieces_nothing()
+    public void Greaves_give_their_strength_by_the_cuirass_and_name_what_the_game_leaves_out() => Assert.Equal(
+        ["-Strength: +1 to +5 by the cuirass", "-Carrying capacity: +10%", "-Melee defence: +12", "-Melee attack: -1"],
+        Suit(CrabArmour.LegsId, 95));
+
+    [Fact]
+    public void Other_suits_list_strength_and_carrying_and_other_items_nothing()
     {
-        string[] plain = ["[Exoskeleton]: ", "-Strength: +4", "-Carrying capacity: +20%"];
-        const string braced = "-Stagger, knockback and extra stun: immune";
-        Assert.Equal([.. plain, braced, "-Next attack that lands (with greaves): 2x damage, hits enemies within 1 m, every 30 s"], Suit(SpikeArmour.CuirassId, 20));
-        Assert.Equal([.. plain, braced, "-Your attacks (with greaves): cannot be blocked"], Suit(ChosenPlateArmour.CuirassId, 20));
-        Assert.Equal([.. plain, braced, "-Landed attacks (with greaves): 10% to stagger everyone within 2 m"], Suit(HatamotoArmour.CuirassId, 20));
-        Assert.Equal([.. plain, braced, "-Downed squadmate (with greaves): healed to 10 within 10 m, every 60 s"], Suit(RedeemerArmour.RedeemerCuirassId, 20));
-        Assert.Equal([.. plain, braced, "-Enemy knocked out (with greaves): +10 to your worst part, every 60 s"], Suit(RedeemerArmour.DefilerCuirassId, 20));
-        foreach (int klr in (int[])[10, 14, 20]) Assert.All(UpgradeData.IdsOf(klr), id => Assert.Equal(plain, Suit(id, 20)));
-        Assert.Empty(Suit(CrabArmour.HelmId, 95));
+        foreach (int klr in (int[])[10, 14, 20])
+            Assert.All(UpgradeData.IdsOf(klr), id => Assert.Equal(["[Exoskeleton]: ", "-Strength: +4", "-Carrying capacity: +20%"], Suit(id, 20)));
+        Assert.Empty(Suit("anything", 95));
     }
 
     [Fact]
-    public void The_storm_raider_boots_say_what_the_powered_cuirass_gives_back()
+    public void No_item_takes_more_rows_than_a_tooltip_has_for_a_mod()
     {
-        Assert.Equal(["[With a powered Storm Raider Cuirass]: ", "-Dodge penalty: none"], Suit(CrabArmour.BootsId, 40));
-        Assert.Empty(Suit(CrabArmour.BootsId, 40, new() { WorkingExoskeletons = false }));
+        foreach (int first in (int[])[4054, 4056, 4058, 4081, 4061, 4063, 4065, 4067, 4070, 4072, 4074, 4076, 4089, 4093, 4097, 4101, 4105, 4113])
+            Assert.InRange(Suit(RoboticsData.IdOf(first), 95, new() { PowerCores = true }).Length, 0, 8);
+        Assert.InRange(ArmourTips.PackLines("4.5").Count, 0, 8);
     }
 
     [Fact]

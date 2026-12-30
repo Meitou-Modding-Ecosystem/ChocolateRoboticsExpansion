@@ -21,8 +21,6 @@ public sealed class ExoskeletonTests
 {
     const int Standard = 40, Masterwork = 95;
 
-    static ExoskeletonTests() => new HarmonyLib.Harmony("cre.tests").PatchAll(typeof(RoboticsMod).Assembly);
-
     static FcsRecord Rec(string id, FcsRecordType type, string name) => new() { StringId = id, Flags = 0x10, Name = name, RecordType = type };
 
     /// <summary>
@@ -81,7 +79,7 @@ public sealed class ExoskeletonTests
     static (float Carry, float Strength) Bonus(World world, CharacterId who)
     {
         var mine = world.Modifiers.ForCharacter(who).All.Where(m => m.Key == ExoskeletonSystem.Key).ToList();
-        return (mine.Where(m => m.Target == ModifierTarget.Of(BodyNumber.Carry) && m.Op == ModifierOp.Scale).Sum(m => m.Amount),
+        return (MathF.Round(mine.Where(m => m.Target == ModifierTarget.Of(BodyNumber.Carry) && m.Op == ModifierOp.Scale).Sum(m => m.Amount), 3),
             mine.Where(m => m.Target == ModifierTarget.Of(StatsEnumerated.Strength) && m.Op == ModifierOp.Add).Sum(m => m.Amount));
     }
 
@@ -94,25 +92,46 @@ public sealed class ExoskeletonTests
     [InlineData(5, 6)]
     [InlineData(20, 10)]
     [InlineData(40, 14)]
-    [InlineData(60, 18)]
+    [InlineData(60, 17)]
     [InlineData(80, 21)]
     [InlineData(95, 25)]
     public void The_storm_raider_cuirass_lends_melee_defence_by_its_own_quality(int level, int defence)
     {
-        var (world, who, items) = Scene(new RoboticsSettings(), player: false, Suit(level, CrabArmour.ChestId, "armour"), Suit(Masterwork));
+        var worn = new Inventory();
+        worn.Items.Add(Suit(level, CrabArmour.ChestId, "armour"));
+        Assert.Equal((defence, 0, 0), ArmourBonusSystem.Of(worn, indoors: true));
+        worn.Items[0].Section = "main";
+        Assert.Equal((0, 0, 0), ArmourBonusSystem.Of(worn, indoors: true));
+    }
+
+    [Fact]
+    public void Athletics_and_the_indoor_bonus_add_up_over_what_is_worn()
+    {
+        var worn = new Inventory();
+        worn.Items.Add(Suit(Standard, RocketArmour.CuirassId, "armour"));
+        worn.Items.Add(Suit(Standard, RocketArmour.GreavesId, "legs"));
+        Assert.Equal((0, 20, 0), ArmourBonusSystem.Of(worn, indoors: false));
+        Assert.Equal((0, 20, 4), ArmourBonusSystem.Of(worn, indoors: true));
+        worn.Items[0] = Suit(Standard, SpikeArmour.CuirassId, "armour");
+        Assert.Equal((5, 0, 0), ArmourBonusSystem.Of(worn, indoors: true)); // -2 and +2 indoors; the Berserker's -10 and the greaves' +10
+    }
+
+    [Theory]
+    [InlineData(CuirassOf.Berserker, 20, 14, 1.4f)]
+    [InlineData(CuirassOf.Chosen, 95, 19, 0.32f)]
+    public void Strength_comes_from_every_piece_by_the_cuirass_s_quality_and_carrying_multiplies(CuirassOf set, int level, int strength, float carry)
+    {
+        var (cuirass, greaves) = set == CuirassOf.Berserker ? (SpikeArmour.CuirassId, SpikeArmour.GreavesId)
+            : (ChosenPlateArmour.CuirassId, ChosenPlateArmour.GreavesId);
+        var (world, who, _) = Scene(new RoboticsSettings(), player: false, Suit(level, cuirass, "armour"), Suit(5, greaves, "legs"));
         using var running = world;
         Run(world);
-        Assert.Equal(defence, Added(world, who, StatsEnumerated.MeleeDefence));
-        Assert.Equal((0.2f, 12f), Bonus(world, who)); // the better suit's strength
-        Assert.Equal(10, Added(world, who, StatsEnumerated.Swimming));
-        Assert.Equal(1.1f, Assert.Single(world.Modifiers.ForCharacter(who).All, m => m.Target == ModifierTarget.Of(BodyNumber.SwimSpeed) && m.Op == ModifierOp.Multiply).Amount);
-
-        items.Items[0].Section = "main";
-        Run(world);
-        Assert.Equal(0, Added(world, who, StatsEnumerated.MeleeDefence));
-        Assert.Equal(0, Added(world, who, StatsEnumerated.Swimming));
-        Assert.DoesNotContain(world.Modifiers.ForCharacter(who).All, m => m.Target == ModifierTarget.Of(BodyNumber.SwimSpeed));
+        var (gotCarry, gotStrength) = Bonus(world, who);
+        Assert.Equal(strength, gotStrength);
+        Assert.Equal(carry, gotCarry, 3);
     }
+
+    public enum CuirassOf { Berserker, Chosen }
 
     [Theory]
     [InlineData(5, 2)]
@@ -251,22 +270,9 @@ public sealed class ExoskeletonTests
         var (world, who, _) = Scene(new RoboticsSettings(), player: false, Suit(Standard, RocketArmour.CuirassId, "armour"));
         using var running = world;
         Run(world);
-        Assert.Equal((0.2f, 16f), Bonus(world, who)); // 6 for its quality and 10 of its own
-        Assert.Equal(10f, Athletics(world, who));
-    }
-
-    [Fact]
-    public void Another_suit_in_place_of_the_rocket_cuirass_keeps_none_of_its_ten()
-    {
-        var (world, who, items) = Scene(new RoboticsSettings(), player: false, Suit(Standard, RocketArmour.CuirassId, "armour"), Suit(Standard));
-        using var running = world;
-        Run(world);
-        Assert.Equal(10f, Athletics(world, who));
-
-        items.Items[0].Section = "main";
-        Run(world);
-        Assert.Equal((0.2f, 6f), Bonus(world, who));
-        Assert.Equal(0f, Athletics(world, who));
+        var (carry, strength) = Bonus(world, who);
+        Assert.Equal(4f, strength);
+        Assert.Equal(0.2f, carry, 3);
     }
 
     [Fact]
@@ -381,53 +387,10 @@ public sealed class ExoskeletonTests
         Assert.False(EquipmentSlots.NeedsNeck([@"C:\mods\ExtraInventorySections\ExtraInventorySections.mod"], [], null));
     }
 
-    /// <summary>
-    /// The dodge factor the suit's modifiers give.
-    /// </summary>
-    static float DodgeBack(World world, CharacterId who) => world.Modifiers.ForCharacter(who).All
-        .Where(m => m.Key == ExoskeletonSystem.Key && m.Target == ModifierTarget.Of(StatsEnumerated.Dodge) && m.Op == ModifierOp.Multiply)
-        .Select(m => m.Amount).DefaultIfEmpty(1).Single();
-
     static CharacterCold ColdOf(World world, CharacterId who)
     {
         Assert.True(world.Characters.TryResolveNext(who, out int slot));
         return world.Characters.Cold(slot)!;
-    }
-
-    [Fact]
-    public void A_working_storm_raider_cuirass_gives_back_the_dodge_its_boots_take()
-    {
-        var db = Loaded();
-        var items = new PopulationData { Db = db, Sites = [], Factions = [] }.Items;
-        string[] pieces = [CrabArmour.ChestId, CrabArmour.BootsId];
-        var (world, who, inventory) = Scene(new RoboticsSettings { PowerCores = true }, player: true, Suit(Standard, CrabArmour.ChestId, "armour"), Core());
-        using var running = world;
-        ColdOf(world, who).Fighter = new Fighter(null, pieces.Select(p => ArmourPiece.Create(ArmourData.From(db.Find(p)!), 0.4f)), 1)
-        {
-            ArmourItems = [.. pieces.Select(p => items.Create(p, 1, Standard)!)],
-        };
-        Run(world);
-        Assert.Equal(1 / 0.8f, DodgeBack(world, who), 3);
-
-        inventory.Items.RemoveAll(i => i.Record == RoboticsData.IdOf(UpgradeData.PowerCore)); // out of power
-        Run(world);
-        Assert.Equal(1, DodgeBack(world, who));
-    }
-
-    [Fact]
-    public void Another_suit_does_not_carry_the_storm_raider_boots()
-    {
-        var db = Loaded();
-        var items = new PopulationData { Db = db, Sites = [], Factions = [] }.Items;
-        string[] pieces = [SpikeArmour.CuirassId, CrabArmour.BootsId];
-        var (world, who, _) = Scene(new RoboticsSettings(), player: true, Suit(Standard, SpikeArmour.CuirassId, "armour"));
-        using var running = world;
-        ColdOf(world, who).Fighter = new Fighter(null, pieces.Select(p => ArmourPiece.Create(ArmourData.From(db.Find(p)!), 0.4f)), 1)
-        {
-            ArmourItems = [.. pieces.Select(p => items.Create(p, 1, Standard)!)],
-        };
-        Run(world);
-        Assert.Equal(1, DodgeBack(world, who));
     }
 
     [Fact]
@@ -436,7 +399,7 @@ public sealed class ExoskeletonTests
         var (world, who, items) = Scene(new RoboticsSettings(), player: true, Suit(Standard, CrabArmour.ChestId, "armour"));
         using var running = world;
         Run(world);
-        Assert.Equal((0.2f, 6f), Bonus(world, who));
+        Assert.Equal((0.2f, 4f), Bonus(world, who));
     }
 
     /// <summary>

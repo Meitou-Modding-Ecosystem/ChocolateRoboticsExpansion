@@ -19,27 +19,15 @@ public static class RocketArmour
     // The spike pieces' stats.
     static readonly Piece[] Pieces =
     [
-        new(4070, 4069, ModText.Mark("Rocket Plate Cuirass"), "cuirass", 5, (4, 6), 26, [(Chest, 90), (Stomach, 80), (LeftArm, 75), (RightArm, 75)], -12.6f, 2.2f,
-            [("combat speed mult", 0.95f), ("stealth mult", 0), ("cut def bonus", 0.1f), ("blunt def bonus", 0.1f), ("pierce def mult", 1.2f),
-                ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
-            [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
+        new(4070, 4069, ModText.Mark("Rocket Plate Cuirass"), "cuirass", 5, (4, 6), -12.6f, 2.2f,
             ModText.Mark("Riveted steel plate in overlapping chevrons over a padded coat, with spiked shoulders and a thruster hung behind each hip."),
             Hide: HiddenBodies.Cuirass | HiddenBodies.Hips), // its skirt and hip thrusters cover the pelvis, and its greaves hide only the legs
-        new(4072, 4071, ModText.Mark("Rocket Plate Helm"), "helmet", 3, (3, 3), 7, [(Head, 100)], -19.4f, 2,
-            [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
-                ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
-            [("level bonus", 5), ("combat skill bonus", -5)],
+        new(4072, 4071, ModText.Mark("Rocket Plate Helm"), "helmet", 3, (3, 3), -19.4f, 2,
             ModText.Mark("A tall steel cone with two green lenses and a slotted grille, over a thick wrap for the neck."), Glows: true), // the lenses (tools/ArmourImport/glow.py)
-        new(4074, 4073, ModText.Mark("Rocket Plate Greaves"), "greaves", 6, (4, 5), 14, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
-            [("combat speed mult", 0.97f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
-                ("dexterity mult", 1), ("relative price mult", 5 * 0.8f)],
-            [("level bonus", -5), ("unarmed bonus", -10)],
+        new(4074, 4073, ModText.Mark("Rocket Plate Greaves"), "greaves", 6, (4, 5), -7.5f, 2.35f,
             ModText.Mark("Padded trousers under plated thighs and shins, a small thruster strapped to the outside of each shin."), Hide: 0,
             HideBody: HiddenBodies.Legs),
-        new(4076, 4075, ModText.Mark("Rocket Plate Boots"), "boots", 9, (4, 2), 4, [(LeftLeg, 20), (RightLeg, 20)], -3, 1.6f,
-            [("combat speed mult", 0.99f), ("stealth mult", 0.5f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0),
-                ("dexterity mult", 1), ("relative price mult", 5 * 0.2f)],
-            [],
+        new(4076, 4075, ModText.Mark("Rocket Plate Boots"), "boots", 9, (4, 2), -3, 1.6f,
             ModText.Mark("Round-toed riveted boots on thick soles, strapped across the instep."), Hide: 0),
     ];
 

@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.39.12",
+    "lines": [
+      "Every power armour set and the Rocket Pack now have their own stats: resistances by quality, coverage, weight, price, stealth, combat bonuses and penalties.",
+      "Pieces can now change athletics, melee defence, strength and carrying capacity, and some do better or worse inside buildings."
+    ]
+  },
+  {
     "version": "0.39.11",
     "lines": [
       "Set abilities, and the Rocket Pack taking away the rocket armour's penalties, now need only the cuirass and greaves, not the helm and boots."

@@ -13,8 +13,6 @@ namespace ChocolateRoboticsExpansion.Tests;
 
 public sealed class CuirassAbilityTests
 {
-    static CuirassAbilityTests() => new HarmonyLib.Harmony("cre.tests.abilities").CreateClassProcessor(typeof(UnblockablePatch)).Patch();
-
     static readonly RaceData Human = new() { StringId = "17-gamedata.base", Name = "Greenlander" };
 
     static CombatTechnique Cut(string name) => new()

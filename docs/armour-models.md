@@ -236,8 +236,7 @@ that makes the powered armour below; the plate armour bench no longer does.
 and two horns. It has no research of its own: Pre-Collapse Armor Patterns unlocks it with the [power armour bench](#power-armour-bench),
 which makes it. The cuirass, helm, greaves and boots are low-poly Meshy models with their high polys' colour baked on, placed on the T-posed
 man and weighted by hand in Blender ([placing and weighting by hand](#placing-and-weighting-by-hand)), the helm rigid on the head, written
-with `export.py` and imported at 2048 (the two boots, one object each, share one item and one texture). The stats are the Crazaku Storm Raider
-pieces' for now, the boots the Berserker boots'. The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)) and hides the trunk and arms to the wrists (`hide parts` 0x187),
+with `export.py` and imported at 2048 (the two boots, one object each, share one item and one texture). The stats are the set's own ([balance table](exoskeletons.md#balance)). The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)) and hides the trunk and arms to the wrists (`hide parts` 0x187),
 leaving the hips to the greaves, which hide the pelvis (0x10) and the thighs and shins (by name); the helm and boots hide nothing.
 
 | Piece | Record | Material | Slot | Covers |
@@ -253,7 +252,7 @@ leaving the hips to the greaves, which hide the pelvis (0x10) and the thighs and
 closed over the neck. Placed, weighted and textured by hand
 in one `.blend` (the template's), written with `export.py` and imported at 2048; the two boots, one object each, are one item and one texture
 (both fits name the same `.glb`). The helmet and horns are rigid on `Bip01 Head`, so they turn with the head; the gorget below them
-keeps the spine and clavicle weights. The split follows the mesh's own parts (no edge joins the two), so it can't tear. The stats are placeholders: the matching Hatamoto pieces'; the coverage is its own. The cuirass is an exoskeleton.
+keeps the spine and clavicle weights. The split follows the mesh's own parts (no edge joins the two), so it can't tear. The stats are the set's own ([balance table](exoskeletons.md#balance)). The cuirass is an exoskeleton.
 
 The research Powered Armor (Chosen) (record 4120: level 5; 1 Engineering Research, 1 AI Core and 6 Books; after Pre-Collapse Armor Patterns) adds
 the pieces to the [power armour bench](#power-armour-bench).
@@ -273,7 +272,7 @@ the pieces to the [power armour bench](#power-armour-bench).
 
 `RedeemerArmour`: one set in two finishes with the same stats. The Holy Redeemer is grey steel plate edged in brass over quilted brown padding,
 with a cream flame on a brown shield at the breast and a closed great helm; the Unholy Defiler is the same in darker gunmetal, its flame upside
-down. Made and unlocked as the [Hatamoto armour](#hatamoto-armour) is (also a placeholder). The pieces are low-poly Meshy models with their high
+down. Made and unlocked as the [Hatamoto armour](#hatamoto-armour) is. The pieces are low-poly Meshy models with their high
 polys' colour baked on, placed and weighted by hand in one `.blend`, written with `export.py` and imported at 2048. Each cuirass carries its two
 pauldrons, rigid on `Bip01 L UpperArm` and `R UpperArm` (one model, so they share one place in the cuirass's 6144 by 2048 texture), and the same
 tabard; the Defiler's cuirass is a model of its own, its pauldrons the Redeemer's mesh in its own material. The tabard is a cloth panel hung from
@@ -282,8 +281,7 @@ the belt, its top tucked under the belt plate on `Bip01 Pelvis`, a little of bot
 least 2.5 times as tall as it is wide, under 0.8 deep and under a third of the mesh as a strip, with no `leaf.json` (`AutoRig.h`), so the
 tabard must not get wider or deeper; the tests keep 3% to spare. The helms are rigid on `Bip01 Head`. The boots wear the
 Hatamoto boots' meshes and normal map (`Piece.Shape`) with a colour map of their own: the Hatamoto boots' metal recoloured to match the set's
-cuirass (colour, roughness and metal, mean and spread), the leather and soles left as they are. The stats are placeholders: the matching Hatamoto
-pieces'. Both cuirasses are exoskeletons.
+cuirass (colour, roughness and metal, mean and spread), the leather and soles left as they are. The stats are the set's own ([balance table](exoskeletons.md#balance)). Both cuirasses are exoskeletons.
 
 - `hide parts`: the cuirasses 0x107 (`HiddenBodies.Cuirass` without the wrists, as the cuffs stop short of them), the greaves, helms and boots
   0: neither set hides the hips.
@@ -304,9 +302,8 @@ pieces'. Both cuirasses are exoskeletons.
 
 ## Crazaku Storm Raider armour
 
-`CrabArmour`, heavy plate in rusted copper and iron. Each piece has the stats of the game's crab raider piece it stands for (rebirth.mod: Crab
-Armour, Crab Helmet, Crab Trousers with Crab Shoes), but no penalty to athletics, dodging or attack, dexterity x0.75 instead of x0.5, and costs five times as much at every quality:
-armour of one class and material type is priced by `relative price mult` times its slot's factor, so ours is five times the game's.
+`CrabArmour`, heavy plate in rusted copper and iron. Its stats are the set's own
+([balance table](exoskeletons.md#balance)); armour of one class and material type is priced by `relative price mult` times its slot's factor.
 
 | Piece | Record | Material | Slot | Covers |
 | --- | --- | --- | --- | --- |
@@ -315,9 +312,9 @@ armour of one class and material type is priced by `relative price mult` times i
 | Crazaku Storm Raider Greaves (the feet bare) | 4058 | 4057 | legs | legs, stomach |
 | Crazaku Storm Raider Boots (the game's Crab Shoes) | 4081 | 4082 | boots | legs |
 
-The boots are a copy of the loaded Crab Shoes (`64890-Newwworld.mod`, as rebirth.mod changes them): their look, stats and dodge x0.8, worth
-five times as much, made like the rest. Their material (4082) is the Crab Shoes' with our colour map, `items/crab/cre_crab_boots_d.dds`: the
-game's `Tank_Iron-Clad_DIF_HI.dds` at 2048 pixels with the soles (the mesh below 0.05, fading out by 0.10) steel grey and metal (alpha 235). A working Storm Raider cuirass gives the dodge they take back ([exoskeletons](exoskeletons.md)).
+The boots are a copy of the loaded Crab Shoes (`64890-Newwworld.mod`, as rebirth.mod changes them): their look, with the balance table's stats,
+made like the rest. Their material (4082) is the Crab Shoes' with our colour map, `items/crab/cre_crab_boots_d.dds`: the
+game's `Tank_Iron-Clad_DIF_HI.dds` at 2048 pixels with the soles (the mesh below 0.05, fading out by 0.10) steel grey and metal (alpha 235).
 
 The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)): worn, it gives the suits' carrying and strength bonuses and its own melee defence by quality, and needs a
 charged power core when that setting is on. While it works it braces its wearer and counters blows ([abilities](exoskeletons.md#abilities)). The pieces keep their models' own size: the cuirass hides
@@ -341,8 +338,7 @@ Crab Patron. The base game gives their patrols no leader, so there only the Quee
 (`specs/powered-spike.json` for the helm and boots: Meshy models made on the man, arms hanging). The cuirass and greaves are low-poly Meshy models
 with their high polys' colour baked on, placed on the T-posed man and weighted by hand in Blender ([placing and weighting by
 hand](#placing-and-weighting-by-hand)), written with `export.py`: the cuirass's shoulder cells on one even blend from the collar's Clavicle out to
-the sleeve's UpperArm, so they move with the arm without tearing. The cuirass, helm and greaves have the game's crab raider pieces' stats,
-without the athletics and dodge penalties; the boots take the shoes' share of the crab greaves. The cuirass is an exoskeleton
+the sleeve's UpperArm, so they move with the arm without tearing. The stats are the set's own ([balance table](exoskeletons.md#balance)). The cuirass is an exoskeleton
 ([exoskeletons](exoskeletons.md)), and hides the trunk and arms to the wrists (`hide parts` 0x187); the greaves hide
 the pelvis (0x10) and the thighs and shins (by name); the boots hide nothing.
 
@@ -365,7 +361,7 @@ alpha is lowered on them. An import writes a normal map without that, so after i
 `tools\ArmourImport\glow.py <_d.dds> <_n.dds>` (the cuirass: `... 190 vials`).
 The greaves' shape and weights were then edited by hand in Blender and written with `export.py`: importing them from the spec again
 loses that edit.
-The pieces have the spike pieces' stats; the cuirass is an exoskeleton that also lends 10 strength and 10 athletics ([exoskeletons](exoskeletons.md)). The helm is made roomier than the
+The stats are the set's own ([balance table](exoskeletons.md#balance)). The cuirass is an exoskeleton ([exoskeletons](exoskeletons.md)). The helm is made roomier than the
 template head behind and at the sides, because the game's heads are bigger than the man's.
 
 | Piece | Record | Material | Slot | Covers |
@@ -383,8 +379,8 @@ slot. Its record gives and takes nothing; `RocketPackSystem` (key `chocolate.rob
   what goes in a bag, so anything else is moved to the wearer's main grid within a second or so of game time (it stays while there is no room).
 - **Burning:** a player's pack burns one fuel in 3 days of wearing, tracked as the fuel's charge; another faction's needs fuel but burns none.
 - **Flames:** while the boost runs, `RocketFlames` draws jets from the tanks and the hip thrusters and a smoke trail (`items/particles`).
-- **Armour:** with the Rocket Plate Cuirass and greaves worn (the boost needs neither) it gives back what the rocket pieces take from attack, defence, unarmed skill, dexterity, dodge, the speed of blows and running
-  speed. Stealth and weight stay.
+- **Armour:** with the Rocket Plate Cuirass and greaves worn (the boost needs neither) it gives back what the rocket pieces take from attack, defence, unarmed skill, dexterity, dodge, crossbows, assassination, the speed of
+  blows and running speed. Stealth and weight stay.
 - **Boost:** once per fight, for 10 seconds: at once when the wearer's target is faster than they are, else once they are within 1 m of it or have
   begun to swing at it. Attacks are 30% faster. The game cuts running speed by the load after every modifier, and the set is heavy, so the boost makes
   up for the load: 30% faster than the wearer would run unloaded.

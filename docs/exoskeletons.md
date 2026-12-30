@@ -9,16 +9,28 @@ Setting **Working exoskeletons** (on by default), `ExoskeletonSystem`. A worn KL
 package's or the original mod's), a [Crazaku Storm Raider Cuirass](armour-models.md#crazaku-storm-raider-armour), a Powered Spike Cuirass or a
 [Rocket Plate Cuirass](armour-models.md#rocket-plate-armour) gives its wearer:
 
-- +20% carrying capacity;
-- +2 strength per level of quality: Prototype 2, Shoddy 4, Standard 6, High 8, Specialist 10, Masterwork 12;
-- the Rocket Plate Cuirass only: 10 more strength and 10 athletics (`RocketBonus`);
-- the Crazaku Storm Raider Cuirass only: melee defence by its own quality (`DefenceOf`): Prototype 6, Shoddy 10, Standard 14, High 18, Specialist 21,
-  Masterwork 25; 10 swimming, with the race's swimming speed multiplier x1.1 (`SwimmingBonus`, `SwimmingFactor`); and with the Crazaku
-  Storm Raider Boots worn, the dodge they take (`BootsDodge`: their `dodge mult`, a multiplier of its inverse on dodge).
+- +20% carrying capacity and +2 strength per level of quality (Prototype 2 up to Masterwork 12) for a KLR Exoskeleton;
+- what the [balance table](#balance) says for a powered armour cuirass: each worn piece's strength, by the cuirass's quality, and its carrying
+  capacity, multiplied together;
+- the Crazaku Storm Raider Cuirass also 10 swimming, with the race's swimming speed multiplier x1.1 (`SwimmingBonus`, `SwimmingFactor`).
 
 A working **powered armour** cuirass (Crazaku Storm Raider, Berserker, Rocket Plate, Hatamoto, Chosen Plate, Holy Redeemer or Unholy Defiler) also
-gives back what the worn pieces of those sets take from running and from the speed of attacks and blocks. Bonuses and penalties written on their records
-stay. The KLR Exoskeletons do not do this.
+gives back what the armour's weight class takes from the set's running and from the speed of attacks and blocks. Bonuses and penalties written on
+the pieces stay. The KLR Exoskeletons do not do this.
+
+## Balance
+
+Every number of every armour piece and of the Rocket Pack is one row of `ArmourBalance`, taken from the balance table
+(docs/balance/power-armour.html). Where each column goes:
+
+| Columns | Where they are applied |
+| --- | --- |
+| Coverage, cut to stun, attack, martial arts, dexterity, dodge, crossbows, perception, attack damage, assassination, combat speed, price, a loss of defence | The ARMOUR record's own fields, so the game's tooltip shows them. |
+| Cut, blunt and harpoon resistance, stealth, weight | `ArmourStatsPatch`, a Harmony patch: the game would work them out from the material and weight class. Resistances are evenly spaced from the Prototype's value to the Masterwork's; stealth is the same at every grade. |
+| A gain of melee defence (by the piece's quality), athletics, indoors | `ArmourBonusSystem`, while the piece is worn, powered or not. **Indoors** is added to melee attack, melee defence and martial arts inside a building. |
+| Strength, carrying capacity | `ExoskeletonSystem`, while a powered armour cuirass is worn and powered. |
+
+Materials and bench hours follow from coverage, as the game works them out.
 
 ## Abilities
 
@@ -51,8 +63,8 @@ taking it off shows within a few seconds. The bonuses are engine modifiers (key 
 ## Tooltips
 
 `ArmourTips`. The game's own tooltip rows show what an item's record holds: resistances, coverage, the skill effects (its penalties too). What our
-systems give is added under them, in the item's own quality: a suit's strength, carrying capacity and own extras, with "needs a charged power core" when
-that setting is on (the other armour pieces show that line alone), and nothing with **Working exoskeletons** off; for the Storm Raider Boots, what a working Storm Raider cuirass gives them; for the Rocket Pack, what it does while it has fuel, its boost, how fast it burns
+systems give is added under them, in the item's own quality: a suit's strength, carrying capacity and own extras, a piece's bonuses the record cannot hold, with "needs a charged power core" when
+that setting is on (the other armour pieces show that line alone), and nothing with **Working exoskeletons** off; for the Rocket Pack, what it does while it has fuel, its boost, how fast it burns
 fuel and the days left. The game keeps 8 such lines for all mods together, so new abilities should share a line where they can.
 
 ## Power cores
