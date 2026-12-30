@@ -17,8 +17,8 @@ namespace ChocolateRoboticsExpansion;
 /// fight, at the enemy or after one who flees, it fires for <see cref="BoostSeconds"/> seconds: it lifts the load too, and they run
 /// <see cref="BoostSpeed"/> faster than they would carrying nothing. Without fuel it does nothing. A player's pack burns one fuel in
 /// <see cref="FuelDays"/> days of wearing; another faction's needs fuel but burns none. The tank takes only fuel: anything else goes back to the
-/// wearer's main grid. One per world; what is left of the lit fuel is that fuel's own charge, so nothing else is saved, and a fight that a save
-/// cut short starts again without a boost.
+/// wearer's main grid. One per world; what is left of the lit fuel is that fuel's own charge, so nothing else is saved: someone loaded in the middle
+/// of a fight, or given the pack during one, has their boost still to come.
 /// </summary>
 public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchItemFilter, ISnapshotSource
 {
@@ -86,6 +86,11 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     /// Each wearer.
     /// </summary>
     readonly Dictionary<CharacterId, State> _wearers = [];
+
+    /// <summary>
+    /// Those who took the pack off after it fired, in a fight that still runs: putting it on again gives no second boost.
+    /// </summary>
+    readonly HashSet<CharacterId> _spent = [];
 
     /// <summary>
     /// What the armour leaves of the speed of the blows of each wearer with fuel; read from any thread.
@@ -203,7 +208,9 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     {
         if (cold.Inventory is not { Backpack: { } pack } inventory || pack.Record != RocketArmour.PackId)
         {
-            if (!_wearers.Remove(who, out _)) return;
+            if (!cold.InCombat) _spent.Remove(who);
+            if (!_wearers.Remove(who, out var old)) return;
+            if (old.Fired && cold.InCombat) _spent.Add(who);
             _blows.TryRemove(who, out _);
             _boosting.TryRemove(who, out _);
             world.Modifiers.ForCharacter(who).RemoveAll(Key);
@@ -211,7 +218,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         }
 
         bool known = _wearers.TryGetValue(who, out var state);
-        if (!known) state = new State(cold.InCombat, 0, false); // already fighting when put on: no boost until the next fight
+        if (!known) state = new State(_spent.Remove(who) && cold.InCombat, 0, false);
 
         KeepToFuel(inventory, pack);
         if (known && cold.IsPlayer && Burn(pack, Interval * world.TickSeconds / World.SecondsPerGameHour))
