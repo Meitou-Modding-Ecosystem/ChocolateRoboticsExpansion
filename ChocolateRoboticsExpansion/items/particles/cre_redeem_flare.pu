@@ -1,0 +1,140 @@
+// The Holy Redeemer's ability: a dazzling white flare over the ground it reaches (SetFlares.cs).
+system cre_redeem_flare
+{
+    category                                    chocolate_robotics
+    technique floor
+    {
+        visual_particle_quota                   1
+        material                                cre_flare
+        default_particle_width                  60
+        default_particle_height                 60
+        default_particle_depth                  1
+        renderer                                Billboard
+        {
+            billboard_type                      perpendicular_common
+            common_direction                    0 1 0
+            common_up_vector                    0 0 1
+        }
+        emitter                                 Point floor
+        {
+            emission_rate                       20
+            angle                               0
+            time_to_live                        0.5
+            velocity                            0
+            colour                              0.275 0.275 0.3 1
+        }
+        affector                                Scale grow
+        {
+            xyz_scale                           300
+        }
+        affector                                Colour fade
+        {
+            colour_operation                    multiply
+            time_colour                         0    1 1 1 1
+            time_colour                         0.4  1 1 1 0.9
+            time_colour                         1    0 0 0 0
+        }
+    }
+    technique edge
+    {
+        visual_particle_quota                   1
+        material                                cre_berserk_wave
+        default_particle_width                  40
+        default_particle_height                 40
+        default_particle_depth                  1
+        renderer                                Billboard
+        {
+            billboard_type                      perpendicular_common
+            common_direction                    0 1 0
+            common_up_vector                    0 0 1
+        }
+        emitter                                 Point edge
+        {
+            emission_rate                       20
+            angle                               0
+            time_to_live                        0.5
+            velocity                            0
+            colour                              0.5 0.5 0.5 1
+        }
+        affector                                Scale grow
+        {
+            xyz_scale                           320
+        }
+        affector                                Colour fade
+        {
+            colour_operation                    multiply
+            time_colour                         0    1 1 1 1
+            time_colour                         0.4  1 1 1 0.9
+            time_colour                         1    0 0 0 0
+        }
+    }
+    technique blaze
+    {
+        visual_particle_quota                   1
+        material                                cre_flare
+        default_particle_width                  50
+        default_particle_height                 50
+        default_particle_depth                  1
+        renderer                                Billboard
+        {
+        }
+        emitter                                 Point blaze
+        {
+            emission_rate                       20
+            angle                               0
+            time_to_live                        0.5
+            velocity                            0
+            colour                              0.5 0.5 0.5 1
+            position                            0 12 0
+        }
+        affector                                Scale grow
+        {
+            xyz_scale                           40
+        }
+        affector                                Colour fade
+        {
+            colour_operation                    multiply
+            time_colour                         0    1 1 1 1
+            time_colour                         0.4  1 1 1 0.9
+            time_colour                         1    0 0 0 0
+        }
+    }
+    technique glints
+    {
+        visual_particle_quota                   220
+        material                                cre_flare
+        default_particle_width                  7
+        default_particle_height                 7
+        default_particle_depth                  1
+        renderer                                Billboard
+        {
+        }
+        emitter                                 Box glints
+        {
+            emission_rate                       1100
+            angle                               30
+            time_to_live                        dyn_random
+            {
+                min                             0.2
+                max                             0.5
+            }
+            velocity                            dyn_random
+            {
+                min                             4
+                max                             30
+            }
+            colour                              0.5 0.5 0.5 1
+            box_width                           140
+            box_height                          20
+            box_depth                           140
+            position                            0 10 0
+        }
+        affector                                Colour fade
+        {
+            colour_operation                    multiply
+            time_colour                         0    1 1 1 1
+            time_colour                         0.4  1 1 1 0.9
+            time_colour                         1    0 0 0 0
+        }
+    }
+}

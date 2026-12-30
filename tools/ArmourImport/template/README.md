@@ -23,7 +23,7 @@ powershell -ExecutionPolicy Bypass -File tools\ArmourImport\template\Build-Armou
   (`-MotionLab <clone>`; by default `PZAKenshiMotionLab` beside this repository, cloned when missing), with the game's skin. Or pass
   `-Body <kit>\body\greenlander_male.glb`, the Meshy kit's man: the same body and skeleton.
 - The clips are read from the game: `KENSHI_PATH`, or Steam's default path. Pass `-Clips <clips.json>` to use ones you have.
-- The script finds Blender 4.2 or newer under Program Files, or takes `-Blender <blender.exe>`.
+- The script takes the newest Blender under Program Files, or `-Blender <blender.exe>`. The template is built and tested with Blender 5.0.1.
 - It writes `tools\ArmourImport\template\armour-rig.blend` (`-Out` for elsewhere) and keeps the one before as `armour-rig.blend.bak`.
 
 An older copy of the template keeps the `bind.py` it was built with. To bring an older working file up to date, open the new `bind.py` in its
