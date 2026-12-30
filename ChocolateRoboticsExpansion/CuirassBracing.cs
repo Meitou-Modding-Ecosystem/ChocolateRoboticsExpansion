@@ -4,7 +4,7 @@ using Meitou.Simulation.Combat;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// A working Crazaku Storm Raider Cuirass holds its wearer on their feet (docs/armour-models.md): hits neither stagger nor knock them back, and a blow's
+/// A working powered cuirass holds its wearer on their feet (docs/exoskeletons.md "Abilities"): hits neither stagger nor knock them back, and a blow's
 /// extra stun does not reach them. It works when the cuirass's exoskeleton bonuses do (<see cref="ExoskeletonSystem.Powered"/>).
 /// </summary>
 public sealed class CuirassBracing(RoboticsSettings settings) : ITickSystem, IBlowReactionFilter, ICombatHitFilter
@@ -22,10 +22,10 @@ public sealed class CuirassBracing(RoboticsSettings settings) : ITickSystem, IBl
     bool Braced(World world, CharacterId who) => Braced(settings, world, who);
 
     /// <summary>
-    /// The cuirasses that keep their wearer on their feet.
+    /// The cuirasses that keep their wearer on their feet: every powered armour's.
     /// </summary>
     public static readonly IReadOnlySet<string> Cuirasses = new HashSet<string> { CrabArmour.ChestId, SpikeArmour.CuirassId,
-        RocketArmour.CuirassId, HatamotoArmour.CuirassId, ChosenPlateArmour.CuirassId };
+        RocketArmour.CuirassId, HatamotoArmour.CuirassId, ChosenPlateArmour.CuirassId, RedeemerArmour.RedeemerCuirassId, RedeemerArmour.DefilerCuirassId };
 
     internal static bool Braced(RoboticsSettings settings, World world, CharacterId who) =>
         world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { Inventory: { } worn } cold

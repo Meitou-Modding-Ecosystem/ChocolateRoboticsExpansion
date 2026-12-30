@@ -29,7 +29,8 @@ public sealed class ArmourTipsTests
         const string braced = "-Stagger, knockback and extra stun: immune";
         Assert.Equal([.. plain, braced, "-Next attack that lands: 2x damage, hits enemies within 1 m, every 30 s"], Suit(SpikeArmour.CuirassId, 20));
         Assert.Equal([.. plain, braced, "-Your attacks: cannot be blocked"], Suit(ChosenPlateArmour.CuirassId, 20));
-        Assert.Equal([.. plain, braced], Suit(HatamotoArmour.CuirassId, 20));
+        foreach (string id in (string[])[HatamotoArmour.CuirassId, RedeemerArmour.RedeemerCuirassId, RedeemerArmour.DefilerCuirassId])
+            Assert.Equal([.. plain, braced], Suit(id, 20));
         foreach (int klr in (int[])[10, 14, 20]) Assert.All(UpgradeData.IdsOf(klr), id => Assert.Equal(plain, Suit(id, 20)));
         Assert.Empty(Suit(CrabArmour.HelmId, 95));
     }

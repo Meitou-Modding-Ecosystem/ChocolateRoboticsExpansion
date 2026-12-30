@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.8",
+    "lines": [
+      "The Holy Redeemer and Unholy Defiler cuirasses keep their wearer from staggering too, as every powered cuirass now does."
+    ]
+  },
+  {
     "version": "0.39.7",
     "lines": [
       "Powered cuirasses keep their wearer from staggering (Crazaku, Berserker, Rocket Plate, Hatamoto and Chosen Plate).",
