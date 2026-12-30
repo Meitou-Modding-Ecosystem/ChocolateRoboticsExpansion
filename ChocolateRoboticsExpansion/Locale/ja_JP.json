@@ -347,5 +347,11 @@
   "Counter": "カウンター",
   "a blocked or harmless blow may stagger the attacker ({1}%)": "防いだか無傷の打撃で攻撃者をよろめかせることがある（{1}%）",
   "{1} running and attack speed for {2} s": "{2}秒間、走行と攻撃の速度{1}",
-  "once a fight, at a faster enemy or within 1 m": "戦闘ごとに一度、敵が速いか1m以内のとき"
+  "once a fight, at a faster enemy or within 1 m": "戦闘ごとに一度、敵が速いか1m以内のとき",
+  "Landed attacks": "命中した攻撃",
+  "{1}% to stagger everyone within 2 m": "{1}%で2m以内の全員がよろめく",
+  "Downed squadmate": "倒れた仲間",
+  "healed to {1} within 10 m, every {2} s": "10m以内なら{1}まで回復、{2}秒ごと",
+  "Enemy knocked out": "敵が気絶",
+  "+{1} to your worst part, every {2} s": "最も傷んだ部位+{1}、{2}秒ごと"
 }

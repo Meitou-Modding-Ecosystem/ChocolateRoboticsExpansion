@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.39.10",
+    "lines": [
+      "Set abilities for the other sets, worn whole. Hatamoto: a landed attack may stagger everyone within 2 m.",
+      "Holy Redeemer: heals a downed squadmember within 10 m to 10 health. Unholy Defiler: an enemy knocked out within 10 m gives 10 health to your worst part."
+    ]
+  },
+  {
     "version": "0.39.9",
     "lines": [
       "The Berserker strike, the Chosen Plate's unblockable blows and the Storm Raider's counter need the whole set worn.",

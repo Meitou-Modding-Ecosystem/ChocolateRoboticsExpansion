@@ -56,6 +56,24 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
                 (int)CuirassAbilitySystem.StrikeDamage, (int)CuirassAbilitySystem.StrikeCooldown)));
         }
 
+        if (record == HatamotoArmour.CuirassId)
+        {
+            lines.Add(Bonus(WholeSet(ModText.Get("Landed attacks")), ModText.Format("{1}% to stagger everyone within 2 m",
+                CuirassAbilitySystem.ShockChance)));
+        }
+
+        if (record == RedeemerArmour.RedeemerCuirassId)
+        {
+            lines.Add(Bonus(WholeSet(ModText.Get("Downed squadmate")), ModText.Format("healed to {1} within 10 m, every {2} s",
+                (int)SetHealingSystem.RedeemedHealth, (int)SetHealingSystem.Cooldown)));
+        }
+
+        if (record == RedeemerArmour.DefilerCuirassId)
+        {
+            lines.Add(Bonus(WholeSet(ModText.Get("Enemy knocked out")), ModText.Format("+{1} to your worst part, every {2} s",
+                (int)SetHealingSystem.DefiledHealth, (int)SetHealingSystem.Cooldown)));
+        }
+
         if (record == ChosenPlateArmour.CuirassId) lines.Add(Bonus(WholeSet(ModText.Get("Your attacks")), ModText.Get("cannot be blocked")));
         if (crab)
         {

@@ -16,6 +16,11 @@ public static class ArmourSets
         : cuirass == RocketArmour.CuirassId ? [RocketArmour.CuirassId, RocketArmour.HelmId, RocketArmour.GreavesId, RocketArmour.BootsId]
         : cuirass == ChosenPlateArmour.CuirassId
             ? [ChosenPlateArmour.CuirassId, ChosenPlateArmour.HelmId, ChosenPlateArmour.GreavesId, ChosenPlateArmour.BootsId]
+        : cuirass == HatamotoArmour.CuirassId ? [HatamotoArmour.CuirassId, HatamotoArmour.HelmId, HatamotoArmour.GreavesId, HatamotoArmour.BootsId]
+        : cuirass == RedeemerArmour.RedeemerCuirassId
+            ? [RedeemerArmour.RedeemerCuirassId, RedeemerArmour.RedeemerHelmId, RedeemerArmour.RedeemerGreavesId, RedeemerArmour.RedeemerBootsId]
+        : cuirass == RedeemerArmour.DefilerCuirassId
+            ? [RedeemerArmour.DefilerCuirassId, RedeemerArmour.DefilerHelmId, RedeemerArmour.DefilerGreavesId, RedeemerArmour.DefilerBootsId]
         : throw new ArgumentException($"No set for {cuirass}", nameof(cuirass));
 
     /// <summary>

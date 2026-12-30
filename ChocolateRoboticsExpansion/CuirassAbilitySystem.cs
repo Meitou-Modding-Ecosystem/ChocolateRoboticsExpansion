@@ -7,8 +7,8 @@ using Meitou.Simulation.Combat;
 namespace ChocolateRoboticsExpansion;
 
 /// <summary>
-/// What three powered sets do in a fight, worn whole (docs/exoskeletons.md "Abilities"): the Berserker's strike, which every half minute doubles the next
-/// attack that lands and carries it to the enemies around the struck one; the Chosen Plate's blows, which cannot be blocked; and the Storm Raider's
+/// What four powered sets do in a fight, worn whole (docs/exoskeletons.md "Abilities"): the Berserker's strike, which every half minute doubles the next
+/// attack that lands and carries it to the enemies around the struck one; the Hatamoto's blows, which may stagger everyone round; the Chosen Plate's blows, which cannot be blocked; and the Storm Raider's
 /// counter, which may stagger whoever's blow did it no harm. None is saved: a strike is ready again after a load.
 /// </summary>
 public sealed class CuirassAbilitySystem(RoboticsSettings settings)
@@ -34,7 +34,17 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     /// </summary>
     public const int CounterChance = 10;
 
-    const int SplashEffect = 1, CounterEffect = 2;
+    /// <summary>
+    /// The percent chance that a blow the Hatamoto set lands staggers everyone round its wearer.
+    /// </summary>
+    public const int ShockChance = 10;
+
+    /// <summary>
+    /// How far round the wearer that reaches: 2 metres, in the game's units.
+    /// </summary>
+    public const float ShockRadius = 20;
+
+    const int SplashEffect = 1, CounterEffect = 2, ShockEffect = 3;
 
     /// <summary>
     /// One wearer's strike: ready from <see cref="ReadyAt"/>; while <see cref="Sequence"/> is set, that attack is the strike.
@@ -60,6 +70,11 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     readonly List<CharacterId> _counters = [];
 
     /// <summary>
+    /// Hatamoto wearers whose blow shakes those round them at the next commit.
+    /// </summary>
+    readonly List<CharacterId> _shocks = [];
+
+    /// <summary>
     /// Whether <paramref name="who"/> wears the whole set of <paramref name="cuirass"/> and the cuirass works.
     /// </summary>
     bool Wears(World world, CharacterId who, string cuirass) =>
@@ -74,7 +89,13 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
 
     public void HitLanding(World world, ref PendingHit hit)
     {
-        if (hit.Source != CombatHitSource.Melee || !Wears(world, hit.Attacker, SpikeArmour.CuirassId)) return;
+        if (hit.Source != CombatHitSource.Melee) return;
+
+        if (Roll(world, hit.Attacker, hit.Sequence, hit.Blow) < ShockChance && Wears(world, hit.Attacker, HatamotoArmour.CuirassId)
+            && !_shocks.Contains(hit.Attacker))
+            _shocks.Add(hit.Attacker);
+
+        if (!Wears(world, hit.Attacker, SpikeArmour.CuirassId)) return;
 
         if (!_strikes.TryGetValue(hit.Attacker, out var strike)) _strikes[hit.Attacker] = strike = new Strike();
         if (strike.Sequence is null)
@@ -151,6 +172,7 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     public void SlowWorld(World world)
     {
         _counters.RemoveAll(who => !world.Characters.TryResolveNext(who, out _));
+        _shocks.RemoveAll(who => !world.Characters.TryResolveNext(who, out _));
         if (_strikes.Count == 0 || world.SystemOf<CombatSystem>() is not { } combat) return;
 
         foreach (var (who, strike) in _strikes.ToList())
@@ -179,9 +201,28 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
                 effects.Emit(at, at, SplashEffect);
         }
 
+        foreach (var who in _shocks)
+        {
+            if (world.Characters.TryResolveNext(who, out int at) && at >= partition.Start && at < partition.End) effects.Emit(at, at, ShockEffect);
+        }
+
         foreach (var who in _counters)
         {
             if (world.Characters.TryResolveNext(who, out int at) && at >= partition.Start && at < partition.End) effects.Emit(at, at, CounterEffect);
+        }
+    }
+
+    /// <summary>
+    /// Staggers everyone within <see cref="ShockRadius"/> of <paramref name="wearer"/>, friend or foe.
+    /// </summary>
+    void Shock(World world, CombatSystem combat, int wearer)
+    {
+        var table = world.Characters;
+        var at = table.Next[wearer].Position;
+        for (int slot = 0; slot < table.HighWater; slot++)
+        {
+            if (slot != wearer && table.Next[slot].Alive && Vector3.DistanceSquared(table.Next[slot].Position, at) <= ShockRadius * ShockRadius)
+                Stagger(world, combat, table.IdOf(slot), slot);
         }
     }
 
@@ -191,6 +232,10 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
 
         var who = world.Characters.IdOf(effect.Source);
         if (effect.Kind == SplashEffect) Splash(world, combat, who, effect.Source);
+        else if (effect.Kind == ShockEffect)
+        {
+            if (_shocks.Remove(who)) Shock(world, combat, effect.Source);
+        }
         else if (_counters.Remove(who)) Stagger(world, combat, who, effect.Source);
     }
 

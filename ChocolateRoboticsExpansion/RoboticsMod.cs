@@ -74,6 +74,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         c.AddSystem("crab-bosses", context => new CrabBosses(context.Data), SystemAnchor.End);
         c.AddSystem("crab-bracing", _ => new CuirassBracing(Settings), SystemAnchor.End);
         c.AddSystem("cuirass-abilities", _ => new CuirassAbilitySystem(Settings), SystemAnchor.End);
+        c.AddSystem("set-healing", _ => new SetHealingSystem(Settings), SystemAnchor.End);
         c.AddSystem("limb-chips", _ => new LimbChipSystem(Settings), SystemAnchor.End);
         c.AddSystem("limb-bench", context => new LimbBench(console, install.Choice, work, context.Data.Items), SystemAnchor.End);
         work.Add(c);
