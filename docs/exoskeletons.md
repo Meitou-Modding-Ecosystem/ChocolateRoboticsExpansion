@@ -29,10 +29,13 @@ whole set worn (cuirass, helm, greaves and boots, `ArmourSets`), so a race that 
 | --- | --- |
 | Every one: Crazaku Storm Raider, Berserker, Rocket Plate, Hatamoto, Chosen Plate, Holy Redeemer, Unholy Defiler | Hits never stagger or knock the wearer back, and a blow's extra stun is taken off (`CuirassBracing`). |
 | Crazaku Storm Raider | A blow of an attacker that the wearer blocks, or that does under half a point of damage after armour, staggers the attacker 10% of the time. |
+| Hatamoto | An attack that lands has a 10% chance to stagger everyone within 2 m of the wearer, allies too. |
+| Holy Redeemer | A downed, living squadmember within 10 m has every part under 10 health brought up to 10 over 20 s. Once a minute. |
+| Unholy Defiler | When an enemy within 10 m is knocked out, the wearer's worst part gains 10 health. Once a minute. |
 | Berserker | The next attack that lands does twice the damage and lands on every other enemy within 1 m of the struck one too. The next one is ready 30 s after it. A miss or a block does not use it up, and allies are never hit. |
 | Chosen Plate | No block stops the wearer's blows. A defender who would block dodges instead as often as their dodge allows. |
 
-The Hatamoto, Holy Redeemer and Unholy Defiler cuirasses have no other. The abilities are `CuirassAbilitySystem`; the engine has no call to stagger a character or
+The abilities are `CuirassAbilitySystem` and `SetHealingSystem`; the engine has no call to stagger a character or
 to fail a block, so it reaches the game's stagger by reflection and drops the block with a Harmony patch (`UnblockablePatch`). A strike's readiness is
 not saved.
 

@@ -347,5 +347,11 @@
   "Counter": "Контрудар",
   "a blocked or harmless blow may stagger the attacker ({1}%)": "заблокированный или безвредный удар может ошеломить атакующего ({1}%)",
   "{1} running and attack speed for {2} s": "{1} к скорости бега и атаки на {2} с",
-  "once a fight, at a faster enemy or within 1 m": "раз за бой: враг быстрее или ближе 1 м"
+  "once a fight, at a faster enemy or within 1 m": "раз за бой: враг быстрее или ближе 1 м",
+  "Landed attacks": "Попадания",
+  "{1}% to stagger everyone within 2 m": "{1}% ошеломить всех в 2 м",
+  "Downed squadmate": "Павший боец отряда",
+  "healed to {1} within 10 m, every {2} s": "лечится до {1} в 10 м, раз в {2} с",
+  "Enemy knocked out": "Враг оглушён",
+  "+{1} to your worst part, every {2} s": "+{1} самой раненой части, раз в {2} с"
 }

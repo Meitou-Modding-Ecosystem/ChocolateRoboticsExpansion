@@ -347,5 +347,11 @@
   "Counter": "反击",
   "a blocked or harmless blow may stagger the attacker ({1}%)": "格挡或无伤害的攻击可能使攻击者踉跄（{1}%）",
   "{1} running and attack speed for {2} s": "{2}秒内奔跑与攻击速度{1}",
-  "once a fight, at a faster enemy or within 1 m": "每场战斗一次，对手更快或在1米内时"
+  "once a fight, at a faster enemy or within 1 m": "每场战斗一次，对手更快或在1米内时",
+  "Landed attacks": "命中的攻击",
+  "{1}% to stagger everyone within 2 m": "{1}%几率使2米内所有人踉跄",
+  "Downed squadmate": "倒下的队友",
+  "healed to {1} within 10 m, every {2} s": "10米内治疗至{1}，每{2}秒一次",
+  "Enemy knocked out": "敌人被击昏",
+  "+{1} to your worst part, every {2} s": "最重伤部位+{1}，每{2}秒一次"
 }

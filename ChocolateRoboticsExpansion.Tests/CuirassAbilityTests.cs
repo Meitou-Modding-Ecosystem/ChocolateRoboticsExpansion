@@ -55,7 +55,7 @@ public sealed class CuirassAbilityTests
             var relations = FactionRelations.Build([]);
             var senses = new Meitou.Simulation.Aggro.AggroSystem(relations, new Meitou.Simulation.Aggro.AggroSettings { AttackOnSight = false });
             World = new World(new WorldSettings { Seed = 3, Threads = 1, PublishSnapshots = false }, new OpenGroundWalkability((_, _) => 150),
-                [Combat, senses, Abilities, new CuirassBracing(settings), this]);
+                [Combat, senses, Abilities, new CuirassBracing(settings), new SetHealingSystem(settings), this]);
         }
 
         public CombatSystem Combat { get; }
@@ -72,7 +72,8 @@ public sealed class CuirassAbilityTests
         {
         }
 
-        public CharacterId Spawn(float x, int faction, string? cuirass = null, float attack = 80, float defence = 80, float z = 1000, bool whole = true)
+        public CharacterId Spawn(float x, int faction, string? cuirass = null, float attack = 80, float defence = 80, float z = 1000, bool whole = true,
+            int squad = -1)
         {
             var stats = new CharacterStats();
             stats[StatsEnumerated.MeleeAttack] = attack;
@@ -85,12 +86,12 @@ public sealed class CuirassAbilityTests
             var inventory = new Inventory();
             if (cuirass is not null)
             {
-                foreach (string piece in whole && cuirass != HatamotoArmour.CuirassId ? ArmourSets.Of(cuirass) : [cuirass])
+                foreach (string piece in whole ? ArmourSets.Of(cuirass) : [cuirass])
                     inventory.Items.Add(new ItemInstance { Record = piece, Type = FcsRecordType.Armour, Level = 40, Section = piece == cuirass ? "armour" : "head" });
             }
             var cold = new CharacterCold
             {
-                Name = "fighter", Faction = faction, Race = Human, Stats = stats, Inventory = inventory,
+                Name = "fighter", Faction = faction, SquadId = squad, Race = Human, Stats = stats, Inventory = inventory,
                 Medical = new MedicalState([new HealthPart(new BodyPartTemplate { StringId = "chest", Type = BodyPartType.Torso, CollapsePart = 0 }, 1000, 100)
                     { Flesh = 100 }]), Fighter = new Fighter(WeaponInstance.Create(0.5f, Katana, null, null, CombatConstants.BaseGame)),
             };
@@ -186,6 +187,82 @@ public sealed class CuirassAbilityTests
         Assert.Equal(due, RocketPackSystem.BoostDue(fight.World, wearer));
     }
 
+    static MedicalState Of(Fight fight, CharacterId who) => fight.World.Characters.Cold(who.Slot)!.Medical!;
+
+    static void Knock(MedicalState medical)
+    {
+        typeof(MedicalState).GetProperty(nameof(MedicalState.Unconscious))!.SetValue(medical, true);
+        medical.KoTimer = 1000;
+    }
+
+    static void Run(Fight fight, float seconds)
+    {
+        for (int k = 0; k < (int)MathF.Ceiling(seconds / fight.World.TickSeconds); k++) fight.World.RunTick();
+    }
+
+    [Fact]
+    public void A_Hatamoto_blow_sometimes_staggers_everyone_within_two_metres_of_the_wearer()
+    {
+        using var fight = new Fight();
+        var wearer = fight.Spawn(1000, 1, HatamotoArmour.CuirassId);
+        var victim = fight.Spawn(1014, 2);
+        var ally = fight.Spawn(1000, 1, z: 1015);
+        var far = fight.Spawn(1000, 2, z: 1030);
+        var staggered = new HashSet<CharacterId>();
+        for (int sequence = 1; sequence <= 100; sequence++)
+        {
+            var hit = new PendingHit { Attacker = wearer, Victim = victim, Sequence = sequence, Packet = new DamagePacket(10, 0, 0, 0, 1, 0) };
+            fight.Abilities.HitLanding(fight.World, ref hit);
+            fight.World.RunTick();
+            foreach (var who in (CharacterId[])[wearer, victim, ally, far])
+            {
+                if (fight.Combat.StateOf(who).StunUntil > fight.World.Tick) staggered.Add(who);
+            }
+        }
+
+        Assert.True(staggered.SetEquals([victim, ally]));
+    }
+
+    [Fact]
+    public void A_Redeemer_brings_a_downed_squadmate_up_to_ten_over_twenty_seconds()
+    {
+        using var fight = new Fight();
+        fight.Spawn(1000, 1, RedeemerArmour.RedeemerCuirassId, squad: 4);
+        var mate = fight.Spawn(1050, 1, squad: 4);
+        var stranger = fight.Spawn(1050, 1, squad: 5, z: 1010);
+        foreach (var who in (CharacterId[])[mate, stranger])
+        {
+            Of(fight, who).Parts[0].Flesh = -30;
+            Knock(Of(fight, who));
+        }
+
+        Run(fight, 11);
+        Assert.InRange(Of(fight, mate).Parts[0].Flesh, -15, -5);
+        Run(fight, 12);
+        Assert.Equal(10, Of(fight, mate).Parts[0].Flesh, 0.2f); // the body step takes a little back
+        Assert.Equal(-30, Of(fight, stranger).Parts[0].Flesh);
+    }
+
+    [Fact]
+    public void A_Defiler_is_mended_when_an_enemy_nearby_is_knocked_out_once_a_minute()
+    {
+        using var fight = new Fight();
+        var wearer = fight.Spawn(1000, 1, RedeemerArmour.DefilerCuirassId);
+        var first = fight.Spawn(1050, 2);
+        var second = fight.Spawn(1050, 2, z: 1010);
+        fight.Order(wearer, first);
+        fight.Order(wearer, second);
+        Of(fight, wearer).Parts[0].Flesh = 40;
+        Run(fight, 1.5f);
+        Knock(Of(fight, first));
+        Run(fight, 1);
+        Assert.Equal(50, Of(fight, wearer).Parts[0].Flesh, 3f);
+        float after = Of(fight, wearer).Parts[0].Flesh;
+        Knock(Of(fight, second));
+        Run(fight, 1);
+        Assert.Equal(after, Of(fight, wearer).Parts[0].Flesh, 3f);
+    }
+
     [Fact]
     public void A_cuirass_without_the_rest_of_its_set_has_no_ability()
     {
@@ -224,6 +301,6 @@ public sealed class CuirassAbilityTests
 
         Assert.Equal(0, Staggers(null));
         Assert.True(Staggers(CrabArmour.ChestId) > 0);
-        Assert.Equal(0, Staggers(HatamotoArmour.CuirassId));
+        Assert.Equal(0, Staggers(RocketArmour.CuirassId));
     }
 }
