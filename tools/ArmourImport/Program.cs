@@ -31,6 +31,8 @@ for (int i = 3; i < args.Length; i += 2)
     if (!models.Contains(model)) { models.Add(model); looks.Add(GlbScene.Load(model).First().Look); }
     var fit = JsonSerializer.Deserialize<Fit>(File.ReadAllText(args[i]), Fit.Options)!;
     pieces.Add((fit.Tris, models.IndexOf(model), fit.SpansLegs));
+    // The regions the piece hides, as the Kenshi tab's region buttons set them: what its item's `hide body` should name.
+    if (fit.HideBody is { Length: > 0 } hides) Console.WriteLine($"{Path.GetFileName(args[i])}: hide body \"{hides}\"");
 }
 
 Directory.CreateDirectory(folder);
@@ -145,9 +147,11 @@ static Rgba Atlas(Rgba[] images)
 }
 
 /// <summary>
-/// A fitted piece as Blender writes it: triangles of corners, in the game's units and the man's bind pose.
+/// A fitted piece as Blender writes it: triangles of corners, in the game's units and the man's bind pose; whether it hangs in front of both
+/// legs, and the body regions it hides (its item's <c>hide body</c>, from the Kenshi tab's region buttons).
 /// </summary>
-sealed record Fit(Corner[][] Tris, [property: JsonPropertyName("spans legs")] bool SpansLegs = false)
+sealed record Fit(Corner[][] Tris, [property: JsonPropertyName("spans legs")] bool SpansLegs = false,
+    [property: JsonPropertyName("hide body")] string? HideBody = null)
 {
     public static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
 }
