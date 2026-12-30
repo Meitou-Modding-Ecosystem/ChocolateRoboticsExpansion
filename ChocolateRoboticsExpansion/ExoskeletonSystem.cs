@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
@@ -12,8 +13,9 @@ namespace ChocolateRoboticsExpansion;
 /// <summary>
 /// Worn exoskeletons carry weight and lend strength (docs/exoskeletons.md): +20% carrying capacity, and +2 strength for each level of quality; the Rocket
 /// Plate Cuirass lends 10 more strength and 10 athletics, the Crazaku Storm Raider Cuirass melee defence by its quality,
-/// and swimming, and gives back the dodge its boots take. A powered armour cuirass also carries its set: the worn pieces neither
-/// weigh on their wearer nor slow their running or their blows; what their records write as a bonus or penalty stays. With power cores on, a player's suit does so only on a charged core its wearer carries, and drains it. One per world. Everything it keeps is worked
+/// and swimming, and gives back the dodge its boots take. A powered armour cuirass also gives back what its set takes from running and blows.
+/// Every worn piece of powered armour weighs nothing on its wearer (<see cref="Weightless"/>). With power cores on, a player's suit or piece works
+/// only on a charged core its wearer carries, and drains it; a piece without one costs dexterity, athletics and combat speed. One per world. Everything it keeps is worked
 /// out again from what characters wear and carry, so nothing is saved: a core's charge is the item's own.
 /// </summary>
 public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, ICombatSpeedFilter
@@ -22,6 +24,20 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
     /// The key of the suits' modifiers.
     /// </summary>
     public const string Key = RoboticsMod.Id + ".exoskeleton";
+
+    /// <summary>
+    /// The key of the modifiers of powered armour worn without a charged core.
+    /// </summary>
+    public const string NoPowerKey = RoboticsMod.Id + ".no-power";
+
+    /// <summary>
+    /// What powered armour without a charged core costs its wearer: dexterity, athletics, and the share of combat speed it leaves. Once per
+    /// wearer, however many pieces.
+    /// </summary>
+    public const int NoPowerDexterity = 10, NoPowerAthletics = 20;
+
+    /// <inheritdoc cref="NoPowerDexterity"/>
+    public const float NoPowerCombatSpeed = 0.9f;
 
     /// <summary>
     /// The share of carrying capacity a suit adds.
@@ -81,7 +97,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
         SpikeArmour.GreavesId, SpikeArmour.BootsId, HatamotoArmour.HelmId, HatamotoArmour.GreavesId, HatamotoArmour.BootsId, ChosenPlateArmour.HelmId,
         ChosenPlateArmour.GreavesId, ChosenPlateArmour.BootsId, RocketArmour.HelmId, RocketArmour.GreavesId, RocketArmour.BootsId,
         RedeemerArmour.RedeemerHelmId, RedeemerArmour.RedeemerGreavesId, RedeemerArmour.RedeemerBootsId, RedeemerArmour.DefilerHelmId,
-        RedeemerArmour.DefilerGreavesId, RedeemerArmour.DefilerBootsId];
+        RedeemerArmour.DefilerGreavesId, RedeemerArmour.DefilerBootsId, RocketArmour.PackId];
 
     /// <summary>
     /// The power core's record.
@@ -89,9 +105,20 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
     static readonly string Core = RoboticsData.IdOf(UpgradeData.PowerCore);
 
     /// <summary>
+    /// The inventories whose worn powered armour weighs nothing, each with whether a powered cuirass there gives back running and blows. Kept by
+    /// inventory, not by item, so a piece weighs again the moment it leaves its slot.
+    /// </summary>
+    static readonly ConditionalWeakTable<Inventory, StrongBox<bool>> Powering = [];
+
+    /// <summary>
+    /// The wearers of powered armour that has no charged core; read from any thread.
+    /// </summary>
+    readonly ConcurrentDictionary<CharacterId, bool> _unpowered = new();
+
+    /// <summary>
     /// The strength, athletics and melee defence given to each character whose suit works.
     /// </summary>
-    readonly Dictionary<CharacterId, (int Strength, int Athletics, int Defence, float Dodge, float Weight, float Run)> _working = [];
+    readonly Dictionary<CharacterId, (int Strength, int Athletics, int Defence, float Dodge, float Run)> _working = [];
 
     /// <summary>
     /// The share of the speed of blows that the armour each wearer's cuirass carries would take; read from any thread.
@@ -102,12 +129,40 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
     /// Whether this system carries the armour <paramref name="who"/> wears, so nothing else should give back what it takes from running and blows.
     /// </summary>
     internal static bool Carries(World world, CharacterId who) =>
-        world.Modifiers.ForCharacter(who).All.Any(m => m.Key == Key && m.Target == ModifierTarget.Of(BodyNumber.Carry) && m.Op == ModifierOp.Add);
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { Inventory: { } worn }
+        && Powering.TryGetValue(worn, out var cuirass) && cuirass.Value;
+
+    /// <summary>
+    /// The kilograms <paramref name="inventory"/>'s worn powered armour is relieved of; 0 unless it is powered. The rocket pack's own weight counts,
+    /// not what it holds.
+    /// </summary>
+    public static float Weightless(Inventory inventory, bool skipDeath)
+    {
+        if (!Powering.TryGetValue(inventory, out _)) return 0;
+
+        float weight = 0;
+        foreach (var item in inventory.Items)
+        {
+            if (IsWornPiece(item) && !(skipDeath && item.Death)) weight += item.UnitWeight * item.Quantity;
+        }
+
+        return weight;
+    }
+
+    /// <summary>
+    /// A piece of powered armour in one of its wearer's slots, not merely carried.
+    /// </summary>
+    static bool IsWornPiece(ItemInstance item) => ArmourPieces.Contains(item.Record) && InventoryCommands.IsEquipmentSection(item.Section);
 
     /// <summary>
     /// Whether <paramref name="record"/> is a suit that lends strength.
     /// </summary>
     public static bool IsSuit(string record) => Suits.Contains(record);
+
+    /// <summary>
+    /// Whether <paramref name="record"/> is a piece of powered armour.
+    /// </summary>
+    public static bool IsPiece(string record) => ArmourPieces.Contains(record);
 
     /// <summary>
     /// The strength a suit of <paramref name="grade"/> (0 Prototype to 5 Masterwork) lends.
@@ -139,6 +194,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
             {
                 _working.Remove(gone);
                 _blows.TryRemove(gone, out _);
+                _unpowered.TryRemove(gone, out _);
             }
         }
     }
@@ -151,23 +207,35 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
         settings.WorkingExoskeletons && (!settings.PowerCores || !cold.IsPlayer || cold.Inventory is { } bag && bag.All().Any(i => i.Record == Core && i.Charges > 0));
 
     /// <summary>
-    /// Brings one character's bonus in line with the suit it wears and the cores it carries, and takes the time since the last look from the core.
+    /// Brings one character's bonus in line with what it wears and the cores it carries, and takes the time since the last look from the core.
     /// </summary>
     void Look(World world, CharacterId who, CharacterCold cold)
     {
-        int grade = settings.WorkingExoskeletons && cold.Inventory is { } worn ? GradeWorn(worn) : -1;
-        bool suited = grade >= 0;
-        double hours = Interval * world.TickSeconds / World.SecondsPerGameHour;
-        if (suited && settings.PowerCores && cold.IsPlayer && !Drain(cold.Inventory!, grade, hours)) grade = -1;
+        var inventory = settings.WorkingExoskeletons && cold.Medical is not { Dead: true } ? cold.Inventory : null;
+        int suit = inventory is null ? -1 : GradeWorn(inventory);
+        int piece = inventory is null ? -1 : PieceGradeWorn(inventory);
+        bool powered = true;
+        if (Math.Max(suit, piece) >= 0 && settings.PowerCores && cold.IsPlayer)
+            powered = Drain(inventory!, Math.Max(suit, piece), Interval * world.TickSeconds / World.SecondsPerGameHour);
 
-        var cuirass = grade >= 0 ? cold.Inventory!.Items.FirstOrDefault(i => i.Section == "armour") : null;
+        // What worked at the last look; said once when the cores run out.
+        bool was = _working.ContainsKey(who) || cold.Inventory is { } before && Powering.TryGetValue(before, out _);
+        if (!powered && was) Clans.Post(world, cold.Faction, ModText.Format("{1}'s exoskeleton is out of power", cold.Name));
+
+        int grade = powered ? suit : -1;
+        var cuirass = grade >= 0 ? inventory!.Items.FirstOrDefault(i => i.Section == "armour") : null;
+        bool carries = cuirass is not null && ArmourCuirasses.Contains(cuirass.Record);
+        if (powered && piece >= 0) Powering.AddOrUpdate(inventory!, new StrongBox<bool>(carries));
+        else if (cold.Inventory is { } held) Powering.Remove(held);
+
+        Penalise(world, who, !powered && piece >= 0);
+
         int rocket = cuirass?.Record == RocketArmour.CuirassId ? RocketBonus : 0;
         int defence = cuirass?.Record == CrabArmour.ChestId ? DefenceOf(ArmourTooltip.GradeOf(cuirass.Level)) : 0;
         float dodge = defence > 0 ? BootsDodge(cold.Fighter) : 1;
-        var (weight, run, blows) = (0f, 1f, 1f);
-        if (cuirass is not null && ArmourCuirasses.Contains(cuirass.Record))
+        var (run, blows) = (1f, 1f);
+        if (carries)
         {
-            weight = WeightOf(cold);
             var taken = RocketPackSystem.PenaltiesOf(cold.Fighter, ArmourPieces);
             (run, blows) = (RunFactor(world, who, cold, taken.Running), taken.Blows);
         }
@@ -175,7 +243,7 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
         if (blows < 1) _blows[who] = blows;
         else _blows.TryRemove(who, out _);
         var bonus = grade < 0 ? default
-            : (Strength: StrengthOf(grade) + rocket, Athletics: rocket, Defence: defence, Dodge: dodge, Weight: weight, Run: run);
+            : (Strength: StrengthOf(grade) + rocket, Athletics: rocket, Defence: defence, Dodge: dodge, Run: run);
         bool unchanged = bonus == _working.GetValueOrDefault(who);
         if (unchanged && bonus == default) return;
 
@@ -186,7 +254,6 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
         {
             _working.Remove(who);
             modifiers.RemoveAll(Key);
-            if (suited) Clans.Post(world, cold.Faction, ModText.Format("{1}'s exoskeleton is out of power", cold.Name));
             return;
         }
 
@@ -200,8 +267,6 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
         else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.SwimSpeed), ModifierOp.Multiply);
         if (bonus.Dodge < 1) modifiers.Set(Key, ModifierTarget.Of(StatsEnumerated.Dodge), ModifierOp.Multiply, 1 / bonus.Dodge);
         else modifiers.Remove(Key, ModifierTarget.Of(StatsEnumerated.Dodge), ModifierOp.Multiply);
-        if (bonus.Weight > 0) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Add, bonus.Weight);
-        else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.Carry), ModifierOp.Add);
         if (bonus.Run != 1) modifiers.Set(Key, ModifierTarget.Of(BodyNumber.RunSpeed), ModifierOp.Multiply, bonus.Run);
         else modifiers.Remove(Key, ModifierTarget.Of(BodyNumber.RunSpeed), ModifierOp.Multiply);
 
@@ -213,12 +278,31 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
     }
 
     /// <summary>
-    /// The weight of the powered armour <paramref name="cold"/> wears, the rocket pack's own included.
+    /// Sets or clears what powered armour without power costs <paramref name="who"/>. The floors keep a beginner's skills from going below 1.
     /// </summary>
-    static float WeightOf(CharacterCold cold)
+    void Penalise(World world, CharacterId who, bool penalised)
     {
-        float weight = cold.Fighter?.ArmourItems.Where(i => ArmourPieces.Contains(i.Record)).Sum(i => i.UnitWeight) ?? 0;
-        return cold.Inventory?.Backpack is { } pack && pack.Record == RocketArmour.PackId ? weight + pack.UnitWeight : weight;
+        if (!penalised && !_unpowered.ContainsKey(who)) return;
+
+        var modifiers = world.Modifiers.ForCharacter(who);
+        if (!penalised)
+        {
+            _unpowered.TryRemove(who, out _);
+            modifiers.RemoveAll(NoPowerKey);
+            return;
+        }
+
+        _unpowered[who] = true;
+        if (modifiers.All.Any(m => m.Key == NoPowerKey)) return;
+
+        Take(StatsEnumerated.Dexterity, NoPowerDexterity);
+        Take(StatsEnumerated.Athletics, NoPowerAthletics);
+
+        void Take(StatsEnumerated stat, int amount)
+        {
+            modifiers.Set(NoPowerKey, ModifierTarget.Of(stat), ModifierOp.Add, -amount);
+            modifiers.Set(NoPowerKey, ModifierTarget.Of(stat), ModifierOp.Floor, 1);
+        }
     }
 
     /// <summary>
@@ -238,7 +322,11 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
     /// <summary>
     /// Blows as fast as without the carried armour, within the game's caps.
     /// </summary>
-    public float Rate(World world, in CombatSpeedAsk ask) => _blows.TryGetValue(ask.Character, out float left) ? RocketPackSystem.Unslowed(ask, left) : ask.Rate;
+    public float Rate(World world, in CombatSpeedAsk ask)
+    {
+        if (_unpowered.ContainsKey(ask.Character)) return ask.Rate * NoPowerCombatSpeed;
+        return _blows.TryGetValue(ask.Character, out float left) ? RocketPackSystem.Unslowed(ask, left) : ask.Rate;
+    }
 
     /// <summary>
     /// The share of dodge that worn Crazaku Storm Raider Boots leave <paramref name="fighter"/>, between a tenth and 1; 1 without them. The powered
@@ -268,6 +356,20 @@ public sealed class ExoskeletonSystem(RoboticsSettings settings) : ITickSystem, 
         foreach (var item in inventory.Items)
         {
             if (item.Section is "belt" or "shirt" or "armour" && Suits.Contains(item.Record)) best = Math.Max(best, ArmourTooltip.GradeOf(item.Level));
+        }
+
+        return best;
+    }
+
+    /// <summary>
+    /// The grade of the best piece of powered armour worn, the rocket pack included; -1 without one.
+    /// </summary>
+    public static int PieceGradeWorn(Inventory inventory)
+    {
+        int best = -1;
+        foreach (var item in inventory.Items)
+        {
+            if (IsWornPiece(item)) best = Math.Max(best, ArmourTooltip.GradeOf(item.Level));
         }
 
         return best;

@@ -73,9 +73,9 @@ public static class UpgradeData
 
     /// <summary>
     /// Adds the mod's own data to <paramref name="file"/>, the catalogue's records over the loaded <paramref name="game"/>. Power cores are always
-    /// a record, so saves that hold them load, but are found and sold only with <paramref name="powerCores"/>.
+    /// a record, so saves that hold them load, and are found and sold whatever the setting, so that players whose settings differ load the same data.
     /// </summary>
-    public static void AddTo(FcsFile file, GameDatabase game, bool powerCores)
+    public static void AddTo(FcsFile file, GameDatabase game)
     {
         foreach (var (item, slot) in Slots)
             foreach (string id in IdsOf(item))
@@ -95,15 +95,12 @@ public static class UpgradeData
         RocketArmour.AddTo(file, game);
         FastDodges.AddTo(file, game);
         Placements.AddTo(file, game);
-        PowerCoreFurnace.AddTo(file, powerCores);
-        if (powerCores)
+        PowerCoreFurnace.AddTo(file);
+        foreach (var (list, weight) in Stock)
         {
-            foreach (var (list, weight) in Stock)
-            {
-                if (Change(file, game, list) is not { } record) continue;
-                if (!record.References.TryGetValue("items", out var items)) record.References["items"] = items = [];
-                items.Add(new FcsReference(RoboticsData.IdOf(PowerCore), weight, 0, 0));
-            }
+            if (Change(file, game, list) is not { } record) continue;
+            if (!record.References.TryGetValue("items", out var items)) record.References["items"] = items = [];
+            items.Add(new FcsReference(RoboticsData.IdOf(PowerCore), weight, 0, 0));
         }
 
         for (int k = 0; k < file.Records.Count; k++) file.Records[k].Id = k + 1;
@@ -124,8 +121,8 @@ public static class UpgradeData
         file.Records.Add(material);
 
         var core = New(PowerCore, FcsRecordType.Item, ModText.Get("Exosuit Power Core"));
-        core.Strings["description"] = ModText.Get("An old-world power cell that still holds a charge. Worn exoskeletons and some limb chips draw on the cores their"
-            + " wearer carries. Once it is empty it is dead weight until a Power Core Furnace charges it.");
+        core.Strings["description"] = ModText.Get("An old-world power cell that still holds a charge. Worn exoskeletons, powered armour and some limb chips draw on the"
+            + " cores their wearer carries. Once it is empty it is dead weight until a Power Core Furnace charges it.");
         core.Filenames["mesh"] = core.Filenames["ground mesh"] = Assets + "cre_core_power_core.mesh";
         core.Filenames["physics file"] = @".\data\items\meshes\Item_Generic.xml";
         core.Filenames["icon"] = @".\mods\ChocolateRoboticsExpansion\items\icons\cre_core_power_core.png";

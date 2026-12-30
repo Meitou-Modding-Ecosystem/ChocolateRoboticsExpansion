@@ -36,7 +36,9 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
                 .Select(l => l with { After = "Martial arts bonus" })];
         }
 
-        if (!ExoskeletonSystem.IsSuit(record)) return [];
+        if (!ExoskeletonSystem.IsSuit(record))
+            return settings.PowerCores && ExoskeletonSystem.IsPiece(record)
+                ? [new(ModText.Get("[Power armour]"), ModText.Get("needs a charged power core"))] : [];
 
         int grade = ArmourTooltip.GradeOf(level);
         bool rocket = record == RocketArmour.CuirassId, crab = record == CrabArmour.ChestId;

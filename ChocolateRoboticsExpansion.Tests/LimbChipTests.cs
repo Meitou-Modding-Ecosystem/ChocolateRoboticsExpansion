@@ -61,7 +61,7 @@ public sealed class LimbChipTests
         var db = new GameDatabase();
         db.Apply(file, "test.mod");
         var (ours, _) = RoboticsData.Build(db, RoboticsMod.Catalogue(), _ => false);
-        UpgradeData.AddTo(ours, db, powerCores: false);
+        UpgradeData.AddTo(ours, db);
         Assert.Equal(ours.Records.Count, ours.Records.Select(r => r.StringId).Distinct().Count());
         db.Apply(ours, RoboticsData.FileName);
         return db;
