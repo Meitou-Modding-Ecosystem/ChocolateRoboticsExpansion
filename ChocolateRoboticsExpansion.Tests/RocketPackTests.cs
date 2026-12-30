@@ -95,6 +95,14 @@ public sealed class RocketPackTests
     static float Running(CharacterCold cold, float load = 1) => (Speed.RunValue(cold.Race!, cold.Stats!) - Speed.Minimum) * cold.Fighter!.AthleticsFactor * load;
 
     [Fact]
+    public void Only_the_helm_glows()
+    {
+        var glowing = Db.OfType(FcsRecordType.MaterialSpec).Where(r => r.Ints.GetValueOrDefault("material type") == 4);
+
+        Assert.Equal(["Rocket Plate Helm"], glowing.Select(r => r.Name));
+    }
+
+    [Fact]
     public void The_tank_holds_one_stack_of_three_fuel()
     {
         var pack = Worn(0);

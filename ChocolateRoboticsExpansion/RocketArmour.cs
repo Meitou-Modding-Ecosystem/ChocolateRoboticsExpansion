@@ -29,7 +29,7 @@ public static class RocketArmour
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],
             [("level bonus", 5), ("combat skill bonus", -5)],
-            ModText.Mark("A tall steel cone with two green lenses and a slotted grille, over a thick wrap for the neck.")),
+            ModText.Mark("A tall steel cone with two green lenses and a slotted grille, over a thick wrap for the neck."), Glows: true), // the lenses (tools/ArmourImport/glow.py)
         new(4074, 4073, ModText.Mark("Rocket Plate Greaves"), "greaves", 6, (4, 5), 14, [(LeftLeg, 100), (RightLeg, 100), (Stomach, 50)], -7.5f, 2.35f,
             [("combat speed mult", 0.97f), ("stealth mult", 0.25f), ("cut def bonus", 0), ("blunt def bonus", 0), ("pierce def mult", 1), ("cut into stun", 0.1f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 0.8f)],
