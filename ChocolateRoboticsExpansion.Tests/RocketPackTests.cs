@@ -240,6 +240,31 @@ public sealed class RocketPackTests
         Assert.Equal((false, 0), (system.Boosting(who), Ours(world, who)));
     }
 
+    [Fact]
+    public void It_fires_for_someone_already_fighting_when_first_seen_but_not_again_for_putting_the_pack_back_on()
+    {
+        var pack = Worn(1);
+        var (world, system, who, cold) = Scene(pack);
+        using var running = world;
+        cold.InCombat = true; // as after loading a save made in a fight
+        Seconds(world, 6);
+        Assert.True(system.Boosting(who));
+
+        pack.Section = "main";
+        Seconds(world, 6);
+        pack.Section = "backpack_attach";
+        Seconds(world, 6);
+        Assert.False(system.Boosting(who));
+
+        pack.Section = "main";
+        cold.InCombat = false;
+        Seconds(world, 6);
+        cold.InCombat = true; // the next fight
+        pack.Section = "backpack_attach";
+        Seconds(world, 6);
+        Assert.True(system.Boosting(who));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -269,6 +294,16 @@ public sealed class RocketPackTests
     /// <summary>
     /// Equal counts and speeds within <paramref name="by"/>.
     /// </summary>
+    [Fact]
+    public void Its_flames_point_behind_the_wearer_even_one_who_stands_still()
+    {
+        // Facing -Z with +Y up, the right hip is towards +X.
+        var forward = RocketFlames.Facing(new(-1, 9, 0), new(1, 9, 0));
+
+        Assert.Equal(-Vector3.UnitZ, forward);
+        Assert.All(RocketFlames.Nozzles(new(0, 13, 0), new(0, 10, 0), forward), nozzle => Assert.True(nozzle.Z > 0));
+    }
+
     sealed class Near(float by) : IEqualityComparer<(int, float)>
     {
         public bool Equals((int, float) a, (int, float) b) => a.Item1 == b.Item1 && MathF.Abs(a.Item2 - b.Item2) <= by;

@@ -4,6 +4,7 @@ A [MeitouClient](https://github.com/Meitou-Modding-Ecosystem/MeitouClient) code 
 community's mods in one package, for Meitou only. GPL-3.0-or-later for the code; the models and item data are their authors' work, used with
 permission ([CREDITS.md](CREDITS.md)).
 
+- **Power armour: every set's stats and abilities, with pictures: [docs/power-armour.md](docs/power-armour.md).**
 - What it carries and how it stays out of the way of the same mods when they are installed too: [docs/catalogue.md](docs/catalogue.md).
 - What it adds of its own (working exoskeletons, power cores, equipment slots): [docs/exoskeletons.md](docs/exoskeletons.md).
 - The chips that go into robotic limbs: [docs/limb-chips.md](docs/limb-chips.md).

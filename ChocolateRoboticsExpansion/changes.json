@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.39.17",
+    "lines": [
+      "The Rocket Pack now boosts someone who was already fighting when the save was loaded or the pack was put on."
+    ]
+  },
+  {
+    "version": "0.39.16",
+    "lines": [
+      "Rocket Pack flames now show while the wearer stands and fights, not only while they run."
+    ]
+  },
+  {
     "version": "0.39.15",
     "lines": [
       "Fixed a hole that opened in the neck of the Chosen Plate Helm when the head turned or nodded."
