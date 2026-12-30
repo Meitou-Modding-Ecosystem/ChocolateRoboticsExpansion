@@ -291,11 +291,9 @@
   "Rocket armour's penalties": "Penalità dell'armatura a razzo",
   "none, except stealth": "nessuna, tranne la furtività",
   "Rocket boost": "Spinta a razzo",
-  "{1} running speed for {2} s": "{1} velocità di corsa per {2} s",
   "Weight slows you during the boost": "Il peso rallenta durante la spinta",
   "no": "no",
   "Boost fires": "La spinta si attiva",
-  "on the first run in each fight": "alla prima corsa di ogni combattimento",
   "Fuel use": "Consumo di carburante",
   "1 in {1} days": "1 ogni {1} giorni",
   "Crazaku Storm Raider Boots": "Stivali da Predone della Tempesta Crazaku",
@@ -338,5 +336,15 @@
   "A dark gunmetal breastplate edged in brass, with a cream flame turned upside down on a brown shield at the breast, over a quilted brown coat. Plated sleeves reach the wrists under broad shoulder plates banded in red.": "Una corazza d'acciaio brunito scuro orlata d'ottone, con una fiamma color crema capovolta su uno scudo marrone sul petto, sopra una casacca marrone imbottita. Maniche a piastre arrivano ai polsi sotto ampi spallacci fasciati di rosso.",
   "A closed great helm of dark gunmetal banded in brass, with a pointed visor, narrow eye slits, round plates over the ears and a handle on the crown.": "Un elmo chiuso d'acciaio brunito scuro cerchiato d'ottone, con visiera a punta, strette feritoie per gli occhi, piastre rotonde sulle orecchie e una maniglia sulla sommità.",
   "Quilted brown breeches under dark gunmetal thigh plates and shin guards edged in brass, with brass pistons down the thighs and plates over the knees.": "Calzoni marroni imbottiti sotto cosciali e schinieri d'acciaio brunito scuro orlati d'ottone, con pistoni d'ottone lungo le cosce e piastre sulle ginocchia.",
-  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "Stivali pesanti con puntali d'acciaio brunito e cinghie rivettate alla caviglia, su spesse suole scolpite, nel metallo scuro dell'armatura del Profanatore Empio."
+  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "Stivali pesanti con puntali d'acciaio brunito e cinghie rivettate alla caviglia, su spesse suole scolpite, nel metallo scuro dell'armatura del Profanatore Empio.",
+  "Powered Armor (Chosen)": "Armatura potenziata (Prescelto)",
+  "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Armatura del Prescelto al banco delle armature potenziate, da piastre corazzate e muscolo di scheletro. La corazza funziona da esoscheletro.",
+  "Next attack that lands": "Prossimo attacco a segno",
+  "{1}x damage, hits enemies within 1 m, every {2} s": "danni x{1}, colpisce i nemici entro 1 m, ogni {2} s",
+  "Your attacks": "I tuoi attacchi",
+  "cannot be blocked": "non si possono parare",
+  "Counter": "Contrattacco",
+  "a blocked or harmless blow may stagger the attacker ({1}%)": "un colpo parato o innocuo può far barcollare l'attaccante ({1}%)",
+  "{1} running and attack speed for {2} s": "{1} velocità di corsa e attacco per {2} s",
+  "once a fight, at a faster enemy or within 1 m": "una volta a scontro, con un nemico più veloce o entro 1 m"
 }

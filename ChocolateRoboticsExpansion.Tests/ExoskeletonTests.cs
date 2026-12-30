@@ -440,11 +440,11 @@ public sealed class ExoskeletonTests
     }
 
     /// <summary>
-    /// A heavy stagger with extra stun, on <paramref name="who"/>, through <see cref="CrabBracing"/>: the reaction and the stun it leaves.
+    /// A heavy stagger with extra stun, on <paramref name="who"/>, through <see cref="CuirassBracing"/>: the reaction and the stun it leaves.
     /// </summary>
     static (BlowReactionKind Reaction, float Stun) Hit(RoboticsSettings settings, World world, CharacterId who)
     {
-        var bracing = new CrabBracing(settings);
+        var bracing = new CuirassBracing(settings);
         var hit = new PendingHit { Victim = who, Packet = new DamagePacket(10, 10, 0, 30, 1, 0) };
         bracing.HitLanding(world, ref hit);
         var ask = new BlowReactionAsk(world.Tick, CombatHitSource.Melee, default, who, 1, 0, default, 50, 20, BlowReactionKind.Heavy);

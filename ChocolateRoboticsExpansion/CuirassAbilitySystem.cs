@@ -1,0 +1,274 @@
+using System.Numerics;
+using HarmonyLib;
+using Meitou.Data.Gameplay.Bodies;
+using Meitou.Simulation;
+using Meitou.Simulation.Combat;
+
+namespace ChocolateRoboticsExpansion;
+
+/// <summary>
+/// What three powered cuirasses do in a fight (docs/exoskeletons.md "Abilities"): the Berserker's strike, which every half minute doubles the next
+/// attack that lands and carries it to the enemies around the struck one; the Chosen Plate's blows, which cannot be blocked; and the Storm Raider's
+/// counter, which may stagger whoever's blow did it no harm. None is saved: a strike is ready again after a load.
+/// </summary>
+public sealed class CuirassAbilitySystem(RoboticsSettings settings)
+    : ITickSystem, ICombatHitFilter, ICombatDefenceFilter, ICombatDefenceObserver, IBlowReactionFilter
+{
+    /// <summary>
+    /// The seconds after a Berserker strike before the next.
+    /// </summary>
+    public const float StrikeCooldown = 30;
+
+    /// <summary>
+    /// How far round the struck one the strike reaches: 1 metre, in the game's units.
+    /// </summary>
+    public const float StrikeRadius = 10;
+
+    /// <summary>
+    /// What the strike multiplies the damage by.
+    /// </summary>
+    public const float StrikeDamage = 2;
+
+    /// <summary>
+    /// The percent chance that a blow which did a Storm Raider cuirass's wearer no harm staggers the one who dealt it.
+    /// </summary>
+    public const int CounterChance = 10;
+
+    const int SplashEffect = 1, CounterEffect = 2;
+
+    /// <summary>
+    /// One wearer's strike: ready from <see cref="ReadyAt"/>; while <see cref="Sequence"/> is set, that attack is the strike.
+    /// </summary>
+    sealed class Strike
+    {
+        public long ReadyAt;
+        public int? Sequence;
+
+        /// <summary>
+        /// Who the attack already reached, so that the area does not strike them again.
+        /// </summary>
+        public readonly HashSet<CharacterId> Reached = [];
+
+        public (CharacterId Victim, int Blow, int Technique)? Splash;
+    }
+
+    readonly Dictionary<CharacterId, Strike> _strikes = [];
+
+    /// <summary>
+    /// Attackers to stagger at the next commit.
+    /// </summary>
+    readonly List<CharacterId> _counters = [];
+
+    /// <summary>
+    /// Whether <paramref name="who"/> wears <paramref name="cuirass"/> and it works.
+    /// </summary>
+    bool Wears(World world, CharacterId who, string cuirass) =>
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { Inventory: { } worn } cold
+        && worn.Items.Any(i => i.Section == "armour" && i.Record == cuirass) && ExoskeletonSystem.Powered(settings, cold);
+
+    /// <summary>
+    /// Whether <paramref name="who"/>'s strike is ready or under way.
+    /// </summary>
+    public bool StrikeReady(World world, CharacterId who) =>
+        !_strikes.TryGetValue(who, out var strike) || strike.Sequence is not null || world.Tick >= strike.ReadyAt;
+
+    public void HitLanding(World world, ref PendingHit hit)
+    {
+        if (hit.Source != CombatHitSource.Melee || !Wears(world, hit.Attacker, SpikeArmour.CuirassId)) return;
+
+        if (!_strikes.TryGetValue(hit.Attacker, out var strike)) _strikes[hit.Attacker] = strike = new Strike();
+        if (strike.Sequence is null)
+        {
+            if (world.Tick < strike.ReadyAt) return;
+
+            strike.Sequence = hit.Sequence;
+            strike.Reached.Clear();
+            int technique = world.SystemOf<CombatSystem>()?.StateOf(hit.Attacker).AttackTech ?? -1;
+            strike.Splash = technique < 0 ? null : (hit.Victim, hit.Blow, technique);
+        }
+
+        if (strike.Sequence != hit.Sequence) return;
+
+        strike.Reached.Add(hit.Victim);
+        var p = hit.Packet;
+        hit.Packet = p with { Cut = p.Cut * StrikeDamage, Blunt = p.Blunt * StrikeDamage, Pierce = p.Pierce * StrikeDamage, Stun = p.Stun * StrikeDamage };
+    }
+
+    public void Defended(World world, in CombatDefence defence)
+    {
+        // a blow of the strike that was blocked or dodged does not come back as part of the area
+        if (_strikes.TryGetValue(defence.Attacker, out var strike) && strike.Sequence == defence.Sequence) strike.Reached.Add(defence.Defender);
+        if (defence.Kind == CombatDefenceKind.Blocked) Counter(world, defence.Attacker, defence.Defender, defence.Sequence, defence.Blow);
+    }
+
+    public BlowReactionKind Reaction(World world, in BlowReactionAsk ask)
+    {
+        if (ask.Source == CombatHitSource.Melee && ask.StaggerDamage < 0.5f) Counter(world, ask.Attacker, ask.Victim, ask.Sequence, ask.Blow);
+        return ask.Kind;
+    }
+
+    void Counter(World world, CharacterId attacker, CharacterId wearer, int sequence, int blow)
+    {
+        if (Roll(world, wearer, sequence, blow) < CounterChance && Wears(world, wearer, CrabArmour.ChestId) && !_counters.Contains(attacker))
+            _counters.Add(attacker);
+    }
+
+    /// <summary>
+    /// 0 to 99, the same on every run of the same world.
+    /// </summary>
+    static int Roll(World world, CharacterId who, int sequence, int blow)
+    {
+        ulong x = (ulong)world.Seed ^ ((ulong)world.Tick << 32) ^ ((ulong)(uint)who.Slot << 16) ^ ((ulong)(uint)sequence << 4) ^ (uint)blow;
+        x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9UL;
+        x = (x ^ (x >> 27)) * 0x94D049BB133111EBUL;
+        return (int)((x ^ (x >> 31)) % 100);
+    }
+
+    /// <summary>
+    /// A block against the Chosen Plate fails (<see cref="UnblockablePatch"/>), so a defender whose pick is one dodges instead, at its dodge chance.
+    /// </summary>
+    public int Defence(World world, in DefenceChoiceAsk ask)
+    {
+        if (ask.Technique < 0 || world.SystemOf<CombatSystem>() is not { } combat || combat.Techniques[ask.Technique] is not { IsDodge: false, Animal: 0 }
+            || !Wears(world, ask.Attacker, ChosenPlateArmour.CuirassId))
+            return ask.Technique;
+
+        if (Roll(world, ask.Defender, ask.Sequence, ask.Blow) >= ask.DodgeChance) return ask.Technique;
+
+        for (int k = 0; k < combat.Techniques.Count; k++)
+        {
+            if (combat.Techniques[k] is { IsDodge: true, IsStumbleDodge: false, IsProne: false, Disabled: false, Animal: 0 }) return k;
+        }
+
+        return ask.Technique;
+    }
+
+    /// <summary>
+    /// Whether the blows of <paramref name="attacker"/> cannot be blocked.
+    /// </summary>
+    internal bool Unblockable(World world, CharacterId attacker) => Wears(world, attacker, ChosenPlateArmour.CuirassId);
+
+    public void SlowWorld(World world)
+    {
+        _counters.RemoveAll(who => !world.Characters.TryResolveNext(who, out _));
+        if (_strikes.Count == 0 || world.SystemOf<CombatSystem>() is not { } combat) return;
+
+        foreach (var (who, strike) in _strikes.ToList())
+        {
+            if (!world.Characters.TryResolveNext(who, out _))
+            {
+                _strikes.Remove(who);
+                continue;
+            }
+
+            // the half minute starts once the attack is over and its area dealt
+            if (strike.Sequence is not { } sequence || strike.Splash is not null) continue;
+            var state = combat.StateOf(who);
+            if (state.AttackSeq == sequence && state.AttackTech >= 0) continue;
+
+            strike.Sequence = null;
+            strike.ReadyAt = world.Tick + (long)MathF.Ceiling(StrikeCooldown / world.TickSeconds);
+        }
+    }
+
+    public void Act(World world, Partition partition, EffectBuffer effects)
+    {
+        foreach (var (who, strike) in _strikes)
+        {
+            if (strike.Splash is not null && world.Characters.TryResolveNext(who, out int at) && at >= partition.Start && at < partition.End)
+                effects.Emit(at, at, SplashEffect);
+        }
+
+        foreach (var who in _counters)
+        {
+            if (world.Characters.TryResolveNext(who, out int at) && at >= partition.Start && at < partition.End) effects.Emit(at, at, CounterEffect);
+        }
+    }
+
+    public void Apply(World world, in Effect effect)
+    {
+        if (world.SystemOf<CombatSystem>() is not { } combat) return;
+
+        var who = world.Characters.IdOf(effect.Source);
+        if (effect.Kind == SplashEffect) Splash(world, combat, who, effect.Source);
+        else if (_counters.Remove(who)) Stagger(world, combat, who, effect.Source);
+    }
+
+    /// <summary>
+    /// Lands the strike's blow on every other enemy near the one it struck, through the game's own blow, so armour, reactions and the hit filters
+    /// (which double it) apply.
+    /// </summary>
+    void Splash(World world, CombatSystem combat, CharacterId who, int attacker)
+    {
+        if (!_strikes.TryGetValue(who, out var strike) || strike is not { Splash: { } splash, Sequence: { } sequence }) return;
+
+        strike.Splash = null;
+        if (!world.Characters.TryResolveNext(splash.Victim, out int struck) || world.Characters.Cold(attacker) is not { } cold) return;
+
+        var table = world.Characters;
+        var at = table.Next[struck].Position;
+        for (int slot = 0; slot < table.HighWater; slot++)
+        {
+            if (slot == attacker || !table.Next[slot].Alive || Vector3.DistanceSquared(table.Next[slot].Position, at) > StrikeRadius * StrikeRadius
+                || table.Cold(slot) is not { Medical.Incapacitated: false } other || other.Faction == cold.Faction
+                || strike.Reached.Contains(table.IdOf(slot)) || !combat.IsEnemyOf(world, slot, other, attacker, cold.Faction))
+                continue;
+
+            combat.Apply(world, new Effect
+            {
+                Kind = CombatSystem.BlowEffect,
+                Source = attacker,
+                Target = slot,
+                Arg = splash.Blow,
+                Amount = sequence,
+                Position = new Vector3(splash.Technique, 0, 0),
+            });
+        }
+    }
+
+    delegate void StaggerCall(CombatSystem combat, World world, ref CombatSlot slot, int who, CharacterCold cold, bool heavy, int now, ulong counter,
+        bool bolt);
+
+    static readonly Lazy<StaggerCall> GameStagger = new(() => AccessTools.MethodDelegate<StaggerCall>(AccessTools.Method(typeof(CombatSystem), "Stagger")));
+
+    /// <summary>
+    /// A small stumble, as a light blow to the chest gives, which cuts off the attacker's swing. Powered armour keeps its wearer up. The engine
+    /// has no call for a mod to stagger someone, so this is the game's own, reached by reflection.
+    /// </summary>
+    void Stagger(World world, CombatSystem combat, CharacterId who, int slot)
+    {
+        if (CuirassBracing.Braced(settings, world, who) || world.Characters.Cold(slot) is not { Medical: { Incapacitated: false } medical } cold) return;
+
+        ref var state = ref UnblockablePatch.Slots(combat)[slot];
+        state.HitPart = 0;
+        for (int k = 0; k < medical.Parts.Count; k++)
+        {
+            if (medical.Parts[k].Template.Type == BodyPartType.Torso) state.HitPart = k;
+        }
+
+        state.HitBehind = false;
+        GameStagger.Value(combat, world, ref state, slot, cold, false, (int)world.Tick, (ulong)world.Tick ^ (ulong)(uint)slot, false);
+    }
+}
+
+/// <summary>
+/// Lets no block stop a blow of a working Chosen Plate Cuirass: the defender's block, a held one too, is dropped as the blow arrives. Dodges work.
+/// </summary>
+[HarmonyPatch(typeof(CombatSystem), "ApplyBlow")]
+public static class UnblockablePatch
+{
+    internal static readonly AccessTools.FieldRef<CombatSystem, CombatSlot[]> Slots = AccessTools.FieldRefAccess<CombatSystem, CombatSlot[]>("_write");
+
+    static readonly AccessTools.StructFieldRef<CombatSlot, int> HeldBlock = AccessTools.StructFieldRefAccess<CombatSlot, int>("HeldBlockTech");
+
+#pragma warning disable IDE1006 // Harmony finds this parameter by name
+    static void Prefix(CombatSystem __instance, World world, in Effect e)
+    {
+        if (world.SystemOf<CuirassAbilitySystem>() is not { } abilities || !abilities.Unblockable(world, world.Characters.IdOf(e.Source))) return;
+
+        ref var defender = ref Slots(__instance)[e.Target];
+        HeldBlock(ref defender) = -1;
+        if (defender.ReactTech >= 0 && !__instance.Techniques[defender.ReactTech].IsDodge) defender.ReactTech = -1;
+    }
+#pragma warning restore IDE1006
+}

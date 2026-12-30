@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Numerics;
 using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
@@ -164,14 +165,17 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
             {
                 _wearers.Remove(who);
                 _blows.TryRemove(who, out _);
+                _boosting.TryRemove(who, out _);
                 continue;
             }
 
             var next = state with { Fired = state.Fired && cold.InCombat };
-            if (state.Fuelled && cold is { InCombat: true, CombatRunning: true } && !state.Fired)
+            if (state.Fuelled && cold.InCombat && !state.Fired && BoostDue(world, who))
                 next = next with { Fired = true, Until = world.Tick + (long)MathF.Ceiling(BoostSeconds / world.TickSeconds) };
             else if (state.Until != 0 && (world.Tick >= state.Until || !cold.InCombat))
                 next = next with { Until = 0 };
+            if (next.Until != 0) _boosting[who] = true;
+            else _boosting.TryRemove(who, out _);
             if (next == state) continue;
 
             _wearers[who] = next;
@@ -189,6 +193,7 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
         {
             if (!_wearers.Remove(who, out _)) return;
             _blows.TryRemove(who, out _);
+            _boosting.TryRemove(who, out _);
             world.Modifiers.ForCharacter(who).RemoveAll(Key);
             return;
         }
@@ -339,7 +344,34 @@ public sealed class RocketPackSystem : ITickSystem, ICombatSpeedFilter, IDitchIt
     /// <summary>
     /// Blows as fast as without the armour, within the game's caps.
     /// </summary>
-    public float Rate(World world, in CombatSpeedAsk ask) => _blows.TryGetValue(ask.Character, out float left) ? Unslowed(ask, left) : ask.Rate;
+    public float Rate(World world, in CombatSpeedAsk ask)
+    {
+        float rate = _blows.TryGetValue(ask.Character, out float left) ? Unslowed(ask, left) : ask.Rate;
+        return ask.Kind == CombatSpeedKind.Attack && _boosting.ContainsKey(ask.Character) ? rate * (1 + BoostSpeed) : rate;
+    }
+
+    /// <summary>
+    /// The wearers whose boost is running; read from any thread.
+    /// </summary>
+    readonly ConcurrentDictionary<CharacterId, bool> _boosting = new();
+
+    /// <summary>
+    /// Whether the boost should fire now: at once against someone faster than the wearer, else once the wearer is within a metre of them or has
+    /// begun to swing at them.
+    /// </summary>
+    public static bool BoostDue(World world, CharacterId who)
+    {
+        if (world.SystemOf<CombatSystem>() is not { } combat) return true; // no fight to read a target from
+
+        var table = world.Characters;
+        var fight = combat.StateOf(who);
+        if (!table.TryResolveNext(who, out int at) || fight.TargetSlot < 0 || fight.TargetSlot >= table.HighWater) return false;
+
+        var target = table.Next[fight.TargetSlot];
+        var self = table.Next[at];
+        return target.MaxSpeed > self.MaxSpeed || fight.AttackTech >= 0
+            || Vector3.DistanceSquared(self.Position, target.Position) <= CuirassAbilitySystem.StrikeRadius * CuirassAbilitySystem.StrikeRadius;
+    }
 
     /// <summary>
     /// The rate of an attack or a block without the share <paramref name="left"/> that armour leaves of it, within the game's caps.

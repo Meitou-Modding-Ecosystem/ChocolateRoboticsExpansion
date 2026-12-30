@@ -291,11 +291,9 @@
   "Rocket armour's penalties": "Штрафи ракетних лат",
   "none, except stealth": "немає, крім скритності",
   "Rocket boost": "Ракетний прискорювач",
-  "{1} running speed for {2} s": "{1} до швидкості бігу на {2} с",
   "Weight slows you during the boost": "Вага сповільнює під час прискорення",
   "no": "ні",
   "Boost fires": "Прискорювач спрацьовує",
-  "on the first run in each fight": "під час першого бігу в кожному бою",
   "Fuel use": "Витрата палива",
   "1 in {1} days": "1 на {1} дн.",
   "Crazaku Storm Raider Boots": "Чоботи штормового рейдера Кразаку",
@@ -338,5 +336,15 @@
   "A dark gunmetal breastplate edged in brass, with a cream flame turned upside down on a brown shield at the breast, over a quilted brown coat. Plated sleeves reach the wrists under broad shoulder plates banded in red.": "Темний нагрудник кольору воронованої сталі з латунною облямівкою, з перевернутим кремовим полум'ям на коричневому щиті на грудях, поверх стьобаної коричневої куртки. Латні рукави сягають зап'ясть під широкими наплічниками з червоними смугами.",
   "A closed great helm of dark gunmetal banded in brass, with a pointed visor, narrow eye slits, round plates over the ears and a handle on the crown.": "Закритий великий шолом із темної воронованої сталі з латунними обручами, загостреним забралом, вузькими прорізами для очей, круглими пластинами над вухами та ручкою на маківці.",
   "Quilted brown breeches under dark gunmetal thigh plates and shin guards edged in brass, with brass pistons down the thighs and plates over the knees.": "Стьобані коричневі бриджі під темними пластинами з воронованої сталі на стегнах і щитками на гомілках з латунною облямівкою, з латунними поршнями вздовж стегон і пластинами на колінах.",
-  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "Важкі чоботи з носками з воронованої сталі та клепаними ремінцями на щиколотці, на товстій підошві з протектором, у темному металі лат нечестивого Осквернителя."
+  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "Важкі чоботи з носками з воронованої сталі та клепаними ремінцями на щиколотці, на товстій підошві з протектором, у темному металі лат нечестивого Осквернителя.",
+  "Powered Armor (Chosen)": "Силова броня (Обранець)",
+  "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Лати Обранця на верстаку силової броні, з броньових пластин і м'язів скелетів. Кіраса працює як екзоскелет.",
+  "Next attack that lands": "Наступна влучна атака",
+  "{1}x damage, hits enemies within 1 m, every {2} s": "шкода x{1}, зачіпає ворогів у 1 м, раз на {2} с",
+  "Your attacks": "Ваші атаки",
+  "cannot be blocked": "не можна заблокувати",
+  "Counter": "Контрудар",
+  "a blocked or harmless blow may stagger the attacker ({1}%)": "заблокований або нешкідливий удар може приголомшити нападника ({1}%)",
+  "{1} running and attack speed for {2} s": "{1} до швидкості бігу й атаки на {2} с",
+  "once a fight, at a faster enemy or within 1 m": "раз за бій: ворог швидший або ближче 1 м"
 }

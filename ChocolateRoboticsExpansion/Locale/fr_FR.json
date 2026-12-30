@@ -291,11 +291,9 @@
   "Rocket armour's penalties": "Malus de l'armure fusée",
   "none, except stealth": "aucun, sauf la discrétion",
   "Rocket boost": "Poussée de fusée",
-  "{1} running speed for {2} s": "{1} de vitesse de course pendant {2} s",
   "Weight slows you during the boost": "Le poids ralentit pendant la poussée",
   "no": "non",
   "Boost fires": "La poussée se déclenche",
-  "on the first run in each fight": "à la première course de chaque combat",
   "Fuel use": "Consommation de carburant",
   "1 in {1} days": "1 en {1} jours",
   "Crazaku Storm Raider Boots": "Bottes de Pillard des Tempêtes Crazaku",
@@ -338,5 +336,15 @@
   "A dark gunmetal breastplate edged in brass, with a cream flame turned upside down on a brown shield at the breast, over a quilted brown coat. Plated sleeves reach the wrists under broad shoulder plates banded in red.": "Un plastron d'acier bruni sombre bordé de laiton, frappé d'une flamme crème renversée sur un écu brun à la poitrine, porté sur une casaque brune matelassée. Des manches de plates descendent jusqu'aux poignets sous de larges épaulières cerclées de rouge.",
   "A closed great helm of dark gunmetal banded in brass, with a pointed visor, narrow eye slits, round plates over the ears and a handle on the crown.": "Un heaume fermé d'acier bruni sombre cerclé de laiton, avec une visière pointue, d'étroites fentes de vision, des plaques rondes sur les oreilles et une poignée au sommet.",
   "Quilted brown breeches under dark gunmetal thigh plates and shin guards edged in brass, with brass pistons down the thighs and plates over the knees.": "Des chausses brunes matelassées sous des cuissards et des grèves d'acier bruni sombre bordés de laiton, avec des pistons de laiton le long des cuisses et des plaques sur les genoux.",
-  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "De lourdes bottes à coques d'acier bruni et sangles rivetées à la cheville, sur d'épaisses semelles crantées, dans le métal sombre de l'armure du Profanateur Impie."
+  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "De lourdes bottes à coques d'acier bruni et sangles rivetées à la cheville, sur d'épaisses semelles crantées, dans le métal sombre de l'armure du Profanateur Impie.",
+  "Powered Armor (Chosen)": "Armure assistée (Élu)",
+  "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Armure de plates de l'Élu à l'établi d'armures assistées, faite de plaques de blindage et de muscle de squelette. La cuirasse sert d'exosquelette.",
+  "Next attack that lands": "Prochaine attaque réussie",
+  "{1}x damage, hits enemies within 1 m, every {2} s": "dégâts x{1}, touche les ennemis à 1 m, toutes les {2} s",
+  "Your attacks": "Vos attaques",
+  "cannot be blocked": "imparables à la parade",
+  "Counter": "Riposte",
+  "a blocked or harmless blow may stagger the attacker ({1}%)": "un coup paré ou sans dégâts peut faire chanceler l'attaquant ({1} %)",
+  "{1} running and attack speed for {2} s": "{1} de vitesse de course et d'attaque pendant {2} s",
+  "once a fight, at a faster enemy or within 1 m": "une fois par combat, contre un ennemi plus rapide ou à 1 m"
 }

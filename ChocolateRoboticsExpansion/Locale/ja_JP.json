@@ -291,11 +291,9 @@
   "Rocket armour's penalties": "ロケット装甲のペナルティ",
   "none, except stealth": "なし(隠密を除く)",
   "Rocket boost": "ロケットブースト",
-  "{1} running speed for {2} s": "{2}秒間 走行速度{1}",
   "Weight slows you during the boost": "ブースト中の重量による減速",
   "no": "なし",
   "Boost fires": "ブースト発動",
-  "on the first run in each fight": "戦闘ごとに最初に走った時",
   "Fuel use": "燃料消費",
   "1 in {1} days": "{1}日で1個",
   "Crazaku Storm Raider Boots": "クラザク・ストームレイダーのブーツ",
@@ -338,5 +336,15 @@
   "A dark gunmetal breastplate edged in brass, with a cream flame turned upside down on a brown shield at the breast, over a quilted brown coat. Plated sleeves reach the wrists under broad shoulder plates banded in red.": "真鍮で縁取った暗いガンメタルの胸甲。胸の茶色の盾には逆さのクリーム色の炎が描かれ、刺し子の茶色の上着の上に着る。板金の袖は手首まで届き、その上を赤い帯の入った幅広の肩当てが覆う。",
   "A closed great helm of dark gunmetal banded in brass, with a pointed visor, narrow eye slits, round plates over the ears and a handle on the crown.": "真鍮の帯を巡らせた暗いガンメタルの密閉兜。尖った面頬、細い覗き穴、耳を覆う丸い板、頭頂の取っ手を備える。",
   "Quilted brown breeches under dark gunmetal thigh plates and shin guards edged in brass, with brass pistons down the thighs and plates over the knees.": "真鍮で縁取った暗いガンメタルの腿当てと脛当ての下に茶色の刺し子の袴をはき、腿には真鍮のピストン、膝には板を当ててある。",
-  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "ガンメタルのつま先と足首の鋲留めの革帯を備えた重いブーツ。厚い溝付きの靴底。不浄なる冒涜者の鎧と同じ暗い金属で仕上げてある。"
+  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "ガンメタルのつま先と足首の鋲留めの革帯を備えた重いブーツ。厚い溝付きの靴底。不浄なる冒涜者の鎧と同じ暗い金属で仕上げてある。",
+  "Powered Armor (Chosen)": "パワーアーマー（選ばれし者）",
+  "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "パワーアーマー作業台で装甲板とスケルトンの筋肉から作る、選ばれし者の鎧。胴鎧は外骨格として働く。",
+  "Next attack that lands": "次に命中する攻撃",
+  "{1}x damage, hits enemies within 1 m, every {2} s": "ダメージ{1}倍、1m以内の敵にも命中、{2}秒ごと",
+  "Your attacks": "あなたの攻撃",
+  "cannot be blocked": "ブロック不可",
+  "Counter": "カウンター",
+  "a blocked or harmless blow may stagger the attacker ({1}%)": "防いだか無傷の打撃で攻撃者をよろめかせることがある（{1}%）",
+  "{1} running and attack speed for {2} s": "{2}秒間、走行と攻撃の速度{1}",
+  "once a fight, at a faster enemy or within 1 m": "戦闘ごとに一度、敵が速いか1m以内のとき"
 }

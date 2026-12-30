@@ -291,11 +291,9 @@
   "Rocket armour's penalties": "Penalizaciones de la armadura cohete",
   "none, except stealth": "ninguna, salvo sigilo",
   "Rocket boost": "Impulso cohete",
-  "{1} running speed for {2} s": "{1} de velocidad al correr durante {2} s",
   "Weight slows you during the boost": "El peso frena durante el impulso",
   "no": "no",
   "Boost fires": "El impulso se activa",
-  "on the first run in each fight": "en la primera carrera de cada combate",
   "Fuel use": "Consumo de combustible",
   "1 in {1} days": "1 cada {1} días",
   "Crazaku Storm Raider Boots": "Botas de Asaltante de Tormentas Crazaku",
@@ -338,5 +336,15 @@
   "A dark gunmetal breastplate edged in brass, with a cream flame turned upside down on a brown shield at the breast, over a quilted brown coat. Plated sleeves reach the wrists under broad shoulder plates banded in red.": "Un peto de acero pavonado oscuro ribeteado de latón, con una llama crema invertida sobre un escudo marrón en el pecho, sobre una casaca marrón acolchada. Mangas de placas llegan a las muñecas bajo anchas hombreras con bandas rojas.",
   "A closed great helm of dark gunmetal banded in brass, with a pointed visor, narrow eye slits, round plates over the ears and a handle on the crown.": "Un yelmo cerrado de acero pavonado oscuro con bandas de latón, visera puntiaguda, estrechas mirillas, placas redondas sobre las orejas y un asa en la coronilla.",
   "Quilted brown breeches under dark gunmetal thigh plates and shin guards edged in brass, with brass pistons down the thighs and plates over the knees.": "Calzas marrones acolchadas bajo musleras y espinilleras de acero pavonado oscuro ribeteadas de latón, con pistones de latón a lo largo de los muslos y placas sobre las rodillas.",
-  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "Botas pesadas con punteras de acero pavonado y correas remachadas en el tobillo, sobre gruesas suelas con dibujo, en el metal oscuro de la armadura del Profanador Impío."
+  "Heavy boots with gunmetal toe caps and riveted straps at the ankle, on thick treaded soles, in the dark metal of the Unholy Defiler plate.": "Botas pesadas con punteras de acero pavonado y correas remachadas en el tobillo, sobre gruesas suelas con dibujo, en el metal oscuro de la armadura del Profanador Impío.",
+  "Powered Armor (Chosen)": "Armadura potenciada (Elegido)",
+  "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Armadura de placas del Elegido en el banco de armaduras potenciadas, de placas blindadas y músculo de esqueleto. La coraza funciona como exoesqueleto.",
+  "Next attack that lands": "Próximo ataque que acierte",
+  "{1}x damage, hits enemies within 1 m, every {2} s": "{1}x de daño, golpea a enemigos a 1 m, cada {2} s",
+  "Your attacks": "Tus ataques",
+  "cannot be blocked": "no se pueden bloquear",
+  "Counter": "Contraataque",
+  "a blocked or harmless blow may stagger the attacker ({1}%)": "un golpe bloqueado o inofensivo puede tambalear al atacante ({1} %)",
+  "{1} running and attack speed for {2} s": "{1} de velocidad al correr y atacar durante {2} s",
+  "once a fight, at a faster enemy or within 1 m": "una vez por combate, ante un enemigo más rápido o a 1 m"
 }

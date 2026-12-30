@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.39.7",
+    "lines": [
+      "Powered cuirasses keep their wearer from staggering (Crazaku, Berserker, Rocket Plate, Hatamoto and Chosen Plate).",
+      "The Berserker Cuirass doubles its next landed attack and carries it to enemies within 1 m, every 30 s. The Chosen Plate's blows cannot be blocked. The Storm Raider may stagger attackers it blocks or shrugs off.",
+      "The Rocket Pack's boost also speeds attacks, and waits to be within 1 m of an enemy that is not faster.",
+      "Chosen Plate armour has its own research, which takes an AI Core, and new coverage."
+    ]
+  },
+  {
     "version": "0.39.6",
     "lines": [
       "With power cores on, powered armour worn without a charged core costs 10 dexterity, 20 athletics and a tenth of combat speed.",

@@ -205,9 +205,6 @@ public sealed class RocketPackTests
         Seconds(world, 6);
         cold.InCombat = true;
         Seconds(world, 1);
-        Assert.False(system.Boosting(who)); // toe to toe: kept for a chase
-        cold.CombatRunning = true;
-        Seconds(world, 1);
         Assert.True(system.Boosting(who));
         Assert.Equal(bare * 1.3f, Running(cold, cold.Fighter!.EncumbranceFactor), 0.1f);
         Seconds(world, 5);
