@@ -25,6 +25,7 @@
   <ItemGroup>
     <ProjectReference Include="$(MeitouEngineDir)src/Meitou.Game/Meitou.Game.csproj" />
     <ProjectReference Include="../ChocolateRoboticsExpansion/ChocolateRoboticsExpansion.csproj" />
+    <ProjectReference Include="../tools/WikiExport/WikiExport.csproj" />
   </ItemGroup>
 
 </Project>

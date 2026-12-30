@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Writes the records the mod makes in its data phase, over the base game alone, as a .mod file for the Kenshi Wiki's data viewer
+    (docs/catalogue.md "The wiki"). Run by hand with the game's data files; CI only builds it and tests WikiData.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>WikiExport</RootNamespace>
+    <MeitouEngineDir Condition="'$(MeitouEngineDir)' == ''">$(MSBuildThisFileDirectory)../../engine/</MeitouEngineDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MeitouEngineDir)src/Meitou.Game/Meitou.Game.csproj" />
+    <ProjectReference Include="../../ChocolateRoboticsExpansion/ChocolateRoboticsExpansion.csproj" />
+  </ItemGroup>
+
+</Project>
