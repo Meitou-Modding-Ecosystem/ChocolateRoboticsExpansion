@@ -66,6 +66,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         FurnaceControls.Add(c);
         SurgeryControls.Add(c);
         var glow = new ShockGlow();
+        var flames = new RocketFlames();
         c.AddSystem("exoskeletons", _ => new ExoskeletonSystem(Settings), SystemAnchor.End);
         c.AddSystem("rocket-pack", _ => new RocketPackSystem(), SystemAnchor.End);
         c.AddSystem("rocket-raiders", context => new RocketRaiders(context.Data), SystemAnchor.End);
@@ -80,7 +81,11 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         c.AddFrame(frame =>
         {
             glow.Show(frame.Snapshot.Extra<ShockArms>()?.All ?? []);
-            if (!frame.Paused) glow.Draw(c, frame.Seconds);
+            flames.Show(frame.Snapshot.Extra<RocketBoosts>()?.All ?? []);
+            if (frame.Paused) return;
+
+            glow.Draw(c, frame.Seconds);
+            flames.Draw(c);
         });
     }
 }

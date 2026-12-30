@@ -1,0 +1,49 @@
+// The smoke the rocket pack boost leaves behind (RocketFlames.cs): grey puffs that grow and fade, with the game's own smoke texture.
+system cre_rocket_smoke
+{
+    category                                    chocolate_robotics
+    technique smoke
+    {
+        visual_particle_quota                   100
+        material                                kenshi_smoke1
+        default_particle_width                  2
+        default_particle_height                 2
+        default_particle_depth                  2
+        renderer                                Billboard
+        {
+        }
+        emitter                                 Point smoke
+        {
+            emission_rate                       50
+            angle                               30
+            direction                           0 -1 0
+            time_to_live                        dyn_random
+            {
+                min                             0.8
+                max                             1.6
+            }
+            velocity                            dyn_random
+            {
+                min                             2
+                max                             6
+            }
+            all_particle_dimensions             dyn_random
+            {
+                min                             2
+                max                             4
+            }
+            colour                              0.55 0.52 0.5 0.9
+        }
+        affector                                Colour fade
+        {
+            time_colour                         0    1 1 1 0
+            time_colour                         0.2  1 1 1 1
+            time_colour                         1    1 1 1 0
+            colour_operation                    multiply
+        }
+        affector                                Scale grow
+        {
+            xyz_scale                           3
+        }
+    }
+}

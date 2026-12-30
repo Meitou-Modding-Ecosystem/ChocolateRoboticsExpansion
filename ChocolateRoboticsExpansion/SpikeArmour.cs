@@ -23,7 +23,7 @@ public static class SpikeArmour
                 ("cut into stun", 0.1f), ("dexterity mult", 0.5f), ("relative price mult", 5 * 0.8f)],
             [("level bonus", 0), ("combat attk bonus", -10), ("combat skill bonus", -5), ("unarmed bonus", -10)],
             ModText.Mark("Blackened plate riveted over a padded coat, with green fuel cells racked on the shoulders and across the belly that feed"
-            + " pistons along both arms, and spikes down the sleeves.")),
+            + " pistons along both arms, and spikes down the sleeves."), Glows: true),
         new(4063, 4062, ModText.Mark("Berserker Helm"), "helmet", 3, (3, 3), 7, [(Head, 100)], -19.4f, 2,
             [("combat speed mult", 1), ("stealth mult", 1), ("cut def bonus", 0), ("blunt def bonus", 0.1f), ("pierce def mult", 1), ("cut into stun", 0.15f),
                 ("dexterity mult", 1), ("relative price mult", 5 * 1f)],

@@ -358,8 +358,9 @@ The research Powered Armor (Berserker) (record 4068: after Pre-Collapse Armor Pa
 `RocketArmour`: riveted white plate, a cone helm and thrusters (`specs/rocket.json`; Meshy models made from front, side and back sheets, each
 placed on the man in Blender). The hip thrusters are part of the cuirass mesh (on the pelvis), the shin thrusters part of the greaves (on each calf).
 The greaves hide the thighs and shins (by name) and leave the hips to the cuirass, which hides them.
-The helm's lenses glow (Meitou 0.50.0 or newer): its material is emissive and its normal map's alpha is lowered on them. An import
-writes the normal map without that, so run `tools\ArmourImport\glow.py <helmet _d.dds> <helmet _n.dds>` after importing the helm.
+The helm's lenses and the Berserker Cuirass's fuel cells glow (Meitou 0.50.0 or newer): their materials are emissive and their normal maps'
+alpha is lowered on them. An import writes a normal map without that, so after importing either piece run
+`tools\ArmourImport\glow.py <_d.dds> <_n.dds>` (the cuirass: `... 190 vials`).
 The greaves' shape and weights were then edited by hand in Blender and written with `export.py`: importing them from the spec again
 loses that edit.
 The pieces have the spike pieces' stats; the cuirass is an exoskeleton that also lends 10 strength and 10 athletics ([exoskeletons](exoskeletons.md)). The helm is made roomier than the
@@ -379,6 +380,7 @@ slot. Its record gives and takes nothing; `RocketPackSystem` (key `chocolate.rob
 - **Tank:** 3x3 cells, one stack of three Fuel (ITEM 1514, 3x3, which stacks nowhere else; `stackable bonus minimum`). The engine has no filter for
   what goes in a bag, so anything else is moved to the wearer's main grid within a second or so of game time (it stays while there is no room).
 - **Burning:** a player's pack burns one fuel in 3 days of wearing, tracked as the fuel's charge; another faction's needs fuel but burns none.
+- **Flames:** while the boost runs, `RocketFlames` draws jets from the tanks and the hip thrusters and a smoke trail (`items/particles`).
 - **Armour:** it gives back what the worn rocket pieces take from attack, defence, unarmed skill, dexterity, dodge, the speed of blows and running
   speed. Stealth and weight stay.
 - **Boost:** the first time its wearer runs in a fight it fires for 10 seconds, once per fight. The game cuts running speed by the load after every
