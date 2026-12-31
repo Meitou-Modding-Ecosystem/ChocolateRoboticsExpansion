@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.39.25",
+    "lines": [
+      "The Holy Redeemer now heals one wounded ally within 10 m up to 10 health in every part, counting stun, and gets them back on their feet.",
+      "The Unholy Defiler can heal you every 30 seconds instead of once a minute."
+    ]
+  },
+  {
     "version": "0.39.24",
     "lines": [
       "The Redeemer's and Defiler's flashes are half as bright."
