@@ -104,4 +104,5 @@ The model is in `ChocolateRoboticsExpansion/items/core/`, the icon in `items/ico
 | Stealth Exoboots, Scout Exoboots | `cre_exoboots` | 8142 |
 
 The change applies to the original mod's copy of these items too. The neck slot is left to Extra Inventory Sections, The Wasteland Remembers (when
-its code runs: the game still loads the data of a mod whose code it refuses) and any mod that took it first. Section names and slot numbers never change once released: saves hold the sections.
+its code runs: the game still loads the data of a mod whose code it refuses) and any mod that took it first. With Extra Inventory Sections
+running, `CharacterWindow` makes the character window taller and puts its slots and these in a row below, since its places lie on these. Section names and slot numbers never change once released: saves hold the sections.
