@@ -1,8 +1,12 @@
 # Armour models
 
-Worn armour made from `.glb` models goes through two tools: Blender puts each piece on a man's body and weights it, then `tools/ArmourImport`
-writes the game's meshes for men and women and the textures. Blender does it one of two ways: `fit.py` fits each piece from a spec (below; the
-crab raider set), or you place and weight the pieces by hand in the rig template and write them with `export.py`
+New armour is made with [Blendshi](https://github.com/Meitou-Modding-Ecosystem/Blendshi) and `tools\Import-Armour.ps1` ([armour.md](armour.md)):
+Blendshi's Kenshi tab binds each piece in Blender, and the script writes the game's meshes for men and women and the textures with the newest
+Blendshi. Its files match `tools/ArmourImport`'s on the same pieces. The item's records are a `Piece` in the set's class, as for the sets below.
+
+The sets below were made the older way, kept to export them again: Blender puts each piece on a man's body and weights it, then
+`tools/ArmourImport` writes the game's meshes for men and women and the textures. Blender does it one of two ways: `fit.py` fits each piece
+from a spec (below; the crab raider set), or you place and weight the pieces by hand in the rig template and write them with `export.py`
 ([placing and weighting by hand](#placing-and-weighting-by-hand); the Hatamoto, Chosen Plate, Holy Redeemer and Crazaku sets).
 
 **Fit** each piece of a spec with Blender, against the Meshy kit's man (TotalMeitou `art/meshy-kit/body/greenlander_male.glb`):
@@ -51,6 +55,8 @@ When the fit's weights move a piece badly, paint them by hand in Blender, with t
 A painted piece's JSON is its source from then on. Fitting it from the spec again replaces the painting.
 
 ## Placing and weighting by hand
+
+For a new piece, use Blendshi's Kenshi tab instead: it is this template's, as a Blender extension.
 
 For a piece the spec cannot fit well, place it and weight it yourself in Blender, then hand over the `.blend`. Work in a copy of the
 template `tools\ArmourImport\template\armour-rig.blend`: build it with `tools\ArmourImport\template\Build-ArmourRig.ps1`, and again after
