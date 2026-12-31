@@ -97,8 +97,12 @@ def prepare(ob):
     """The mesh as it shows, in world space: the pose an earlier bind gives it and the object's transform put into it, its old skinning dropped
     (a piece bound before, or split off one that was, would otherwise jump to its bind pose place). An armature switched off in the viewport
     (to pose the man under the piece, then bind it as it sits) shows nothing, so it is dropped, not applied: applied, it posed the piece
-    again and the bind undid none of the pose."""
+    again and the bind undid none of the pose. Shape keys (a piece brought from a file where it was made to move) are kept as they show,
+    their mix put into the mesh and the keys dropped: Blender applies no modifier to a mesh with shape keys."""
     if ob.data.users > 1: ob.data = ob.data.copy()
+    if ob.data.shape_keys:
+        with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+            bpy.ops.object.shape_key_remove(all=True, apply_mix=True)
     world = ob.matrix_world.copy()
     for m in [m for m in ob.modifiers if m.type == 'ARMATURE']:
         if m.object and m.show_viewport:
