@@ -349,7 +349,7 @@
   "once a fight, at a faster enemy or within 1 m": "전투당 한 번, 더 빠른 적이거나 1m 이내일 때",
   "Landed attacks": "적중한 공격",
   "{1}% to stagger enemies within 2 m": "{1}% 확률로 2m 내 적 비틀거림",
-  "Downed squadmate": "쓰러진 분대원",
+  "Wounded ally": "부상당한 아군",
   "healed to {1} within 10 m, every {2} s": "10m 내에서 {1}까지 회복, {2}초마다",
   "Enemy knocked out": "적 기절",
   "+{1} to your worst part, every {2} s": "가장 다친 부위 +{1}, {2}초마다"

@@ -32,10 +32,14 @@ public sealed class SetHealingSystem(RoboticsSettings settings) : ITickSystem
     /// </summary>
     public const float RedeemSeconds = 20;
 
+    public const float RedeemedBlood = 26;
+
     /// <summary>
     /// The health the Defiler gives its wearer's worst part.
     /// </summary>
     public const float DefiledHealth = 10;
+
+    public const float DefiledCooldown = 30;
 
     /// <summary>
     /// The ticks between two looks at one character for a worn set, and between two looks round a wearer.
@@ -114,28 +118,44 @@ public sealed class SetHealingSystem(RoboticsSettings settings) : ITickSystem
     /// </summary>
     static void Redeem(World world, Wearer wearer, int at, CharacterCold cold)
     {
-        if (wearer.Mending is not null || world.Tick < wearer.ReadyAt || cold.SquadId < 0) return;
+        if (wearer.Mending is not null || world.Tick < wearer.ReadyAt) return;
 
         var table = world.Characters;
+
+        // one ally: whoever is out cold first, then the worst wounded
+        int patient = -1;
+        (bool Up, float Health) worst = default;
         for (int slot = 0; slot < table.HighWater; slot++)
         {
-            if (slot == at || !table.Next[slot].Alive || table.Cold(slot) is not { Medical: { Incapacitated: true, Dead: false } hurt } other
-                || other.SquadId != cold.SquadId || !Near(world, at, slot))
+            if (slot == at || !table.Next[slot].Alive || table.Cold(slot) is not { Medical: { Dead: false } hurt } other
+                || other.Faction != cold.Faction || !Near(world, at, slot))
                 continue;
 
-            float ticks = MathF.Ceiling(RedeemSeconds / world.TickSeconds);
-            var parts = Enumerable.Range(0, hurt.Parts.Count)
-                .Where(k => hurt.Parts[k] is { Limb: LimbState.Original } p && p.Flesh < RedeemedHealth)
-                .Select(k => (k, (RedeemedHealth - hurt.Parts[k].Flesh) / ticks))
-                .ToArray();
-            if (parts.Length == 0) continue;
-
-            wearer.Mending = new Mending(table.IdOf(slot), parts, world.Tick + (long)ticks);
-            wearer.ReadyAt = world.Tick + (long)MathF.Ceiling(Cooldown / world.TickSeconds);
-            world.SystemOf<FlareSystem>()?.Add(world, FlareKind.Redeem, table.IdOf(at));
-            return;
+            float lowest = RedeemedHealth;
+            foreach (var part in hurt.Parts)
+                if (part.Limb == LimbState.Original) lowest = MathF.Min(lowest, Health(part));
+            var found = (!hurt.Unconscious, lowest);
+            if (lowest < RedeemedHealth && (patient < 0 || found.CompareTo(worst) < 0)) (patient, worst) = (slot, found);
         }
+
+        if (patient < 0) return;
+
+        var body = table.Cold(patient)!.Medical!;
+        float ticks = MathF.Ceiling(RedeemSeconds / world.TickSeconds);
+        var parts = Enumerable.Range(0, body.Parts.Count)
+            .Where(k => body.Parts[k] is { Limb: LimbState.Original } p && Health(p) < RedeemedHealth)
+            .Select(k => (k, (RedeemedHealth - Health(body.Parts[k])) / ticks))
+            .ToArray();
+
+        wearer.Mending = new Mending(table.IdOf(patient), parts, world.Tick + (long)ticks);
+        wearer.ReadyAt = world.Tick + (long)MathF.Ceiling(Cooldown / world.TickSeconds);
+        world.SystemOf<FlareSystem>()?.Add(world, FlareKind.Redeem, table.IdOf(at));
     }
+
+    /// <summary>
+    /// What the health panel shows for a part: stun counts against it as much as a cut does.
+    /// </summary>
+    static float Health(HealthPart part) => part.Flesh - part.Stun + part.Rig;
 
     static void Mend(World world, Wearer wearer, Mending mending)
     {
@@ -150,12 +170,23 @@ public sealed class SetHealingSystem(RoboticsSettings settings) : ITickSystem
         foreach (var (k, step) in mending.Parts)
         {
             var part = hurt.Parts[k];
-            if (part.Limb != LimbState.Original || part.Flesh >= RedeemedHealth) continue;
+            float missing = RedeemedHealth - Health(part);
+            if (part.Limb != LimbState.Original || missing <= 0) continue;
 
-            part.Flesh = last ? RedeemedHealth : MathF.Min(RedeemedHealth, part.Flesh + step);
+            float gain = last ? missing : MathF.Min(missing, step);
+            float stun = MathF.Min(part.Stun, gain);
+            part.Stun -= stun;
+            part.Flesh += gain - stun;
         }
 
-        if (last) wearer.Mending = null;
+        if (!last) return;
+
+        wearer.Mending = null;
+        if (!hurt.Unconscious) return;
+
+        // on their feet again, with blood enough not to drop at once
+        hurt.Blood = MathF.Max(hurt.Blood, RedeemedBlood);
+        if (hurt.WakeUp()) table.Next[at].Velocity = Vector3.Zero;
     }
 
     /// <summary>
@@ -176,7 +207,7 @@ public sealed class SetHealingSystem(RoboticsSettings settings) : ITickSystem
         if (fell && world.Tick >= wearer.ReadyAt && Worst(medical) is { } worst)
         {
             worst.Flesh = MathF.Min(worst.MaxHp, worst.Flesh + DefiledHealth);
-            wearer.ReadyAt = world.Tick + (long)MathF.Ceiling(Cooldown / world.TickSeconds);
+            wearer.ReadyAt = world.Tick + (long)MathF.Ceiling(DefiledCooldown / world.TickSeconds);
             world.SystemOf<FlareSystem>()?.Add(world, FlareKind.Defile, table.IdOf(at));
         }
 
