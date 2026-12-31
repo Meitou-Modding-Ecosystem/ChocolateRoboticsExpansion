@@ -398,4 +398,13 @@ check(shown_count() == whole - of.count(regions.index('head')) and kb.HIDE_BODY 
       f'regions: with no piece, the Body\'s own buttons hide the head ({whole - shown_count()} of {of.count(regions.index("head"))} vertices)')
 body.kenshi_hide_body = set()
 check(kb.HIDE_BODY not in body and shown_count() == whole, 'regions: the Body\'s buttons off, it shows whole again')
+# A piece brought from another file with shape keys, posed by them (a key at 0.6 moves it 3 cm out): the bind keeps it as it shows, the mix
+# put into its mesh and the keys gone (Blender applies no modifier to a mesh with shape keys, so binding it again failed).
+helm.hide_set(False); keyed = shell('test shape keys'); keyed.shape_key_add(name='Basis'); out = keyed.shape_key_add(name='out', from_mix=False)
+for k in out.data: k.co = k.co + Vector((0, 0, 0.05))
+out.value = 0.6; posed = shown(keyed); bind(keyed)
+check(keyed.data.shape_keys is None and float(numpy.abs(shown(keyed) - posed).max()) < 1e-4,
+      f'shape keys: bound, the piece keeps the shape its keys gave it, the keys gone ({float(numpy.abs(shown(keyed) - posed).max()) * 1000:.3f} mm)')
+bind(keyed)
+check(float(numpy.abs(shown(keyed) - posed).max()) < 1e-4, 'shape keys: bound again, it stays put')
 sys.exit(1 if FAIL else 0)
