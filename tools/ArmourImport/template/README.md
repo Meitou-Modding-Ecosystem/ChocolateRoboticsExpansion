@@ -76,7 +76,8 @@ Both worn binds keep weights to their limb, and each vertex ends with no other l
 
 Binding a bound piece again redoes it, in the pose showing. To pose the man under a bound piece first, switch off the piece's Armature
 modifier in the viewport (the monitor icon) so it stays put; the bind drops that modifier and binds the piece as it shows. Every bind keeps each piece where it shows, trims to the game's four bones a
-vertex, and marks the piece for `export.py`.
+vertex, and marks the piece for `export.py`. A piece brought from another file keeps the pose its own armature gives it, and its shape keys
+are put into the mesh as they show at this frame, then removed: set their values first.
 
 ### Edit Mode: select vertices of a piece
 

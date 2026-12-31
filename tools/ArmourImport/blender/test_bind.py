@@ -343,6 +343,25 @@ spine_bend(False); after = off_back(bent)
 check(after < 0.008, f'bent spine, armature off: bound again, it sits on the unbent man\'s back as on the bent one\'s '
       f'({before * 1000:.1f} mm bent before, {after * 1000:.1f} mm unbent after)')
 
+# A piece brought from another file with shape keys and posed by that file's armature (Blender applies no modifier to a mesh with shape
+# keys): the bind keeps the shape it shows, keys at their values and pose included, and leaves no keys.
+spine_bend(False)
+other = arm.copy(); other.data = arm.data.copy(); other.animation_data_clear(); bpy.context.collection.objects.link(other)
+pb = other.pose.bones['Bip01 Spine2']; pb.matrix_basis = Matrix.Rotation(math.radians(15), 4, 'X')
+keyed = shell('test shape keys')
+keyed.vertex_groups.new(name='Bip01 Spine2').add([v.index for v in keyed.data.vertices], 1.0, 'REPLACE')
+keyed.modifiers.new('Armature', 'ARMATURE').object = other
+keyed.shape_key_add(name='Basis'); puff = keyed.shape_key_add(name='puff', from_mix=False)
+for k, v in zip(puff.data, keyed.data.vertices): k.co = v.co + v.normal * 0.01
+puff.value = 0.7
+before = shown(keyed)
+try: bind(keyed); error = ''
+except RuntimeError as e: error = next((l.strip() for l in str(e).splitlines() if 'cannot' in l or 'RuntimeError' in l), 'RuntimeError')
+moved = float(numpy.abs(shown(keyed) - before).max())
+check(not error and not keyed.data.shape_keys and moved < 1e-4, f'shape keys: bound, the piece keeps the shape its keys and its old armature '
+      f'gave it and has no keys left ({moved * 1000:.3f} mm{", " + error if error else ""})')
+bpy.data.objects.remove(other)
+
 # Hiding by region (Hide body as in game, the region buttons): every region of the engine's is found on the man, where it belongs; a piece's
 # buttons write its `hide body` in the game's words and mask exactly those regions while it is shown, and nothing once it is hidden.
 kb = bpy.data.texts['bind.py'].as_module()

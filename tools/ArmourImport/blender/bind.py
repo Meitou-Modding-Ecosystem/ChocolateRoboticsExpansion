@@ -93,12 +93,21 @@ def pin(ob, arm, idx, bone, context):
     return True
 
 
+def bake_keys(ob):
+    """The shape keys put into the mesh as their mix shows it, then removed. Blender applies no modifier to a mesh with shape keys, and a
+    piece brought from another file may have them; whatever shows (their values at this frame) is what stays."""
+    if not ob.data.shape_keys: return
+    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+        bpy.ops.object.shape_key_remove(all=True, apply_mix=True)
+
+
 def prepare(ob):
-    """The mesh as it shows, in world space: the pose an earlier bind gives it and the object's transform put into it, its old skinning dropped
-    (a piece bound before, or split off one that was, would otherwise jump to its bind pose place). An armature switched off in the viewport
-    (to pose the man under the piece, then bind it as it sits) shows nothing, so it is dropped, not applied: applied, it posed the piece
-    again and the bind undid none of the pose."""
+    """The mesh as it shows, in world space: its shape keys, the pose an earlier bind gives it and the object's transform put into it, its
+    old skinning dropped (a piece bound before, or split off one that was, would otherwise jump to its bind pose place). An armature switched
+    off in the viewport (to pose the man under the piece, then bind it as it sits) shows nothing, so it is dropped, not applied: applied, it
+    posed the piece again and the bind undid none of the pose."""
     if ob.data.users > 1: ob.data = ob.data.copy()
+    bake_keys(ob)
     world = ob.matrix_world.copy()
     for m in [m for m in ob.modifiers if m.type == 'ARMATURE']:
         if m.object and m.show_viewport:
