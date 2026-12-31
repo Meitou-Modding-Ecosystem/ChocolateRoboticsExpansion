@@ -398,4 +398,35 @@ check(shown_count() == whole - of.count(regions.index('head')) and kb.HIDE_BODY 
       f'regions: with no piece, the Body\'s own buttons hide the head ({whole - shown_count()} of {of.count(regions.index("head"))} vertices)')
 body.kenshi_hide_body = set()
 check(kb.HIDE_BODY not in body and shown_count() == whole, 'regions: the Body\'s buttons off, it shows whole again')
+# A piece brought from another file with shape keys, posed by them (a key at 0.6 moves it 3 cm out): the bind keeps it as it shows, the mix
+# put into its mesh and the keys gone (Blender applies no modifier to a mesh with shape keys, so binding it again failed).
+helm.hide_set(False); keyed = shell('test shape keys'); keyed.shape_key_add(name='Basis'); out = keyed.shape_key_add(name='out', from_mix=False)
+for k in out.data: k.co = k.co + Vector((0, 0, 0.05))
+out.value = 0.6; posed = shown(keyed); bind(keyed)
+check(keyed.data.shape_keys is None and float(numpy.abs(shown(keyed) - posed).max()) < 1e-4,
+      f'shape keys: bound, the piece keeps the shape its keys gave it, the keys gone ({float(numpy.abs(shown(keyed) - posed).max()) * 1000:.3f} mm)')
+bind(keyed)
+check(float(numpy.abs(shown(keyed) - posed).max()) < 1e-4, 'shape keys: bound again, it stays put')
+
+# Export: every bound piece is written; a file with none writes nothing and fails, saying so.
+import os, runpy, tempfile
+export = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'export.py')
+
+
+def run_export(out):
+    argv = sys.argv; sys.argv = [export, '--', out]
+    try: runpy.run_path(export, run_name='__main__'); return 0
+    except SystemExit as e: return e.code
+    finally: sys.argv = argv
+
+
+bound_now = [o.name for o in bpy.data.objects if o.type == 'MESH' and 'fit' in o]
+with tempfile.TemporaryDirectory() as out:
+    code = run_export(out); written = sorted(f[:-5] for f in os.listdir(out) if f.endswith('.json'))
+check(code == 0 and written == sorted(bound_now), f'export: every bound piece is written ({len(written)} of {len(bound_now)})')
+for o in bpy.data.objects:
+    if 'fit' in o: del o['fit']
+with tempfile.TemporaryDirectory() as out:
+    code = run_export(out); written = os.listdir(out)
+check(code == 1 and not written, f'export: with no bound piece it writes nothing and fails (exit {code}, {len(written)} files)')
 sys.exit(1 if FAIL else 0)

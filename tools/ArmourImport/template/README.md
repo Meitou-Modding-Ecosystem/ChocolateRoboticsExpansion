@@ -75,7 +75,7 @@ Both worn binds keep weights to their limb, and each vertex ends with no other l
 | *Piece* hides (hide body) | One button per body region the game can hide (head, neck, chest front and back, belly front, lower back, pelvis, and each arm's and leg's upper part, lower part and hand or foot). The buttons write the piece's custom property `hide body` in the game's words (`head, neck`; whole groups as `legs`, `left arm`, `trunk`), which `export.py` carries into the piece's `.json` and ArmourImport prints for its item's `HideBody`. The Body hides them at once. With no piece active (a fresh template, or the Body selected) the same buttons hide the Body's regions just to look under them; that list is the Body's own and is never exported. A region is found as the engine finds it: by each vertex's heaviest bone, the trunk split at `Bip01 Spine2` into chest and belly and by the spine into front and back. |
 
 Binding a bound piece again redoes it, in the pose showing. To pose the man under a bound piece first, switch off the piece's Armature
-modifier in the viewport (the monitor icon) so it stays put; the bind drops that modifier and binds the piece as it shows. Every bind keeps each piece where it shows, trims to the game's four bones a
+modifier in the viewport (the monitor icon) so it stays put; the bind drops that modifier and binds the piece as it shows. A piece with shape keys (brought from a file where it was made to move) is bound as its keys show it: the bind puts their mix into the mesh and deletes the keys, so set them first. Every bind keeps each piece where it shows, trims to the game's four bones a
 vertex, and marks the piece for `export.py`.
 
 ### Edit Mode: select vertices of a piece

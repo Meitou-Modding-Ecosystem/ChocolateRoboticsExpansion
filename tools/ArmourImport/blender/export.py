@@ -2,7 +2,7 @@
 # <out folder>/<piece>.json, the format fit.py writes, and <piece>.glb, the piece with its material as it is in the file (textures painted here
 # included), which the import takes the textures from. A piece is named as its object is. Positions are the mesh's own (the man's bind pose),
 # whatever frame is showing, moved as the object was moved after it was bound. A piece's custom property 'hide body' (the Kenshi tab's region
-# buttons) goes into its .json as written, for its item's `hide body`.
+# buttons) goes into its .json as written, for its item's `hide body`. A file with no bound piece writes nothing and fails.
 #   blender -b <file.blend> --python export.py -- <out folder>
 import bpy, sys, json, os
 
@@ -21,7 +21,11 @@ def own_leg(bone, p, spans):
 
 
 if bpy.context.object and bpy.context.object.mode != 'OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
-for ob in [o for o in bpy.data.objects if o.type == 'MESH' and 'fit' in o]:
+pieces = [o for o in bpy.data.objects if o.type == 'MESH' and 'fit' in o]
+if not pieces:
+    print('No bound pieces in this file, nothing written: bind them with a bind button on the Kenshi tab, then save the file')
+    sys.exit(1)
+for ob in pieces:
     me = ob.data; me.calc_loop_triangles()
     names = {g.index: g.name for g in ob.vertex_groups if not g.name.startswith('kenshi ')}; uv = me.uv_layers.active.data; cn = me.corner_normals
     place = bpy.data.objects['Skeleton'].matrix_world.inverted() @ ob.matrix_world; turn = place.to_3x3().inverted().transposed()
