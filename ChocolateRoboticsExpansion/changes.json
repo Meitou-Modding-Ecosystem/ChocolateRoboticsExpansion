@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.26",
+    "lines": [
+      "The Berserker's area attack reaches twice as far, 2 m round the enemy struck, and its shockwave is twice as wide."
+    ]
+  },
+  {
     "version": "0.39.25",
     "lines": [
       "The Holy Redeemer now heals one wounded ally within 10 m up to 10 health in every part, counting stun, and gets them back on their feet.",

@@ -64,7 +64,7 @@ public sealed class ArmourTips(RoboticsSettings settings) : IUiExtension
         if (CuirassBracing.Cuirasses.Contains(record)) lines.Add(Bonus(ModText.Get("Stagger, knockback and extra stun"), ModText.Get("immune")));
         if (record == SpikeArmour.CuirassId)
         {
-            lines.Add(Bonus(WithGreaves(ModText.Get("Next attack that lands")), ModText.Format("{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s",
+            lines.Add(Bonus(WithGreaves(ModText.Get("Next attack that lands")), ModText.Format("{1}x damage, hits enemies within 2 m, {3}% slower swing behind a shockwave, every {2} s",
                 (int)CuirassAbilitySystem.StrikeDamage, (int)CuirassAbilitySystem.StrikeCooldown,
                 (int)MathF.Round((1 - CuirassAbilitySystem.StrikeSpeed) * 100))));
         }
