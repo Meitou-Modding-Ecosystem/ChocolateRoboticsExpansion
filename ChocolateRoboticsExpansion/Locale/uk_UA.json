@@ -340,7 +340,7 @@
   "Powered Armor (Chosen)": "Силова броня (Обранець)",
   "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Лати Обранця на верстаку силової броні, з броньових пластин і м'язів скелетів. Кіраса працює як екзоскелет.",
   "Next attack that lands": "Наступна влучна атака",
-  "{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s": "шкода x{1}, уражає ворогів у 1 м, замах на {3}% повільніший з ударною хвилею, кожні {2} с",
+  "{1}x damage, hits enemies within 2 m, {3}% slower swing behind a shockwave, every {2} s": "шкода x{1}, уражає ворогів у 2 м, замах на {3}% повільніший з ударною хвилею, кожні {2} с",
   "Your attacks": "Ваші атаки",
   "cannot be blocked": "не можна заблокувати",
   "Counter": "Контрудар",
