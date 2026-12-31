@@ -340,7 +340,7 @@
   "Powered Armor (Chosen)": "Energierüstung (Auserwählte)",
   "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Rüstung der Auserwählten an der Werkbank für Energierüstungen, aus Panzerplatten und Skelettmuskeln. Der Brustpanzer wirkt als Exoskelett.",
   "Next attack that lands": "Nächster treffender Angriff",
-  "{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s": "{1}x Schaden, trifft Feinde im Umkreis von 1 m, {3} % langsamerer Hieb mit Druckwelle, alle {2} s",
+  "{1}x damage, hits enemies within 2 m, {3}% slower swing behind a shockwave, every {2} s": "{1}x Schaden, trifft Feinde im Umkreis von 2 m, {3} % langsamerer Hieb mit Druckwelle, alle {2} s",
   "Your attacks": "Deine Angriffe",
   "cannot be blocked": "nicht blockbar",
   "Counter": "Konter",
@@ -349,7 +349,7 @@
   "once a fight, at a faster enemy or within 1 m": "einmal pro Kampf, bei schnellerem Feind oder innerhalb von 1 m",
   "Landed attacks": "Treffende Angriffe",
   "{1}% to stagger enemies within 2 m": "{1} %, Feinde im Umkreis von 2 m taumeln zu lassen",
-  "Downed squadmate": "Niedergestrecktes Truppmitglied",
+  "Wounded ally": "Verwundeter Verbündeter",
   "healed to {1} within 10 m, every {2} s": "innerhalb von 10 m auf {1} geheilt, alle {2} s",
   "Enemy knocked out": "Feind bewusstlos",
   "+{1} to your worst part, every {2} s": "+{1} für dein schwächstes Körperteil, alle {2} s"

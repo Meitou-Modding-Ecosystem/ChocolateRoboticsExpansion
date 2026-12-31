@@ -22,9 +22,9 @@ public sealed class CuirassAbilitySystem(RoboticsSettings settings)
     public const float StrikeCooldown = 30;
 
     /// <summary>
-    /// How far round the struck one the strike reaches: 1 metre, in the game's units.
+    /// How far round the struck one the strike reaches: 2 metres, in the game's units.
     /// </summary>
-    public const float StrikeRadius = 10;
+    public const float StrikeRadius = 20;
 
     /// <summary>
     /// What the strike multiplies the damage by.

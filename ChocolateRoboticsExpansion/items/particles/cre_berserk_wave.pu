@@ -6,8 +6,8 @@ system cre_berserk_wave
     {
         visual_particle_quota                   1
         material                                cre_berserk_wave
-        default_particle_width                  4
-        default_particle_height                 4
+        default_particle_width                  8
+        default_particle_height                 8
         default_particle_depth                  1
         renderer                                Billboard
         {
@@ -25,7 +25,7 @@ system cre_berserk_wave
         }
         affector                                Scale grow
         {
-            xyz_scale                           40
+            xyz_scale                           80
         }
         affector                                Colour fade
         {
@@ -39,8 +39,8 @@ system cre_berserk_wave
     {
         visual_particle_quota                   1
         material                                cre_berserk_wave
-        default_particle_width                  2
-        default_particle_height                 2
+        default_particle_width                  4
+        default_particle_height                 4
         default_particle_depth                  1
         renderer                                Billboard
         {
@@ -58,7 +58,7 @@ system cre_berserk_wave
         }
         affector                                Scale grow
         {
-            xyz_scale                           28
+            xyz_scale                           56
         }
         affector                                Colour fade
         {

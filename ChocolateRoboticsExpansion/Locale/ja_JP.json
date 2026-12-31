@@ -340,7 +340,7 @@
   "Powered Armor (Chosen)": "パワーアーマー（選ばれし者）",
   "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "パワーアーマー作業台で装甲板とスケルトンの筋肉から作る、選ばれし者の鎧。胴鎧は外骨格として働く。",
   "Next attack that lands": "次に命中する攻撃",
-  "{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s": "ダメージ{1}倍、1m以内の敵にも命中、衝撃波とともに{3}%遅い攻撃、{2}秒ごと",
+  "{1}x damage, hits enemies within 2 m, {3}% slower swing behind a shockwave, every {2} s": "ダメージ{1}倍、2m以内の敵にも命中、衝撃波とともに{3}%遅い攻撃、{2}秒ごと",
   "Your attacks": "あなたの攻撃",
   "cannot be blocked": "ブロック不可",
   "Counter": "カウンター",
@@ -349,7 +349,7 @@
   "once a fight, at a faster enemy or within 1 m": "戦闘ごとに一度、敵が速いか1m以内のとき",
   "Landed attacks": "命中した攻撃",
   "{1}% to stagger enemies within 2 m": "{1}%で2m以内の敵がよろめく",
-  "Downed squadmate": "倒れた仲間",
+  "Wounded ally": "負傷した味方",
   "healed to {1} within 10 m, every {2} s": "10m以内なら{1}まで回復、{2}秒ごと",
   "Enemy knocked out": "敵が気絶",
   "+{1} to your worst part, every {2} s": "最も傷んだ部位+{1}、{2}秒ごと"
