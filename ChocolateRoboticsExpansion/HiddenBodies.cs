@@ -5,7 +5,7 @@ namespace ChocolateRoboticsExpansion;
 
 /// <summary>
 /// The body hidden under powered armour, which keeps its model's own size (docs/armour-models.md, "Hidden bodies"): each race whose part map is
-/// still the game's gets ours for its body mesh (items/partmaps, made by <c>ArmourImport partmaps</c>), which adds <see cref="Upper"/> (trunk and
+/// still the game's gets ours for its body mesh (items/partmaps, made by Blendshi's <c>RaceImport partmaps</c>), which adds <see cref="Upper"/> (trunk and
 /// arms), <see cref="Hips"/> and <see cref="Wrists"/> (the forearms' ends) to the game's regions. The head, neck, hands, legs and feet are never
 /// marked: the legs are hidden by name (<see cref="LegRegions"/>), as the map's last free colour, teal (0x200), is Kenshi Races' head parts, which
 /// it has every hat hide.
