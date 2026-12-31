@@ -57,6 +57,7 @@ public sealed class RoboticsMod : IMod, IModDataPhase
         Views.Register(c);
         WhatsNewWindow.Add(c, c.AddSettings(Settings));
         EquipmentSlots.Add(c);
+        CharacterWindow.Add(c);
         var work = new ChipWork();
         var install = ChipInstall.Add(c, work);
         c.AddUi(new ArmourTips(Settings));
