@@ -22,7 +22,7 @@ public sealed class ArmourTipsTests
     [Fact]
     public void The_berserker_cuirass_lists_what_it_takes_as_well() => Assert.Equal(
         ["[Exoskeleton]: ", "-Strength: +6", "-Carrying capacity: +100%", "-Melee defence: +2", "-Athletics: -10", "-Attack and defence indoors: -2",
-            Braced, "-Next attack that lands (with greaves): 2x damage, hits enemies within 1 m, 20% slower swing behind a shockwave, every 30 s"],
+            Braced, "-Next attack that lands (with greaves): 2x damage, hits enemies within 2 m, 20% slower swing behind a shockwave, every 30 s"],
         Suit(SpikeArmour.CuirassId, 5));
 
     [Fact]

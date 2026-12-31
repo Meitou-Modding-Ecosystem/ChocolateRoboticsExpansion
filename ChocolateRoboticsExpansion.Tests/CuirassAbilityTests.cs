@@ -272,7 +272,7 @@ public sealed class CuirassAbilityTests
         using var fight = new Fight();
         fight.Spawn(1000, 1, RedeemerArmour.RedeemerCuirassId, squad: 4);
         var mate = fight.Spawn(1050, 1, squad: 4);
-        var stranger = fight.Spawn(1050, 1, squad: 5, z: 1010);
+        var stranger = fight.Spawn(1050, 2, squad: 5, z: 1010);
         foreach (var who in (CharacterId[])[mate, stranger])
         {
             Of(fight, who).Parts[0].Flesh = -30;
@@ -287,8 +287,27 @@ public sealed class CuirassAbilityTests
         Assert.Equal(FlareKind.Redeem, Assert.Single(fight.Flared).Kind);
     }
 
+    [Theory]
+    [InlineData(true, 17, 40, 50)] // out cold from stun with no part's flesh under 10
+    [InlineData(false, -5, 0, 100)] // still up, with a crippled part
+    public void A_Redeemer_heals_what_the_health_panel_shows(bool down, float flesh, float stun, float blood)
+    {
+        using var fight = new Fight();
+        fight.Spawn(1000, 1, RedeemerArmour.RedeemerCuirassId);
+        var ally = fight.Spawn(1050, 1, squad: 9);
+        var body = Of(fight, ally);
+        body.Parts[0].Flesh = flesh;
+        body.Parts[0].Stun = stun;
+        body.Blood = blood;
+        if (down) Knock(body);
+
+        Run(fight, 23);
+        Assert.InRange(body.Parts[0].Flesh - body.Parts[0].Stun, 8, 20);
+        Assert.False(body.Unconscious);
+    }
+
     [Fact]
-    public void A_Defiler_is_mended_when_an_enemy_nearby_is_knocked_out_once_a_minute()
+    public void A_Defiler_is_mended_when_an_enemy_nearby_is_knocked_out_every_thirty_seconds()
     {
         using var fight = new Fight();
         var wearer = fight.Spawn(1000, 1, RedeemerArmour.DefilerCuirassId);
@@ -306,6 +325,14 @@ public sealed class CuirassAbilityTests
         Run(fight, 1);
         Assert.Equal(after, Of(fight, wearer).Parts[0].Flesh, 3f);
         Assert.Equal(FlareKind.Defile, Assert.Single(fight.Flared).Kind);
+
+        var third = fight.Spawn(1050, 2, z: 990);
+        fight.Order(wearer, third);
+        Run(fight, 30);
+        float before = Of(fight, wearer).Parts[0].Flesh;
+        Knock(Of(fight, third));
+        Run(fight, 1);
+        Assert.Equal(before + 10, Of(fight, wearer).Parts[0].Flesh, 3f);
     }
 
     [Fact]

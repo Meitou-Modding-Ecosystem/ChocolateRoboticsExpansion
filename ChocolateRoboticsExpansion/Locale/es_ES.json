@@ -340,7 +340,7 @@
   "Powered Armor (Chosen)": "Armadura potenciada (Elegido)",
   "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "Armadura de placas del Elegido en el banco de armaduras potenciadas, de placas blindadas y músculo de esqueleto. La coraza funciona como exoesqueleto.",
   "Next attack that lands": "Próximo ataque que acierte",
-  "{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s": "daño x{1}, alcanza a enemigos a 1 m, golpe {3} % más lento tras una onda expansiva, cada {2} s",
+  "{1}x damage, hits enemies within 2 m, {3}% slower swing behind a shockwave, every {2} s": "daño x{1}, alcanza a enemigos a 2 m, golpe {3} % más lento tras una onda expansiva, cada {2} s",
   "Your attacks": "Tus ataques",
   "cannot be blocked": "no se pueden bloquear",
   "Counter": "Contraataque",
@@ -349,7 +349,7 @@
   "once a fight, at a faster enemy or within 1 m": "una vez por combate, ante un enemigo más rápido o a 1 m",
   "Landed attacks": "Ataques que aciertan",
   "{1}% to stagger enemies within 2 m": "{1} % de tambalear a los enemigos a 2 m",
-  "Downed squadmate": "Compañero caído",
+  "Wounded ally": "Aliado herido",
   "healed to {1} within 10 m, every {2} s": "curado hasta {1} a 10 m, cada {2} s",
   "Enemy knocked out": "Enemigo noqueado",
   "+{1} to your worst part, every {2} s": "+{1} a tu parte más herida, cada {2} s"

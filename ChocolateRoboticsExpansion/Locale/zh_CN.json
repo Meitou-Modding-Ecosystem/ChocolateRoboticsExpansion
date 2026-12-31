@@ -340,7 +340,7 @@
   "Powered Armor (Chosen)": "动力装甲（天选）",
   "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "在动力装甲工作台用装甲板和骨人肌肉制作的天选板甲。胸甲可作为外骨骼使用。",
   "Next attack that lands": "下一次命中的攻击",
-  "{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s": "{1}倍伤害，命中1米内的敌人，挥击慢{3}%并发出冲击波，每{2}秒一次",
+  "{1}x damage, hits enemies within 2 m, {3}% slower swing behind a shockwave, every {2} s": "{1}倍伤害，命中2米内的敌人，挥击慢{3}%并发出冲击波，每{2}秒一次",
   "Your attacks": "你的攻击",
   "cannot be blocked": "无法格挡",
   "Counter": "反击",
@@ -349,7 +349,7 @@
   "once a fight, at a faster enemy or within 1 m": "每场战斗一次，对手更快或在1米内时",
   "Landed attacks": "命中的攻击",
   "{1}% to stagger enemies within 2 m": "{1}%几率使2米内敌人踉跄",
-  "Downed squadmate": "倒下的队友",
+  "Wounded ally": "受伤的盟友",
   "healed to {1} within 10 m, every {2} s": "10米内治疗至{1}，每{2}秒一次",
   "Enemy knocked out": "敌人被击昏",
   "+{1} to your worst part, every {2} s": "最重伤部位+{1}，每{2}秒一次"

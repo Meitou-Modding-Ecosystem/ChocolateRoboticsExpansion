@@ -340,7 +340,7 @@
   "Powered Armor (Chosen)": "강화 갑옷 (선택받은 자)",
   "Chosen Plate armour at the power armour bench, from Armour Plating and Skeleton Muscle. The cuirass works as an exoskeleton.": "장갑판과 스켈레톤 근육으로 강화 갑옷 작업대에서 만드는 선택받은 자의 갑옷. 흉갑은 외골격으로 작동한다.",
   "Next attack that lands": "다음에 적중하는 공격",
-  "{1}x damage, hits enemies within 1 m, {3}% slower swing behind a shockwave, every {2} s": "피해 {1}배, 1m 이내의 적 타격, 충격파와 함께 {3}% 느린 공격, {2}초마다",
+  "{1}x damage, hits enemies within 2 m, {3}% slower swing behind a shockwave, every {2} s": "피해 {1}배, 2m 이내의 적 타격, 충격파와 함께 {3}% 느린 공격, {2}초마다",
   "Your attacks": "착용자의 공격",
   "cannot be blocked": "막을 수 없음",
   "Counter": "반격",
@@ -349,7 +349,7 @@
   "once a fight, at a faster enemy or within 1 m": "전투당 한 번, 더 빠른 적이거나 1m 이내일 때",
   "Landed attacks": "적중한 공격",
   "{1}% to stagger enemies within 2 m": "{1}% 확률로 2m 내 적 비틀거림",
-  "Downed squadmate": "쓰러진 분대원",
+  "Wounded ally": "부상당한 아군",
   "healed to {1} within 10 m, every {2} s": "10m 내에서 {1}까지 회복, {2}초마다",
   "Enemy knocked out": "적 기절",
   "+{1} to your worst part, every {2} s": "가장 다친 부위 +{1}, {2}초마다"
