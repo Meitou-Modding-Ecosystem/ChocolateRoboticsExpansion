@@ -1,13 +1,14 @@
 # Limb models
 
-`tools/LimbImport` turns a `.glb` of a right arm into prosthetic arms for the game's men and women, right and left:
+Blendshi's race fitter turns a `.glb` of a right arm into prosthetic arms for the game's men and women, right and left
+([Blendshi docs/limbs.md](https://github.com/Meitou-Modding-Ecosystem/Blendshi/blob/beta/docs/limbs.md); `$Fitter` is the `fitter\RaceImport.exe` in
+the Blendshi extension's folder):
 
 ```powershell
-dotnet run --project tools\LimbImport -- tools\LimbImport\specs\tentacle.json <model.glb> ChocolateRoboticsExpansion\items\tentacle
+& $Fitter limb tools\limb-specs\tentacle.json <model.glb> "<Kenshi>" ChocolateRoboticsExpansion\items\tentacle
 ```
 
-It needs the game (`KENSHI_PATH`, or Steam's default path) for its skeletons and bodies. It writes `<name>_<R|L>_<male|female>.mesh`,
-`<name>_d.dds` and `<name>_n.dds`.
+It reads the game's skeletons and bodies from the Kenshi folder. It writes `<name>_<R|L>_<male|female>.mesh`, `<name>_d.dds` and `<name>_n.dds`.
 
 ## The model
 
@@ -17,7 +18,7 @@ bones, so a hand keeps its shape.
 
 ## The spec
 
-Fields are explained in `tools/LimbImport/ArmSpec.cs`.
+`tools/limb-specs/<limb>.json`; Blendshi's docs/limbs.md explains every field.
 
 - `shoulder`, `elbow` and `wrist` are the joints in the model. They go to the skeleton's, whatever the model's proportions.
 - `sleeve` is the part over the stump. It gets a size of its own, is moved out until it lies over the body's skin, and takes its bones from the skin

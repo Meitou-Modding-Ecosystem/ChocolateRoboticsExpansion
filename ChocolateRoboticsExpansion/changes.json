@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.39.27",
+    "lines": [
+      "With Extra Inventory Sections, the character window is a little taller and its slots and this mod's sit side by side below, without overlapping."
+    ]
+  },
+  {
     "version": "0.39.26",
     "lines": [
       "The Berserker's area attack reaches twice as far, 2 m round the enemy struck, and its shockwave is twice as wide."
