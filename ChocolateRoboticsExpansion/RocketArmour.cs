@@ -23,7 +23,7 @@ public static class RocketArmour
             ModText.Mark("Riveted steel plate in overlapping chevrons over a padded coat, with spiked shoulders and a thruster hung behind each hip."),
             Hide: HiddenBodies.Cuirass | HiddenBodies.Hips), // its skirt and hip thrusters cover the pelvis, and its greaves hide only the legs
         new(4072, 4071, ModText.Mark("Rocket Plate Helm"), "helmet", 3, (3, 3), -19.4f, 2,
-            ModText.Mark("A tall steel cone with two green lenses and a slotted grille, over a thick wrap for the neck."), Glows: true), // the lenses (tools/ArmourImport/glow.py)
+            ModText.Mark("A tall steel cone with two green lenses and a slotted grille, over a thick wrap for the neck."), Glows: true), // the lenses (Import-Armour -Glow lenses)
         new(4074, 4073, ModText.Mark("Rocket Plate Greaves"), "greaves", 6, (4, 5), -7.5f, 2.35f,
             ModText.Mark("Padded trousers under plated thighs and shins, a small thruster strapped to the outside of each shin."), Hide: 0,
             HideBody: HiddenBodies.Legs),
